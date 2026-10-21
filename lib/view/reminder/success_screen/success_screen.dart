@@ -1,0 +1,65 @@
+import 'dart:async';
+
+import 'package:fitness_workout_app_1/view/reminder/home_page_reminder.dart';
+import 'package:flutter/material.dart';
+import 'package:fitness_workout_app_1/core/utils/app_colors.dart';
+
+class SuccessScreen extends StatefulWidget {
+  const SuccessScreen({super.key});
+
+  @override
+  State<SuccessScreen> createState() => _SuccessScreenState();
+}
+
+class _SuccessScreenState extends State<SuccessScreen>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+  late Animation<double> _scaleAnimation;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      duration: const Duration(milliseconds: 800),
+      vsync: this,
+    );
+    _scaleAnimation = CurvedAnimation(
+      parent: _controller,
+      curve: Curves.elasticOut,
+    );
+    _controller.forward();
+
+    Timer(const Duration(milliseconds: 2200), () {
+      if (mounted) {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) {
+              return const HomePageReminder();
+            },
+          ),
+        );
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColor.white,
+      child: Center(
+        child: ScaleTransition(
+          scale: _scaleAnimation,
+          child:
+              Icon(Icons.check_circle, color: AppColor.primaryText, size: 120),
+        ),
+      ),
+    );
+  }
+}

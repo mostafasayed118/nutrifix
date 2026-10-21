@@ -1,0 +1,905 @@
+{
+  "@@locale": "en",
+  "appTitle": "NutriFix",
+  "profile": "Profile",
+  "personalData": "Personal Data",
+  "achievement": "Achievement",
+  "activityHistory": "Activity History",
+  "workoutProgress": "Workout Progress",
+  "contactUs": "Contact Us",
+  "privacyPolicy": "Privacy Policy",
+  "logOut": "Log Out",
+  "language": "Language",
+  "english": "English",
+  "arabic": "Arabic",
+  "notifications": "Notification",
+  "popUpNotification": "Pop-up Notification",
+  "account": "Account",
+  "other": "Other",
+  "waterTracker": "Water Tracker",
+  "waterGoal": "Goal: {liters} Liters",
+  "@waterGoal": {
+    "placeholders": {
+      "liters": {
+        "type": "String"
+      }
+    }
+  },
+  "reset": "Reset",
+  "addWater": "Add Water",
+  "sleepAlarms": "Sleep Alarms",
+  "noSleepAlarms": "No sleep alarms yet",
+  "bedtime": "Bedtime",
+  "wakeUp": "Wake up",
+  "repeat": "Repeat",
+  "save": "Save",
+  "delete": "Delete",
+  "cancel": "Cancel",
+  "add": "Add",
+  "compare": "Compare",
+  "noPhotos": "No photos",
+  "addPhoto": "Add photo",
+  "aiDataSharing": "AI Data Sharing",
+  "aiConsentBody": "Your inputs and photos are sent to River AI to generate results. Avoid sharing sensitive data you do not want processed. No data is stored by this app beyond your local history.",
+  "agree": "Agree",
+  "privacyTitle": "Privacy Policy",
+  "privacyIntro": "This policy explains what data NutriFix collects, how it is stored, and when it is sent to third-party AI services.",
+  "nextAlarm": "Next Alarm",
+  "noAlarm": "No alarm",
+  "sleepSchedule": "Sleep Schedule",
+  "addAlarm": "Add Alarm",
+  "copyEmail": "Copy email",
+  "close": "Close",
+  "welcomeIn": "Welcome In",
+  "getStarted": "Get Started",
+  "onboardingTitleOne": "Track Your Goal",
+  "onboardingTitleTwo": "Get Burn",
+  "onboardingTitleThree": "Eat Well",
+  "onboardingTitleFour": "Drink Water",
+  "onboardingSubTitleOne": "Don't worry if you have trouble determining your goals, We can help you determine your goals and track your goals",
+  "onboardingSubTitleTwo": "Let’s keep burning, to achieve yours goals, it hurts only temporarily, if you give up now you will be in pain forever",
+  "onboardingSubTitleThree": "Let's start a healthy lifestyle with us, we can determine your diet every day. healthy eating is fun",
+  "onboardingSubTitleFour": "Water is essential for good health, Drinking water can help improve your mood and energy levels",
+  "heyThere": "Hey there,",
+  "forgotPassword": "Forgot Your Password?",
+  "dontHaveAccount": "Don't have an account yet? ",
+  "createAnAccount": "Create an account",
+  "alreadyHaveAccount": "Already have an account? ",
+  "completeProfileTitle": "Let's Complete Your Profile",
+  "completeProfileSubTitle": "It will help us to know more about you!",
+  "whatYourGoalTitleOne": "Improve Shape",
+  "whatYourGoalTitleTwo": "Lean & Tone",
+  "whatYourGoalTitleThree": "Lose a Fat",
+  "whatYourGoalSubTitleOne": "I have a low amount of body fat \n and need or want to build more \n muscle",
+  "whatYourGoalSubTitleTwo": "I'm Skinny fat. I look thin but have \n no shape. I want to add learn\n muscle in the right way",
+  "whatYourGoalSubTitleThree": "I have over 20 lbs to lose. I want to \n drop all this fat and gain muscle\n mass",
+  "whatYourGoal": "What is Your Goal ?",
+  "whatYourGoalSub": "It will help us to choose a best \n program for you ",
+  "titleWelcome": "We Are Creating A Perfect Plan For You",
+  "subWelcome": "this will take a few seconds,please, don’t close the app. ",
+  "bmi": "BMI (Body Mass Index)",
+  "todayTarget": "Today Target",
+  "waterIntake": "Water Intake",
+  "activityStatus": "Activity Status",
+  "heartRate": "Heart Rate",
+  "realTimeUpdates": "Real Time Updates",
+  "steps": "Steps",
+  "exercise": "Exercise",
+  "sleep": "Sleep",
+  "water": "Water",
+  "addWaterIntake": "Add Water Intake",
+  "calories": "Calories",
+  "latestWorkout": "Latest Workout",
+  "notification": "Notification",
+  "activityTracker": "Activity Tracker",
+  "footSteps": "Foot Steps",
+  "activityProgress": "Activity  Progress",
+  "dailyWorkout": "Daily Workout Schedule",
+  "upcomingWorkout": "Upcoming Workout",
+  "whatDoYouWant": "What Do You Want to Train",
+  "workoutSchedule": "Workout Schedule",
+  "calorie": "Calorie",
+  "totalCalories": "Total Calories",
+  "details": "Details",
+  "scan": "Scan",
+  "conclusion": "Conclusion",
+  "learnMoreTitle": "Understanding Your Ideal Sleep Hours",
+  "learnMoreSubTitle": "In our fast-paced world, quality sleep is crucial for overall health. While the recommended sleep duration is 7-9 hours for adults, finding your ideal sleep hours depends on factors like age, lifestyle, and genetics.",
+  "learnMoreKeyPointsOne": "1-Sleep Cycles:",
+  "learnMoreKeyPointsOneSub": "Sleep occurs in cycles of non-REM and REM stages,\n repeating every 90 minutes throughout the night.",
+  "learnMoreKeyPointsTwo": "2-Factors Affecting Sleep Hours:",
+  "learnMoreKeyPointsTwoSub": "Age, chronotype, lifestyle, health conditions, and genetics influence individual sleep needs.",
+  "learnMoreKeyPointsThree": "3-Tips for Finding Your Ideal Sleep Hours:",
+  "learnMoreKeyPointsThreeSub": "Keep a sleep diary, experiment with bedtime adjustments, listen to your body, and create a sleep-friendly environment.",
+  "learnMoreConclusion": "Understanding your unique sleep patterns and needs is essential. By prioritizing quality sleep and adopting healthy sleep habits, you can optimize your rest and overall well-being.",
+  "calculate": "Calculate",
+  "height": "Height",
+  "weight": "Weight",
+  "age": "Age",
+  "titleBmi": "BMI Calculator",
+  "addReminder": "Add Reminder",
+  "addReminderHint": "Enter Reminder",
+  "addReminderLabel": "Add Reminder",
+  "worryLess": "Worry less. \nLive healthier.",
+  "welcomeToDailyDose": "Welcome to Daily Dose.",
+  "noMedicine": "No Medicine",
+  "addNew": "Add New",
+  "ok": "OK",
+  "deleteThisReminder": "Delete This Reminder?",
+  "bottle": "Bottle",
+  "pills": "Pill",
+  "syringe": "Syringe",
+  "tablet": "Tablet",
+  "searchHint": "",
+  "searchLabel": "Search",
+  "oopsMessage": "Oops! Something went wrong. Please try again.",
+  "successMessage": "Successfully Registered",
+  "errorMessage": "something went wrong",
+  "weekPasswordMessage": "The password provided is too weak.",
+  "emailAlreadyInUseMessage": "The account already exists for that email.",
+  "invalidEmailMessage": "The email address is badly formatted.",
+  "vallationMessage": "Please fill all fields",
+  "successLogin": "Successfully Logged In",
+  "successLogout": "Successfully Logged Out",
+  "logoutMessage": "Are you sure you want to logout?",
+  "userNotFound": "No user found for that email.",
+  "wrongPassword": "Wrong password provided for that user.",
+  "nutrifix": "NutriFix",
+  "skip": "Skip",
+  "welcomeBack": "Welcome Back",
+  "welcome": "Welcome",
+  "congratulations": "Congratulations, You Have Finished Your Workout",
+  "quotation": "Exercises is king and nutrition is queen. Combine the two and you will have a kingdom",
+  "createAccount": "Create Account",
+  "register": "Register",
+  "login": "Login",
+  "goToHome": "Go To Home",
+  "next": "Next Step",
+  "confirm": "Confirm",
+  "viewMore": "View More",
+  "viewLess": "View Less",
+  "check": "Check",
+  "done": "Done",
+  "home": "Home",
+  "workoutTracker": "Workout Tracker",
+  "progressTracker": "Progress Tracker",
+  "mealPlanner": "Meal Planner",
+  "sleepTracker": "Sleep Tracker",
+  "backToHome": "Back To Home",
+  "back": "Back",
+  "start": "Start",
+  "startWorkout": "Start Workout",
+  "startWorkoutHint": "Start Workout",
+  "view": "View",
+  "addFood": "Add Food",
+  "select": "Select",
+  "markAsDone": "Mark As Done",
+  "idealSleep": "Ideal Sleep Hours",
+  "reminder": "Reminder",
+  "caloriesEstimation": "Calories Estimation",
+  "firstNameHint": "First Name",
+  "lastNameHint": "Last Name",
+  "phoneHint": "Phone Number",
+  "emailHint": "Email",
+  "fulNameHint": "Full Name",
+  "countryhint": "Enter Country",
+  "passwordHint": "Password",
+  "confirmPasswordHint": "Confirm Password",
+  "addMlHint": "Add ML..",
+  "chooseGenderHint": "Choose gender",
+  "dateOfBirthHint": "Date of Birth",
+  "weightHint": "Your Weight",
+  "kg": "KG",
+  "heightHint": "Your Height",
+  "cm": "CM",
+  "male": "Male",
+  "female": "Female",
+  "monthly": "Monthly",
+  "weekly": "Weekly",
+  "daily": "Daily",
+  "sunday": "Sun",
+  "monday": "Mon",
+  "tuesday": "Tue",
+  "wednesday": "Wed",
+  "thursday": "Thu",
+  "friday": "Fri",
+  "saturday": "Sat",
+  "mondayComplete": "Monday",
+  "tuesdayComplete": "Tuesday",
+  "wednesdayComplete": "Wednesday",
+  "thursdayComplete": "Thursday",
+  "fridayComplete": "Friday",
+  "saturdayComplete": "Saturday",
+  "sundayComplete": "Sunday",
+  "mealPlannerMoreOptions": "More options",
+  "mealPlannerNutritionTitle": "Meal Nutrition",
+  "mealPlannerMinsAgo": "{minutes} mins ago",
+  "@mealPlannerMinsAgo": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "mealPlannerDailySchedule": "Daily Meal Schedule",
+  "mealPlannerTodayMeals": "Today Meals",
+  "mealPlannerFilterAll": "All",
+  "mealSearchMeals": "Search meals",
+  "mealPlannerEmptyToday": "No meals planned for today",
+  "mealPlannerFindSomethingToEat": "Find Something to Eat",
+  "mealPlannerPlanGenerator": "Plan Generator",
+  "mealPlannerCustomizedPlans": "Get Customized Plans",
+  "mealPlannerMarkAsDone": "Mark as done",
+  "mealPlannerMarkAsNotDone": "Mark as not done",
+  "mealPlannerDeleteMeal": "Delete meal",
+  "mealPlannerFoodsCount": "{count}+ Foods",
+  "@mealPlannerFoodsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mealTypeBreakfast": "Breakfast",
+  "mealTypeLunch": "Lunch",
+  "mealTypeDinner": "Dinner",
+  "mealTypeSnack": "Snack",
+  "mealFoodCategory": "Category",
+  "mealFoodRecommendationForDiet": "Recommendation\nfor Diet",
+  "mealFoodPopular": "Popular",
+  "mealFoodNoMealsFound": "No meals found",
+  "mealFoodCategorySalad": "Salad",
+  "mealFoodCategoryCake": "Cake",
+  "mealFoodCategoryPie": "Pie",
+  "mealFoodCategorySmoothies": "Smoothies",
+  "mealFoodNameBlueberryPancake": "Blueberry Pancake",
+  "mealFoodNameSalmonNigiri": "Salmon Nigiri",
+  "mealFoodNameHoneyPancake": "Honey Pancake",
+  "mealFoodNameCanaiBread": "Canai Bread",
+  "mealFoodSizeMedium": "Medium",
+  "mealFoodSizeEasy": "Easy",
+  "mealFoodTimeMinutes": "{minutes} mins",
+  "@mealFoodTimeMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "mealFoodKcal": "{value} kCal",
+  "@mealFoodKcal": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "foodInfoAddToWhichMeal": "Add to which meal?",
+  "foodInfoAddedToMeal": "Added to {meal}",
+  "@foodInfoAddedToMeal": {
+    "placeholders": {
+      "meal": {
+        "type": "String"
+      }
+    }
+  },
+  "foodInfoByNutriFix": "By NutriFix",
+  "foodInfoFavorite": "Favorite",
+  "foodInfoNutrition": "Nutrition",
+  "foodInfoDescriptions": "Descriptions",
+  "foodInfoDescription": "Pancakes are some people's favorite breakfast, who doesn't like pancakes? Especially with the real honey splash on top of the pancakes, of course everyone loves that! besides being Pancakes are some people's favorite breakfast, who doesn't like pancakes? Especially with the real honey splash on top of the pancakes, of course everyone loves that! besides being",
+  "foodInfoReadMore": " Read More ...",
+  "foodInfoReadLess": " Read Less",
+  "foodInfoIngredientsTitle": "Ingredients That You\nWill Need",
+  "foodInfoIngredientsCount": "{count} Items",
+  "@foodInfoIngredientsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "foodInfoStepByStep": "Step by Step",
+  "foodInfoStepsCount": "{count} Steps",
+  "@foodInfoStepsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "foodInfoAddToMeal": "Add to {meal} Meal",
+  "@foodInfoAddToMeal": {
+    "placeholders": {
+      "meal": {
+        "type": "String"
+      }
+    }
+  },
+  "foodInfoNutritionCalories": "180 kCal",
+  "foodInfoNutritionFats": "30g fats",
+  "foodInfoNutritionProteins": "20g proteins",
+  "foodInfoNutritionCarbs": "50g carbo",
+  "foodInfoIngredientFlour": "Wheat Flour",
+  "foodInfoIngredientSugar": "Sugar",
+  "foodInfoIngredientBakingSoda": "Baking Soda",
+  "foodInfoIngredientEggs": "Eggs",
+  "foodInfoAmountGrams": "100grm",
+  "foodInfoAmountTablespoon": "3 tbsp",
+  "foodInfoAmountTeaspoon": "2tsp",
+  "foodInfoAmountItems": "2 items",
+  "foodInfoStepPrepare": "Prepare all of the ingredients that needed",
+  "foodInfoStepMixDry": "Mix flour, sugar, salt, and baking powder",
+  "foodInfoStepMixEggsMilk": "In a seperate place, mix the eggs and liquid milk until blended",
+  "foodInfoStepCombine": "Put the egg and milk mixture into the dry ingredients, Stir until smooth and smooth",
+  "mealScheduleTitle": "Meal  Schedule",
+  "mealScheduleItemsCalories": "{items} Items | {calories} calories",
+  "@mealScheduleItemsCalories": {
+    "placeholders": {
+      "items": {
+        "type": "int"
+      },
+      "calories": {
+        "type": "int"
+      }
+    }
+  },
+  "mealScheduleNoMeals": "No meals added yet",
+  "mealScheduleTodayNutrition": "Today Meal Nutrition",
+  "mealScheduleEntryCalories": "{calories} calories",
+  "@mealScheduleEntryCalories": {
+    "placeholders": {
+      "calories": {
+        "type": "int"
+      }
+    }
+  },
+  "mealScheduleBreakfastTitle": "BreakFast",
+  "mealScheduleSnacksTitle": "Snacks",
+  "mealKcalUnit": "kCal",
+  "photoProgressAddPhoto": "Add progress photo",
+  "photoProgressCamera": "Camera",
+  "photoProgressGallery": "Gallery",
+  "photoProgressAddFailed": "Could not add that photo. Please try again.",
+  "photoProgressDeleteTitle": "Delete photo?",
+  "photoProgressDeleteBody": "This progress photo will be removed from your history.",
+  "photoProgressTitle": "Progress Photo",
+  "photoProgressMoreOptions": "More options",
+  "photoProgressEmptyTitle": "No progress photos yet",
+  "photoProgressEmptyBody": "Add your first photo to start tracking your progress.",
+  "photoProgressCompareMyPhoto": "Compare my Photo",
+  "photoProgressReadyToCompare": "Ready to compare",
+  "photoProgressSelectTwo": "Select two photos below",
+  "photoProgressPhotoCount": "{count} photo",
+  "@photoProgressPhotoCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "photoProgressPhotosCount": "{count} photos",
+  "@photoProgressPhotosCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "photoProgressDeletePhotoLabel": "Delete photo",
+  "photoProgressComparisonTitle": "Comparison",
+  "photoProgressYourProgress": "Your progress",
+  "photoProgressBefore": "Before",
+  "photoProgressAfter": "After",
+  "photoProgressNotEnoughTitle": "Not enough photos to compare",
+  "photoProgressNotEnoughBody": "Add at least two progress photos to see a before and after comparison.",
+  "photoProgressBackToPhotos": "Back to photos",
+  "resultTitle": "Result",
+  "resultTabPhoto": "Photo",
+  "resultTabStatistic": "Statistic",
+  "resultAverageProgress": "Average Progress",
+  "resultGood": "Good",
+  "resultBackToHome": "Back to Home",
+  "resultFrontFacing": "Front Facing",
+  "resultBackFacing": "Back Facing",
+  "resultLeftFacing": "Left Facing",
+  "resultRightFacing": "Right Facing",
+  "resultLoseWeight": "Lose Weight",
+  "resultHeightIncrease": "Height Increase",
+  "resultMuscleMassIncrease": "Muscle Mass Increase",
+  "resultAbs": "Abs",
+  "resultMonthJan": "Jan",
+  "resultMonthFeb": "Feb",
+  "resultMonthMar": "Mar",
+  "resultMonthApr": "Apr",
+  "resultMonthMay": "May",
+  "resultMonthJun": "Jun",
+  "resultMonthJul": "Jul",
+  "resultMinsAgo": "{minutes} mins ago",
+  "@resultMinsAgo": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "sleepAlarm": "Alarm",
+  "sleepAlarmEnabled": "Alarm enabled",
+  "sleepAddAlarmSemantics": "Add sleep alarm",
+  "sleepDeleteAlarm": "Delete alarm",
+  "sleepMoreOptions": "More options",
+  "sleepCouldNotUpdateAlarm": "Could not update the alarm.",
+  "sleepCouldNotScheduleAlarm": "Could not schedule the alarm. Please try again.",
+  "sleepLastNight": "Last Night Sleep",
+  "sleepDailySchedule": "Daily Sleep Schedule",
+  "sleepTodaySchedule": "Today Schedule",
+  "sleepIdealHours": "Ideal Hours for Sleep",
+  "sleepDuration": "{hours} hours | {minutes} minutes",
+  "@sleepDuration": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "sleepTonightDuration": "You will get {hours} hours | {minutes} minutes\nfor tonight",
+  "@sleepTonightDuration": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "sleepYourSchedule": "Your Schedule",
+  "sleepLearnMore": "Learn More",
+  "sleepHoursOfSleep": "Hours of sleep",
+  "sleepVibrateWhenAlarmSound": "Vibrate When Alarm Sound",
+  "sleepChartHours": "{hours} hours",
+  "@sleepChartHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "sleepDayMon": "M",
+  "sleepDayTue": "T",
+  "sleepDayWed": "W",
+  "sleepDayThu": "T",
+  "sleepDayFri": "F",
+  "sleepDaySat": "S",
+  "sleepDaySun": "S",
+  "workoutToday": "Today",
+  "workoutTomorrow": "Tomorrow",
+  "workoutDeleteSchedule": "Delete schedule",
+  "workoutMoreOptions": "More options",
+  "workoutAddSchedule": "Add Schedule",
+  "workoutAddScheduleSemantics": "Add schedule",
+  "workoutScheduleEmpty": "No scheduled workouts yet",
+  "workoutScheduleWorkout": "Schedule Workout",
+  "workoutDifficulty": "Difficulity",
+  "workoutBeginner": "Beginner",
+  "workoutYouWillNeed": "You'll Need",
+  "workoutItemsCount": "{count} Items",
+  "@workoutItemsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "workoutSetsCount": "{count} Sets",
+  "@workoutSetsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "workoutExercises": "Exercises",
+  "workoutExercisesCount": "{count} Exercises",
+  "@workoutExercisesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "workoutMins": "{count} mins",
+  "@workoutMins": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "workoutChartMinsAgo": "{minutes} mins ago",
+  "@workoutChartMinsAgo": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "workoutPlanGenerator": "Plan Generator",
+  "workoutCustomizedPlans": "Get Customized Plans",
+  "workoutTitleRequired": "Workout title is required",
+  "workoutTime": "Time",
+  "workoutStartTime": "Start time",
+  "workoutTitleField": "Workout title",
+  "workoutOpenFromSchedule": "Open this from a scheduled workout",
+  "workoutDescriptions": "Descriptions",
+  "workoutHowToDoIt": "How To Do It",
+  "workoutStepsCount": "{count} Steps",
+  "@workoutStepsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "workoutReadMore": " Read More ...",
+  "workoutReadLess": " Read Less",
+  "workoutEasy": "Easy",
+  "workoutCaloriesBurn": "{calories} Calories Burn",
+  "@workoutCaloriesBurn": {
+    "placeholders": {
+      "calories": {
+        "type": "int"
+      }
+    }
+  },
+  "workoutSetNumber": "Set {number}",
+  "@workoutSetNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "workoutFullbody": "Fullbody Workout",
+  "workoutUpperbody": "Upperbody Workout",
+  "workoutLoweBody": "Lowe body Workout",
+  "workoutAbWorkout": "AB Workout",
+  "workoutExerciseWarmUp": "Warm Up",
+  "workoutExerciseJumpingJack": "Jumping Jack",
+  "workoutExerciseSkipping": "Skipping",
+  "workoutExerciseSquats": "Squats",
+  "workoutExerciseArmRaises": "Arm Raises",
+  "workoutExerciseRestAndDrink": "Rest and Drink",
+  "workoutExerciseInclinePushUps": "Incline Push-Ups",
+  "workoutExercisePushUps": "Push-Ups",
+  "workoutExerciseCobraStretch": "Cobra Stretch",
+  "workoutItemBarbell": "Barbell",
+  "workoutItemSkippingRope": "Skipping Rope",
+  "workoutItemBottle": "Bottle 1 Liters",
+  "workoutDescriptionText": "A jumping jack, also known as a star jump and called a side-straddle hop in the US military, is a physical jumping exercise performed by jumping to a position with the legs spread wide A jumping jack, also known as a star jump and called a side-straddle hop in the US military, is a physical jumping exercise performed by jumping to a position with the legs spread wide",
+  "workoutStepSpreadArmsTitle": "Spread Your Arms",
+  "workoutStepSpreadArmsDetail": "To make the gestures feel more relaxed, stretch your arms as you start this movement. No bending of hands.",
+  "workoutStepRestAtToeTitle": "Rest at The Toe",
+  "workoutStepRestAtToeDetail": "The basis of this movement is jumping. Now, what needs to be considered is that you have to use the tips of your feet",
+  "workoutStepAdjustFootTitle": "Adjust Foot Movement",
+  "workoutStepAdjustFootDetail": "Jumping Jack is not just an ordinary jump. But, you also have to pay close attention to leg movements.",
+  "workoutStepClappingTitle": "Clapping Both Hands",
+  "workoutStepClappingDetail": "This cannot be taken lightly. You see, without realizing it, the clapping of your hands helps you to keep your rhythm while doing the Jumping Jack",
+  "bmiWelcome": "Welcome 😊",
+  "bmiUserName": "Mustafa",
+  "bmiHeightCm": "Height (CM)",
+  "bmiYourBmiIsTitle": "Your BMI Is",
+  "bmiYourBmiIs": "Your BMI is ",
+  "bmiPerSquareMeter": "kg/m2",
+  "bmiCategoryAdvice": "Indicating your weight is in the {status} category for adults of your height. For your height, a normal weight range would be from 53.5 to 72 kilograms. Maintaining a healthy weight may reduce the risk of chronic diseases associated with overweight and obesity.",
+  "@bmiCategoryAdvice": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "planGenerate": "Generate",
+  "workoutFavorite": "Favorite",
+  "commonError": "Error",
+  "commonSuccess": "Success",
+  "commonLoading": "Loading",
+  "commonGuest": "Guest",
+  "aiMealHomeTitle": "Meal Plan Generator",
+  "aiMealFormTitle": "Meal Plan Form",
+  "aiMealGenerateButton": "Generate Meal Plan",
+  "aiSavedRequestsButton": "Saved Requests",
+  "aiMealFieldGender": "gender",
+  "aiMealFieldActivityLevel": "Activity Level",
+  "aiMealFieldMedicalCondition": "Medical Condition",
+  "aiMealFieldAllergies": "Allergies",
+  "aiMealFieldMedication": "Medication",
+  "aiMealFieldFitnessGoal": "Fitness Goal",
+  "aiMealFieldStressLevel": "Stress Level",
+  "aiMealFieldSleepPattern": "Sleep Pattern",
+  "aiMealFieldSmokerStatus": "Smoker Status",
+  "aiMealFieldAlcoholStatus": "Alcohol Status",
+  "aiMealFieldRequired": "Please Enter {field}",
+  "@aiMealFieldRequired": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "aiMealNoPlanGenerated": "No workout plan generated",
+  "aiMealGeneratedTitle": "Generated Meal Plan",
+  "aiMealGeneratedSubtitle": "Based on your input",
+  "aiMealGenerateFailed": "Failed to generate meal plan",
+  "aiMealSavedSuccess": "Meal plan saved successfully!",
+  "aiMealDeletedSuccess": "Meal plan deleted successfully!",
+  "aiWorkoutHomeTitle": "Workout Plan Generator",
+  "aiWorkoutFormTitle": "Workout Plan Form",
+  "aiWorkoutGenerateButton": "Generate Workout Plan",
+  "aiWorkoutFieldGoal": "Goal",
+  "aiWorkoutFieldFitnessLevel": "Fitness Level",
+  "aiWorkoutFieldDays": "Days",
+  "aiWorkoutFieldHours": "Hours",
+  "aiWorkoutFieldHealthCondition": "Health Condition",
+  "aiWorkoutFieldRoutine": "Routine",
+  "aiWorkoutFieldRequired": "Please enter {field}",
+  "@aiWorkoutFieldRequired": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "aiWorkoutNoPlanGenerated": "No workout plan generated",
+  "aiWorkoutGeneratedTitle": "Generated Workout Plan",
+  "aiWorkoutGeneratedSubtitle": "Based on your input",
+  "aiWorkoutGenerateFailed": "Failed to generate workout plan",
+  "aiWorkoutSavedSuccess": "Workout plan saved successfully!",
+  "aiWorkoutDeletedSuccess": "Workout plan deleted successfully!",
+  "aiCaloriesCaptureImage": "Capture Image",
+  "aiCaloriesLoadGallery": "Load from Gallery",
+  "aiCaloriesNoImageSelected": "No image selected",
+  "aiCaloriesAnalysisFailed": "Could not analyze the image. Please try again.",
+  "aiCaloriesRequestSaved": "Request saved successfully",
+  "aiCaloriesRequestDeleted": "Request deleted successfully",
+  "aiNutritionInformationTitle": "Nutrition Information",
+  "profileAchievementsTitle": "Achievements",
+  "profileAchievementsEmpty": "No achievements yet — keep going!",
+  "profileAchievementUnlocked": "Unlocked",
+  "profileAchievementLocked": "Locked",
+  "profileAchievementHydration": "Hydration",
+  "profileAchievementHydrationDesc": "Drink 2.0 L of water today",
+  "profileAchievementHydrationProgress": "{liters} of 2.0 L today",
+  "@profileAchievementHydrationProgress": {
+    "placeholders": {
+      "liters": {
+        "type": "String"
+      }
+    }
+  },
+  "profileAchievementFirstWorkout": "First Workout",
+  "profileAchievementFirstWorkoutDesc": "Schedule a workout today",
+  "profileAchievementWorkoutFinisher": "Workout Finisher",
+  "profileAchievementWorkoutFinisherDesc": "Complete a scheduled workout",
+  "profileAchievementMealLogger": "Meal Logger",
+  "profileAchievementMealLoggerDesc": "Log a meal today",
+  "profileAchievementSleepPlanner": "Sleep Planner",
+  "profileAchievementSleepPlannerDesc": "Create a sleep alarm",
+  "profileMemberLabel": "NutriFix Member",
+  "profileEditButton": "Edit",
+  "profileDefaultAge": "23 Years",
+  "profileAgeYears": "{years} Years",
+  "@profileAgeYears": {
+    "placeholders": {
+      "years": {
+        "type": "int"
+      }
+    }
+  },
+  "profileNotificationOn": "Notification On",
+  "profileNotificationOff": "Notification Off",
+  "privacyDataWeCollect": "Data We Collect",
+  "privacyDataWeCollectBody": "Profile details, fitness and meal plan inputs, calorie scanner photos, and medicine reminder times you enter in the app.",
+  "privacyLocalStorage": "Local Storage",
+  "privacyLocalStorageBody": "Your history and settings are stored on this device using GetStorage and SharedPreferences. This data stays on the device unless a feature sends it to an external service.",
+  "privacyAiProcessing": "AI Processing",
+  "privacyAiProcessingBody": "Text inputs and photos are sent to River AI to generate workout plans, meal plans, and nutrition results. Avoid sharing sensitive data you do not want processed by a third-party AI provider.",
+  "privacyFirebase": "Firebase",
+  "privacyFirebaseBody": "Account authentication and profile data are handled through Firebase. Access is limited to the signed-in user.",
+  "privacyRetention": "Retention and Deletion",
+  "privacyRetentionBody": "Local data can be removed at any time by clearing the app data in your device settings or uninstalling the app. To request deletion of data associated with your account, contact us.",
+  "privacyContact": "Contact",
+  "privacyContactBody": "Questions about this policy or data deletion requests can be sent to support@nutrifix.app.",
+  "reminderMedicineNameTitle": "Medicine Name",
+  "reminderMedicineNameHint": "Enter Medicine Name",
+  "reminderDosageMgTitle": "Dosage in mg",
+  "reminderDosageMgHint": "Enter Dosage in mg",
+  "reminderMedicineTypeTitle": "Medicine Type",
+  "reminderIntervalSelectionTitle": "Interval Selection",
+  "reminderStartingTimeTitle": "Starting Time",
+  "reminderCouldNotSchedule": "Could not schedule reminder",
+  "reminderEnableNotifications": "Enable notifications in settings to receive reminders",
+  "reminderErrorNameRequired": "Please enter the medicine's name",
+  "reminderErrorNameDuplicate": "Medicine name already exists",
+  "reminderErrorDosageRequired": "Please enter the dosage required",
+  "reminderErrorIntervalRequired": "Please select the reminder's interval",
+  "reminderErrorStartTimeRequired": "Please select the reminder's starting time",
+  "reminderNotificationTitle": "Reminder: {name}",
+  "@reminderNotificationTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderNotificationBody": "It is time to take your medicine, according to schedule",
+  "reminderNotificationBodyWithType": "It is time to take your {type}, according to schedule",
+  "@reminderNotificationBodyWithType": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderMedicineTypeField": "Medicine Type ",
+  "reminderNotSpecified": "Not Specified",
+  "reminderDoseIntervalTitle": "Dose Interval",
+  "reminderDoseIntervalInfo": "Every {interval} hours   | {frequency}",
+  "@reminderDoseIntervalInfo": {
+    "placeholders": {
+      "interval": {
+        "type": "String"
+      },
+      "frequency": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderOneTimeADay": "One time a day",
+  "reminderTimesADay": "{count} times a day",
+  "@reminderTimesADay": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reminderStartTimeTitle": "Start Time",
+  "reminderDosageFieldTitle": "Dosage",
+  "reminderIntervalPrompt": "Remind me every",
+  "reminderIntervalHint": "Select an Interval",
+  "reminderIntervalHour": " hour",
+  "reminderIntervalHours": " hours",
+  "homeNextAlarm": "Next alarm",
+  "mainTabWorkout": "Workout",
+  "waterAddGlass": "+250 ml",
+  "waterRemoveGlass": "-250 ml",
+  "loginInvalidEmail": "Invalid email",
+  "loginCouldNotSignIn": "Could not sign in. Try again.",
+  "loginSuccessToast": "Login Success 🌝",
+  "loginInvalidCredentials": "Invalid email or password.",
+  "registerSuccessToast": "Success ",
+  "registerOperationNotAllowed": "Operation not allowed.",
+  "registerUserDisabled": "The user account has been disabled.",
+  "registerCouldNotCreate": "Could not create account. Try again.",
+  "registerProcessingInfo": "We are processing your information...",
+  "registerErrorTitle": "Oh Snap!",
+  "forgotPasswordTitle": "Please Enter Your Email Address To Send A Password Reset Link",
+  "forgotPasswordEmailHint": "Enter Your Email",
+  "forgotPasswordEmailRequired": "Please Enter Your Email",
+  "forgotPasswordSendButton": "Send",
+  "forgotPasswordCheckEmail": " Check your email",
+  "forgotPasswordInvalidEmail": "Enter Valid Email",
+  "aiModelLabel": "AI Model",
+  "validationFieldRequired": "{field} is required",
+  "@validationFieldRequired": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "validationInvalidEmailAddress": "Invalid Email Address",
+  "validationEmailRequired": "Email is required",
+  "validationPasswordRequired": "Password is required",
+  "validationPasswordMinLength": "Password must be at least 6 characters",
+  "validationPasswordUppercase": "Password must contain at least one uppercase letter",
+  "validationPasswordLowercase": "Password must contain at least one lowercase letter",
+  "validationPasswordNumber": "Password must contain at least one number",
+  "validationPasswordSpecial": "Password must contain at least one special character",
+  "validationPasswordMismatch": "Password does not match",
+  "validationPhoneRequired": "Phone number is required",
+  "validationPhoneMinLength": "Phone number must be at least 11 characters",
+  "validationPhoneMaxLength": "Phone number must be at most 11 characters",
+  "validationNameRequired": "Name is required",
+  "validationNameMinLength": "Name must be at least 3 characters",
+  "validationAgeRequired": "Age is required",
+  "validationAgeNumber": "Age must be a number",
+  "validationAgeMin": "Age must be at least 16 years",
+  "validationHeightRequired": "Height is required",
+  "validationHeightNumber": "Height must be a number",
+  "validationHeightMin": "Height must be at least 50 cm",
+  "validationHeightMax": "Height must be at most 250 cm",
+  "validationWeightRequired": "Weight is required",
+  "validationWeightNumber": "Weight must be a number",
+  "validationDoseRequired": "Dose is required",
+  "validationDoseNumber": "Dose must be a number",
+  "validationDoseMin": "Dose must be at least 1",
+  "validationDoseMax": "Dose must be at most 10",
+  "validationDateRequired": "Date is required",
+  "validationDateNumber": "Date must be a number",
+  "validationCountryRequired": "Country is required",
+  "validationCountryMinLength": "Country must be at least 3 characters"
+,
+  "aiCaloriesScannerTitle": "Calorie Estimates Scanner",
+  "aiMealResultTitle": "Meal Plan Result",
+  "aiWorkoutResultTitle": "Workout Plan Result",
+  "commonToday": "Today",
+  "commonTomorrow": "Tomorrow",
+  "commonYesterday": "Yesterday",
+  "commonSelectPage": "Select Page",
+  "reminderSelectTime": "Select Time",
+  "reminderEveryNHour": "Every {interval} hour",
+  "@reminderEveryNHour": {
+    "placeholders": {
+      "interval": {
+        "type": "String"
+      }
+    }
+  },
+  "foodStepNumber": "Step {number}",
+  "@foodStepNumber": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "homeWorkoutFullBody": "Full Body Workout",
+  "homeWorkoutLowerBody": "Lower Body Workout",
+  "homeWorkoutAb": "Ab Workout",
+  "homeNormalWeightHint": "You have a normal weight",
+  "activityDrinkWaterTitle": "Drinking 300ml Water",
+  "activityEatSnackTitle": "Eat Snack (Fitbar)",
+  "activityOneMinuteAgo": "About 1 minutes ago",
+  "activityTenMinutesAgo": "About 10 minutes ago",
+  "notificationLunchTitle": "Hey, it's time for lunch",
+  "notificationLowerBodyWorkoutTitle": "Don't miss your lower body workout",
+  "notificationAddMealsTitle": "Hey, let's add some meals for your b",
+  "notificationWorkoutFinishedTitle": "Congratulations, You have finished A..",
+  "notificationMissedWorkoutTitle": "Ups, You have missed your Lower bo...",
+  "notificationThreeHoursAgo": "About 3 hours ago",
+  "notificationDateTwentyNineMay": "29 May",
+  "notificationDateEightApril": "8 April"
+,
+  "aiCaloriesNutritionValues": "Nutrition Values"
+,
+  "homeMinsAgo": "{minutes} mins ago",
+  "@homeMinsAgo": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "workoutRowCaloriesBurn": "{calories} Calories Burn",
+  "@workoutRowCaloriesBurn": {
+    "placeholders": {
+      "calories": {
+        "type": "String"
+      }
+    }
+  },
+  "workoutRowDurationMinutes": "{minutes} minutes",
+  "@workoutRowDurationMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "darkMode": "Dark Mode"
+}

@@ -1,0 +1,90 @@
+import 'package:fitness_workout_app_1/core/utils/app_assets.dart';
+import 'package:fitness_workout_app_1/core/utils/app_colors.dart';
+import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
+import 'package:flutter/material.dart';
+import 'package:lottie/lottie.dart';
+
+import '../../widget/normal_button.dart';
+import '../main_tab/main_tab_view.dart';
+
+class WelcomeView extends StatelessWidget {
+  const WelcomeView({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    var media = MediaQuery.of(context).size;
+    return Scaffold(
+      backgroundColor: AppColor.backgroundColor,
+      body: SingleChildScrollView(
+        child: SafeArea(
+          child: Container(
+            height: media.height,
+            padding: const EdgeInsets.symmetric(vertical: 25, horizontal: 25),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                const SizedBox(height: 20),
+                Text(
+                  AppStrings.titleWelcome,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: AppColor.primaryText,
+                    fontSize: 25,
+                    fontFamily: AppStrings.fontFamilyPoppins,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 20),
+                Lottie.asset(
+                  AppAssets.animationWelcome,
+                  width: 225,
+                  height: 290,
+                  fit: BoxFit.fill,
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  "${AppStrings.welcome}, Mustafa", // user name fetch from Api
+                  style: TextStyle(
+                    color: AppColor.primaryColor2,
+                    fontSize: 30,
+                    fontWeight: FontWeight.w700,
+                    fontFamily: AppStrings.fontFamilyPoppins,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  AppStrings.subWelcome,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: AppColor.primaryText,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w500,
+                    fontFamily: AppStrings.fontFamilyPoppins,
+                  ),
+                ),
+                const SizedBox(height: 50),
+                NormalButton(
+                  textColor: AppColor.onPrimary,
+                  text: AppStrings.goToHome,
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const MainTabView(),
+                      ),
+                    );
+                  },
+                  backgroundColor: AppColor.primarySurface,
+                  widthSize: 330,
+                  heightSize: 61,
+                  borderColor: AppColor.primarySurface,
+                  fontSize: 32,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

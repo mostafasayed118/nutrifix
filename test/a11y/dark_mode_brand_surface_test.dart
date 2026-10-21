@@ -1,0 +1,99 @@
+import 'dart:math' as math;
+
+import 'package:fitness_workout_app_1/core/utils/app_colors.dart';
+import 'package:fitness_workout_app_1/widget/normal_button.dart';
+import 'package:fitness_workout_app_1/widget/sec_btn.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+/// WCAG 2.2 relative luminance of an sRGB colour.
+double relativeLuminance(Color color) {
+  double channel(double srgb) {
+    return srgb <= 0.03928
+        ? srgb / 12.92
+        : math.pow((srgb + 0.055) / 1.055, 2.4).toDouble();
+  }
+
+  return 0.2126 * channel(color.r) +
+      0.7152 * channel(color.g) +
+      0.0722 * channel(color.b);
+}
+
+void main() {
+  tearDown(() => AppColor.isDark = false);
+
+  testWidgets('a brand surface keeps a light on-brand foreground in dark mode',
+      (tester) async {
+    AppColor.isDark = true;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SecBtn(icon: Icons.add, onPress: () {}),
+        ),
+      ),
+    );
+
+    final container = tester.widget<Container>(
+      find.descendant(
+        of: find.byType(SecBtn),
+        matching: find.byType(Container),
+      ),
+    );
+    final decoration = container.decoration! as BoxDecoration;
+    expect(decoration.color, AppColor.primarySurface,
+        reason: 'the surface really is the brand green');
+    expect(decoration.color, isNot(AppColor.primaryColor1),
+        reason: 'the button surface is the contrast-safe variant');
+
+    final icon = tester.widget<Icon>(find.byType(Icon));
+    expect(icon.color, AppColor.onPrimary);
+    expect(icon.color, isNot(AppColor.white),
+        reason: 'the foreground must not become the dark surface colour');
+    expect(relativeLuminance(icon.color!), greaterThan(0.5));
+  });
+
+  testWidgets('a primary button label stays light in dark mode',
+      (tester) async {
+    AppColor.isDark = true;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: NormalButton(
+            textColor: AppColor.onPrimary,
+            text: 'Go',
+            onPressed: () {},
+            backgroundColor: AppColor.primarySurface,
+            widthSize: 120,
+            heightSize: 44,
+            borderColor: AppColor.primarySurface,
+            fontSize: 14,
+          ),
+        ),
+      ),
+    );
+
+    final text = tester.widget<Text>(find.text('Go'));
+    expect(text.style?.color, AppColor.onPrimary);
+    expect(text.style?.color, isNot(AppColor.white));
+    expect(relativeLuminance(text.style!.color!), greaterThan(0.5));
+  });
+
+  testWidgets('the light theme renders the same light foreground',
+      (tester) async {
+    AppColor.isDark = false;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SecBtn(icon: Icons.add, onPress: () {}),
+        ),
+      ),
+    );
+
+    final icon = tester.widget<Icon>(find.byType(Icon));
+    expect(icon.color, const Color(0xFFFFFFFF));
+    expect(icon.color, isNot(AppColor.white));
+  });
+}

@@ -1,0 +1,418 @@
+import 'package:animated_toggle_switch/animated_toggle_switch.dart';
+import 'package:fitness_workout_app_1/core/utils/app_assets.dart';
+import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
+import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
+import 'package:fitness_workout_app_1/widget/normal_button.dart';
+import 'package:flutter/material.dart';
+
+import '../../core/utils/app_colors.dart';
+import '../../widget/icon_title_next_row.dart';
+import '../main_tab/select_view.dart';
+import 'models/sleep_alarm.dart';
+import 'sleep_alarm_scheduler.dart';
+import 'sleep_alarm_store.dart';
+
+class SleepAddAlarmView extends StatefulWidget {
+  final DateTime date;
+  const SleepAddAlarmView({super.key, required this.date});
+
+  @override
+  State<SleepAddAlarmView> createState() => _SleepAddAlarmViewState();
+}
+
+class _SleepAddAlarmViewState extends State<SleepAddAlarmView> {
+  bool positive = false;
+  bool _saving = false;
+  TimeOfDay _bedtime = const TimeOfDay(hour: 21, minute: 0);
+  TimeOfDay _wakeTime = const TimeOfDay(hour: 5, minute: 10);
+  final Set<int> _days = {1, 2, 3, 4, 5, 6, 7};
+
+  @override
+  void initState() {
+    super.initState();
+    SleepAlarmStore.load();
+  }
+
+  Future<void> _pickTime({required bool bed}) async {
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: bed ? _bedtime : _wakeTime,
+    );
+    if (picked == null || !mounted) {
+      return;
+    }
+    setState(() {
+      if (bed) {
+        _bedtime = picked;
+      } else {
+        _wakeTime = picked;
+      }
+    });
+  }
+
+  String get _durationLabel {
+    final bed = _bedtime.hour * 60 + _bedtime.minute;
+    final wake = _wakeTime.hour * 60 + _wakeTime.minute;
+    final minutes = wake > bed ? wake - bed : 1440 - bed + wake;
+    return AppLocalizations.of(
+      context,
+    ).sleepDuration(minutes ~/ 60, minutes % 60);
+  }
+
+  Future<void> _save() async {
+    if (_saving) {
+      return;
+    }
+    setState(() => _saving = true);
+    await SleepAlarmStore.load();
+    final alarm = SleepAlarm(
+      id: SleepAlarmStore.nextId,
+      bedHour: _bedtime.hour,
+      bedMinute: _bedtime.minute,
+      wakeHour: _wakeTime.hour,
+      wakeMinute: _wakeTime.minute,
+      days: _days.toList()..sort(),
+    );
+    try {
+      await SleepAlarmScheduler.schedule(alarm);
+    } catch (_) {
+      if (!mounted) {
+        return;
+      }
+      setState(() => _saving = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            AppLocalizations.of(context).sleepCouldNotScheduleAlarm,
+          ),
+        ),
+      );
+      return;
+    }
+    SleepAlarmStore.add(alarm);
+    if (mounted) {
+      Navigator.pop(context);
+    }
+  }
+
+  List<String> _dayLabels(AppLocalizations l10n) => [
+        l10n.sleepDayMon,
+        l10n.sleepDayTue,
+        l10n.sleepDayWed,
+        l10n.sleepDayThu,
+        l10n.sleepDayFri,
+        l10n.sleepDaySat,
+        l10n.sleepDaySun,
+      ];
+
+  Widget _dayChip(int day, AppLocalizations l10n) {
+    final selected = _days.contains(day);
+    return InkWell(
+      borderRadius: BorderRadius.circular(10),
+      onTap: () {
+        setState(() {
+          if (selected) {
+            if (_days.length > 1) {
+              _days.remove(day);
+            }
+          } else {
+            _days.add(day);
+          }
+        });
+      },
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 150),
+        height: 38,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: selected ? AppColor.primarySurface : AppColor.white,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(
+            color: AppColor.primaryColor1.withValues(alpha: 0.4),
+          ),
+        ),
+        child: Text(
+          _dayLabels(l10n)[day - 1],
+          style: TextStyle(
+            color: selected ? AppColor.onPrimary : AppColor.gray,
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            fontFamily: AppStrings.fontFamilyHind,
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Scaffold(
+      appBar: AppBar(
+        backgroundColor: AppColor.backgroundColor,
+        centerTitle: true,
+        elevation: 0,
+        leading: InkWell(
+          onTap: () {
+            Navigator.pop(context);
+          },
+          child: Container(
+            margin: const EdgeInsets.all(8),
+            height: 40,
+            width: 40,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Image.asset(
+              AppAssets.leftArrowIcon,
+              width: 30,
+              height: 30,
+              fit: BoxFit.contain,
+            ),
+          ),
+        ),
+        title: Text(
+          l10n.addAlarm,
+          style: TextStyle(
+            color: AppColor.black,
+            fontSize: 16,
+            fontWeight: FontWeight.w700,
+            fontFamily: AppStrings.fontFamilyHind,
+          ),
+        ),
+        actions: [
+          InkWell(
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const SelectView()),
+              );
+            },
+            child: Container(
+              margin: const EdgeInsets.all(8),
+              height: 40,
+              width: 40,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Image.asset(
+                AppAssets.twoDotsIcon,
+                width: 30,
+                height: 30,
+                fit: BoxFit.contain,
+              ),
+            ),
+          ),
+        ],
+      ),
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          return SingleChildScrollView(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: constraints.maxHeight),
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  vertical: 15,
+                  horizontal: 25,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const SizedBox(height: 8),
+                    IconTitleNextRow(
+                      icon: "assets/images/Bed_Add.png",
+                      title: l10n.bedtime,
+                      time: formatAlarmTime(
+                        _bedtime.hour,
+                        _bedtime.minute,
+                      ),
+                      color: AppColor.gray,
+                      onPressed: () => _pickTime(bed: true),
+                    ),
+                    const SizedBox(height: 10),
+                    IconTitleNextRow(
+                      icon: "assets/images/HoursTime.png",
+                      title: l10n.sleepHoursOfSleep,
+                      time: _durationLabel,
+                      color: AppColor.gray,
+                    ),
+                    const SizedBox(height: 10),
+                    IconTitleNextRow(
+                      icon: "assets/images/alaarm.png",
+                      title: l10n.wakeUp,
+                      time: formatAlarmTime(
+                        _wakeTime.hour,
+                        _wakeTime.minute,
+                      ),
+                      color: AppColor.gray,
+                      onPressed: () => _pickTime(bed: false),
+                    ),
+                    const SizedBox(height: 10),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 12,
+                        horizontal: 12,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColor.lightGray,
+                        borderRadius: BorderRadius.circular(15),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.only(
+                              left: 3,
+                              bottom: 8,
+                            ),
+                            child: Text(
+                              l10n.repeat,
+                              style: TextStyle(
+                                color: AppColor.gray,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w500,
+                                fontFamily: AppStrings.fontFamilyHind,
+                              ),
+                            ),
+                          ),
+                          Row(
+                            children: [
+                              for (var day = 1; day <= 7; day++) ...[
+                                if (day > 1) const SizedBox(width: 6),
+                                Expanded(child: _dayChip(day, l10n)),
+                              ],
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Container(
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      decoration: BoxDecoration(
+                        color: AppColor.lightGray,
+                        borderRadius: BorderRadius.circular(15),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const SizedBox(width: 15),
+                          Container(
+                            width: 30,
+                            height: 30,
+                            alignment: Alignment.center,
+                            child: Image.asset(
+                              "assets/images/Vibrate.png",
+                              width: 18,
+                              height: 18,
+                              fit: BoxFit.contain,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              l10n.sleepVibrateWhenAlarmSound,
+                              style: TextStyle(
+                                color: AppColor.gray,
+                                fontSize: 12,
+                              ),
+                            ),
+                          ),
+                          SizedBox(
+                            height: 30,
+                            child: Transform.scale(
+                              scale: 0.7,
+                              child: CustomAnimatedToggleSwitch<bool>(
+                                current: positive,
+                                values: const [false, true],
+                                dif: 0.0,
+                                indicatorSize: const Size.square(30.0),
+                                animationDuration: const Duration(
+                                  milliseconds: 200,
+                                ),
+                                animationCurve: Curves.linear,
+                                onChanged: (b) => setState(() => positive = b),
+                                iconBuilder: (context, local, global) {
+                                  return const SizedBox();
+                                },
+                                defaultCursor: SystemMouseCursors.click,
+                                onTap: () =>
+                                    setState(() => positive = !positive),
+                                iconsTappable: false,
+                                wrapperBuilder: (context, global, child) {
+                                  return Stack(
+                                    alignment: Alignment.center,
+                                    children: [
+                                      Positioned(
+                                        left: 10.0,
+                                        right: 10.0,
+                                        height: 30.0,
+                                        child: DecoratedBox(
+                                          decoration: BoxDecoration(
+                                            color: positive
+                                                ? AppColor.primaryColor1
+                                                : AppColor.gray.withValues(
+                                                    alpha: 0.3,
+                                                  ),
+                                            borderRadius:
+                                                const BorderRadius.all(
+                                              Radius.circular(50.0),
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                      child,
+                                    ],
+                                  );
+                                },
+                                foregroundIndicatorBuilder: (context, global) {
+                                  return SizedBox.fromSize(
+                                    size: const Size(10, 10),
+                                    child: DecoratedBox(
+                                      decoration: BoxDecoration(
+                                        color: AppColor.white,
+                                        borderRadius: const BorderRadius.all(
+                                          Radius.circular(50.0),
+                                        ),
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: AppColor.shadow,
+                                            spreadRadius: 0.05,
+                                            blurRadius: 1.1,
+                                            offset: const Offset(0.0, 0.8),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  );
+                                },
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                    NormalButton(
+                      textColor: AppColor.primaryText,
+                      text: l10n.add,
+                      onPressed: _saving ? () {} : _save,
+                      backgroundColor: AppColor.white,
+                      widthSize: 315,
+                      heightSize: 60,
+                      borderColor: AppColor.primaryText,
+                      fontSize: 18,
+                    ),
+                    const SizedBox(height: 20),
+                  ],
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}

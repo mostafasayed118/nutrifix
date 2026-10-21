@@ -1,0 +1,189 @@
+# NutriFix — Fitness & Nutrition AI App
+
+A feature-rich cross-platform fitness and wellness app: workout tracking, meal planning, sleep & water tracking, BMI, medicine reminders, and AI-powered nutrition/workout generators (River), with Firebase Auth + Firestore.
+
+## Features
+
+- **Auth & onboarding** — login, register, complete profile, goal selection.
+- **Home dashboard** — activity overview, notifications, finished workouts.
+- **Workout tracker** — schedule browsing, workout details, AI plan generation (adding a schedule is not wired up yet).
+- **Meal planner** — schedules, food details, AI meal plan generation.
+- **Sleep tracker** — schedule browsing and learning content (alarm creation is a placeholder).
+- **Water tracker** — daily hydration logging.
+- **BMI calculator** — input + results with health categories.
+- **River AI modules** — calorie/nutrition scanning, AI meal plans, AI workout plans with form → result → saved-requests flows.
+- **Medicine reminders** — recurring medication notifications with local scheduling and persistence.
+- **Photo progress** — comparison screen shell (capture/compare actions are placeholders).
+- **Notifications** — `flutter_local_notifications` + timezone handling.
+- **Dark mode** — Profile → Dark Mode switch, persisted across launches by `ThemeController`.
+
+## Architecture
+
+```
+lib/
+├── common/          # shared date/time formatting helpers
+├── core/            # controllers, bindings, models, services, settings, helpers
+├── forget_password/ # password recovery screens
+├── geminl_calories/ # AI calorie scanning (River)
+├── geminl_meal/     # AI meal plans (River)
+├── geminl_workout/  # AI workout plans (River)
+├── l10n/            # gen-l10n ARB sources + generated localizations
+├── notification/    # flutter_local_notifications wrapper
+├── view/            # screens: auth, home, workouts, meals, sleep, water, bmi, reminders, photo progress
+└── widget/          # shared widgets + loaders
+```
+
+State management: GetX (GetXController + Rx/Obx) with local `setState` only for ephemeral widget state. DI via `get_it`, persistence via `get_storage`/`shared_preferences`.
+
+## Theming & contrast
+
+`AppColor` (`lib/core/utils/app_colors.dart`) is the single palette: `AppColor.isDark` flips every getter, so one flag re-themes the whole app. The foreground tokens are theme-agnostic — they keep their meaning in either theme:
+
+| Token | Meaning |
+| --- | --- |
+| `onPrimary` | Foreground on a filled brand surface (CTA label, brand badge) — light in both themes. |
+| `onSecondary` | Foreground on a secondary/tertiary brand surface — light in both themes. |
+| `onStatus` | Dark ink on the bright status surfaces (amber / red toasts) — dark in both themes. |
+| `onPrimarySurface` | Body-text ink on `primarySurface` — dark ink in light, light ink in dark. |
+| `primarySurface` | Filled brand surface (primary CTAs, filled chips, success toast). |
+| `scrim` | Dim layer behind modals and image overlays. |
+| `shadow` | Elevated-surface shadow tint (replaces `Colors.black12` / `black26`). |
+| `divider` | Hairline separator tint. |
+| `info` / `danger` / `success` / `warning` | Status accents: informational, destructive, green status, amber status. |
+| `primaryText` | Brand green as label ink — light `#2F7D34`, dark `#8BD99B`. |
+| `primaryBorder` | Brand green as a UI-component boundary stroke (input borders, focused borders, cursors) — light `#2F7D34`, dark `#8BD99B`. |
+| `dangerText` | Destructive red as label ink — light `#B3261E`, dark `#FFB4AB`. |
+| `successText` | Green status as label ink — light `#1B5E20`, dark `#9ADFA4`. |
+| `warningText` | Amber status as label ink — light `#8A5B00`, dark `#FFD27A`. |
+| `dangerSoftText` | Soft red as label ink — light `#B01B4B`, dark `#FFB1C6`. |
+| `surfaceMuted` | Muted page and card surface. |
+| `textSecondary` | Secondary label text. |
+
+Measured WCAG 2.2 contrast floors, pinned by the tests in `test/a11y/`:
+
+- `primarySurface` under `onPrimary`: **3.94:1 light / 4.74:1 dark**. The light theme clears the large-text floor (3:1) only, so a label on a filled brand CTA has to be large text (18.66px bold — the water tracker CTA uses 19px w700) or the surface has to get deeper.
+- The original brand green `#4CAF50` (`primaryColor1`) tops out at **2.78:1** against white: it is kept for accents only (gradients, icons on light surfaces, progress fills), never as a surface under text.
+- The bright status surfaces keep their hue in either theme, so their toasts carry dark ink (`onStatus`) instead of white: 10.27:1 on the amber warning surface, 4.84:1 on the red error surface (light theme). The success toast uses `onPrimarySurface`: 4.52:1 light / 4.74:1 dark.
+- The three `*Text` tokens are the only brand inks allowed on a card surface, and each clears the WCAG 2.2 body-text floor (4.5:1) on `AppColor.white` in both themes: `primaryText` **4.90:1 light / 10.09:1 dark**, `dangerText` **6.26:1 light / 9.99:1 dark**, `successText` **7.53:1 light / 10.87:1 dark**. Their surface twins (`primaryColor1` 2.66:1, `danger` 3.52:1, `success` 2.11:1 on the light card) stay fills, borders and chart series only — `test/a11y/theme_literal_audit_test.dart` fails the build if one of them is used as a label again.
+- The two status text twins close the same gap for the amber and soft-red fills: `warningText` **5.62:1 light / 11.91:1 dark** and `dangerSoftText` **6.47:1 light / 9.98:1 dark** on the card surface. Their surface twins (`warning` 1.66:1, `dangerSoft` 2.96:1 on the light card) stay ring fills and toast surfaces. The BMI result page labels ("UnderWeight", "OverWeight", "OBESE") read their ink from `BMIController.colorStattusText`, so every status now carries a hue-matched label that clears body text instead of falling back to neutral ink.
+- `primaryBorder` is the brand green as a **UI-component boundary** (input borders, focused borders, text cursors): **4.90:1 light / 10.09:1 dark** on `AppColor.white`, both above the WCAG 2.2 1.4.11 floor of 3:1. It carries the same values as `primaryText` but stays a separate token so the boundary role is explicit at each call site; `primaryColor1` (2.66:1 light) stays on fills, gradients, progress fills and chart series only.
+
+## Configuration
+
+Create a local `dart_defines.json` in the repo root (it is gitignored):
+
+```json
+{"RIVER_API_KEY": "your_river_api_key_here"}
+```
+
+For the proxy setup (key stays on the server) use instead:
+
+```json
+{"RIVER_API_BASE_URL": "https://your-worker-host/v1/chat/completions"}
+```
+
+Values are passed at build time (never hardcode them). Firebase is configured through `firebase_options.dart` (`google-services.json` is gitignored).
+
+## River AI setup
+
+The app supports two modes. Pick one.
+
+### 1. Direct key (development)
+
+- Put your River API key in `dart_defines.json` as `RIVER_API_KEY`.
+- Run the app with:
+
+```bash
+flutter run --dart-define-from-file=dart_defines.json
+```
+
+Alternatively pass it inline with `flutter run --dart-define=RIVER_API_KEY=rv_...`.
+
+The key is compiled into the binary, so it can be extracted from a release APK. Use this mode for local development only.
+
+### 2. Backend proxy (shippable)
+
+- Deploy the Worker in `tools/river-proxy/` — it holds the key server-side and adds the `Authorization` header itself.
+- Point the app at the Worker with `RIVER_API_BASE_URL` instead of `RIVER_API_KEY`:
+
+```bash
+flutter run --dart-define=RIVER_API_BASE_URL=https://your-worker-host/v1/chat/completions
+```
+
+With a proxy base URL and no key, the app sends the request without an `Authorization` header, so the key never reaches the device. See `tools/river-proxy/README.md` for the deploy steps (`wrangler secret put RIVER_API_KEY` + `wrangler deploy`).
+
+The AI model is selectable in-app on the workout plan, meal plan, and calorie scanner screens. Available models: DeepSeek V4.1 Flash (default), DeepSeek V4.1 Flash 1017, GLM 5.3 Flash, and Nemotron 3.5 Super VL.
+
+## Getting started
+
+```bash
+flutter pub get
+flutter run --dart-define-from-file=dart_defines.json
+```
+
+## Internationalization
+
+English (`en`) and Arabic (`ar`) are wired through Flutter's `gen-l10n` pipeline:
+
+- ARB sources live in `lib/l10n/app_en.arb` and `lib/l10n/app_ar.arb`; `l10n.yaml` generates `lib/l10n/app_localizations.dart` (run `flutter gen-l10n`, or `flutter pub get`/build).
+- `LocaleController` (`lib/core/settings/locale_controller.dart`) owns the active locale, persists it under the `appLocale` storage key, and the root `GetMaterialApp` consumes it through `Obx`.
+- Profile → Other → Language switches between English and العربية; `GlobalMaterialLocalizations` then flips the app to RTL.
+
+Localized today: the ARB carries 608 keys in both `en` and `ar`, and the UI resolves them through `AppStrings` — a locale-aware facade over `AppLocalizations` that mirrors the English literals from `app_en.arb` as a fallback before the localizations are attached and inside unit tests. Privacy Policy section bodies remain English by design.
+
+## Android release
+
+Release builds use the keystore at `android/app/upload-keystore.jks`, with credentials in `android/key.properties`. Both files are gitignored — back them up securely; losing the keystore blocks future updates to the app's Play Store listing. Application id: `com.nutrifix.app`.
+
+```bash
+flutter build appbundle --release --dart-define-from-file=dart_defines.json
+```
+
+APK alternative, one artifact per ABI:
+
+```bash
+flutter build apk --release --split-per-abi --dart-define-from-file=dart_defines.json
+```
+
+A release APK built with `RIVER_API_KEY` embeds that key and it can be extracted from the binary. For a shippable build, point `dart_defines.json` at the proxy (`RIVER_API_BASE_URL`) instead — see `tools/river-proxy/`.
+
+## iOS release
+
+- Bundle identifier: `com.nutrifix.app` (test target: `com.nutrifix.app.RunnerTests`).
+- Minimum iOS deployment target: 13.0 (`project.pbxproj` + `ios/Flutter/AppFrameworkInfo.plist`).
+- Build from a macOS host: run `flutter pub get`, then `cd ios && pod install`, then open `ios/Runner.xcworkspace` (not the `.xcodeproj`).
+- `DEVELOPMENT_TEAM` / code signing must be set in Xcode with the owner's Apple Developer account — this cannot be done on Windows.
+- If Firebase is re-enabled, the iOS app registration in the Firebase console must be updated to the new bundle id `com.nutrifix.app` (and `GoogleService-Info.plist` regenerated).
+
+## Status & notes
+
+- Recovery: deps pinned, `lints` migrated, Firebase configs gitignored, API keys removed from source, Gradle/AGP/Kotlin upgraded.
+- ⚠️ Known debt (see `RECOVERY_PLAN.md`, which is a historical snapshot): the vendored `dev_lib/` and the Provider/RxDart state layer are gone, `flutter analyze` is clean, and state is unified on GetX. What is left is deployment-side — deploying `firestore.rules`, iOS signing, and hardening the River proxy route (it is unauthenticated by default, see `tools/river-proxy/README.md`).
+
+## CI
+
+`.github/workflows/ci.yml` runs on pushes to `main` and on pull requests. It installs dependencies, fails on unformatted `lib`/`test` files, runs `flutter analyze`, runs `flutter test --coverage`, and uploads `coverage/lcov.info` as a build artifact.
+
+## Known limitations
+
+- Tests: 245 passed, 0 skipped.
+- Coverage: 56.38% lcov (6536/11593) of loaded lines; unimported files are absent from lcov.
+- Localization: 608 ARB keys in `en` and `ar`, RTL included.
+- Dark mode: available — Profile → Dark Mode switch, persisted by `ThemeController`.
+- State management: unified on GetX.
+- Implemented: sleep alarms, photo progress, workout/meal schedule CRUD, dashboard stats, achievements, contact dialog, i18n en/ar + RTL, BLoC layer removed, no BlankView/no-op handlers.
+- Remaining: Firebase rules deployment, iOS signing, static chart/heart-rate visuals.
+
+## Security
+
+Firestore access is locked down by `firestore.rules`. Deploy it with:
+
+```bash
+firebase deploy --only firestore:rules
+```
+
+The rules scope `users` and `usersExtraInfo` documents to their owner: create, read, update, and delete all require the stored `uid` to match the authenticated user, and every other path is denied.
+
+## License
+
+All rights reserved. Demo/portfolio project.

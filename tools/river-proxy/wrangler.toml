@@ -1,0 +1,6 @@
+name = "nutrifix-river-proxy"
+main = "worker.js"
+compatibility_date = "2026-10-21"
+
+[vars]
+RIVER_BASE_URL = "https://api.river.ai/v1/chat/completions"

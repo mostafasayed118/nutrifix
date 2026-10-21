@@ -1,0 +1,49 @@
+import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
+import 'package:fitness_workout_app_1/view/sleep_tracker/models/sleep_alarm.dart';
+import 'package:fitness_workout_app_1/view/sleep_tracker/sleep_alarm_store.dart';
+import 'package:fitness_workout_app_1/view/sleep_tracker/sleep_tracker_view.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:get/get.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUp(SleepAlarmStore.resetForTest);
+  tearDown(SleepAlarmStore.resetForTest);
+
+  testWidgets('renders the chart and the stored alarm rows', (tester) async {
+    tester.view.physicalSize = const Size(800, 1600);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    Get.reset();
+    await tester.runAsync(SleepAlarmStore.load);
+    SleepAlarmStore.add(
+      SleepAlarm(
+        id: 1,
+        bedHour: 22,
+        bedMinute: 0,
+        wakeHour: 6,
+        wakeMinute: 30,
+      ),
+    );
+
+    await tester.pumpWidget(
+      const GetMaterialApp(
+        locale: Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: [Locale('en'), Locale('ar')],
+        home: SleepTrackerView(),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Sleep Tracker'), findsOneWidget);
+    expect(find.text('Today Schedule'), findsOneWidget);
+    expect(find.text('Bedtime'), findsOneWidget);
+    expect(find.text('8 hours | 30 minutes'), findsOneWidget);
+  });
+}

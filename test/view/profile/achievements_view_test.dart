@@ -1,0 +1,108 @@
+import 'dart:io';
+
+import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
+import 'package:fitness_workout_app_1/view/meal_planner/meal_schedule_store.dart';
+import 'package:fitness_workout_app_1/view/profile/achievements_view.dart';
+import 'package:fitness_workout_app_1/view/sleep_tracker/sleep_alarm_store.dart';
+import 'package:fitness_workout_app_1/view/workout_tracker/models/workout_schedule_entry.dart';
+import 'package:fitness_workout_app_1/view/workout_tracker/workout_schedule_store.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
+
+const MethodChannel _pathProviderChannel = MethodChannel(
+  'plugins.flutter.io/path_provider',
+);
+
+Future<void> _loadStores() async {
+  await WorkoutScheduleStore.load();
+  await MealScheduleStore.load();
+  await SleepAlarmStore.load();
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUpAll(() {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+      _pathProviderChannel,
+      (call) async => Directory.systemTemp.path,
+    );
+  });
+
+  tearDownAll(() {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(_pathProviderChannel, null);
+  });
+
+  setUp(() async {
+    await GetStorage.init();
+    await GetStorage().erase();
+    Get.reset();
+    WorkoutScheduleStore.resetForTest();
+    MealScheduleStore.resetForTest();
+    SleepAlarmStore.resetForTest();
+  });
+
+  tearDown(() {
+    WorkoutScheduleStore.resetForTest();
+    MealScheduleStore.resetForTest();
+    SleepAlarmStore.resetForTest();
+  });
+
+  testWidgets('shows the empty state when nothing is unlocked', (tester) async {
+    await tester.runAsync(_loadStores);
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        locale: Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: [Locale('en'), Locale('ar')],
+        home: AchievementsView(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Achievements'), findsOneWidget);
+    expect(find.text('No achievements yet — keep going!'), findsOneWidget);
+    expect(find.text('Locked'), findsNWidgets(5));
+  });
+
+  testWidgets('unlocks First Workout when today has an entry', (tester) async {
+    await tester.runAsync(_loadStores);
+    final now = DateTime.now();
+    WorkoutScheduleStore.add(
+      WorkoutScheduleEntry(
+        id: 1,
+        date: DateTime(now.year, now.month, now.day),
+        hour: 9,
+        minute: 0,
+        title: 'Push Day',
+      ),
+    );
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        locale: Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: [Locale('en'), Locale('ar')],
+        home: AchievementsView(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final tile = find.ancestor(
+      of: find.text('First Workout'),
+      matching: find.byType(ListTile),
+    );
+    expect(
+      find.descendant(of: tile, matching: find.text('Unlocked')),
+      findsOneWidget,
+    );
+    expect(find.text('No achievements yet — keep going!'), findsNothing);
+  });
+}

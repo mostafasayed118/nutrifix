@@ -1,0 +1,12 @@
+analyzer:
+  exclude:
+    - build/**
+    - android/**
+    - ios/**
+    - web/**
+    - linux/**
+    - dev_lib/**
+include: package:flutter_lints/flutter.yaml
+
+linter:
+  rules:

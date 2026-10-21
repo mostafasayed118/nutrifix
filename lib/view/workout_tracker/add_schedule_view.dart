@@ -1,0 +1,240 @@
+﻿import 'package:fitness_workout_app_1/core/utils/app_assets.dart';
+import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
+import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+
+import '../../common/common.dart';
+import '../../core/utils/app_colors.dart';
+import '../../widget/icon_title_next_row.dart';
+import '../../widget/normal_button.dart';
+import '../../widget/round_textfield.dart';
+import '../main_tab/select_view.dart';
+import 'models/workout_schedule_entry.dart';
+import 'workout_schedule_store.dart';
+
+class AddScheduleView extends StatefulWidget {
+  final DateTime date;
+  const AddScheduleView({super.key, required this.date});
+
+  @override
+  State<AddScheduleView> createState() => _AddScheduleViewState();
+}
+
+class _AddScheduleViewState extends State<AddScheduleView> {
+  late DateTime _selectedDate;
+  late TimeOfDay _selectedTime;
+  final TextEditingController _titleController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedDate = DateTime(
+      widget.date.year,
+      widget.date.month,
+      widget.date.day,
+    );
+    _selectedTime = TimeOfDay.now();
+  }
+
+  @override
+  void dispose() {
+    _titleController.dispose();
+    super.dispose();
+  }
+
+  String get _timeLabel =>
+      getTime(_selectedTime.hour * 60, formatStr: "h:mm a");
+
+  Future<void> _pickDate() async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _selectedDate,
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (picked != null && mounted) {
+      setState(() {
+        _selectedDate = DateTime(picked.year, picked.month, picked.day);
+      });
+    }
+  }
+
+  Future<void> _pickTime() async {
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: _selectedTime,
+    );
+    if (picked != null && mounted) {
+      setState(() {
+        _selectedTime = picked;
+      });
+    }
+  }
+
+  Future<void> _save() async {
+    final title = _titleController.text.trim();
+    if (title.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(AppLocalizations.of(context).workoutTitleRequired),
+        ),
+      );
+      return;
+    }
+    await WorkoutScheduleStore.load();
+    WorkoutScheduleStore.add(
+      WorkoutScheduleEntry(
+        id: WorkoutScheduleStore.nextId,
+        date: _selectedDate,
+        hour: _selectedTime.hour,
+        minute: _selectedTime.minute,
+        title: title,
+      ),
+    );
+    Get.back();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Scaffold(
+      appBar: AppBar(
+        backgroundColor: AppColor.backgroundColor,
+        centerTitle: true,
+        elevation: 0,
+        leading: InkWell(
+          onTap: () {
+            Navigator.pop(context);
+          },
+          child: Container(
+            margin: const EdgeInsets.all(8),
+            height: 40,
+            width: 40,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(10)),
+            child: Image.asset(
+              AppAssets.closeIcon,
+              width: 30,
+              height: 30,
+              fit: BoxFit.contain,
+            ),
+          ),
+        ),
+        title: Text(
+          l10n.workoutAddSchedule,
+          style: TextStyle(
+            color: AppColor.black,
+            fontSize: 20,
+            fontWeight: FontWeight.w700,
+            fontFamily: AppStrings.fontFamilyPoppins,
+          ),
+        ),
+        actions: [
+          InkWell(
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const SelectView()),
+              );
+            },
+            child: Container(
+              margin: const EdgeInsets.all(8),
+              height: 40,
+              width: 40,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Image.asset(
+                AppAssets.twoDotsIcon,
+                width: 30,
+                height: 30,
+                fit: BoxFit.contain,
+              ),
+            ),
+          ),
+        ],
+      ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 25),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            InkWell(
+              onTap: _pickDate,
+              child: Row(
+                children: [
+                  Image.asset(
+                    "assets/images/date.png",
+                    width: 20,
+                    height: 20,
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    dateToString(_selectedDate, formatStr: "E, dd MMMM yyyy"),
+                    style: TextStyle(
+                      color: AppColor.gray.withValues(alpha: 0.8),
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                      fontFamily: AppStrings.fontFamilyHind,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 20),
+            Text(
+              l10n.workoutTime,
+              style: TextStyle(
+                color: AppColor.black,
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                fontFamily: AppStrings.fontFamilyPoppins,
+              ),
+            ),
+            const SizedBox(height: 8),
+            IconTitleNextRow(
+              icon: AppAssets.clockIcon,
+              title: l10n.workoutStartTime,
+              time: _timeLabel,
+              color: AppColor.gray.withValues(alpha: 0.3),
+              onPressed: _pickTime,
+            ),
+            const SizedBox(height: 20),
+            Text(
+              l10n.workoutTitleField,
+              style: TextStyle(
+                color: AppColor.black,
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                fontFamily: AppStrings.fontFamilyPoppins,
+              ),
+            ),
+            const SizedBox(height: 8),
+            RoundTextfield(
+              controller: _titleController,
+              hitText: l10n.workoutTitleField,
+              iconPath: AppAssets.iconActivity,
+            ),
+            const SizedBox(height: 30),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 65, vertical: 10),
+              child: NormalButton(
+                textColor: AppColor.primaryText,
+                text: l10n.save,
+                onPressed: _save,
+                backgroundColor: AppColor.white,
+                widthSize: 200,
+                heightSize: 50,
+                borderColor: AppColor.primaryText,
+                fontSize: 20,
+              ),
+            ),
+            const SizedBox(height: 20),
+          ],
+        ),
+      ),
+    );
+  }
+}

@@ -1,0 +1,132 @@
+import 'package:animated_toggle_switch/animated_toggle_switch.dart';
+import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
+import 'package:flutter/material.dart';
+
+import '../core/utils/app_colors.dart';
+
+class UpcomingWorkoutRow extends StatefulWidget {
+  final Map wObj;
+  const UpcomingWorkoutRow({super.key, required this.wObj});
+
+  @override
+  State<UpcomingWorkoutRow> createState() => _UpcomingWorkoutRowState();
+}
+
+class _UpcomingWorkoutRowState extends State<UpcomingWorkoutRow> {
+  bool positive = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final bool isSmallScreen = MediaQuery.of(context).size.width < 600;
+
+    return Container(
+      margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 2),
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: AppColor.white,
+        borderRadius: BorderRadius.circular(15),
+        boxShadow: [BoxShadow(color: AppColor.shadow, blurRadius: 2)],
+      ),
+      child: Row(
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(30),
+            child: Image.asset(
+              widget.wObj["image"].toString(),
+              width: isSmallScreen ? 40 : 50,
+              height: isSmallScreen ? 40 : 50,
+              fit: BoxFit.cover,
+            ),
+          ),
+          const SizedBox(width: 15),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  widget.wObj["title"].toString(),
+                  style: TextStyle(
+                    color: AppColor.black,
+                    fontSize: isSmallScreen ? 12 : 15,
+                    fontWeight: FontWeight.w600,
+                    fontFamily: AppStrings.fontFamilyPoppins,
+                  ),
+                ),
+                Text(
+                  widget.wObj["time"].toString(),
+                  style: TextStyle(
+                    color: AppColor.gray.withValues(alpha: 0.7),
+                    fontSize: isSmallScreen ? 9 : 11,
+                    fontWeight: FontWeight.w500,
+                    fontFamily: AppStrings.fontFamilyHind,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          CustomAnimatedToggleSwitch<bool>(
+            current: positive,
+            values: const [false, true],
+            dif: 0.0,
+            indicatorSize: const Size.square(30.0),
+            animationDuration: const Duration(milliseconds: 200),
+            animationCurve: Curves.linear,
+            onChanged: (b) => setState(() => positive = b),
+            iconBuilder: (context, local, global) {
+              return const SizedBox();
+            },
+            defaultCursor: SystemMouseCursors.click,
+            onTap: () => setState(() => positive = !positive),
+            iconsTappable: false,
+            wrapperBuilder: (context, global, child) {
+              return Stack(
+                alignment: Alignment.center,
+                children: [
+                  Positioned(
+                    left: 10.0,
+                    right: 10.0,
+                    height: 30.0,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: isSmallScreen
+                            ? positive
+                                ? AppColor.primaryColor1
+                                : AppColor.gray.withValues(alpha: 0.3)
+                            : positive
+                                ? AppColor.primaryColor1
+                                : AppColor.gray.withValues(alpha: 0.3),
+                        borderRadius: const BorderRadius.all(
+                          Radius.circular(50.0),
+                        ),
+                      ),
+                    ),
+                  ),
+                  child,
+                ],
+              );
+            },
+            foregroundIndicatorBuilder: (context, global) {
+              return SizedBox.fromSize(
+                size: const Size(10, 10),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: AppColor.white,
+                    borderRadius: const BorderRadius.all(Radius.circular(50.0)),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppColor.shadow,
+                        spreadRadius: 0.05,
+                        blurRadius: 1.1,
+                        offset: const Offset(0.0, 0.8),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+}

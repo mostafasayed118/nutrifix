@@ -1,0 +1,16 @@
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ttf binary
+*.otf binary
+*.mp3 binary
+*.wav binary
+*.tflite binary
+*.jar binary
+*.jks binary
+*.keystore binary
+*.aar binary
+*.so binary

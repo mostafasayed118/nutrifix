@@ -1,0 +1,903 @@
+{
+  "@@locale": "ar",
+  "appTitle": "نوتري فيكس",
+  "profile": "الملف الشخصي",
+  "personalData": "البيانات الشخصية",
+  "achievement": "الإنجازات",
+  "activityHistory": "سجل النشاط",
+  "workoutProgress": "تقدم التمارين",
+  "contactUs": "تواصل معنا",
+  "privacyPolicy": "سياسة الخصوصية",
+  "logOut": "تسجيل الخروج",
+  "language": "اللغة",
+  "english": "الإنجليزية",
+  "arabic": "العربية",
+  "notifications": "الإشعارات",
+  "popUpNotification": "الإشعار المنبثق",
+  "account": "الحساب",
+  "other": "أخرى",
+  "waterTracker": "تتبع الماء",
+  "waterGoal": "الهدف: {liters} لتر",
+  "@waterGoal": {
+    "placeholders": {
+      "liters": {
+        "type": "String"
+      }
+    }
+  },
+  "reset": "إعادة تعيين",
+  "addWater": "إضافة ماء",
+  "sleepAlarms": "منبهات النوم",
+  "noSleepAlarms": "لا توجد منبهات نوم بعد",
+  "bedtime": "وقت النوم",
+  "wakeUp": "الاستيقاظ",
+  "repeat": "التكرار",
+  "save": "حفظ",
+  "delete": "حذف",
+  "cancel": "إلغاء",
+  "add": "إضافة",
+  "compare": "مقارنة",
+  "noPhotos": "لا توجد صور",
+  "addPhoto": "إضافة صورة",
+  "aiDataSharing": "مشاركة البيانات مع الذكاء الاصطناعي",
+  "aiConsentBody": "يتم إرسال مدخلاتك وصورك إلى River AI لإنشاء النتائج. تجنب مشاركة بيانات حساسة لا ترغب في معالجتها. لا يخزن هذا التطبيق أي بيانات خارج سجلك المحلي.",
+  "agree": "موافق",
+  "privacyTitle": "سياسة الخصوصية",
+  "privacyIntro": "توضح هذه السياسة البيانات التي يجمعها NutriFix، وكيفية تخزينها، ومتى ترسل إلى خدمات ذكاء اصطناعي تابعة لجهات خارجية.",
+  "nextAlarm": "المنبه التالي",
+  "noAlarm": "لا يوجد منبه",
+  "sleepSchedule": "جدول النوم",
+  "addAlarm": "إضافة منبه",
+  "copyEmail": "نسخ البريد",
+  "close": "إغلاق",
+  "welcomeIn": "أهلًا بك",
+  "getStarted": "لنبدأ",
+  "onboardingTitleOne": "تابع هدفك",
+  "onboardingTitleTwo": "أشعل حماسك",
+  "onboardingTitleThree": "تغذية سليمة",
+  "onboardingTitleFour": "اشرب الماء",
+  "onboardingSubTitleOne": "لا تقلق إذا واجهت صعوبة في تحديد أهدافك، يمكننا مساعدتك في تحديد أهدافك ومتابعة تقدمك",
+  "onboardingSubTitleTwo": "هيا نواصل الحرق لتحقيق أهدافك، الألم مؤقت فقط، أما لو استسلمت الآن فستتحمل الألم إلى الأبد",
+  "onboardingSubTitleThree": "لنبدأ معًا نمط حياة صحي، يمكننا تحديد نظامك الغذائي كل يوم، والأكل الصحي متعة",
+  "onboardingSubTitleFour": "الماء أساسي لصحة جيدة، وشرب الماء يساعد على تحسين مزاجك ومستويات طاقتك",
+  "heyThere": "أهلًا،",
+  "forgotPassword": "هل نسيت كلمة المرور؟",
+  "dontHaveAccount": "ليس لديك حساب بعد؟ ",
+  "createAnAccount": "أنشئ حسابًا",
+  "alreadyHaveAccount": "لديك حساب بالفعل؟ ",
+  "completeProfileTitle": "لنكمل ملفك الشخصي",
+  "completeProfileSubTitle": "سيساعدنا ذلك على معرفة المزيد عنك!",
+  "whatYourGoalTitleOne": "تحسين القوام",
+  "whatYourGoalTitleTwo": "لياقة وتناغم",
+  "whatYourGoalTitleThree": "حرق الدهون",
+  "whatYourGoalSubTitleOne": "لدي نسبة دهون منخفضة \n وأحتاج أو أرغب في بناء \n عضلات أكثر",
+  "whatYourGoalSubTitleTwo": "دهني لكنني يبدو نحيفًا بلا \n قوام. أريد بناء العضلات \n بالطريقة الصحيحة",
+  "whatYourGoalSubTitleThree": "لدي أكثر من 20 رطل للتحكم في وزني. أريد \n التخلص من هذه الدهون وزيادة \n الكتلة العضلية",
+  "whatYourGoal": "ما هو هدفك؟",
+  "whatYourGoalSub": "سيساعدنا ذلك في اختيار \n أفضل برنامج لك ",
+  "titleWelcome": "نجهز لك خطة مثالية",
+  "subWelcome": "سيستغرق هذا بضع ثوانٍ، من فضلك لا تغلق التطبيق. ",
+  "bmi": "مؤشر كتلة الجسم (BMI)",
+  "todayTarget": "هدف اليوم",
+  "waterIntake": "كمية الماء",
+  "activityStatus": "حالة النشاط",
+  "heartRate": "معدل ضربات القلب",
+  "realTimeUpdates": "تحديثات فورية",
+  "steps": "الخطوات",
+  "exercise": "الرياضة",
+  "sleep": "النوم",
+  "water": "الماء",
+  "addWaterIntake": "أضف كمية الماء",
+  "calories": "السعرات",
+  "latestWorkout": "أحدث تمرين",
+  "notification": "إشعار",
+  "activityTracker": "متتبع النشاط",
+  "footSteps": "خطوات القدم",
+  "activityProgress": "تقدّم النشاط",
+  "dailyWorkout": "جدول التمارين اليومي",
+  "upcomingWorkout": "التمرين القادم",
+  "whatDoYouWant": "ما الذي تريد تدريبه",
+  "workoutSchedule": "جدول التمارين",
+  "calorie": "سعرة",
+  "totalCalories": "إجمالي السعرات",
+  "details": "التفاصيل",
+  "scan": "مسح",
+  "conclusion": "الخلاصة",
+  "learnMoreTitle": "افهم ساعات نومك المثالية",
+  "learnMoreSubTitle": "في عالمنا سريع الإيقاع، جودة النوم ضرورية للصحة العامة. ومع أن مدة النوم الموصى بها للبالغين هي 7-9 ساعات، فإن ساعات نومك المثالية تعتمد على عوامل مثل العمر ونمط الحياة والوراثة.",
+  "learnMoreKeyPointsOne": "1- دورات النوم:",
+  "learnMoreKeyPointsOneSub": "يحدث النوم على شكل دورات من مراحل غير REM و REM،\n تتكرر كل 90 دقيقة طوال الليل.",
+  "learnMoreKeyPointsTwo": "2- العوامل المؤثرة في ساعات النوم:",
+  "learnMoreKeyPointsTwoSub": "يؤثر العمر والنمط اليوماوي وأسلوب الحياة والحالات الصحية والوراثة في احتياج كل فرد من ساعات النوم.",
+  "learnMoreKeyPointsThree": "3- نصائح للعثور على ساعات نومك المثالية:",
+  "learnMoreKeyPointsThreeSub": "احتفظ بمفكرة للنوم، وجرّب مواعيد نوم مختلفة، واستمع إلى جسدك، وخلق بيئة مريحة للنوم.",
+  "learnMoreConclusion": "فهم أنماط نومك الفريدة واحتياجاتك هو الأساس. ومن خلال إعطاء الأولوية لجودة النوم وتبني عادات نوم صحية، يمكنك تحسين راحتك ورفاهيتك بشكل عام.",
+  "calculate": "احسب",
+  "height": "الطول",
+  "weight": "الوزن",
+  "age": "العمر",
+  "titleBmi": "حاسبة مؤشر كتلة الجسم",
+  "addReminder": "أضف تذكيرًا",
+  "addReminderHint": "أدخل التذكير",
+  "addReminderLabel": "أضف تذكيرًا",
+  "worryLess": "قلق أقل. \nحياة أكثر صحة.",
+  "welcomeToDailyDose": "أهلًا بك في الجرعة اليومية.",
+  "noMedicine": "لا توجد أدوية",
+  "addNew": "أضف جديدًا",
+  "ok": "موافق",
+  "deleteThisReminder": "هل تريد حذف هذا التذكير؟",
+  "bottle": "زجاجة",
+  "pills": "حبة",
+  "syringe": "محقنة",
+  "tablet": "قرص",
+  "searchHint": "",
+  "searchLabel": "بحث",
+  "oopsMessage": "عذرًا! حدث خطأ ما. حاول مرة أخرى.",
+  "successMessage": "تم التسجيل بنجاح",
+  "errorMessage": "حدث خطأ ما",
+  "weekPasswordMessage": "كلمة المرور المُدخلة ضعيفة جدًا.",
+  "emailAlreadyInUseMessage": "يوجد حساب بالفعل بهذا البريد الإلكتروني.",
+  "invalidEmailMessage": "صيغة البريد الإلكتروني غير صحيحة.",
+  "vallationMessage": "يرجى ملء جميع الحقول",
+  "successLogin": "تم تسجيل الدخول بنجاح",
+  "successLogout": "تم تسجيل الخروج بنجاح",
+  "logoutMessage": "هل أنت متأكد من تسجيل الخروج؟",
+  "userNotFound": "لا يوجد مستخدم بهذا البريد الإلكتروني.",
+  "wrongPassword": "كلمة المرور غير صحيحة لهذا المستخدم.",
+  "nutrifix": "نوتري فيكس",
+  "skip": "تخطي",
+  "welcomeBack": "أهلًا بعودتك",
+  "welcome": "أهلًا بك",
+  "congratulations": "تهانينا، لقد أكملت تمرينك",
+  "quotation": "التمرين الملك والتغذية الملكة، اجمعهما وستملك مملكة",
+  "createAccount": "إنشاء حساب",
+  "register": "تسجيل",
+  "login": "تسجيل الدخول",
+  "goToHome": "العودة إلى الرئيسية",
+  "next": "التالي",
+  "confirm": "تأكيد",
+  "viewMore": "عرض المزيد",
+  "viewLess": "عرض أقل",
+  "check": "تحقق",
+  "done": "تم",
+  "home": "الرئيسية",
+  "workoutTracker": "متتبع التمارين",
+  "progressTracker": "متتبع التقدم",
+  "mealPlanner": "مخطط الوجبات",
+  "sleepTracker": "متتبع النوم",
+  "backToHome": "العودة إلى الرئيسية",
+  "back": "رجوع",
+  "start": "ابدأ",
+  "startWorkout": "ابدأ التمرين",
+  "startWorkoutHint": "ابدأ التمرين",
+  "view": "عرض",
+  "addFood": "أضف طعامًا",
+  "select": "اختر",
+  "markAsDone": "وضع علامة تم",
+  "idealSleep": "ساعات النوم المثالية",
+  "reminder": "تذكير",
+  "caloriesEstimation": "تقدير السعرات",
+  "firstNameHint": "الاسم الأول",
+  "lastNameHint": "اسم العائلة",
+  "phoneHint": "رقم الهاتف",
+  "emailHint": "البريد الإلكتروني",
+  "fulNameHint": "الاسم الكامل",
+  "countryhint": "أدخل الدولة",
+  "passwordHint": "كلمة المرور",
+  "confirmPasswordHint": "تأكيد كلمة المرور",
+  "addMlHint": "أضف مل..",
+  "chooseGenderHint": "اختر الجنس",
+  "dateOfBirthHint": "تاريخ الميلاد",
+  "weightHint": "وزنك",
+  "kg": "كجم",
+  "heightHint": "طولك",
+  "cm": "سم",
+  "male": "ذكر",
+  "female": "أنثى",
+  "monthly": "شهريًا",
+  "weekly": "أسبوعيًا",
+  "daily": "يوميًا",
+  "sunday": "أحد",
+  "monday": "اثن",
+  "tuesday": "ثلا",
+  "wednesday": "أرب",
+  "thursday": "خمي",
+  "friday": "جمع",
+  "saturday": "سبت",
+  "mondayComplete": "الاثنين",
+  "tuesdayComplete": "الثلاثاء",
+  "wednesdayComplete": "الأربعاء",
+  "thursdayComplete": "الخميس",
+  "fridayComplete": "الجمعة",
+  "saturdayComplete": "السبت",
+  "sundayComplete": "الأحد",
+  "mealPlannerMoreOptions": "المزيد من الخيارات",
+  "mealPlannerNutritionTitle": "تغذية الوجبات",
+  "mealPlannerMinsAgo": "منذ {minutes} دقيقة",
+  "@mealPlannerMinsAgo": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "mealPlannerDailySchedule": "جدول الوجبات اليومي",
+  "mealPlannerTodayMeals": "وجبات اليوم",
+  "mealPlannerFilterAll": "الكل",
+  "mealSearchMeals": "ابحث عن وجبات",
+  "mealPlannerEmptyToday": "لا توجد وجبات مجدولة اليوم",
+  "mealPlannerFindSomethingToEat": "ابحث عن شيء لتأكله",
+  "mealPlannerPlanGenerator": "مولّد الخطة",
+  "mealPlannerCustomizedPlans": "احصل على خطط مخصصة",
+  "mealPlannerMarkAsDone": "تم التنفيذ",
+  "mealPlannerMarkAsNotDone": "لم يتم التنفيذ",
+  "mealPlannerDeleteMeal": "حذف الوجبة",
+  "mealPlannerFoodsCount": "{count}+ أطعمة",
+  "@mealPlannerFoodsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mealTypeBreakfast": "الإفطار",
+  "mealTypeLunch": "الغداء",
+  "mealTypeDinner": "العشاء",
+  "mealTypeSnack": "وجبة خفيفة",
+  "mealFoodCategory": "التصنيف",
+  "mealFoodRecommendationForDiet": "توصيات\nلنظامك الغذائي",
+  "mealFoodPopular": "الأكثر شيوعًا",
+  "mealFoodNoMealsFound": "لا توجد وجبات",
+  "mealFoodCategorySalad": "سلطة",
+  "mealFoodCategoryCake": "كيك",
+  "mealFoodCategoryPie": "فطيرة",
+  "mealFoodCategorySmoothies": "عصائر",
+  "mealFoodNameBlueberryPancake": "بان كيك بالتوت الأزرق",
+  "mealFoodNameSalmonNigiri": "نيغيري سلمون",
+  "mealFoodNameHoneyPancake": "بان كيك بالعسل",
+  "mealFoodNameCanaiBread": "خبز الشاي",
+  "mealFoodSizeMedium": "متوسط",
+  "mealFoodSizeEasy": "سهل",
+  "mealFoodTimeMinutes": "{minutes} دقيقة",
+  "@mealFoodTimeMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "mealFoodKcal": "{value} سعرة حرارية",
+  "@mealFoodKcal": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "foodInfoAddToWhichMeal": "أضف إلى أي وجبة؟",
+  "foodInfoAddedToMeal": "تمت الإضافة إلى {meal}",
+  "@foodInfoAddedToMeal": {
+    "placeholders": {
+      "meal": {
+        "type": "String"
+      }
+    }
+  },
+  "foodInfoByNutriFix": "بواسطة NutriFix",
+  "foodInfoFavorite": "المفضلة",
+  "foodInfoNutrition": "القيمة الغذائية",
+  "foodInfoDescriptions": "الوصف",
+  "foodInfoDescription": "البان كيك هو فطور بعض الناس المفضل، ومن لا يحب البان كيك؟ وخاصة مع رشة العسل الحقيقية فوقه، بالطبع الجميع يحب ذلك! إلى جانب كونه البان كيك هو فطور بعض الناس المفضل، ومن لا يحب البان كيك؟ وخاصة مع رشة العسل الحقيقية فوقه، بالطبع الجميع يحب ذلك! إلى جانب كونه",
+  "foodInfoReadMore": " اقرأ المزيد ...",
+  "foodInfoReadLess": " اقرأ أقل",
+  "foodInfoIngredientsTitle": "المكونات\nالتي تحتاجها",
+  "foodInfoIngredientsCount": "{count} مكونات",
+  "@foodInfoIngredientsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "foodInfoStepByStep": "خطوة بخطوة",
+  "foodInfoStepsCount": "{count} خطوات",
+  "@foodInfoStepsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "foodInfoAddToMeal": "أضف إلى وجبة {meal}",
+  "@foodInfoAddToMeal": {
+    "placeholders": {
+      "meal": {
+        "type": "String"
+      }
+    }
+  },
+  "foodInfoNutritionCalories": "180 سعرة حرارية",
+  "foodInfoNutritionFats": "30جم دهون",
+  "foodInfoNutritionProteins": "20جم بروتينات",
+  "foodInfoNutritionCarbs": "50جم كربوهيدرات",
+  "foodInfoIngredientFlour": "طحين القمح",
+  "foodInfoIngredientSugar": "سكر",
+  "foodInfoIngredientBakingSoda": "بيكربونات الصودا",
+  "foodInfoIngredientEggs": "بيض",
+  "foodInfoAmountGrams": "100جم",
+  "foodInfoAmountTablespoon": "3 ملاعق كبيرة",
+  "foodInfoAmountTeaspoon": "2 ملعقتان صغيرتان",
+  "foodInfoAmountItems": "2 قطع",
+  "foodInfoStepPrepare": "حضّر كل المكونات المطلوبة",
+  "foodInfoStepMixDry": "اخلط الطحين والسكر والملح ومسحوق الخبز",
+  "foodInfoStepMixEggsMilk": "في مكان آخر، اخلط البيض والحليب السائل حتى يتجانسان",
+  "foodInfoStepCombine": "ضع خليط البيض والحليب في المكونات الجافة وحرّك حتى يصبح ناعمًا وسلسًا",
+  "mealScheduleTitle": "جدول  الوجبات",
+  "mealScheduleItemsCalories": "{items} عناصر | {calories} سعرة",
+  "@mealScheduleItemsCalories": {
+    "placeholders": {
+      "items": {
+        "type": "int"
+      },
+      "calories": {
+        "type": "int"
+      }
+    }
+  },
+  "mealScheduleNoMeals": "لم تتم إضافة وجبات بعد",
+  "mealScheduleTodayNutrition": "تغذية وجبات اليوم",
+  "mealScheduleEntryCalories": "{calories} سعرة",
+  "@mealScheduleEntryCalories": {
+    "placeholders": {
+      "calories": {
+        "type": "int"
+      }
+    }
+  },
+  "mealScheduleBreakfastTitle": "الإفطار",
+  "mealScheduleSnacksTitle": "وجبات خفيفة",
+  "mealKcalUnit": "سعرة حرارية",
+  "photoProgressAddPhoto": "إضافة صورة تقدم",
+  "photoProgressCamera": "الكاميرا",
+  "photoProgressGallery": "المعرض",
+  "photoProgressAddFailed": "تعذّرت إضافة الصورة. حاول مرة أخرى.",
+  "photoProgressDeleteTitle": "حذف الصورة؟",
+  "photoProgressDeleteBody": "سيتم حذف صورة التقدم هذه من سجلك.",
+  "photoProgressTitle": "صور التقدم",
+  "photoProgressMoreOptions": "المزيد من الخيارات",
+  "photoProgressEmptyTitle": "لا توجد صور تقدم بعد",
+  "photoProgressEmptyBody": "أضف أول صورة لتبدأ في تتبع تقدمك.",
+  "photoProgressCompareMyPhoto": "قارن صورتي",
+  "photoProgressReadyToCompare": "جاهز للمقارنة",
+  "photoProgressSelectTwo": "اختر صورتين بالأسفل",
+  "photoProgressPhotoCount": "{count} صورة",
+  "@photoProgressPhotoCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "photoProgressPhotosCount": "{count} صور",
+  "@photoProgressPhotosCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "photoProgressDeletePhotoLabel": "حذف الصورة",
+  "photoProgressComparisonTitle": "المقارنة",
+  "photoProgressYourProgress": "تقدمك",
+  "photoProgressBefore": "قبل",
+  "photoProgressAfter": "بعد",
+  "photoProgressNotEnoughTitle": "لا توجد صور كافية للمقارنة",
+  "photoProgressNotEnoughBody": "أضف صورتين على الأقل لمقارنة قبل وبعد.",
+  "photoProgressBackToPhotos": "العودة إلى الصور",
+  "resultTitle": "النتيجة",
+  "resultTabPhoto": "صورة",
+  "resultTabStatistic": "إحصائيات",
+  "resultAverageProgress": "متوسط التقدم",
+  "resultGood": "جيد",
+  "resultBackToHome": "العودة إلى الرئيسية",
+  "resultFrontFacing": "من الأمام",
+  "resultBackFacing": "من الخلف",
+  "resultLeftFacing": "من اليسار",
+  "resultRightFacing": "من اليمين",
+  "resultLoseWeight": "فقدان الوزن",
+  "resultHeightIncrease": "زيادة الطول",
+  "resultMuscleMassIncrease": "زيادة الكتلة العضلية",
+  "resultAbs": "البطن",
+  "resultMonthJan": "يناير",
+  "resultMonthFeb": "فبراير",
+  "resultMonthMar": "مارس",
+  "resultMonthApr": "أبريل",
+  "resultMonthMay": "مايو",
+  "resultMonthJun": "يونيو",
+  "resultMonthJul": "يوليو",
+  "resultMinsAgo": "منذ {minutes} دقيقة",
+  "@resultMinsAgo": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "sleepAlarm": "المنبه",
+  "sleepAlarmEnabled": "المنبه مُفعّل",
+  "sleepAddAlarmSemantics": "إضافة منبه نوم",
+  "sleepDeleteAlarm": "حذف المنبه",
+  "sleepMoreOptions": "خيارات أخرى",
+  "sleepCouldNotUpdateAlarm": "تعذّر تحديث المنبه.",
+  "sleepCouldNotScheduleAlarm": "تعذّر جدولة المنبه. يرجى المحاولة مرة أخرى.",
+  "sleepLastNight": "نوم ليلة الأمس",
+  "sleepDailySchedule": "جدول النوم اليومي",
+  "sleepTodaySchedule": "جدول اليوم",
+  "sleepIdealHours": "الساعات المثالية للنوم",
+  "sleepDuration": "{hours} ساعة | {minutes} دقيقة",
+  "@sleepDuration": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "sleepTonightDuration": "ستحصل على {hours} ساعة | {minutes} دقيقة\nلليلة",
+  "@sleepTonightDuration": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "sleepYourSchedule": "جدولك",
+  "sleepLearnMore": "اعرف المزيد",
+  "sleepHoursOfSleep": "ساعات النوم",
+  "sleepVibrateWhenAlarmSound": "اهتزاز عند رنّ المنبه",
+  "sleepChartHours": "{hours} ساعة",
+  "@sleepChartHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "sleepDayMon": "إث",
+  "sleepDayTue": "ثلا",
+  "sleepDayWed": "أرا",
+  "sleepDayThu": "خمي",
+  "sleepDayFri": "جمع",
+  "sleepDaySat": "سبت",
+  "sleepDaySun": "أحد",
+  "workoutToday": "اليوم",
+  "workoutTomorrow": "غدًا",
+  "workoutDeleteSchedule": "حذف الجدول",
+  "workoutMoreOptions": "خيارات أخرى",
+  "workoutAddSchedule": "إضافة جدول",
+  "workoutAddScheduleSemantics": "إضافة جدول",
+  "workoutScheduleEmpty": "لا توجد تمارين مجدولة بعد",
+  "workoutScheduleWorkout": "جدولة التمرين",
+  "workoutDifficulty": "مستوى الصعوبة",
+  "workoutBeginner": "مبتدئ",
+  "workoutYouWillNeed": "ستحتاج",
+  "workoutItemsCount": "{count} عناصر",
+  "@workoutItemsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "workoutSetsCount": "{count} مجموعات",
+  "@workoutSetsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "workoutExercises": "التمارين",
+  "workoutExercisesCount": "{count} تمارين",
+  "@workoutExercisesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "workoutMins": "{count} دقيقة",
+  "@workoutMins": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "workoutChartMinsAgo": "منذ {minutes} دقيقة",
+  "@workoutChartMinsAgo": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "workoutPlanGenerator": "مولّد الخطة",
+  "workoutCustomizedPlans": "احصل على خطط مخصصة",
+  "workoutTitleRequired": "عنوان التمرين مطلوب",
+  "workoutTime": "الوقت",
+  "workoutStartTime": "وقت البدء",
+  "workoutTitleField": "عنوان التمرين",
+  "workoutOpenFromSchedule": "افتحه من تمرين مجدول",
+  "workoutDescriptions": "الوصف",
+  "workoutHowToDoIt": "كيف تنفّذه",
+  "workoutStepsCount": "{count} خطوات",
+  "@workoutStepsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "workoutReadMore": " اقرأ المزيد ...",
+  "workoutReadLess": " اقرأ أقل",
+  "workoutEasy": "سهل",
+  "workoutCaloriesBurn": "{calories} سعرة حرارية محروقة",
+  "@workoutCaloriesBurn": {
+    "placeholders": {
+      "calories": {
+        "type": "int"
+      }
+    }
+  },
+  "workoutSetNumber": "المجموعة {number}",
+  "@workoutSetNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "workoutFullbody": "تمرين الجسم كامل",
+  "workoutUpperbody": "تمرين الجزء العلوي",
+  "workoutLoweBody": "تمرين الجزء السفلي",
+  "workoutAbWorkout": "تمرين البطن",
+  "workoutExerciseWarmUp": "إحماء",
+  "workoutExerciseJumpingJack": "نطّ الجاك",
+  "workoutExerciseSkipping": "نطّ الحبل",
+  "workoutExerciseSquats": "قرص",
+  "workoutExerciseArmRaises": "رفع الذراعين",
+  "workoutExerciseRestAndDrink": "راحة وشرب",
+  "workoutExerciseInclinePushUps": "ضغطات مائلة",
+  "workoutExercisePushUps": "ضغطات",
+  "workoutExerciseCobraStretch": "إطالة الكوبرا",
+  "workoutItemBarbell": "باربل",
+  "workoutItemSkippingRope": "حبل القفز",
+  "workoutItemBottle": "زجاجة 1 لتر",
+  "workoutDescriptionText": "القفز الجاك، المعروف أيضًا بالقفزة النجمية أو القفزة الجانبية في الجيش الأمريكي، هو تمرين قفز يتم الانتقال فيه إلى وضعية تباعد الساقين القفز الجاك، المعروف أيضًا بالقفزة النجمية أو القفزة الجانبية في الجيش الأمريكي، هو تمرين قفز يتم الانتقال فيه إلى وضعية تباعد الساقين",
+  "workoutStepSpreadArmsTitle": "افتح ذراعيك",
+  "workoutStepSpreadArmsDetail": "لجعل الإيماءات أكثر ارتياحًا، مدّ ذراعيك عند بدء هذه الحركة. من دون ثني اليدين.",
+  "workoutStepRestAtToeTitle": "ارتكز على أطراف القدم",
+  "workoutStepRestAtToeDetail": "أساس هذه الحركة هو القفز. والآن ما يجب أخذه في الاعتبار هو أن تستخدم أطراف قدميك",
+  "workoutStepAdjustFootTitle": "عدّل حركة القدم",
+  "workoutStepAdjustFootDetail": "القفز الجاك ليس مجرد قفز عادي. لكن عليك أيضًا الانتباه عن قرب إلى حركة الساقين.",
+  "workoutStepClappingTitle": "صفّق بكلتا اليدين",
+  "workoutStepClappingDetail": "لا يمكن أخذ هذا ببساطة. ترى، دون أن تدرك، فإن تصفيق يديك يساعدك على الحفاظ على إيقاعك أثناء تنفيذ القفز الجاك",
+  "bmiWelcome": "أهلاً 😊",
+  "bmiUserName": "مصطفى",
+  "bmiHeightCm": "الطول (سم)",
+  "bmiYourBmiIsTitle": "مؤشر كتلة الجسم هو",
+  "bmiYourBmiIs": "مؤشر كتلة الجسم هو ",
+  "bmiPerSquareMeter": "كجم/م2",
+  "bmiCategoryAdvice": "وهذا يشير إلى أن وزنك يقع في فئة {status} بالنسبة للبالغين من طولك. بالنسبة لطولك، يتراوح الوزن الطبيعي من 53.5 إلى 72 كيلوجرامًا. الحفاظ على وزن صحي قد يقلل من خطر الأمراض المزمنة المرتبطة بزيادة الوزن والسمنة.",
+  "@bmiCategoryAdvice": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "planGenerate": "إنشاء",
+  "workoutFavorite": "مفضلة",
+  "commonError": "خطأ",
+  "commonSuccess": "نجاح",
+  "commonLoading": "جارٍ التحميل",
+  "commonGuest": "زائر",
+  "aiMealHomeTitle": "مولّد خطة الوجبات",
+  "aiMealFormTitle": "نموذج خطة الوجبات",
+  "aiMealGenerateButton": "إنشاء خطة الوجبات",
+  "aiSavedRequestsButton": "الطلبات المحفوظة",
+  "aiMealFieldGender": "النوع",
+  "aiMealFieldActivityLevel": "مستوى النشاط",
+  "aiMealFieldMedicalCondition": "الحالة الطبية",
+  "aiMealFieldAllergies": "الحساسية",
+  "aiMealFieldMedication": "الأدوية",
+  "aiMealFieldFitnessGoal": "هدف اللياقة",
+  "aiMealFieldStressLevel": "مستوى التوتر",
+  "aiMealFieldSleepPattern": "نمط النوم",
+  "aiMealFieldSmokerStatus": "حالة التدخين",
+  "aiMealFieldAlcoholStatus": "حالة الكحول",
+  "aiMealFieldRequired": "الرجاء إدخال {field}",
+  "@aiMealFieldRequired": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "aiMealNoPlanGenerated": "لم يتم إنشاء خطة تمارين",
+  "aiMealGeneratedTitle": "خطة الوجبات المُولّدة",
+  "aiMealGeneratedSubtitle": "بناءً على مدخلاتك",
+  "aiMealGenerateFailed": "فشل إنشاء خطة الوجبات",
+  "aiMealSavedSuccess": "تم حفظ خطة الوجبات بنجاح!",
+  "aiMealDeletedSuccess": "تم حذف خطة الوجبات بنجاح!",
+  "aiWorkoutHomeTitle": "مولّد خطة التمارين",
+  "aiWorkoutFormTitle": "نموذج خطة التمارين",
+  "aiWorkoutGenerateButton": "إنشاء خطة التمارين",
+  "aiWorkoutFieldGoal": "الهدف",
+  "aiWorkoutFieldFitnessLevel": "مستوى اللياقة",
+  "aiWorkoutFieldDays": "الأيام",
+  "aiWorkoutFieldHours": "الساعات",
+  "aiWorkoutFieldHealthCondition": "الحالة الصحية",
+  "aiWorkoutFieldRoutine": "الروتين",
+  "aiWorkoutFieldRequired": "الرجاء إدخال {field}",
+  "@aiWorkoutFieldRequired": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "aiWorkoutNoPlanGenerated": "لم يتم إنشاء خطة تمارين",
+  "aiWorkoutGeneratedTitle": "خطة التمارين المُولّدة",
+  "aiWorkoutGeneratedSubtitle": "بناءً على مدخلاتك",
+  "aiWorkoutGenerateFailed": "فشل إنشاء خطة التمارين",
+  "aiWorkoutSavedSuccess": "تم حفظ خطة التمارين بنجاح!",
+  "aiWorkoutDeletedSuccess": "تم حذف خطة التمارين بنجاح!",
+  "aiCaloriesCaptureImage": "التقاط صورة",
+  "aiCaloriesLoadGallery": "تحميل من المعرض",
+  "aiCaloriesNoImageSelected": "لم يتم اختيار أي صورة",
+  "aiCaloriesAnalysisFailed": "تعذر تحليل الصورة. حاول مرة أخرى.",
+  "aiCaloriesRequestSaved": "تم حفظ الطلب بنجاح",
+  "aiCaloriesRequestDeleted": "تم حذف الطلب بنجاح",
+  "aiNutritionInformationTitle": "المعلومات الغذائية",
+  "profileAchievementsTitle": "الإنجازات",
+  "profileAchievementsEmpty": "لا توجد إنجازات بعد — واصل!",
+  "profileAchievementUnlocked": "مُفتح",
+  "profileAchievementLocked": "مقفل",
+  "profileAchievementHydration": "الترطيب",
+  "profileAchievementHydrationDesc": "اشرب 2.0 لتر من الماء اليوم",
+  "profileAchievementHydrationProgress": "{liters} من 2.0 لتر اليوم",
+  "@profileAchievementHydrationProgress": {
+    "placeholders": {
+      "liters": {
+        "type": "String"
+      }
+    }
+  },
+  "profileAchievementFirstWorkout": "أول تمرين",
+  "profileAchievementFirstWorkoutDesc": "جدولة تمرين اليوم",
+  "profileAchievementWorkoutFinisher": "إنهاء التمارين",
+  "profileAchievementWorkoutFinisherDesc": "إكمال تمرين مجدول",
+  "profileAchievementMealLogger": "تسجيل الوجبات",
+  "profileAchievementMealLoggerDesc": "سجّل وجبة اليوم",
+  "profileAchievementSleepPlanner": "منظّم النوم",
+  "profileAchievementSleepPlannerDesc": "إنشاء منبه نوم",
+  "profileMemberLabel": "عضو نوتري فيكس",
+  "profileEditButton": "تعديل",
+  "profileDefaultAge": "23 عامًا",
+  "profileAgeYears": "{years} عامًا",
+  "@profileAgeYears": {
+    "placeholders": {
+      "years": {
+        "type": "int"
+      }
+    }
+  },
+  "profileNotificationOn": "الإشعارات مفعّلة",
+  "profileNotificationOff": "الإشعارات متوقفة",
+  "privacyDataWeCollect": "البيانات التي نجمعها",
+  "privacyDataWeCollectBody": "بيانات الملف الشخصي، ومدخلات اللياقة وخطة الوجبات، وصور ماسح السعرات، وأوقات تذكير الأدوية التي تُدخلها في التطبيق.",
+  "privacyLocalStorage": "التخزين المحلي",
+  "privacyLocalStorageBody": "يُحفظ سجلّك وإعداداتك على هذا الجهاز باستخدام GetStorage وSharedPreferences. تبقى هذه البيانات على الجهاز ما لم ترسلها某一 ميزة إلى خدمة خارجية.",
+  "privacyAiProcessing": "معالجة الذكاء الاصطناعي",
+  "privacyAiProcessingBody": "تُرسل النصوص والصور إلى River AI لإنشاء خطط التمارين وخطط الوجبات ونتائج التغذية. تجنّب مشاركة بيانات حساسة لا تريد معالجة مزوّد ذكاء اصطناعي خارجي.",
+  "privacyFirebase": "Firebase",
+  "privacyFirebaseBody": "يتم التعامل مع مصادقة الحساب وبيانات الملف الشخصي عبر Firebase. الوصول مقصور على المستخدم المسجّل الدخول.",
+  "privacyRetention": "الاحتفاظ بالحذف",
+  "privacyRetentionBody": "يمكنك حذف البيانات المحلية في أي وقت بمحو بيانات التطبيق من إعدادات جهازك أو بإلغاء تثبيت التطبيق. لطلب حذف البيانات المرتبطة بحسابك، تواصل معنا.",
+  "privacyContact": "التواصل",
+  "privacyContactBody": "يمكن إرسال الأسئلة حول هذه السياسة أو طلبات حذف البيانات إلى support@nutrifix.app.",
+  "reminderMedicineNameTitle": "اسم الدواء",
+  "reminderMedicineNameHint": "أدخل اسم الدواء",
+  "reminderDosageMgTitle": "الجرعة بالملليجرام",
+  "reminderDosageMgHint": "أدخل الجرعة بالملليجرام",
+  "reminderMedicineTypeTitle": "نوع الدواء",
+  "reminderIntervalSelectionTitle": "اختيار الفاصل الزمني",
+  "reminderStartingTimeTitle": "وقت البدء",
+  "reminderCouldNotSchedule": "تعذّر جدولة التذكير",
+  "reminderEnableNotifications": "فعّل الإشعارات من الإعدادات لاستلام التذكيرات",
+  "reminderErrorNameRequired": "الرجاء إدخال اسم الدواء",
+  "reminderErrorNameDuplicate": "اسم الدواء موجود بالفعل",
+  "reminderErrorDosageRequired": "الرجاء إدخال الجرعة المطلوبة",
+  "reminderErrorIntervalRequired": "الرجاء اختيار الفاصل الزمني للتذكير",
+  "reminderErrorStartTimeRequired": "الرجاء اختيار وقت بدء التذكير",
+  "reminderNotificationTitle": "تذكير: {name}",
+  "@reminderNotificationTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderNotificationBody": "حان وقت تناول دوائك حسب الجدول",
+  "reminderNotificationBodyWithType": "حان وقت تناول {type} حسب الجدول",
+  "@reminderNotificationBodyWithType": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderMedicineTypeField": "نوع الدواء ",
+  "reminderNotSpecified": "غير محدد",
+  "reminderDoseIntervalTitle": "فاصل الجرعات",
+  "reminderDoseIntervalInfo": "كل {interval} ساعات   | {frequency}",
+  "@reminderDoseIntervalInfo": {
+    "placeholders": {
+      "interval": {
+        "type": "String"
+      },
+      "frequency": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderOneTimeADay": "مرة واحدة في اليوم",
+  "reminderTimesADay": "{count} مرات في اليوم",
+  "@reminderTimesADay": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reminderStartTimeTitle": "وقت البدء",
+  "reminderDosageFieldTitle": "الجرعة",
+  "reminderIntervalPrompt": "ذكّرني كل",
+  "reminderIntervalHint": "اختر فاصلًا زمنيًا",
+  "reminderIntervalHour": " ساعة",
+  "reminderIntervalHours": " ساعات",
+  "homeNextAlarm": "المنبه التالي",
+  "mainTabWorkout": "التمارين",
+  "waterAddGlass": "+250 مل",
+  "waterRemoveGlass": "-250 مل",
+  "loginInvalidEmail": "بريد إلكتروني غير صالح",
+  "loginCouldNotSignIn": "تعذّر تسجيل الدخول. حاول مرة أخرى.",
+  "loginSuccessToast": "تم تسجيل الدخول 🌝",
+  "loginInvalidCredentials": "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
+  "registerSuccessToast": "تم بنجاح ",
+  "registerOperationNotAllowed": "العملية غير مسموح بها.",
+  "registerUserDisabled": "تم تعطيل حساب المستخدم.",
+  "registerCouldNotCreate": "تعذّر إنشاء الحساب. حاول مرة أخرى.",
+  "registerProcessingInfo": "جارٍ معالجة بياناتك...",
+  "registerErrorTitle": "عفوًا!",
+  "forgotPasswordTitle": "الرجاء إدخال بريدك الإلكتروني لإرسال رابط إعادة تعيين كلمة المرور",
+  "forgotPasswordEmailHint": "أدخل بريدك الإلكتروني",
+  "forgotPasswordEmailRequired": "الرجاء إدخال بريدك الإلكتروني",
+  "forgotPasswordSendButton": "إرسال",
+  "forgotPasswordCheckEmail": " تحقق من بريدك الإلكتروني",
+  "forgotPasswordInvalidEmail": "أدخل بريدًا إلكترونيًا صالحًا",
+  "aiModelLabel": "نموذج الذكاء الاصطناعي",
+  "validationFieldRequired": "{field} مطلوب",
+  "@validationFieldRequired": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "validationInvalidEmailAddress": "صيغة البريد الإلكتروني غير صحيحة",
+  "validationEmailRequired": "البريد الإلكتروني مطلوب",
+  "validationPasswordRequired": "كلمة المرور مطلوبة",
+  "validationPasswordMinLength": "يجب أن تتكون كلمة المرور من 6 أحرف على الأقل",
+  "validationPasswordUppercase": "يجب أن تحتوي كلمة المرور على حرف كبير واحد على الأقل",
+  "validationPasswordLowercase": "يجب أن تحتوي كلمة المرور على حرف صغير واحد على الأقل",
+  "validationPasswordNumber": "يجب أن تحتوي كلمة المرور على رقم واحد على الأقل",
+  "validationPasswordSpecial": "يجب أن تحتوي كلمة المرور على رمز خاص واحد على الأقل",
+  "validationPasswordMismatch": "كلمتا المرور غير متطابقتين",
+  "validationPhoneRequired": "رقم الهاتف مطلوب",
+  "validationPhoneMinLength": "يجب أن يكون رقم الهاتف 11 رقمًا على الأقل",
+  "validationPhoneMaxLength": "يجب أن يكون رقم الهاتف 11 رقمًا كحد أقصى",
+  "validationNameRequired": "الاسم مطلوب",
+  "validationNameMinLength": "يجب أن يكون الاسم 3 أحرف على الأقل",
+  "validationAgeRequired": "العمر مطلوب",
+  "validationAgeNumber": "يجب أن يكون العمر رقمًا",
+  "validationAgeMin": "يجب أن يكون العمر 16 عامًا على الأقل",
+  "validationHeightRequired": "الطول مطلوب",
+  "validationHeightNumber": "يجب أن يكون الطول رقمًا",
+  "validationHeightMin": "يجب أن يكون الطول 50 سم على الأقل",
+  "validationHeightMax": "يجب أن يكون الطول 250 سم كحد أقصى",
+  "validationWeightRequired": "الوزن مطلوب",
+  "validationWeightNumber": "يجب أن يكون الوزن رقمًا",
+  "validationDoseRequired": "الجرعة مطلوبة",
+  "validationDoseNumber": "يجب أن تكون الجرعة رقمًا",
+  "validationDoseMin": "يجب أن تكون الجرعة 1 على الأقل",
+  "validationDoseMax": "يجب أن تكون الجرعة 10 كحد أقصى",
+  "validationDateRequired": "التاريخ مطلوب",
+  "validationDateNumber": "يجب أن يكون التاريخ رقمًا",
+  "validationCountryRequired": "الدولة مطلوبة",
+  "validationCountryMinLength": "يجب أن تكون الدولة 3 أحرف على الأقل"
+,
+  "aiCaloriesScannerTitle": "ماسح تقدير السعرات",
+  "aiMealResultTitle": "نتيجة خطة الوجبات",
+  "aiWorkoutResultTitle": "نتيجة خطة التمارين",
+  "commonToday": "اليوم",
+  "commonTomorrow": "غدًا",
+  "commonYesterday": "أمس",
+  "commonSelectPage": "اختر الصفحة",
+  "reminderSelectTime": "اختر الوقت",
+  "reminderEveryNHour": "كل {interval} ساعة",
+  "@reminderEveryNHour": {
+    "placeholders": {
+      "interval": {
+        "type": "String"
+      }
+    }
+  },
+  "foodStepNumber": "الخطوة {number}",
+  "@foodStepNumber": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "homeWorkoutFullBody": "تمرين الجسم الكامل",
+  "homeWorkoutLowerBody": "تمرين الجزء السفلي",
+  "homeWorkoutAb": "تمرين البطن",
+  "homeNormalWeightHint": "لديك وزن طبيعي",
+  "activityDrinkWaterTitle": "شرب 300 مل من الماء",
+  "activityEatSnackTitle": "تناول وجبة خفيفة (فيت بار)",
+  "activityOneMinuteAgo": "منذ دقيقة تقريبًا",
+  "activityTenMinutesAgo": "منذ 10 دقائق تقريبًا",
+  "notificationLunchTitle": "حان وقت الغداء",
+  "notificationLowerBodyWorkoutTitle": "لا تفوّت تمرين الجزء السفلي",
+  "notificationAddMealsTitle": "هيّا نضيف وجبات اليوم",
+  "notificationWorkoutFinishedTitle": "تهانينا، لقد أنهيت التمرين..",
+  "notificationMissedWorkoutTitle": "عفوًا، لقد فاتك تمرين الجزء السفلي..",
+  "notificationThreeHoursAgo": "منذ 3 ساعات تقريبًا",
+  "notificationDateTwentyNineMay": "29 مايو",
+  "notificationDateEightApril": "8 أبريل",
+  "aiCaloriesNutritionValues": "قيم التغذية",
+  "homeMinsAgo": "منذ {minutes} دقيقة",
+  "@homeMinsAgo": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "workoutRowCaloriesBurn": "{calories} سعرة حرارية محروقة",
+  "@workoutRowCaloriesBurn": {
+    "placeholders": {
+      "calories": {
+        "type": "String"
+      }
+    }
+  },
+  "workoutRowDurationMinutes": "{minutes} دقيقة",
+  "@workoutRowDurationMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "darkMode": "الوضع الليلي"
+}

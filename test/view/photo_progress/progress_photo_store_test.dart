@@ -1,0 +1,64 @@
+import 'package:fitness_workout_app_1/view/photo_progress/models/progress_photo.dart';
+import 'package:fitness_workout_app_1/view/photo_progress/progress_photo_store.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+ProgressPhoto _photo(int id, {String label = ''}) {
+  return ProgressPhoto(
+    id: id,
+    path: 'progress/photo_$id.jpg',
+    date: DateTime(2026, 1, id),
+    label: label,
+  );
+}
+
+void main() {
+  setUp(ProgressPhotoStore.resetForTest);
+  tearDown(ProgressPhotoStore.resetForTest);
+
+  group('ProgressPhotoStore', () {
+    test('nextId starts at 1 and advances past the highest id', () async {
+      await ProgressPhotoStore.load();
+      expect(ProgressPhotoStore.nextId, 1);
+
+      ProgressPhotoStore.add(_photo(ProgressPhotoStore.nextId));
+      expect(ProgressPhotoStore.nextId, 2);
+
+      ProgressPhotoStore.add(_photo(10));
+      expect(ProgressPhotoStore.nextId, 11);
+    });
+
+    test('add and remove keep the in-memory list in sync', () async {
+      await ProgressPhotoStore.load();
+      ProgressPhotoStore.add(_photo(1, label: 'Front'));
+      ProgressPhotoStore.add(_photo(2));
+
+      expect(
+        ProgressPhotoStore.photos.map((photo) => photo.id),
+        <int>[1, 2],
+      );
+      expect(ProgressPhotoStore.photos.first.label, 'Front');
+
+      ProgressPhotoStore.remove(1);
+
+      expect(ProgressPhotoStore.photos.single.id, 2);
+    });
+
+    test('removing a missing id leaves the list unchanged', () async {
+      await ProgressPhotoStore.load();
+      ProgressPhotoStore.add(_photo(1));
+
+      ProgressPhotoStore.remove(99);
+
+      expect(ProgressPhotoStore.photos.single.id, 1);
+    });
+
+    test('photos is unmodifiable', () async {
+      await ProgressPhotoStore.load();
+
+      expect(
+        () => ProgressPhotoStore.photos.add(_photo(3)),
+        throwsUnsupportedError,
+      );
+    });
+  });
+}
