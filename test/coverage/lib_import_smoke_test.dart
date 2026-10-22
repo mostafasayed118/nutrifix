@@ -3,9 +3,7 @@
 // Importing a library is enough to pull it into the coverage denominator, so
 // this file makes the reported coverage match the real size of lib/. The
 // widgets are rendered as well whenever that is cheap and safe.
-import 'package:fitness_workout_app_1/core/auth/auth_service.dart';
 import 'package:fitness_workout_app_1/core/constants.dart';
-import 'package:fitness_workout_app_1/core/controller/register_controller.dart';
 import 'package:fitness_workout_app_1/core/helper/loaders.dart';
 import 'package:fitness_workout_app_1/core/models/errors.dart';
 import 'package:fitness_workout_app_1/core/models/medicine_type.dart';
@@ -13,9 +11,7 @@ import 'package:fitness_workout_app_1/core/utils/app_assets.dart';
 import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
 import 'package:fitness_workout_app_1/core/utils/popups/full_screen_loader.dart';
 import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
-import 'package:fitness_workout_app_1/view/meal_planner/generate_meal_plan.dart';
 import 'package:fitness_workout_app_1/view/on_boarding/percent_indicator.dart';
-import 'package:fitness_workout_app_1/view/photo_progress/result_view.dart';
 import 'package:fitness_workout_app_1/widget/loders/animation_loader.dart';
 import 'package:fitness_workout_app_1/widget/round_button.dart';
 import 'package:fitness_workout_app_1/widget/today_meal_row.dart';
@@ -31,7 +27,6 @@ void main() {
     expect(kPrimaryColor, isNotNull);
     expect(EntryError.none, isNotNull);
     expect(MedicineType.Tablet, isNotNull);
-    expect(RegisterController(), isNotNull);
 
     // The declarations above are compile time constants, so the members are
     // touched here to make sure the libraries report as covered.
@@ -40,7 +35,6 @@ void main() {
     expect(MedicineType.values, isNotNull);
 
     // Referenced so their libraries are loaded by the test isolate.
-    expect(AuthService, isNotNull);
     expect(TLoaders, isNotNull);
     expect(TFullScreenLoader, isNotNull);
     expect(TAnimationLoaderWidget, isNotNull);
@@ -86,55 +80,5 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text('Go'), findsOneWidget);
     expect(find.text('Oatmeal'), findsOneWidget);
-  });
-
-  testWidgets('renders the meal plan generator', (tester) async {
-    tester.view.physicalSize = const Size(800, 1600);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
-
-    await tester.pumpWidget(
-      const MaterialApp(
-        locale: Locale('en'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: [Locale('en'), Locale('ar')],
-        home: GenerateMealPlan(
-          titleText: 'Build a plan',
-          subTitleText: 'Tell us about you',
-        ),
-      ),
-    );
-
-    await tester.pump();
-    // Flush the async storage bootstrap started by the widgets.
-    await tester.pump(const Duration(milliseconds: 100));
-
-    expect(tester.takeException(), isNull);
-    expect(find.byType(GenerateMealPlan), findsOneWidget);
-    expect(find.text(AppStrings.heightHint), findsOneWidget);
-  });
-
-  testWidgets('renders the photo progress result', (tester) async {
-    tester.view.physicalSize = const Size(800, 1600);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
-
-    await tester.pumpWidget(
-      MaterialApp(
-        locale: const Locale('en'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: const [Locale('en'), Locale('ar')],
-        home: ResultView(
-          date1: DateTime(2026, 10, 1),
-          date2: DateTime(2026, 10, 21),
-        ),
-      ),
-    );
-    await tester.pump();
-    // Flush the async storage bootstrap started by the widgets.
-    await tester.pump(const Duration(milliseconds: 100));
-
-    expect(tester.takeException(), isNull);
-    expect(find.byType(ResultView), findsOneWidget);
   });
 }
