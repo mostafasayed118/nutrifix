@@ -1,6 +1,6 @@
 # NutriFix — Fitness & Nutrition AI App
 
-A feature-rich cross-platform fitness and wellness app: workout tracking, meal planning, sleep & water tracking, BMI, medicine reminders, and AI-powered nutrition/workout generators (River). Accounts are handled by an on-device auth service (salted SHA-256 hash in `GetStorage`), so the demo runs with no backend; the Firebase wiring is still in the source but disabled (`LocalAuth.enabled`, see `lib/core/auth/local_auth.dart`).
+A feature-rich cross-platform fitness and wellness app: workout tracking, meal planning, sleep & water tracking, BMI, medicine reminders, and AI-powered nutrition/workout generators (River). Accounts use Firebase Authentication (email/password) with Firestore for the user profile; an offline fallback lives behind `LocalAuth.enabled` (see `lib/core/auth/local_auth.dart`).
 
 ## Features
 
@@ -190,8 +190,8 @@ The repository lives at `https://github.com/mostafasayed118/nutrifix` (private) 
 - Dark mode: available — Profile → Dark Mode switch, persisted by `ThemeController`.
 - State management: unified on GetX.
 - Implemented: sleep alarms, photo progress, workout/meal schedule CRUD, dashboard stats, achievements, contact address, i18n en/ar + RTL, BLoC layer removed, no BlankView/no-op handlers.
-- Accounts are local-only: `LocalAuth.enabled` is `true`, so registration/login persist a PBKDF2-HMAC-SHA256 verifier (100k rounds) in `GetStorage` and never reach Firebase. Consequence: no cross-device sync, no server-side user record, and `firestore.rules` protects nothing in practice. Legacy single-round hashes are upgraded transparently on the next successful sign-in.
-- Profile fields persist through `LocalProfile` (`lib/core/settings/local_profile.dart`), which merges instead of overwriting so editing cannot erase earlier answers.
+- Accounts use Firebase Authentication (email/password) and write the `users` / `usersExtraInfo` documents scoped by `uid`. `LocalAuth.enabled` is `false`; set it to `true` only to run without a Firebase project, where registration/login instead persist a PBKDF2-HMAC-SHA256 verifier (100k rounds) in `GetStorage` and legacy single-round hashes are upgraded on the next successful sign-in.
+- The profile is written to Firestore and, in offline mode, persisted through `LocalProfile` (`lib/core/settings/local_profile.dart`), which merges instead of overwriting so editing cannot erase earlier answers.
 - Notifications use `inexactAllowWhileIdle`; Android may delay a reminder under Doze. Exact delivery needs `SCHEDULE_EXACT_ALARM` plus a Play Store justification.
 - Static visuals: step counter and heart rate render `--` because no sensor/health source is wired up; the workout chart series are fixed sample data.
 - Remaining deployment work: deploy `firestore.rules`, iOS `DEVELOPMENT_TEAM` signing, rate limiting / attestation on the River proxy (the shared-token guard is in place), and re-registering both Firebase apps under `com.nutrifix.app`.

@@ -2,13 +2,17 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:crypto/crypto.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get_storage/get_storage.dart';
 
 class LocalAuth {
   LocalAuth._();
 
-  static const bool enabled = true;
+  /// Local password auth is the offline fallback; the app signs in through
+  /// Firebase Authentication by default. Flip to `true` to run without a
+  /// Firebase project.
+  static bool enabled = false;
 
   static const String _demoEmail = String.fromEnvironment('DEMO_AUTH_EMAIL');
   static const String _demoPassword =
@@ -114,6 +118,14 @@ class LocalAuth {
   }
 
   static String? get currentEmail {
+    if (!enabled) {
+      try {
+        return FirebaseAuth.instance.currentUser?.email;
+      } catch (_) {
+        // No Firebase app in this isolate (unit tests): treat as signed out.
+        return null;
+      }
+    }
     try {
       final value = _box.read('localAuthSession');
       return value is String ? value : null;

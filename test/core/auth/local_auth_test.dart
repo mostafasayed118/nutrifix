@@ -177,6 +177,17 @@ void main() {
     });
   });
 
+  group('LocalAuth session source', () {
+    test('signs in through Firebase Authentication by default', () {
+      expect(LocalAuth.enabled, isFalse);
+    });
+
+    test('reports signed out when no Firebase app is available', () {
+      expect(LocalAuth.currentEmail, isNull);
+      expect(LocalAuth.hasSession, isFalse);
+    });
+  });
+
   group('LocalAuth demo account', () {
     test('is not accepted when no demo defines are present', () {
       const demoEmail = String.fromEnvironment('DEMO_AUTH_EMAIL');
