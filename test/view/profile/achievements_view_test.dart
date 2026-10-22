@@ -12,6 +12,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 
+import '../../support/temp_storage.dart';
+
 const MethodChannel _pathProviderChannel = MethodChannel(
   'plugins.flutter.io/path_provider',
 );
@@ -25,12 +27,13 @@ Future<void> _loadStores() async {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  setUpAll(() {
+  setUpAll(() async {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
       _pathProviderChannel,
       (call) async => Directory.systemTemp.path,
     );
+    await initIsolatedGetStorage('achievements_view');
   });
 
   tearDownAll(() {
@@ -39,7 +42,6 @@ void main() {
   });
 
   setUp(() async {
-    await GetStorage.init();
     await GetStorage().erase();
     Get.reset();
     WorkoutScheduleStore.resetForTest();

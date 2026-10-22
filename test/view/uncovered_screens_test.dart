@@ -19,6 +19,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 
+import '../support/temp_storage.dart';
+
 const MethodChannel _pathProviderChannel = MethodChannel(
   'plugins.flutter.io/path_provider',
 );
@@ -35,12 +37,13 @@ Widget _app(Widget child) {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  setUpAll(() {
+  setUpAll(() async {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
       _pathProviderChannel,
       (call) async => Directory.systemTemp.path,
     );
+    await initIsolatedGetStorage('uncovered_screens');
   });
 
   tearDownAll(() {
@@ -50,7 +53,6 @@ void main() {
 
   setUp(() async {
     Get.reset();
-    await GetStorage.init();
     await GetStorage().erase();
   });
 
