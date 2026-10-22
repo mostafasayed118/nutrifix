@@ -1,19 +1,19 @@
 # NutriFix — Fitness & Nutrition AI App
 
-A feature-rich cross-platform fitness and wellness app: workout tracking, meal planning, sleep & water tracking, BMI, medicine reminders, and AI-powered nutrition/workout generators (River), with Firebase Auth + Firestore.
+A feature-rich cross-platform fitness and wellness app: workout tracking, meal planning, sleep & water tracking, BMI, medicine reminders, and AI-powered nutrition/workout generators (River). Accounts are handled by an on-device auth service (salted SHA-256 hash in `GetStorage`), so the demo runs with no backend; the Firebase wiring is still in the source but disabled (`LocalAuth.enabled`, see `lib/core/auth/local_auth.dart`).
 
 ## Features
 
 - **Auth & onboarding** — login, register, complete profile, goal selection.
 - **Home dashboard** — activity overview, notifications, finished workouts.
-- **Workout tracker** — schedule browsing, workout details, AI plan generation (adding a schedule is not wired up yet).
+- **Workout tracker** — schedule browsing and CRUD, workout details, AI plan generation.
 - **Meal planner** — schedules, food details, AI meal plan generation.
-- **Sleep tracker** — schedule browsing and learning content (alarm creation is a placeholder).
+- **Sleep tracker** — schedule browsing, learning content, and recurring bed/wake alarms.
 - **Water tracker** — daily hydration logging.
 - **BMI calculator** — input + results with health categories.
 - **River AI modules** — calorie/nutrition scanning, AI meal plans, AI workout plans with form → result → saved-requests flows.
 - **Medicine reminders** — recurring medication notifications with local scheduling and persistence.
-- **Photo progress** — comparison screen shell (capture/compare actions are placeholders).
+- **Photo progress** — camera/gallery capture, side-by-side comparison, and delete.
 - **Notifications** — `flutter_local_notifications` + timezone handling.
 - **Dark mode** — Profile → Dark Mode switch, persisted across launches by `ThemeController`.
 
@@ -76,10 +76,12 @@ Create a local `dart_defines.json` in the repo root (it is gitignored):
 {"RIVER_API_KEY": "your_river_api_key_here"}
 ```
 
+Optionally add `DEMO_AUTH_EMAIL` and `DEMO_AUTH_PASSWORD` to the same file to get a built-in demo account. It is only honoured in debug builds (`LocalAuth.hasDemoAccount` checks `kDebugMode`), so it cannot be used to enter a release build.
+
 For the proxy setup (key stays on the server) use instead:
 
 ```json
-{"RIVER_API_BASE_URL": "https://your-worker-host/v1/chat/completions"}
+{"RIVER_API_BASE_URL": "https://your-worker-host/v1/chat/completions", "RIVER_PROXY_TOKEN": "your_worker_client_token"}
 ```
 
 Values are passed at build time (never hardcode them). Firebase is configured through `firebase_options.dart` (`google-services.json` is gitignored).
@@ -104,13 +106,15 @@ The key is compiled into the binary, so it can be extracted from a release APK. 
 ### 2. Backend proxy (shippable)
 
 - Deploy the Worker in `tools/river-proxy/` — it holds the key server-side and adds the `Authorization` header itself.
-- Point the app at the Worker with `RIVER_API_BASE_URL` instead of `RIVER_API_KEY`:
+- Set the `PROXY_TOKEN` secret on the Worker, then point the app at it with `RIVER_API_BASE_URL` + `RIVER_PROXY_TOKEN` instead of `RIVER_API_KEY`:
 
 ```bash
-flutter run --dart-define=RIVER_API_BASE_URL=https://your-worker-host/v1/chat/completions
+flutter run \
+  --dart-define=RIVER_API_BASE_URL=https://your-worker-host/v1/chat/completions \
+  --dart-define=RIVER_PROXY_TOKEN=your_worker_client_token
 ```
 
-With a proxy base URL and no key, the app sends the request without an `Authorization` header, so the key never reaches the device. See `tools/river-proxy/README.md` for the deploy steps (`wrangler secret put RIVER_API_KEY` + `wrangler deploy`).
+With a proxy base URL and no key, the app sends the worker token instead of the River key, so the River key never reaches the device. The Worker rejects any request whose bearer token does not match `PROXY_TOKEN`. See `tools/river-proxy/README.md` for the deploy steps (`wrangler secret put RIVER_API_KEY`, `wrangler secret put PROXY_TOKEN`, `wrangler deploy`).
 
 The AI model is selectable in-app on the workout plan, meal plan, and calorie scanner screens. Available models: DeepSeek V4.1 Flash (default), DeepSeek V4.1 Flash 1017, GLM 5.3 Flash, and Nemotron 3.5 Super VL.
 
@@ -129,7 +133,7 @@ English (`en`) and Arabic (`ar`) are wired through Flutter's `gen-l10n` pipeline
 - `LocaleController` (`lib/core/settings/locale_controller.dart`) owns the active locale, persists it under the `appLocale` storage key, and the root `GetMaterialApp` consumes it through `Obx`.
 - Profile → Other → Language switches between English and العربية; `GlobalMaterialLocalizations` then flips the app to RTL.
 
-Localized today: the ARB carries 608 keys in both `en` and `ar`, and the UI resolves them through `AppStrings` — a locale-aware facade over `AppLocalizations` that mirrors the English literals from `app_en.arb` as a fallback before the localizations are attached and inside unit tests. Privacy Policy section bodies remain English by design.
+Localized today: the ARB carries 607 keys in both `en` and `ar`, and the UI resolves them through `AppStrings` — a locale-aware facade over `AppLocalizations` that mirrors the English literals from `app_en.arb` as a fallback before the localizations are attached and inside unit tests. Privacy Policy section bodies remain English by design.
 
 ## Android release
 
@@ -158,7 +162,7 @@ A release APK built with `RIVER_API_KEY` embeds that key and it can be extracted
 ## Status & notes
 
 - Recovery: deps pinned, `lints` migrated, Firebase configs gitignored, API keys removed from source, Gradle/AGP/Kotlin upgraded.
-- ⚠️ Known debt (see `RECOVERY_PLAN.md`, which is a historical snapshot): the vendored `dev_lib/` and the Provider/RxDart state layer are gone, `flutter analyze` is clean, and state is unified on GetX. What is left is deployment-side — deploying `firestore.rules`, iOS signing, and hardening the River proxy route (it is unauthenticated by default, see `tools/river-proxy/README.md`).
+- ⚠️ Known debt (see `RECOVERY_PLAN.md`, which is a historical snapshot — its Status column was never maintained): the vendored `dev_lib/` and the Provider/RxDart state layer are gone, `flutter analyze` is clean, and state is unified on GetX. What is left is deployment-side — iOS signing, hardening the River proxy route (it is unauthenticated by default, see `tools/river-proxy/README.md`), and replacing `calendar_agenda` so the `intl` override in `pubspec.yaml` can be dropped.
 
 ## CI
 
@@ -166,13 +170,17 @@ A release APK built with `RIVER_API_KEY` embeds that key and it can be extracted
 
 ## Known limitations
 
-- Tests: 245 passed, 0 skipped.
-- Coverage: 56.38% lcov (6536/11593) of loaded lines; unimported files are absent from lcov.
-- Localization: 608 ARB keys in `en` and `ar`, RTL included.
+- Tests: 261 passed, 0 skipped.
+- Coverage: 56.57% lcov (6289/11118) of loaded lines; unimported files are absent from lcov.
+- Localization: 607 ARB keys in `en` and `ar`, RTL included.
 - Dark mode: available — Profile → Dark Mode switch, persisted by `ThemeController`.
 - State management: unified on GetX.
-- Implemented: sleep alarms, photo progress, workout/meal schedule CRUD, dashboard stats, achievements, contact dialog, i18n en/ar + RTL, BLoC layer removed, no BlankView/no-op handlers.
-- Remaining: Firebase rules deployment, iOS signing, static chart/heart-rate visuals.
+- Implemented: sleep alarms, photo progress, workout/meal schedule CRUD, dashboard stats, achievements, contact address, i18n en/ar + RTL, BLoC layer removed, no BlankView/no-op handlers.
+- Accounts are local-only: `LocalAuth.enabled` is `true`, so registration/login persist a salted hash in `GetStorage` and never reach Firebase. Consequence: no cross-device sync, no server-side user record, and `firestore.rules` protects nothing in practice.
+- Profile fields persist through `LocalProfile` (`lib/core/settings/local_profile.dart`), which merges instead of overwriting so editing cannot erase earlier answers.
+- Notifications use `inexactAllowWhileIdle`; Android may delay a reminder under Doze. Exact delivery needs `SCHEDULE_EXACT_ALARM` plus a Play Store justification.
+- Static visuals: step counter and heart rate render `--` because no sensor/health source is wired up; the workout chart series are fixed sample data.
+- Remaining deployment work: iOS `DEVELOPMENT_TEAM` signing, hardening the unauthenticated River proxy, and iOS bundle registration if Firebase is re-enabled.
 
 ## Security
 

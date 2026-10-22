@@ -1,5 +1,10 @@
 # Fitness Workout App Recovery Plan
 
+> **Historical snapshot — do not treat the Status column as current.** Most
+> items below were completed in later passes, but the table was never updated
+> and still reads "Not started" everywhere. The live list of open items is
+> `README.md` → "Known limitations".
+
 ## Executive Summary
 
 "NutriFix" is a cross-platform fitness and wellness app with workout tracking, meal planning, sleep/water tracking, BMI calculation, medicine reminders, and AI features (Gemini-powered calorie scanning, meal/workout plans). Firebase Auth + Firestore backend. **Critical security issue:** plaintext passwords stored in Firestore. Three competing state management systems (GetX, BLoC, Provider+RxDart). 157 Dart files, 258 assets. Previous recovery pass applied (dependency pinning, Gemini key removal, Firebase config gitignored).
