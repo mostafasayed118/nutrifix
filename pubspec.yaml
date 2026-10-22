@@ -50,7 +50,7 @@ dependencies:
   get_it: ^7.6.7
   get_storage: ^2.1.1
   image_picker: ^1.2.0
-  intl: ^0.20.3
+  intl: ^0.18.1
   lottie: ^3.5.0
   modal_progress_hud_nsn: ^0.5.1
   path_provider: ^2.1.6
@@ -63,11 +63,12 @@ dependencies:
   slide_to_act: ^2.0.2
   syncfusion_flutter_sliders: ^25.1.38
   timezone: ^0.9.2
-  video_player: ^2.9.5
 
 # calendar_agenda 0.0.2+3 pins intl ^0.17.0 while the Flutter SDK's
-# flutter_localizations requires ^0.20.3. Drop this override once the
-# CalendarAgenda widget is replaced in the three schedule views.
+# flutter_localizations requires ^0.20.3. The override below resolves the
+# conflict at 0.18.1; the direct dependency above matches it so the declared
+# version is the version actually used. Replace the CalendarAgenda widget in
+# the three schedule views to drop this override and move to intl 0.20.3.
 dependency_overrides:
   intl: ^0.18.1
 dev_dependencies:
@@ -103,7 +104,6 @@ flutter:
     - assets/images/
     - assets/icons/
     - assets/animation/
-    - assets/video/
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/assets-and-images/#resolution-aware
