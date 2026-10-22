@@ -29,7 +29,7 @@ if (keystorePropertiesFile.exists()) {
 }
 
 android {
-    namespace "com.example.fitness_workout_app_1"
+    namespace "com.nutrifix.app"
     compileSdkVersion 36
     ndkVersion flutter.ndkVersion
 
