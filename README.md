@@ -178,17 +178,19 @@ Release APKs are built without `--dart-define-from-file` in this verification, s
 
 ## CI
 
-`.github/workflows/ci.yml` runs on pushes to `main` and on pull requests. It installs dependencies, fails on unformatted `lib`/`test` files, runs `flutter analyze`, runs `flutter test --coverage`, runs the River proxy Worker tests with `node --test`, and uploads `coverage/lcov.info` as a build artifact.
+`.github/workflows/ci.yml` runs on pushes to `main` and on pull requests. It installs dependencies, fails on unformatted `lib`/`test` files, runs `flutter analyze`, runs `flutter test --coverage`, runs the River proxy Worker tests with `node --test`, verifies `flutter build apk --debug` still compiles (after freeing runner disk space), and uploads `coverage/lcov.info` as a build artifact.
+
+The repository lives at `https://github.com/mostafasayed118/nutrifix` (private) and `main` is green on every step above.
 
 ## Known limitations
 
-- Tests: 263 passed, 0 skipped.
-- Coverage: 56.57% lcov (6290/11119) of loaded lines, 60.67% excluding generated `l10n` code; 40 files still report zero hits, 17 of them under `lib/geminl_*`. Unimported files are absent from lcov.
+- Tests: 288 passed, 0 skipped.
+- Coverage: 58.21% lcov (6513/11188) of loaded lines; 33 files still report zero hits, 10 of them under `lib/geminl_*` (the AI home/form/result/saved-request screens). Unimported files are absent from lcov.
 - Localization: 607 ARB keys in `en` and `ar`, RTL included.
 - Dark mode: available — Profile → Dark Mode switch, persisted by `ThemeController`.
 - State management: unified on GetX.
 - Implemented: sleep alarms, photo progress, workout/meal schedule CRUD, dashboard stats, achievements, contact address, i18n en/ar + RTL, BLoC layer removed, no BlankView/no-op handlers.
-- Accounts are local-only: `LocalAuth.enabled` is `true`, so registration/login persist a salted hash in `GetStorage` and never reach Firebase. Consequence: no cross-device sync, no server-side user record, and `firestore.rules` protects nothing in practice.
+- Accounts are local-only: `LocalAuth.enabled` is `true`, so registration/login persist a PBKDF2-HMAC-SHA256 verifier (100k rounds) in `GetStorage` and never reach Firebase. Consequence: no cross-device sync, no server-side user record, and `firestore.rules` protects nothing in practice. Legacy single-round hashes are upgraded transparently on the next successful sign-in.
 - Profile fields persist through `LocalProfile` (`lib/core/settings/local_profile.dart`), which merges instead of overwriting so editing cannot erase earlier answers.
 - Notifications use `inexactAllowWhileIdle`; Android may delay a reminder under Doze. Exact delivery needs `SCHEDULE_EXACT_ALARM` plus a Play Store justification.
 - Static visuals: step counter and heart rate render `--` because no sensor/health source is wired up; the workout chart series are fixed sample data.
