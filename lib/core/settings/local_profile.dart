@@ -1,0 +1,40 @@
+import 'package:get_storage/get_storage.dart';
+
+/// The signed-in user's profile in local-auth mode.
+///
+/// Kept in one place so the register, onboarding and edit screens share the
+/// same storage key and merge instead of overwriting each other's fields.
+class LocalProfile {
+  LocalProfile._();
+
+  static const String storageKey = 'localProfile';
+
+  static Map<String, dynamic> read() {
+    try {
+      final stored = GetStorage().read(storageKey);
+      if (stored is Map) {
+        return Map<String, dynamic>.from(stored);
+      }
+    } catch (_) {}
+    return <String, dynamic>{};
+  }
+
+  static Future<void> save(Map<String, dynamic> values) async {
+    try {
+      await GetStorage().write(storageKey, values);
+    } catch (_) {}
+  }
+
+  /// Writes only the non-empty values, so an edit form left blank does not
+  /// erase data the user entered earlier.
+  static Future<void> merge(Map<String, dynamic> values) {
+    final next = read();
+    values.forEach((key, value) {
+      final text = value?.toString().trim() ?? '';
+      if (text.isNotEmpty) {
+        next[key] = text;
+      }
+    });
+    return save(next);
+  }
+}

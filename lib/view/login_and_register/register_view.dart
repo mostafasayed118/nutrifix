@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:fitness_workout_app_1/core/auth/local_auth.dart';
 import 'package:fitness_workout_app_1/core/helper/show_snack_bar.dart';
+import 'package:fitness_workout_app_1/core/settings/local_profile.dart';
 import 'package:fitness_workout_app_1/core/utils/app_assets.dart';
 import 'package:fitness_workout_app_1/core/utils/app_colors.dart';
 import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
@@ -209,7 +210,7 @@ class RegisterViewState extends State<RegisterView> {
                           setState(() {});
                           try {
                             await registerUser();
-                            addUser();
+                            await addUser();
                             if (!context.mounted) return;
                             showSnackBar(
                               context,
@@ -342,8 +343,10 @@ class RegisterViewState extends State<RegisterView> {
 
   Future<void> addUser() {
     if (LocalAuth.enabled) {
-      log('Local auth mode: skipped Firestore user save');
-      return Future.value();
+      return LocalProfile.merge({
+        'fullName': fullNameController.value.text,
+        'phoneNumber': phoneController.value.text,
+      });
     }
     // Call the user's CollectionReference to add a new user
     return _users

@@ -1,5 +1,8 @@
 // Behaviour tests for the screens that the coverage report flagged as
 // (almost) untested.
+import 'dart:io';
+
+import 'package:fitness_workout_app_1/core/settings/local_profile.dart';
 import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
 import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
 import 'package:fitness_workout_app_1/view/bmi/home_page_bmi.dart';
@@ -11,8 +14,14 @@ import 'package:fitness_workout_app_1/view/photo_progress/models/progress_photo.
 import 'package:fitness_workout_app_1/view/workout_tracker/add_schedule_view.dart';
 import 'package:fitness_workout_app_1/view/workout_tracker/exercises_stpe_details.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
+
+const MethodChannel _pathProviderChannel = MethodChannel(
+  'plugins.flutter.io/path_provider',
+);
 
 Widget _app(Widget child) {
   return MaterialApp(
@@ -26,8 +35,23 @@ Widget _app(Widget child) {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  setUp(() {
+  setUpAll(() {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+      _pathProviderChannel,
+      (call) async => Directory.systemTemp.path,
+    );
+  });
+
+  tearDownAll(() {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(_pathProviderChannel, null);
+  });
+
+  setUp(() async {
     Get.reset();
+    await GetStorage.init();
+    await GetStorage().erase();
   });
 
   group('screens without behaviour coverage', () {
@@ -76,6 +100,29 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(find.text(AppStrings.completeProfileTitle), findsOneWidget);
       expect(find.text(AppStrings.completeProfileSubTitle), findsOneWidget);
+    });
+
+    testWidgets('complete profile view prefills the stored profile', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(800, 1600);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+      await LocalProfile.merge({
+        'dateOfBirth': '1996-04-12',
+        'height': '170',
+        'weight': '72',
+        'gender': 'Female',
+      });
+
+      await tester.pumpWidget(_app(const CompleteProfileView()));
+      await tester.pump();
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('1996-04-12'), findsOneWidget);
+      expect(find.text('170'), findsOneWidget);
+      expect(find.text('72'), findsOneWidget);
+      expect(find.text('Female'), findsWidgets);
     });
 
     testWidgets('meal food details view renders the selected meal', (

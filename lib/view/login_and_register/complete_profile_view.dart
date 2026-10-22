@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:fitness_workout_app_1/core/auth/local_auth.dart';
+import 'package:fitness_workout_app_1/core/settings/local_profile.dart';
 import 'package:fitness_workout_app_1/core/utils/app_assets.dart';
 import 'package:fitness_workout_app_1/core/utils/app_colors.dart';
 import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
@@ -8,7 +9,6 @@ import 'package:fitness_workout_app_1/core/utils/validators/validators.dart';
 import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
 import 'package:fitness_workout_app_1/view/login_and_register/what_your_goal_view.dart';
 import 'package:flutter/material.dart';
-import 'package:get_storage/get_storage.dart';
 
 import '../../widget/normal_button.dart';
 import '../../widget/round_textfield.dart';
@@ -32,6 +32,20 @@ class _CompleteProfileViewState extends State<CompleteProfileView> {
   /// widget is being built throws when Firebase is not initialized yet.
   CollectionReference get _usersExtraInfo =>
       FirebaseFirestore.instance.collection('usersExtraInfo');
+
+  @override
+  void initState() {
+    super.initState();
+    final profile = LocalProfile.read();
+    dateOfBirthController.text = profile['dateOfBirth']?.toString() ?? '';
+    heightController.text = profile['height']?.toString() ?? '';
+    weightController.text = profile['weight']?.toString() ?? '';
+    final gender = profile['gender']?.toString();
+    if (gender != null && (gender == 'Male' || gender == 'Female')) {
+      _selectedGender = gender;
+      genderController.text = gender;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -233,8 +247,9 @@ class _CompleteProfileViewState extends State<CompleteProfileView> {
                         NormalButton(
                           textColor: AppColor.onPrimary,
                           text: AppStrings.next,
-                          onPressed: () {
-                            addUserExtraInfo();
+                          onPressed: () async {
+                            await addUserExtraInfo();
+                            if (!context.mounted) return;
                             Navigator.push(
                               context,
                               MaterialPageRoute(
@@ -262,13 +277,12 @@ class _CompleteProfileViewState extends State<CompleteProfileView> {
 
   Future<void> addUserExtraInfo() {
     if (LocalAuth.enabled) {
-      GetStorage().write('localProfile', {
-        'fullName': '',
+      return LocalProfile.merge({
         'dateOfBirth': dateOfBirthController.text,
+        'gender': _selectedGender,
         'weight': weightController.text,
         'height': heightController.text,
       });
-      return Future.value();
     }
     // Call the user's CollectionReference to add a new user
     return _usersExtraInfo.add({
