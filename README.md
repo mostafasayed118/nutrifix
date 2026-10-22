@@ -151,6 +151,17 @@ flutter build apk --release --split-per-abi --dart-define-from-file=dart_defines
 
 A release APK built with `RIVER_API_KEY` embeds that key and it can be extracted from the binary. For a shippable build, point `dart_defines.json` at the proxy (`RIVER_API_BASE_URL`) instead — see `tools/river-proxy/`.
 
+Verified build proof (Flutter 3.47.5, Android SDK 37, 2026-10-22):
+
+| Artifact | Result |
+|---|---|
+| `flutter build apk --debug` | exit 0, `app-debug.apk` 166.4 MB |
+| `flutter build apk --release --split-per-abi` | exit 0 — armeabi-v7a 26.7 MB, arm64-v8a 28.6 MB, x86_64 30.1 MB |
+| Package id (both) | `com.nutrifix.app`, label `NutriFix`, minSdk 24, targetSdk/compileSdk 36 |
+| Release signature | APK Signature Scheme v2, certificate SHA-256 `b87bf1c6…bdcbd5` — different from the debug key `b99523da…f59703` (the upload keystore is really in use) |
+
+Release APKs are built without `--dart-define-from-file` in this verification, so they contain no River key; AI calls fail closed until a proxy or key is supplied.
+
 ## iOS release
 
 - Bundle identifier: `com.nutrifix.app` (test target: `com.nutrifix.app.RunnerTests`).
@@ -162,16 +173,16 @@ A release APK built with `RIVER_API_KEY` embeds that key and it can be extracted
 ## Status & notes
 
 - Recovery: deps pinned, `lints` migrated, Firebase configs gitignored, API keys removed from source, Gradle/AGP/Kotlin upgraded.
-- ⚠️ Known debt (see `RECOVERY_PLAN.md`, which is a historical snapshot — its Status column was never maintained): the vendored `dev_lib/` and the Provider/RxDart state layer are gone, `flutter analyze` is clean, and state is unified on GetX. What is left is deployment-side — iOS signing, hardening the River proxy route (it is unauthenticated by default, see `tools/river-proxy/README.md`), and replacing `calendar_agenda` so the `intl` override in `pubspec.yaml` can be dropped.
+- ⚠️ Known debt (see `RECOVERY_PLAN.md`, which is a historical snapshot — its Status column was never maintained): the vendored `dev_lib/` and the Provider/RxDart state layer are gone, `flutter analyze` is clean, and state is unified on GetX. What is left is deployment-side — iOS signing, rate limiting / attestation on the River proxy (the shared-token guard is in place, see `tools/river-proxy/README.md`), and replacing `calendar_agenda` so the `intl` override in `pubspec.yaml` can be dropped.
 
 ## CI
 
-`.github/workflows/ci.yml` runs on pushes to `main` and on pull requests. It installs dependencies, fails on unformatted `lib`/`test` files, runs `flutter analyze`, runs `flutter test --coverage`, and uploads `coverage/lcov.info` as a build artifact.
+`.github/workflows/ci.yml` runs on pushes to `main` and on pull requests. It installs dependencies, fails on unformatted `lib`/`test` files, runs `flutter analyze`, runs `flutter test --coverage`, runs the River proxy Worker tests with `node --test`, and uploads `coverage/lcov.info` as a build artifact.
 
 ## Known limitations
 
-- Tests: 261 passed, 0 skipped.
-- Coverage: 56.57% lcov (6289/11118) of loaded lines; unimported files are absent from lcov.
+- Tests: 263 passed, 0 skipped.
+- Coverage: 56.57% lcov (6290/11119) of loaded lines, 60.67% excluding generated `l10n` code; 40 files still report zero hits, 17 of them under `lib/geminl_*`. Unimported files are absent from lcov.
 - Localization: 607 ARB keys in `en` and `ar`, RTL included.
 - Dark mode: available — Profile → Dark Mode switch, persisted by `ThemeController`.
 - State management: unified on GetX.
@@ -180,15 +191,19 @@ A release APK built with `RIVER_API_KEY` embeds that key and it can be extracted
 - Profile fields persist through `LocalProfile` (`lib/core/settings/local_profile.dart`), which merges instead of overwriting so editing cannot erase earlier answers.
 - Notifications use `inexactAllowWhileIdle`; Android may delay a reminder under Doze. Exact delivery needs `SCHEDULE_EXACT_ALARM` plus a Play Store justification.
 - Static visuals: step counter and heart rate render `--` because no sensor/health source is wired up; the workout chart series are fixed sample data.
-- Remaining deployment work: iOS `DEVELOPMENT_TEAM` signing, hardening the unauthenticated River proxy, and iOS bundle registration if Firebase is re-enabled.
+- Remaining deployment work: deploy `firestore.rules`, iOS `DEVELOPMENT_TEAM` signing, rate limiting / attestation on the River proxy (the shared-token guard is in place), and re-registering both Firebase apps under `com.nutrifix.app`.
+- Firebase app registration is stale: `android/app/google-services.json` still declares `com.example.fitness_workout_app_1` and `ios/Runner/GoogleService-Info.plist` still declares `com.example.fitnessWorkoutApp1`, while the shipped id is `com.nutrifix.app` on both platforms. The Android Gradle `google-services` plugin is not applied (Firebase is initialised from `firebase_options.dart`), so builds are unaffected, and email/password auth + Firestore use the project-scoped API key. Re-register both apps in the Firebase console and regenerate those two files before enabling Google Sign-In, App Check, or Dynamic Links.
+- Toolchain deprecation warnings on `flutter build`: Gradle 8.14.0 (Flutter wants >= 9.1.0), AGP 8.11.1 (>= 9.0.1), Kotlin 2.2.20 (>= 2.3.20). Builds pass today; plan the upgrade before the next Flutter major.
 
 ## Security
 
 Firestore access is locked down by `firestore.rules`. Deploy it with:
 
 ```bash
-firebase deploy --only firestore:rules
+firebase deploy --only firestore:rules --project fitness-workout-9785b
 ```
+
+There is no `.firebaserc`, so the project must be passed explicitly, and the logged-in account needs access to `fitness-workout-9785b` (`firebase login --reauth` otherwise; a 403 `PERMISSION_DENIED` means the project belongs to a different Google account).
 
 The rules scope `users` and `usersExtraInfo` documents to their owner: create, read, update, and delete all require the stored `uid` to match the authenticated user, and every other path is denied.
 
