@@ -1,23 +1,39 @@
+import 'dart:convert';
 import 'dart:io';
 
+import 'package:crypto/crypto.dart';
 import 'package:fitness_workout_app_1/core/auth/local_auth.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_storage/get_storage.dart';
 
+import '../../support/temp_storage.dart';
+
 const MethodChannel _pathProviderChannel = MethodChannel(
   'plugins.flutter.io/path_provider',
 );
 
+String _legacyHash(String salt, String email, String password) {
+  return sha256
+      .convert(utf8.encode('$salt:${email.trim().toLowerCase()}:$password'))
+      .toString();
+}
+
+Map<String, dynamic> _storedEntry(String email) {
+  final all = GetStorage().read('localAuthUsers') as Map;
+  return Map<String, dynamic>.from(all[email.trim().toLowerCase()] as Map);
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  setUpAll(() {
+  setUpAll(() async {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
       _pathProviderChannel,
       (call) async => Directory.systemTemp.path,
     );
+    await initIsolatedGetStorage('local_auth');
   });
 
   tearDownAll(() {
@@ -26,7 +42,6 @@ void main() {
   });
 
   setUp(() async {
-    await GetStorage.init();
     await GetStorage().erase();
   });
 
@@ -84,6 +99,81 @@ void main() {
       );
 
       expect(hash, matches(RegExp(r'^[0-9a-f]{64}$')));
+    });
+  });
+
+  group('LocalAuth.deriveKey (PBKDF2-HMAC-SHA256)', () {
+    test('matches the published vectors', () {
+      expect(
+        LocalAuth.deriveKey('password', 'salt', 1),
+        '120fb6cffcf8b32c43e7225256c4f837a86548c92ccc35480805987cb70be17b',
+      );
+      expect(
+        LocalAuth.deriveKey('password', 'salt', 2),
+        'ae4d0c95af6b46d32d0adff928f06dd02a303f8ef3c251dfd6e2d85a95474c43',
+      );
+      expect(
+        LocalAuth.deriveKey('password', 'salt', 4096),
+        'c5e478d59288c841aa530db6845c4c8d962893a001ce4e11a4963873aa98134a',
+      );
+    });
+  });
+
+  group('LocalAuth.register and validate', () {
+    test('stores a PBKDF2 entry that validate accepts', () {
+      const email = 'new-user@example.com';
+
+      LocalAuth.register(email, 'Secret123');
+
+      final stored = _storedEntry(email);
+      expect(stored['kdf'], LocalAuth.kdfId);
+      expect(stored['iterations'], LocalAuth.kdfIterations);
+      expect(stored['hash'], isNot(contains('Secret123')));
+      expect(LocalAuth.validate(email, 'Secret123'), isTrue);
+      expect(LocalAuth.validate(email, 'wrong-password'), isFalse);
+    });
+
+    test('refuses to register the same email twice', () {
+      LocalAuth.register('dup@example.com', 'Secret123');
+
+      expect(
+        () => LocalAuth.register('dup@example.com', 'Other123'),
+        throwsA(isA<LocalAuthException>()),
+      );
+    });
+
+    test('upgrades a legacy single-round hash after a successful sign-in', () {
+      const email = 'legacy@example.com';
+      const salt = 'a1b2c3d4e5f6';
+      const password = 'Secret123';
+      final legacy = _legacyHash(salt, email, password);
+      GetStorage().write('localAuthUsers', {
+        email: {'salt': salt, 'hash': legacy},
+      });
+
+      expect(_storedEntry(email).containsKey('kdf'), isFalse);
+      expect(LocalAuth.validate(email, password), isTrue);
+
+      final upgraded = _storedEntry(email);
+      expect(upgraded['kdf'], LocalAuth.kdfId);
+      expect(upgraded['iterations'], LocalAuth.kdfIterations);
+      expect(upgraded['salt'], salt);
+      expect(upgraded['hash'], isNot(legacy));
+      expect(LocalAuth.validate(email, password), isTrue);
+    });
+
+    test('rejects a wrong password for a legacy entry without upgrading it',
+        () {
+      const email = 'legacy-wrong@example.com';
+      const salt = '0f0e0d0c0b0a';
+      final legacy = _legacyHash(salt, email, 'Secret123');
+      GetStorage().write('localAuthUsers', {
+        email: {'salt': salt, 'hash': legacy},
+      });
+
+      expect(LocalAuth.validate(email, 'not-it'), isFalse);
+      expect(_storedEntry(email)['hash'], legacy);
+      expect(_storedEntry(email).containsKey('kdf'), isFalse);
     });
   });
 

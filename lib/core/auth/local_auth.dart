@@ -36,9 +36,54 @@ class LocalAuth {
   }
 
   static String hashPassword(String salt, String email, String password) {
+    return _pbkdf2(
+      password,
+      '$salt:${email.trim().toLowerCase()}',
+      kdfIterations,
+    );
+  }
+
+  /// Marker written next to every stored hash so legacy entries can be
+  /// recognised and upgraded on the next successful sign-in.
+  static const String kdfId = 'pbkdf2-sha256';
+
+  /// Work factor for the derivation: ~0.2 s in the JIT test VM and less in a
+  /// release build, while making an offline attack ~100k times slower than the
+  /// single SHA-256 round this replaced.
+  static const int kdfIterations = 100000;
+
+  /// The pre-PBKDF2 format, kept only to verify and then upgrade stored hashes.
+  static String _legacyHashPassword(
+    String salt,
+    String email,
+    String password,
+  ) {
     return sha256
         .convert(utf8.encode('$salt:${email.trim().toLowerCase()}:$password'))
         .toString();
+  }
+
+  /// PBKDF2-HMAC-SHA256 producing a 32-byte key (dkLen == hLen, so a single
+  /// block is enough). Checked against the published PBKDF2-SHA256 vectors.
+  static String _pbkdf2(String password, String salt, int iterations) {
+    final hmac = Hmac(sha256, utf8.encode(password));
+    final block = <int>[...utf8.encode(salt), 0, 0, 0, 1];
+    var u = hmac.convert(block).bytes;
+    final result = List<int>.from(u);
+    for (var round = 1; round < iterations; round++) {
+      u = hmac.convert(u).bytes;
+      for (var i = 0; i < result.length; i++) {
+        result[i] ^= u[i];
+      }
+    }
+    return result.map((byte) => byte.toRadixString(16).padLeft(2, '0')).join();
+  }
+
+  /// Exposes the primitive to the test suite so it can be checked against the
+  /// published PBKDF2 vectors.
+  @visibleForTesting
+  static String deriveKey(String password, String salt, int iterations) {
+    return _pbkdf2(password, salt, iterations);
   }
 
   static String _generateSalt() {
@@ -47,7 +92,7 @@ class LocalAuth {
     return bytes.map((byte) => byte.toRadixString(16).padLeft(2, '0')).join();
   }
 
-  static Map<String, String> _hashEntry(
+  static Map<String, dynamic> _hashEntry(
     String salt,
     String email,
     String password,
@@ -55,6 +100,8 @@ class LocalAuth {
     return {
       'salt': salt,
       'hash': hashPassword(salt, email, password),
+      'kdf': kdfId,
+      'iterations': kdfIterations,
     };
   }
 
@@ -98,17 +145,29 @@ class LocalAuth {
     if (hasDemoAccount && key == _demoEmailKey) {
       return password == _demoPassword;
     }
-    final saved = _users()[key];
+    final users = _users();
+    final saved = users[key];
     if (saved is Map) {
       final salt = saved['salt'];
       final hash = saved['hash'];
       if (salt is! String || hash is! String) {
         return false;
       }
-      return hashPassword(salt, key, password) == hash;
+      if (saved['kdf'] == kdfId) {
+        final iterations = saved['iterations'];
+        if (iterations is! int || iterations < 1) {
+          return false;
+        }
+        return _pbkdf2(password, '$salt:$key', iterations) == hash;
+      }
+      if (_legacyHashPassword(salt, key, password) != hash) {
+        return false;
+      }
+      users[key] = _hashEntry(salt, key, password);
+      _saveUsers(users);
+      return true;
     }
     if (saved is String && saved == password) {
-      final users = _users();
       users[key] = _hashEntry(_generateSalt(), key, password);
       _saveUsers(users);
       return true;
