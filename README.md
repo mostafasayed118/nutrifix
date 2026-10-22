@@ -173,7 +173,8 @@ Release APKs are built without `--dart-define-from-file` in this verification, s
 ## Status & notes
 
 - Recovery: deps pinned, `lints` migrated, Firebase configs gitignored, API keys removed from source, Gradle/AGP/Kotlin upgraded.
-- ⚠️ Known debt (see `RECOVERY_PLAN.md`, which is a historical snapshot — its Status column was never maintained): the vendored `dev_lib/` and the Provider/RxDart state layer are gone, `flutter analyze` is clean, and state is unified on GetX. What is left is deployment-side — iOS signing, rate limiting / attestation on the River proxy (the shared-token guard is in place, see `tools/river-proxy/README.md`), and replacing `calendar_agenda` so the `intl` override in `pubspec.yaml` can be dropped.
+- ⚠️ Known debt (see `RECOVERY_PLAN.md`, which is a historical snapshot — its Status column was never maintained): the vendored `dev_lib/` and the Provider/RxDart state layer are gone, `flutter analyze` is clean, and state is unified on GetX. What is left is deployment-side — iOS signing and rate limiting / attestation on the River proxy (the shared-token guard is in place, see `tools/river-proxy/README.md`).
+- `intl` resolves to `^0.20.3` (the version `flutter_localizations` requires) with no `dependency_overrides`. The schedule screens use the local `WeekDateStrip` widget instead of `calendar_agenda`, which was the only package pinning `intl` back.
 
 ## CI
 
