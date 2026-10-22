@@ -5,7 +5,6 @@ analyzer:
     - ios/**
     - web/**
     - linux/**
-    - dev_lib/**
 include: package:flutter_lints/flutter.yaml
 
 linter:
