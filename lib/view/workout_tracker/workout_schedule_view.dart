@@ -1,4 +1,3 @@
-import 'package:calendar_agenda/calendar_agenda.dart';
 import 'package:fitness_workout_app_1/core/utils/app_assets.dart';
 import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
 import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
@@ -7,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../../common/common.dart';
 import '../../core/utils/app_colors.dart';
 import '../../widget/normal_button.dart';
+import '../../widget/week_date_strip.dart';
 import '../main_tab/select_view.dart';
 import 'add_schedule_view.dart';
 import 'models/workout_schedule_entry.dart';
@@ -20,8 +20,6 @@ class WorkoutScheduleView extends StatefulWidget {
 }
 
 class _WorkoutScheduleViewState extends State<WorkoutScheduleView> {
-  final CalendarAgendaController _calendarAgendaControllerAppBar =
-      CalendarAgendaController();
   late DateTime _selectedDateAppBBar;
 
   @override
@@ -345,21 +343,8 @@ class _WorkoutScheduleViewState extends State<WorkoutScheduleView> {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          CalendarAgenda(
-            controller: _calendarAgendaControllerAppBar,
-            appbar: false,
-            selectedDayPosition: SelectedDayPosition.center,
-            weekDay: WeekDay.short,
-            backgroundColor: Colors.transparent,
-            fullCalendarScroll: FullCalendarScroll.horizontal,
-            fullCalendarDay: WeekDay.short,
-            selectedDateColor: AppColor.onPrimary,
-            dateColor: AppColor.black,
-            locale: 'en',
-            initialDate: DateTime.now(),
-            calendarEventColor: AppColor.primaryColor4.withValues(alpha: 0.7),
-            firstDate: DateTime.now().subtract(const Duration(days: 140)),
-            lastDate: DateTime.now().add(const Duration(days: 60)),
+          WeekDateStrip(
+            selectedDate: _selectedDateAppBBar,
             onDateSelected: (date) {
               setState(() {
                 _selectedDateAppBBar = date;

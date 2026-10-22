@@ -1,4 +1,3 @@
-import 'package:calendar_agenda/calendar_agenda.dart';
 import 'package:fitness_workout_app_1/core/utils/app_assets.dart';
 import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
 import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
@@ -7,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../../core/utils/app_colors.dart';
 import '../../widget/meal_food_schedule_row.dart';
 import '../../widget/nutritions_row.dart';
+import '../../widget/week_date_strip.dart';
 import '../main_tab/select_view.dart';
 import 'meal_schedule_store.dart';
 import 'models/meal_schedule_entry.dart';
@@ -19,8 +19,7 @@ class MealScheduleView extends StatefulWidget {
 }
 
 class _MealScheduleViewState extends State<MealScheduleView> {
-  final CalendarAgendaController _calendarAgendaControllerAppBar =
-      CalendarAgendaController();
+  DateTime _selectedDate = DateTime.now();
 
   List<_MealSection> get _sections {
     final l10n = AppLocalizations.of(context);
@@ -220,22 +219,11 @@ class _MealScheduleViewState extends State<MealScheduleView> {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          CalendarAgenda(
-            controller: _calendarAgendaControllerAppBar,
-            appbar: false,
-            selectedDayPosition: SelectedDayPosition.center,
-            weekDay: WeekDay.short,
-            backgroundColor: Colors.transparent,
-            fullCalendarScroll: FullCalendarScroll.horizontal,
-            fullCalendarDay: WeekDay.short,
-            selectedDateColor: AppColor.onPrimary,
-            dateColor: AppColor.black,
-            locale: 'en',
-            initialDate: DateTime.now(),
-            calendarEventColor: AppColor.primaryColor4.withValues(alpha: 0.7),
-            firstDate: DateTime.now().subtract(const Duration(days: 140)),
-            lastDate: DateTime.now().add(const Duration(days: 60)),
-            onDateSelected: (date) {},
+          WeekDateStrip(
+            selectedDate: _selectedDate,
+            onDateSelected: (date) => setState(() {
+              _selectedDate = date;
+            }),
           ),
           Expanded(
             child: SingleChildScrollView(

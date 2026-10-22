@@ -1,4 +1,3 @@
-import 'package:calendar_agenda/calendar_agenda.dart';
 import 'package:fitness_workout_app_1/core/utils/app_assets.dart';
 import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
 import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
@@ -8,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:simple_animation_progress_bar/simple_animation_progress_bar.dart';
 
 import '../../core/utils/app_colors.dart';
+import '../../widget/week_date_strip.dart';
 import '../main_tab/select_view.dart';
 import 'models/sleep_alarm.dart';
 import 'sleep_add_alarm_view.dart';
@@ -22,8 +22,6 @@ class SleepScheduleView extends StatefulWidget {
 }
 
 class _SleepScheduleViewState extends State<SleepScheduleView> {
-  final CalendarAgendaController _calendarAgendaControllerAppBar =
-      CalendarAgendaController();
   late DateTime _selectedDateAppBBar;
 
   List<SleepAlarm> _alarms = const [];
@@ -343,25 +341,11 @@ class _SleepScheduleViewState extends State<SleepScheduleView> {
                     ),
                   ),
                 ),
-                CalendarAgenda(
-                  controller: _calendarAgendaControllerAppBar,
-                  appbar: false,
-                  selectedDayPosition: SelectedDayPosition.center,
-                  weekDay: WeekDay.short,
-                  backgroundColor: Colors.transparent,
-                  fullCalendarScroll: FullCalendarScroll.horizontal,
-                  fullCalendarDay: WeekDay.short,
-                  selectedDateColor: AppColor.onPrimary,
-                  dateColor: AppColor.black,
-                  locale: 'en',
-                  initialDate: DateTime.now(),
-                  calendarEventColor:
-                      AppColor.primaryColor4.withValues(alpha: 0.7),
-                  firstDate: DateTime.now().subtract(const Duration(days: 140)),
-                  lastDate: DateTime.now().add(const Duration(days: 60)),
-                  onDateSelected: (date) {
+                WeekDateStrip(
+                  selectedDate: _selectedDateAppBBar,
+                  onDateSelected: (date) => setState(() {
                     _selectedDateAppBBar = date;
-                  },
+                  }),
                 ),
                 SizedBox(height: media.width * 0.03),
                 if (_loading)
