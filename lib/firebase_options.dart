@@ -67,6 +67,6 @@ class DefaultFirebaseOptions {
         '640366832047-7rfh34gmhb8ftqdrdk3hvc29ndi3751r.apps.googleusercontent.com',
     iosClientId:
         '640366832047-62lik814bu8jid6jbfaj7i0hekl1la7l.apps.googleusercontent.com',
-    iosBundleId: 'com.example.fitnessWorkoutApp1',
+    iosBundleId: 'com.nutrifix.app',
   );
 }
