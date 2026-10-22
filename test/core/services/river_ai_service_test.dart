@@ -308,4 +308,58 @@ void main() {
     expect(request.method, 'POST');
     expect(request.headers.containsKey('Authorization'), isFalse);
   });
+
+  test('generateText sends the proxy token to a proxy base URL', () async {
+    final adapter = _FakeAdapter(
+      (_) async => _jsonResponse(
+        jsonEncode({
+          'choices': [
+            {
+              'message': {'content': 'proxied'},
+            },
+          ],
+        }),
+      ),
+    );
+    final service = RiverAiService(
+      dio: _dioWith(adapter),
+      apiKey: '',
+      proxyToken: 'proxy-token',
+      baseUrl: 'https://proxy.example/v1/chat/completions',
+    );
+
+    await service.generateText('hi');
+
+    expect(
+      adapter.lastRequest!.headers['Authorization'],
+      'Bearer proxy-token',
+    );
+  });
+
+  test('the proxy token takes precedence over a direct API key', () async {
+    final adapter = _FakeAdapter(
+      (_) async => _jsonResponse(
+        jsonEncode({
+          'choices': [
+            {
+              'message': {'content': 'proxied'},
+            },
+          ],
+        }),
+      ),
+    );
+    final service = RiverAiService(
+      dio: _dioWith(adapter),
+      apiKey: 'direct-key',
+      proxyToken: 'proxy-token',
+      baseUrl: 'https://proxy.example/v1/chat/completions',
+    );
+
+    await service.generateText('hi');
+
+    expect(
+      adapter.lastRequest!.headers['Authorization'],
+      'Bearer proxy-token',
+    );
+  });
 }

@@ -11,6 +11,9 @@ import '../settings/ai_model_store.dart';
 class RiverAiService {
   static const String _envApiKey = String.fromEnvironment('RIVER_API_KEY');
 
+  static const String _envProxyToken =
+      String.fromEnvironment('RIVER_PROXY_TOKEN');
+
   static const String _envBaseUrl =
       String.fromEnvironment('RIVER_API_BASE_URL');
 
@@ -20,11 +23,14 @@ class RiverAiService {
   static const int _maxImageBytes = 2500000;
 
   final String _apiKey;
+  final String _proxyToken;
   final String _baseUrl;
   final Dio _dio;
 
-  RiverAiService({Dio? dio, String? apiKey, String? baseUrl})
+  RiverAiService(
+      {Dio? dio, String? apiKey, String? proxyToken, String? baseUrl})
       : _apiKey = apiKey ?? _envApiKey,
+        _proxyToken = proxyToken ?? _envProxyToken,
         _baseUrl = baseUrl != null && baseUrl.isNotEmpty
             ? baseUrl
             : (_envBaseUrl.isNotEmpty ? _envBaseUrl : _defaultBaseUrl),
@@ -95,12 +101,13 @@ class RiverAiService {
       );
     }
     try {
+      final authToken = _proxyToken.isNotEmpty ? _proxyToken : _apiKey;
       final response = await _dio.post<Map<String, dynamic>>(
         _baseUrl,
         data: payload,
-        options: _apiKey.isEmpty
+        options: authToken.isEmpty
             ? null
-            : Options(headers: {'Authorization': 'Bearer $_apiKey'}),
+            : Options(headers: {'Authorization': 'Bearer $authToken'}),
       );
       final choices = response.data?['choices'] as List?;
       if (choices == null || choices.isEmpty) {
