@@ -6,5 +6,25 @@
     "providers": {
       "emailPassword": true
     }
+  },
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "nutrifix-8650f",
+          "appId": "1:504512244225:android:59f1a8fdd7f1b91505ae00",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "nutrifix-8650f",
+          "configurations": {
+            "android": "1:504512244225:android:59f1a8fdd7f1b91505ae00",
+            "ios": "1:504512244225:ios:ffae123b6e29aea705ae00"
+          }
+        }
+      }
+    }
   }
 }

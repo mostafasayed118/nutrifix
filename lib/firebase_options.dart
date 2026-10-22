@@ -50,23 +50,18 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyAgP25cyQdQE0hdGL0ax9XMEDpi9nbFqKY',
-    appId: '1:640366832047:android:b6730c9f7c72873b95a75a',
-    messagingSenderId: '640366832047',
-    projectId: 'fitness-workout-9785b',
-    storageBucket: 'fitness-workout-9785b.appspot.com',
+    apiKey: 'AIzaSyBwKc-W2VNKghA4qKMCpTMlALsMZ9GpFe0',
+    appId: '1:504512244225:android:59f1a8fdd7f1b91505ae00',
+    messagingSenderId: '504512244225',
+    projectId: 'nutrifix-8650f',
+    storageBucket: 'nutrifix-8650f.firebasestorage.app',
   );
-
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyCmP0yrURlShWh_0xn_x_uDVsGGw-Sgorg',
-    appId: '1:640366832047:ios:108f7767eba9da7f95a75a',
-    messagingSenderId: '640366832047',
-    projectId: 'fitness-workout-9785b',
-    storageBucket: 'fitness-workout-9785b.appspot.com',
-    androidClientId:
-        '640366832047-7rfh34gmhb8ftqdrdk3hvc29ndi3751r.apps.googleusercontent.com',
-    iosClientId:
-        '640366832047-62lik814bu8jid6jbfaj7i0hekl1la7l.apps.googleusercontent.com',
+    apiKey: 'AIzaSyCYxUlcN18bJc4kz13e3UoapmcN1_th5bw',
+    appId: '1:504512244225:ios:ffae123b6e29aea705ae00',
+    messagingSenderId: '504512244225',
+    projectId: 'nutrifix-8650f',
+    storageBucket: 'nutrifix-8650f.firebasestorage.app',
     iosBundleId: 'com.nutrifix.app',
   );
 }
