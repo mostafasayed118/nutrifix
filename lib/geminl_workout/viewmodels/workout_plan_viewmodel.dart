@@ -12,9 +12,12 @@ class WorkoutPlanViewModel extends GetxController {
   var workoutPlan = Rxn<WorkoutPlan>();
   var errorMessage = ''.obs;
 
-  final RiverAiService _aiService = RiverAiService();
+  final RiverAiService _aiService;
 
   final workoutPlanStorage = GetStorage();
+
+  WorkoutPlanViewModel({RiverAiService? aiService})
+      : _aiService = aiService ?? RiverAiService();
 
   Future<void> generateWorkoutPlan(Map<String, String> inputs) async {
     isLoading.value = true;

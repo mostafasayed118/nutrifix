@@ -15,7 +15,10 @@ class MealPlanViewModel extends GetxController {
 
   final mealPlanStorage = GetStorage();
 
-  final RiverAiService _aiService = RiverAiService();
+  final RiverAiService _aiService;
+
+  MealPlanViewModel({RiverAiService? aiService})
+      : _aiService = aiService ?? RiverAiService();
 
   Future<void> generateMealPlan(Map<String, String> inputs) async {
     isLoading.value = true;
