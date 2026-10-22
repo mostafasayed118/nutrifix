@@ -168,7 +168,7 @@ Release APKs are built without `--dart-define-from-file` in this verification, s
 - Minimum iOS deployment target: 13.0 (`project.pbxproj` + `ios/Flutter/AppFrameworkInfo.plist`).
 - Build from a macOS host: run `flutter pub get`, then `cd ios && pod install`, then open `ios/Runner.xcworkspace` (not the `.xcodeproj`).
 - `DEVELOPMENT_TEAM` / code signing must be set in Xcode with the owner's Apple Developer account — this cannot be done on Windows.
-- If Firebase is re-enabled, the iOS app registration in the Firebase console must be updated to the new bundle id `com.nutrifix.app` (and `GoogleService-Info.plist` regenerated).
+- Firebase is registered for both platforms under `com.nutrifix.app` (project `nutrifix-8650f`). `GoogleService-Info.plist` is generated for that bundle id; regenerate it with `flutterfire configure` if the bundle id ever changes.
 
 ## Status & notes
 
@@ -184,7 +184,7 @@ The repository lives at `https://github.com/mostafasayed118/nutrifix` (private) 
 
 ## Known limitations
 
-- Tests: 288 passed, 0 skipped.
+- Tests: 290 passed, 0 skipped.
 - Coverage: 58.21% lcov (6513/11188) of loaded lines; 33 files still report zero hits, 10 of them under `lib/geminl_*` (the AI home/form/result/saved-request screens). Unimported files are absent from lcov.
 - Localization: 607 ARB keys in `en` and `ar`, RTL included.
 - Dark mode: available — Profile → Dark Mode switch, persisted by `ThemeController`.
@@ -194,8 +194,8 @@ The repository lives at `https://github.com/mostafasayed118/nutrifix` (private) 
 - The profile is written to Firestore and, in offline mode, persisted through `LocalProfile` (`lib/core/settings/local_profile.dart`), which merges instead of overwriting so editing cannot erase earlier answers.
 - Notifications use `inexactAllowWhileIdle`; Android may delay a reminder under Doze. Exact delivery needs `SCHEDULE_EXACT_ALARM` plus a Play Store justification.
 - Static visuals: step counter and heart rate render `--` because no sensor/health source is wired up; the workout chart series are fixed sample data.
-- Remaining deployment work: deploy `firestore.rules`, iOS `DEVELOPMENT_TEAM` signing, rate limiting / attestation on the River proxy (the shared-token guard is in place), and re-registering both Firebase apps under `com.nutrifix.app`.
-- Firebase app registration is stale: `android/app/google-services.json` still declares `com.example.fitness_workout_app_1` and `ios/Runner/GoogleService-Info.plist` still declares `com.example.fitnessWorkoutApp1`, while the shipped id is `com.nutrifix.app` on both platforms. The Android Gradle `google-services` plugin is not applied (Firebase is initialised from `firebase_options.dart`), so builds are unaffected, and email/password auth + Firestore use the project-scoped API key. Re-register both apps in the Firebase console and regenerate those two files before enabling Google Sign-In, App Check, or Dynamic Links.
+- Remaining deployment work: iOS `DEVELOPMENT_TEAM` signing and rate limiting / attestation on the River proxy (the shared-token guard is in place).
+- Firebase project `nutrifix-8650f`: Android app `com.nutrifix.app` and iOS app `com.nutrifix.app` are registered, Email/Password is enabled, and the default Firestore database is Native/Standard in `eur3` on the free tier. `google-services.json`, `GoogleService-Info.plist`, and `lib/firebase_options.dart` all point at it, and the Gradle `google-services` plugin is applied (the package id matches, so builds validate the config).
 - Toolchain deprecation warnings on `flutter build`: Gradle 8.14.0 (Flutter wants >= 9.1.0), AGP 8.11.1 (>= 9.0.1), Kotlin 2.2.20 (>= 2.3.20). Builds pass today; plan the upgrade before the next Flutter major.
 
 ## Security
@@ -203,12 +203,12 @@ The repository lives at `https://github.com/mostafasayed118/nutrifix` (private) 
 Firestore access is locked down by `firestore.rules`. Deploy it with:
 
 ```bash
-firebase deploy --only firestore:rules --project fitness-workout-9785b
+firebase deploy --only firestore:rules
 ```
 
-There is no `.firebaserc`, so the project must be passed explicitly, and the logged-in account needs access to `fitness-workout-9785b` (`firebase login --reauth` otherwise; a 403 `PERMISSION_DENIED` means the project belongs to a different Google account).
+`.firebaserc` pins the default project to `nutrifix-8650f`, so no `--project` flag is needed. The rules scope `users` and `usersExtraInfo` documents to their owner: create, read, update, and delete all require the stored `uid` to match the authenticated user, and every other path is denied.
 
-The rules scope `users` and `usersExtraInfo` documents to their owner: create, read, update, and delete all require the stored `uid` to match the authenticated user, and every other path is denied.
+Verified against the live project: an authenticated user can create and read their own `users` / `usersExtraInfo` documents (HTTP 200), a create carrying a different `uid` is denied (403), and an unauthenticated read is denied (403).
 
 ## License
 
