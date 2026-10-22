@@ -20,10 +20,10 @@ class NutritionModelNew {
   factory NutritionModelNew.fromMap(Map<String, dynamic> map) {
     // Convert and clean the response from Gemini API
     var cleanedDescription = map['description']
-        .replaceAll(RegExp(r'\*|\#'), '')
-        .replaceAll(RegExp(r'\s+'), '  ')
-        .replaceAll(RegExp(r'\n\s+'), '\n')
-        .replaceAll(RegExp(r'\n+'), '\n')
+        .replaceAll(RegExp(r'[\*#]'), '')
+        .replaceAll(RegExp(r'[ \t]+'), ' ')
+        .replaceAll(RegExp(r' *\n *'), '\n')
+        .replaceAll(RegExp(r'\n{3,}'), '\n\n')
         .trim();
     return NutritionModelNew(
       title: map['title'] ?? AppStrings.aiNutritionInformationTitle,
