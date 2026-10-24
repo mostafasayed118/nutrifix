@@ -11,7 +11,8 @@ class CacheHelper {
   }
 
   String? getDataString({required String key}) {
-    return sharedPreferences.getString(key);
+    final value = sharedPreferences.get(key);
+    return value is String ? value : null;
   }
 
   // this fun to put data in local data base using key
@@ -26,9 +27,11 @@ class CacheHelper {
 
     if (value is int) {
       return await sharedPreferences.setInt(key, value);
-    } else {
+    }
+    if (value is double) {
       return await sharedPreferences.setDouble(key, value);
     }
+    throw ArgumentError.value(value, 'value', 'Unsupported cache value type');
   }
 
   // this fun to get data already saved in local data base
@@ -53,14 +56,20 @@ class CacheHelper {
   }
 
   // this fun to put data in local data base using key
-  Future<dynamic> put({required String key, required dynamic value}) async {
+  Future<bool> put({required String key, required dynamic value}) async {
     if (value is String) {
       return await sharedPreferences.setString(key, value);
-    } else if (value is bool) {
+    }
+    if (value is bool) {
       return await sharedPreferences.setBool(key, value);
-    } else {
+    }
+    if (value is int) {
       return await sharedPreferences.setInt(key, value);
     }
+    if (value is double) {
+      return await sharedPreferences.setDouble(key, value);
+    }
+    throw ArgumentError.value(value, 'value', 'Unsupported cache value type');
   }
 
   // final String _cachedCode = "cachedCode";

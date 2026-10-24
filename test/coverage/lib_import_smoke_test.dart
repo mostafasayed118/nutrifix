@@ -1,18 +1,12 @@
-// Smoke test for the libraries that no other test imported.
-//
-// Importing a library is enough to pull it into the coverage denominator, so
-// this file makes the reported coverage match the real size of lib/. The
-// widgets are rendered as well whenever that is cheap and safe.
+// Smoke test for the small shared libraries and widgets that do not have a
+// dedicated behaviour test yet.
 import 'package:fitness_workout_app_1/core/constants.dart';
-import 'package:fitness_workout_app_1/core/helper/loaders.dart';
 import 'package:fitness_workout_app_1/core/models/errors.dart';
 import 'package:fitness_workout_app_1/core/models/medicine_type.dart';
 import 'package:fitness_workout_app_1/core/utils/app_assets.dart';
 import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
-import 'package:fitness_workout_app_1/core/utils/popups/full_screen_loader.dart';
 import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
 import 'package:fitness_workout_app_1/view/on_boarding/percent_indicator.dart';
-import 'package:fitness_workout_app_1/widget/loders/animation_loader.dart';
 import 'package:fitness_workout_app_1/widget/round_button.dart';
 import 'package:fitness_workout_app_1/widget/today_meal_row.dart';
 import 'package:flutter/material.dart';
@@ -34,10 +28,6 @@ void main() {
     expect(EntryError.values, isNotNull);
     expect(MedicineType.values, isNotNull);
 
-    // Referenced so their libraries are loaded by the test isolate.
-    expect(TLoaders, isNotNull);
-    expect(TFullScreenLoader, isNotNull);
-    expect(TAnimationLoaderWidget, isNotNull);
     expect(Loading, isNotNull);
   });
 
@@ -59,7 +49,6 @@ void main() {
                 onPressed: () {},
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
-                elevation: 2,
               ),
               const TodayMealRow(
                 mObj: <String, String>{

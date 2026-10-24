@@ -1,4 +1,8 @@
 const DEFAULT_BASE_URL = 'https://api.river.ai/v1/chat/completions';
+const MAX_BODY_BYTES = 1_000_000;
+const MAX_TOKENS_LIMIT = 32768;
+const UPSTREAM_TIMEOUT_MS = 120_000;
+const encoder = new TextEncoder();
 
 function jsonResponse(body, status) {
   return new Response(JSON.stringify(body), {
@@ -61,8 +65,70 @@ export default {
     }
 
     const baseUrl = env.RIVER_BASE_URL || DEFAULT_BASE_URL;
-    const body = await request.text();
+    let parsedBaseUrl;
+    try {
+      parsedBaseUrl = new URL(baseUrl);
+    } catch {
+      return jsonResponse(
+        { error: { message: 'RIVER_BASE_URL is not a valid URL.' } },
+        500,
+      );
+    }
+    if (parsedBaseUrl.protocol !== 'https:') {
+      return jsonResponse(
+        { error: { message: 'RIVER_BASE_URL must use the https protocol.' } },
+        500,
+      );
+    }
 
+    const declaredLength = request.headers.get('Content-Length');
+    if (declaredLength !== null && Number(declaredLength) > MAX_BODY_BYTES) {
+      return jsonResponse({ error: { message: 'Request body is too large.' } }, 413);
+    }
+
+    const body = await request.text();
+    if (encoder.encode(body).byteLength > MAX_BODY_BYTES) {
+      return jsonResponse({ error: { message: 'Request body is too large.' } }, 413);
+    }
+
+    let parsed;
+    try {
+      parsed = JSON.parse(body);
+    } catch {
+      return jsonResponse(
+        { error: { message: 'Request body must be valid JSON.' } },
+        400,
+      );
+    }
+    if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      return jsonResponse(
+        { error: { message: 'Request body must be a JSON object.' } },
+        400,
+      );
+    }
+    if (Object.prototype.hasOwnProperty.call(parsed, 'max_tokens')) {
+      const maxTokens = parsed.max_tokens;
+      if (
+        !Number.isInteger(maxTokens) ||
+        maxTokens < 1 ||
+        maxTokens > MAX_TOKENS_LIMIT
+      ) {
+        return jsonResponse(
+          {
+            error: {
+              message: `max_tokens must be an integer between 1 and ${MAX_TOKENS_LIMIT}.`,
+            },
+          },
+          400,
+        );
+      }
+    }
+
+    // This Worker is stateless and runs on many isolates, so an in-memory
+    // rate limiter would be both trivially bypassed and per-isolate. Abuse
+    // protection (rate limiting, bot detection, App Check/attestation) must
+    // be configured at the Cloudflare edge for this route: WAF rate-limiting
+    // rules and a Turnstile or managed-challenge check in front of the proxy.
     const upstream = await fetch(baseUrl, {
       method: 'POST',
       headers: {
@@ -70,6 +136,7 @@ export default {
         'Content-Type': 'application/json',
       },
       body,
+      signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
     });
 
     return new Response(upstream.body, {

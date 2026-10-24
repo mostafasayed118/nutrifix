@@ -1,3 +1,4 @@
+import 'package:fitness_workout_app_1/core/utils/app_logger.dart';
 import 'package:get_storage/get_storage.dart';
 
 import '../models/river_ai_model.dart';
@@ -37,7 +38,9 @@ class AiModelStore {
     }
     try {
       GetStorage().write(storageKey, model.id);
-    } catch (_) {}
+    } catch (error) {
+      AppLogger.error('AiModelStore.select', error);
+    }
   }
 
   static void resetForTest() {

@@ -9,7 +9,9 @@ class AgeSelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    BMIController bmiConroller = Get.put(BMIController());
+    final bmiConroller = Get.isRegistered<BMIController>()
+        ? Get.find<BMIController>()
+        : Get.put(BMIController());
     return Container(
       padding: const EdgeInsets.all(15),
       decoration: BoxDecoration(

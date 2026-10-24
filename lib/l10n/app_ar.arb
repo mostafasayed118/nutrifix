@@ -785,6 +785,7 @@
   "registerOperationNotAllowed": "العملية غير مسموح بها.",
   "registerUserDisabled": "تم تعطيل حساب المستخدم.",
   "registerCouldNotCreate": "تعذّر إنشاء الحساب. حاول مرة أخرى.",
+  "profileCouldNotSave": "تعذر حفظ ملفك الشخصي. حاول مرة أخرى.",
   "registerProcessingInfo": "جارٍ معالجة بياناتك...",
   "registerErrorTitle": "عفوًا!",
   "forgotPasswordTitle": "الرجاء إدخال بريدك الإلكتروني لإرسال رابط إعادة تعيين كلمة المرور",

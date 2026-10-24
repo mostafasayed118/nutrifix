@@ -1,3 +1,5 @@
+import 'package:fitness_workout_app_1/core/utils/app_logger.dart';
+import 'package:flutter/foundation.dart';
 import 'package:get_storage/get_storage.dart';
 
 import 'models/workout_schedule_entry.dart';
@@ -9,11 +11,14 @@ class WorkoutScheduleStore {
   static bool _storageReady = false;
   static bool _loaded = false;
   static int _nextId = 1;
+  static int _revision = 0;
 
   static List<WorkoutScheduleEntry> get entries =>
       List<WorkoutScheduleEntry>.unmodifiable(_entries);
 
   static int get nextId => _nextId;
+
+  static int get revision => _revision;
 
   static Future<void> load() async {
     if (_loaded) {
@@ -41,6 +46,7 @@ class WorkoutScheduleStore {
       _storageReady = false;
     }
     _refreshNextId();
+    _revision++;
   }
 
   static void add(WorkoutScheduleEntry entry) {
@@ -48,6 +54,7 @@ class WorkoutScheduleStore {
     if (entry.id >= _nextId) {
       _nextId = entry.id + 1;
     }
+    _revision++;
     _persist();
   }
 
@@ -57,11 +64,13 @@ class WorkoutScheduleStore {
       return;
     }
     _entries[index] = entry;
+    _revision++;
     _persist();
   }
 
   static void remove(int id) {
     _entries.removeWhere((entry) => entry.id == id);
+    _revision++;
     _persist();
   }
 
@@ -85,12 +94,16 @@ class WorkoutScheduleStore {
     return matches;
   }
 
-  static void resetForTest() {
+  static void clear() {
     _entries.clear();
     _storageReady = false;
     _loaded = false;
     _nextId = 1;
+    _revision++;
   }
+
+  @visibleForTesting
+  static void resetForTest() => clear();
 
   static void _refreshNextId() {
     var highest = 0;
@@ -111,6 +124,8 @@ class WorkoutScheduleStore {
         storageKey,
         _entries.map((entry) => entry.toJson()).toList(),
       );
-    } catch (_) {}
+    } catch (error) {
+      AppLogger.error('WorkoutScheduleStore._persist', error);
+    }
   }
 }

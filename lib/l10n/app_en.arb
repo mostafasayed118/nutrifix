@@ -785,6 +785,7 @@
   "registerOperationNotAllowed": "Operation not allowed.",
   "registerUserDisabled": "The user account has been disabled.",
   "registerCouldNotCreate": "Could not create account. Try again.",
+  "profileCouldNotSave": "Could not save your profile. Please try again.",
   "registerProcessingInfo": "We are processing your information...",
   "registerErrorTitle": "Oh Snap!",
   "forgotPasswordTitle": "Please Enter Your Email Address To Send A Password Reset Link",

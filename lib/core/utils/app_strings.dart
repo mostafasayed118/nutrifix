@@ -234,6 +234,7 @@ class AppStrings {
     'registerProcessingInfo': 'We are processing your information...',
     'registerErrorTitle': 'Oh Snap!',
     'registerCouldNotCreate': 'Could not create account. Try again.',
+    'profileCouldNotSave': 'Could not save your profile. Please try again.',
     // Validation
     'validationFieldRequired': '{field} is required',
     'validationInvalidEmailAddress': 'Invalid Email Address',
@@ -621,6 +622,8 @@ class AppStrings {
       _l10n?.registerErrorTitle ?? _fallbackEn['registerErrorTitle']!;
   static String get registerCouldNotCreate =>
       _l10n?.registerCouldNotCreate ?? _fallbackEn['registerCouldNotCreate']!;
+  static String get profileCouldNotSave =>
+      _l10n?.profileCouldNotSave ?? _fallbackEn['profileCouldNotSave']!;
 
   // Validation
   static String validationFieldRequired(String field) =>

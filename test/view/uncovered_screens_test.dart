@@ -12,7 +12,7 @@ import 'package:fitness_workout_app_1/view/meal_planner/meal_food_details_view.d
 import 'package:fitness_workout_app_1/view/photo_progress/comparison_view.dart';
 import 'package:fitness_workout_app_1/view/photo_progress/models/progress_photo.dart';
 import 'package:fitness_workout_app_1/view/workout_tracker/add_schedule_view.dart';
-import 'package:fitness_workout_app_1/view/workout_tracker/exercises_stpe_details.dart';
+import 'package:fitness_workout_app_1/view/workout_tracker/exercises_step_details.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';

@@ -25,12 +25,9 @@ void main() {
     expect(helper.getDataString(key: 'name'), 'nutrifix');
   });
 
-  test('getDataString throws for a non-String value', () async {
+  test('getDataString returns null for a non-String value', () async {
     await helper.saveData(key: 'count', value: 7);
-    expect(
-      () => helper.getDataString(key: 'count'),
-      throwsA(isA<TypeError>()),
-    );
+    expect(helper.getDataString(key: 'count'), isNull);
   });
 
   test('round-trips an int', () async {
@@ -68,13 +65,26 @@ void main() {
     expect(await helper.containsKey(key: 'a'), isFalse);
   });
 
-  test('put stores String, bool and int values', () async {
+  test('put stores String, bool, int and double values', () async {
     await helper.put(key: 'text', value: 'hello');
     await helper.put(key: 'flag', value: true);
     await helper.put(key: 'number', value: 42);
+    await helper.put(key: 'ratio', value: 2.5);
 
     expect(helper.getData(key: 'text'), 'hello');
     expect(helper.getData(key: 'flag'), isTrue);
     expect(helper.getData(key: 'number'), 42);
+    expect(helper.getData(key: 'ratio'), 2.5);
+  });
+
+  test('rejects unsupported value types with a clear error', () async {
+    expect(
+      () => helper.saveData(key: 'list', value: <String>['a']),
+      throwsA(isA<ArgumentError>()),
+    );
+    expect(
+      () => helper.put(key: 'list', value: <String>['a']),
+      throwsA(isA<ArgumentError>()),
+    );
   });
 }

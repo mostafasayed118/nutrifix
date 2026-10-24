@@ -72,7 +72,17 @@ android {
             if (keystorePropertiesFile.exists()) {
                 signingConfig signingConfigs.release
             } else {
-                signingConfig signingConfigs.debug
+                // Fail loudly instead of silently shipping a debug-signed release.
+                // Deferred to the task graph so debug builds keep working without key.properties.
+                gradle.taskGraph.whenReady { graph ->
+                    if (graph.allTasks.any { it.name.toLowerCase().contains('release') }) {
+                        throw new GradleException(
+                            "Release signing is not configured: ${keystorePropertiesFile} is missing. " +
+                            "Create key.properties in the android/ directory with storeFile, storePassword, " +
+                            "keyAlias and keyPassword before building a release artifact."
+                        )
+                    }
+                }
             }
             minifyEnabled true
             shrinkResources true

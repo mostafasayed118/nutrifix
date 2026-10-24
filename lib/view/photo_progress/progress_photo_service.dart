@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../../core/utils/backup_exclusion.dart';
 import 'models/progress_photo.dart';
 import 'progress_photo_store.dart';
 
@@ -43,6 +44,7 @@ class ProgressPhotoService {
         '${directory.path}${Platform.pathSeparator}progress',
       );
       await progressDirectory.create(recursive: true);
+      await BackupExclusion.exclude(progressDirectory.path);
       final path = '${progressDirectory.path}'
           '${Platform.pathSeparator}'
           'photo_${DateTime.now().millisecondsSinceEpoch}.jpg';

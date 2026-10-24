@@ -9,7 +9,7 @@ class LocalNotificationService {
   static FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
       FlutterLocalNotificationsPlugin();
   static StreamController<NotificationResponse> streamController =
-      StreamController();
+      StreamController<NotificationResponse>.broadcast();
   static bool permissionGranted = true;
 
   static onTap(NotificationResponse notificationResponse) {
@@ -34,7 +34,11 @@ class LocalNotificationService {
       onDidReceiveNotificationResponse: onTap,
       onDidReceiveBackgroundNotificationResponse: onTap,
     );
+  }
 
+  /// Requests notification permission when the user first schedules a
+  /// reminder, instead of blocking the first frame at startup.
+  static Future<bool> requestPermission() async {
     final androidGranted = await flutterLocalNotificationsPlugin
         .resolvePlatformSpecificImplementation<
             AndroidFlutterLocalNotificationsPlugin>()
@@ -44,6 +48,7 @@ class LocalNotificationService {
             IOSFlutterLocalNotificationsPlugin>()
         ?.requestPermissions(alert: true, badge: true, sound: true);
     permissionGranted = androidGranted ?? iosGranted ?? true;
+    return permissionGranted;
   }
 
   static tz.TZDateTime nextOccurrence({

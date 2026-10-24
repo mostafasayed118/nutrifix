@@ -22,9 +22,17 @@ class _OnBoardingViewState extends State<OnBoardingView> {
     super.initState();
     controller = PageController();
     controller.addListener(() {
-      selectPage = controller.page?.round() ?? 0;
-      setState(() {});
+      final page = controller.page?.round() ?? 0;
+      if (page != selectPage) {
+        setState(() => selectPage = page);
+      }
     });
+  }
+
+  @override
+  void dispose() {
+    controller.dispose();
+    super.dispose();
   }
 
   List<Map<String, String>> pageArea = [

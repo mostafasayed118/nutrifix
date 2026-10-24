@@ -1,5 +1,5 @@
 import 'package:fitness_workout_app_1/core/cache/cache_helper.dart';
-import 'package:fitness_workout_app_1/core/services/service.locator.dart';
+
 import 'package:fitness_workout_app_1/core/utils/app_assets.dart';
 import 'package:fitness_workout_app_1/core/utils/app_colors.dart';
 import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
@@ -7,6 +7,7 @@ import 'package:fitness_workout_app_1/view/login_and_register/login_view.dart';
 import 'package:fitness_workout_app_1/view/on_boarding/on_boarding_view.dart';
 import 'package:fitness_workout_app_1/widget/normal_button.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:slide_to_act/slide_to_act.dart';
 
 class StartedView extends StatelessWidget {
@@ -18,7 +19,7 @@ class StartedView extends StatelessWidget {
     final isPortrait = media.height > media.width;
     final double fontSize = isPortrait ? 40 : 30;
     bool isVisted =
-        sl<CacheHelper>().getData(key: AppStrings.onBoardingkey) ?? false;
+        Get.find<CacheHelper>().getData(key: AppStrings.onBoardingkey) ?? false;
 
     return Scaffold(
       backgroundColor: AppColor.backgroundColor,

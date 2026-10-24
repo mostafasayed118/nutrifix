@@ -363,6 +363,14 @@ class _NewEntryPageState extends State<NewEntryPage> {
                             startTime: startTime,
                           );
 
+                          final granted = await LocalNotificationService
+                              .requestPermission();
+                          if (!granted) {
+                            if (!mounted) return;
+                            displayError(l10n.reminderEnableNotifications);
+                            return;
+                          }
+
                           try {
                             await scheduleNotification(newEntryMedicine);
                           } catch (_) {
@@ -375,12 +383,6 @@ class _NewEntryPageState extends State<NewEntryPage> {
                           await medicineController.updateMedicineList(
                             newEntryMedicine,
                           );
-
-                          if (!LocalNotificationService.permissionGranted) {
-                            if (!mounted) return;
-                            displayError(l10n.reminderEnableNotifications);
-                            return;
-                          }
 
                           if (!context.mounted) return;
                           Navigator.push(

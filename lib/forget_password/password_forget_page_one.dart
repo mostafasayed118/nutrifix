@@ -1,4 +1,4 @@
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:fitness_workout_app_1/core/data/repositories/authentication_repository.dart';
 import 'package:fitness_workout_app_1/core/helper/show_snack_bar.dart';
 import 'package:fitness_workout_app_1/core/utils/app_assets.dart';
 import 'package:fitness_workout_app_1/core/utils/app_colors.dart';
@@ -6,6 +6,7 @@ import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
 import 'package:fitness_workout_app_1/view/login_and_register/login_view.dart';
 import 'package:fitness_workout_app_1/widget/normal_button.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 import '../widget/round_textfield.dart';
 
@@ -30,22 +31,9 @@ class _PasswordForgetEmailPageState extends State<PasswordForgetEmailPage> {
 
   Future passwordRest() async {
     try {
-      await FirebaseAuth.instance.sendPasswordResetEmail(
-        email: _emailController.text.trim(),
-      );
-    } on FirebaseAuthException catch (e) {
-      if (e.code == 'user-not-found') {
-        if (!mounted) return;
-        final l10n = AppLocalizations.of(context);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              l10n.userNotFound,
-              textAlign: TextAlign.center,
-            ),
-          ),
-        );
-      }
+      await _authRepository().sendPasswordResetEmail(_emailController.text);
+    } catch (_) {
+      // Deliberately neutral: never reveal whether an address is registered.
     }
     if (!mounted) return;
     showSnackBar(
@@ -53,6 +41,13 @@ class _PasswordForgetEmailPageState extends State<PasswordForgetEmailPage> {
       AppLocalizations.of(context).forgotPasswordCheckEmail,
       AppColor.primaryColor1,
     );
+  }
+
+  AuthenticationRepository _authRepository() {
+    if (!Get.isRegistered<AuthenticationRepository>()) {
+      Get.put(AuthenticationRepository());
+    }
+    return Get.find<AuthenticationRepository>();
   }
 
   @override

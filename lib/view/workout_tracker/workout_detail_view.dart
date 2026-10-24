@@ -9,7 +9,7 @@ import '../../widget/icon_title_next_row.dart';
 import '../../widget/normal_button.dart';
 // import '../../common_widget/round_button.dart';
 import '../main_tab/select_view.dart';
-import 'exercises_stpe_details.dart';
+import 'exercises_step_details.dart';
 import 'workout_schedule_view.dart';
 
 class WorkoutDetailView extends StatefulWidget {

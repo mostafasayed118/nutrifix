@@ -1,8 +1,9 @@
 import 'package:animated_toggle_switch/animated_toggle_switch.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:fitness_workout_app_1/core/auth/local_auth.dart';
+import 'package:fitness_workout_app_1/core/data/repositories/authentication_repository.dart';
+import 'package:fitness_workout_app_1/core/settings/local_profile.dart';
 import 'package:fitness_workout_app_1/core/settings/locale_controller.dart';
 import 'package:fitness_workout_app_1/core/settings/theme_controller.dart';
+import 'package:fitness_workout_app_1/core/settings/user_data_reset.dart';
 import 'package:fitness_workout_app_1/core/utils/app_assets.dart';
 import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
 import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
@@ -16,7 +17,6 @@ import 'package:fitness_workout_app_1/widget/normal_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
 
 import '../../core/utils/app_colors.dart';
 import '../../widget/setting_row.dart';
@@ -36,10 +36,12 @@ class _ProfileViewState extends State<ProfileView> {
   bool positiveNotification = false;
   bool positiveNightMode = false;
   bool positiveLightMode = false;
+  Map<String, dynamic> _profile = const <String, dynamic>{};
 
   @override
   void initState() {
     super.initState();
+    _profile = LocalProfile.read();
     if (!Get.isRegistered<ThemeController>()) {
       Get.put(ThemeController());
     }
@@ -105,22 +107,16 @@ class _ProfileViewState extends State<ProfileView> {
       "label": (AppLocalizations l10n) => l10n.logOut,
       "tag": "8",
       "onTap": (BuildContext context) async {
-        LocalAuth.clearSession();
-        await FirebaseAuth.instance.signOut();
+        try {
+          await UserDataReset.clear();
+        } catch (error) {
+          debugPrint('ProfileView: could not clear local user data: $error');
+        }
+        await _authRepository().signOut();
         Get.offAll(() => const LoginView());
       },
     },
   ];
-
-  Map<String, dynamic> _readLocalProfile() {
-    try {
-      final stored = GetStorage().read('localProfile');
-      if (stored is Map) {
-        return Map<String, dynamic>.from(stored);
-      }
-    } catch (_) {}
-    return const {};
-  }
 
   String _measure(dynamic value, String unit, String fallback) {
     final text = value?.toString().trim() ?? '';
@@ -198,9 +194,9 @@ class _ProfileViewState extends State<ProfileView> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final profile = _readLocalProfile();
+    final profile = _profile;
     final storedName = profile['fullName']?.toString().trim() ?? '';
-    final email = LocalAuth.currentEmail;
+    final email = _authRepository().currentEmail;
     final emailPrefix = email != null && email.contains('@')
         ? email.split('@').first.trim()
         : '';
@@ -337,13 +333,15 @@ class _ProfileViewState extends State<ProfileView> {
                     child: NormalButton(
                       textColor: AppColor.primaryText,
                       text: l10n.profileEditButton,
-                      onPressed: () {
-                        Navigator.push(
+                      onPressed: () async {
+                        await Navigator.push(
                           context,
                           MaterialPageRoute(
                             builder: (context) => const CompleteProfileView(),
                           ),
                         );
+                        if (!mounted) return;
+                        setState(() => _profile = LocalProfile.read());
                       },
                       backgroundColor: AppColor.white,
                       widthSize: 80,
@@ -490,12 +488,6 @@ class _ProfileViewState extends State<ProfileView> {
                             onTap: () {
                               setState(() {
                                 positiveNotification = !positiveNotification;
-                                // LocalNotificationService
-                                //     .showRepeatedNotification(
-                                //   title: positiveNotification
-                                //       ? "Notification Repeated On"
-                                //       : "Notification Repeated Off",
-                                // );
                                 LocalNotificationService.showBasicNotification(
                                   title: positiveNotification
                                       ? l10n.profileNotificationOn
@@ -503,8 +495,6 @@ class _ProfileViewState extends State<ProfileView> {
                                 );
                               });
                             },
-                            // onTap: () => setState(() =>
-                            //     positiveNotification = !positiveNotification),
                             iconsTappable: false,
                             wrapperBuilder: (context, global, child) {
                               return Stack(
@@ -652,5 +642,12 @@ class _ProfileViewState extends State<ProfileView> {
         ),
       ),
     );
+  }
+
+  static AuthenticationRepository _authRepository() {
+    if (!Get.isRegistered<AuthenticationRepository>()) {
+      Get.put(AuthenticationRepository());
+    }
+    return Get.find<AuthenticationRepository>();
   }
 }

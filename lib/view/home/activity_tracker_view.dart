@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:fitness_workout_app_1/core/controller/water_controller.dart';
 import 'package:fitness_workout_app_1/core/utils/app_assets.dart';
+import 'package:fitness_workout_app_1/core/utils/app_logger.dart';
 import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
 import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
 import 'package:fl_chart/fl_chart.dart';
@@ -62,7 +63,9 @@ class _ActivityTrackerViewState extends State<ActivityTrackerView> {
     try {
       await WorkoutScheduleStore.load();
       await DailyTargetStore.load();
-    } catch (_) {}
+    } catch (error) {
+      AppLogger.error('_ActivityTrackerViewState._load', error);
+    }
     if (!mounted) {
       return;
     }

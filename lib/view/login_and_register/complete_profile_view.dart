@@ -1,6 +1,5 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:fitness_workout_app_1/core/auth/local_auth.dart';
+import 'package:fitness_workout_app_1/core/data/repositories/user_profile_repository.dart';
+import 'package:fitness_workout_app_1/core/helper/show_snack_bar.dart';
 import 'package:fitness_workout_app_1/core/settings/local_profile.dart';
 import 'package:fitness_workout_app_1/core/utils/app_assets.dart';
 import 'package:fitness_workout_app_1/core/utils/app_colors.dart';
@@ -9,6 +8,7 @@ import 'package:fitness_workout_app_1/core/utils/validators/validators.dart';
 import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
 import 'package:fitness_workout_app_1/view/login_and_register/what_your_goal_view.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 import '../../widget/normal_button.dart';
 import '../../widget/round_textfield.dart';
@@ -28,10 +28,14 @@ class _CompleteProfileViewState extends State<CompleteProfileView> {
   final weightController = TextEditingController();
   String? _selectedGender;
 
-  /// Resolved lazily on first use: touching `FirebaseFirestore` while the
-  /// widget is being built throws when Firebase is not initialized yet.
-  CollectionReference get _usersExtraInfo =>
-      FirebaseFirestore.instance.collection('usersExtraInfo');
+  @override
+  void dispose() {
+    dateOfBirthController.dispose();
+    genderController.dispose();
+    heightController.dispose();
+    weightController.dispose();
+    super.dispose();
+  }
 
   @override
   void initState() {
@@ -170,10 +174,7 @@ class _CompleteProfileViewState extends State<CompleteProfileView> {
                           children: [
                             Expanded(
                               child: RoundTextfield(
-                                validator: (value) {
-                                  TextValidator.validateWeight(value);
-                                  return null;
-                                },
+                                validator: TextValidator.validateWeight,
                                 hitText: AppStrings.weightHint,
                                 iconPath: AppAssets.weightIcon,
                                 controller: weightController,
@@ -209,10 +210,7 @@ class _CompleteProfileViewState extends State<CompleteProfileView> {
                           children: [
                             Expanded(
                               child: RoundTextfield(
-                                validator: (value) {
-                                  TextValidator.validateHeight(value);
-                                  return null;
-                                },
+                                validator: TextValidator.validateHeight,
                                 hitText: AppStrings.heightHint,
                                 controller: heightController,
                                 iconPath: AppAssets.heightIcon,
@@ -248,14 +246,27 @@ class _CompleteProfileViewState extends State<CompleteProfileView> {
                           textColor: AppColor.onPrimary,
                           text: AppStrings.next,
                           onPressed: () async {
-                            await addUserExtraInfo();
-                            if (!context.mounted) return;
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => WhatYourGoalView(),
-                              ),
-                            );
+                            if (!(completeFormKey.currentState?.validate() ??
+                                false)) {
+                              return;
+                            }
+                            try {
+                              await addUserExtraInfo();
+                              if (!context.mounted) return;
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => WhatYourGoalView(),
+                                ),
+                              );
+                            } catch (_) {
+                              if (!context.mounted) return;
+                              showSnackBar(
+                                context,
+                                l10n.profileCouldNotSave,
+                                AppColor.red,
+                              );
+                            }
                           },
                           backgroundColor: AppColor.primarySurface,
                           widthSize: 330,
@@ -276,21 +287,18 @@ class _CompleteProfileViewState extends State<CompleteProfileView> {
   }
 
   Future<void> addUserExtraInfo() {
-    if (LocalAuth.enabled) {
-      return LocalProfile.merge({
-        'dateOfBirth': dateOfBirthController.text,
-        'gender': _selectedGender,
-        'weight': weightController.text,
-        'height': heightController.text,
-      });
+    return _profileRepository().saveExtraInfo(
+      dateOfBirth: dateOfBirthController.text,
+      gender: _selectedGender,
+      weight: weightController.text,
+      height: heightController.text,
+    );
+  }
+
+  UserProfileRepository _profileRepository() {
+    if (!Get.isRegistered<UserProfileRepository>()) {
+      Get.put(UserProfileRepository());
     }
-    // Call the user's CollectionReference to add a new user
-    return _usersExtraInfo.add({
-      'dateOfBirth': dateOfBirthController.value.text,
-      'weight': weightController.value.text,
-      'height': heightController.value.text,
-      'uid': FirebaseAuth.instance.currentUser!.uid,
-      'createdAt': DateTime.now(),
-    });
+    return Get.find<UserProfileRepository>();
   }
 }

@@ -69,4 +69,11 @@ void main() {
 
     expect(LocalProfile.read(), isEmpty);
   });
+
+  test('clear removes the stored profile', () async {
+    await LocalProfile.merge({'fullName': 'Nour', 'height': '170'});
+    await LocalProfile.clear();
+
+    expect(LocalProfile.read(), isEmpty);
+  });
 }

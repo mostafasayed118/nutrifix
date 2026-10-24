@@ -1,5 +1,4 @@
 import 'package:fitness_workout_app_1/core/cache/cache_helper.dart';
-import 'package:fitness_workout_app_1/core/services/service.locator.dart';
 import 'package:fitness_workout_app_1/main.dart';
 import 'package:fitness_workout_app_1/view/on_boarding/splash_view.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,8 +10,8 @@ void main() {
 
   setUpAll(() async {
     SharedPreferences.setMockInitialValues({});
-    sl.registerLazySingleton(() => CacheHelper());
-    await sl<CacheHelper>().init();
+    Get.put(CacheHelper());
+    await Get.find<CacheHelper>().init();
   });
 
   testWidgets('app boots and shows splash', (tester) async {

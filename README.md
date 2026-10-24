@@ -1,6 +1,6 @@
 # NutriFix — Fitness & Nutrition AI App
 
-A feature-rich cross-platform fitness and wellness app: workout tracking, meal planning, sleep & water tracking, BMI, medicine reminders, and AI-powered nutrition/workout generators (River). Accounts use Firebase Authentication (email/password) with Firestore for the user profile; an offline fallback lives behind `LocalAuth.enabled` (see `lib/core/auth/local_auth.dart`).
+A feature-rich cross-platform fitness and wellness app: workout tracking, meal planning, sleep & water tracking, BMI, medicine reminders, and AI-powered nutrition/workout generators (River). Accounts use Firebase Authentication (email/password) with a write-only Firestore copy of the user profile; an offline fallback lives behind `LocalAuth.enabled` (see `lib/core/auth/local_auth.dart`).
 
 ## Features
 
@@ -22,18 +22,18 @@ A feature-rich cross-platform fitness and wellness app: workout tracking, meal p
 ```
 lib/
 ├── common/          # shared date/time formatting helpers
-├── core/            # controllers, bindings, models, services, settings, helpers
+├── core/            # controllers, repositories, models, services, settings, helpers
 ├── forget_password/ # password recovery screens
-├── geminl_calories/ # AI calorie scanning (River)
-├── geminl_meal/     # AI meal plans (River)
-├── geminl_workout/  # AI workout plans (River)
+├── river_calories/ # AI calorie scanning (River)
+├── river_meal/     # AI meal plans (River)
+├── river_workout/  # AI workout plans (River)
 ├── l10n/            # gen-l10n ARB sources + generated localizations
 ├── notification/    # flutter_local_notifications wrapper
 ├── view/            # screens: auth, home, workouts, meals, sleep, water, bmi, reminders, photo progress
 └── widget/          # shared widgets + loaders
 ```
 
-State management: GetX (GetXController + Rx/Obx) with local `setState` only for ephemeral widget state. DI via `get_it`, persistence via `get_storage`/`shared_preferences`.
+State management: GetX (GetXController + Rx/Obx) with local `setState` only for ephemeral widget state. GetX supplies screen/controller dependencies, including `CacheHelper`. Persistence uses `get_storage`/`shared_preferences`.
 
 ## Theming & contrast
 
@@ -133,7 +133,7 @@ English (`en`) and Arabic (`ar`) are wired through Flutter's `gen-l10n` pipeline
 - `LocaleController` (`lib/core/settings/locale_controller.dart`) owns the active locale, persists it under the `appLocale` storage key, and the root `GetMaterialApp` consumes it through `Obx`.
 - Profile → Other → Language switches between English and العربية; `GlobalMaterialLocalizations` then flips the app to RTL.
 
-Localized today: the ARB carries 607 keys in both `en` and `ar`, and the UI resolves them through `AppStrings` — a locale-aware facade over `AppLocalizations` that mirrors the English literals from `app_en.arb` as a fallback before the localizations are attached and inside unit tests. Privacy Policy section bodies remain English by design.
+Localized today: the ARB carries 608 keys in both `en` and `ar`, and the UI resolves them through `AppStrings` — a locale-aware facade over `AppLocalizations` that mirrors the English literals from `app_en.arb` as a fallback before the localizations are attached and inside unit tests. Privacy Policy section bodies remain English by design.
 
 ## Android release
 
@@ -172,29 +172,29 @@ Release APKs are built without `--dart-define-from-file` in this verification, s
 
 ## Status & notes
 
-- Recovery: deps pinned, `lints` migrated, Firebase configs gitignored, API keys removed from source, Gradle/AGP/Kotlin upgraded.
-- ⚠️ Known debt (see `RECOVERY_PLAN.md`, which is a historical snapshot — its Status column was never maintained): the vendored `dev_lib/` and the Provider/RxDart state layer are gone, `flutter analyze` is clean, and state is unified on GetX. What is left is deployment-side — iOS signing and rate limiting / attestation on the River proxy (the shared-token guard is in place, see `tools/river-proxy/README.md`).
+- Recovery: deps pinned, `lints` migrated, `dart_defines.json` / keystore / `google-services.json` gitignored, River keys kept out of source, Gradle/AGP/Kotlin upgraded. `lib/firebase_options.dart` stays committed because FlutterFire needs it and it contains client identifiers only; restrict those keys to the Android package/SHA and iOS bundle ID in Google Cloud.
+- ⚠️ Known debt (see `RECOVERY_PLAN.md`, which is a historical snapshot — its Status column was never maintained): the vendored `dev_lib/` and the Provider/RxDart state layer are gone and `flutter analyze` is clean. Screen state is GetX; a few static stores persist schedules/photos/medicines locally. What is left is deployment-side — iOS signing, App Check / email-verification enforcement, and rate limiting / attestation on the River proxy (the shared-token guard plus body/token caps are in place, see `tools/river-proxy/README.md`).
 - `intl` resolves to `^0.20.3` (the version `flutter_localizations` requires) with no `dependency_overrides`. The schedule screens use the local `WeekDateStrip` widget instead of `calendar_agenda`, which was the only package pinning `intl` back.
 
 ## CI
 
-`.github/workflows/ci.yml` runs on pushes to `main` and on pull requests. It installs dependencies, fails on unformatted `lib`/`test` files, runs `flutter analyze`, runs `flutter test --coverage`, runs the River proxy Worker tests with `node --test`, verifies `flutter build apk --debug` still compiles (after freeing runner disk space), and uploads `coverage/lcov.info` as a build artifact.
+`.github/workflows/ci.yml` runs on pushes to `main` and on pull requests. It installs dependencies, fails on unformatted `lib`/`test`/coverage-gate files, runs `flutter analyze --fatal-infos`, runs `flutter test --coverage`, enforces the 58% coverage floor with `tools/check_coverage.dart`, runs the River proxy Worker tests with `node --test`, verifies `flutter build apk --debug` still compiles (after freeing runner disk space), and uploads `coverage/lcov.info` as a build artifact.
 
 The repository lives at `https://github.com/mostafasayed118/nutrifix` (private) and `main` is green on every step above.
 
 ## Known limitations
 
-- Tests: 290 passed, 0 skipped.
-- Coverage: 58.21% lcov (6513/11188) of loaded lines; 33 files still report zero hits, 10 of them under `lib/geminl_*` (the AI home/form/result/saved-request screens). Unimported files are absent from lcov.
-- Localization: 607 ARB keys in `en` and `ar`, RTL included.
+- Tests: 300 passed, 0 skipped.
+- Coverage: 58.62% lcov (6628/11306) of loaded lines; 28 files still report zero hits, including the AI home/form/result/saved-request screens. Unimported files are absent from lcov.
+- Localization: 608 ARB keys in `en` and `ar`, RTL included.
 - Dark mode: available — Profile → Dark Mode switch, persisted by `ThemeController`.
-- State management: unified on GetX.
+- State management: GetX for screen state; static stores persist schedules, photos, water and medicines locally.
 - Implemented: sleep alarms, photo progress, workout/meal schedule CRUD, dashboard stats, achievements, contact address, i18n en/ar + RTL, BLoC layer removed, no BlankView/no-op handlers.
 - Accounts use Firebase Authentication (email/password) and write the `users` / `usersExtraInfo` documents scoped by `uid`. `LocalAuth.enabled` is `false`; set it to `true` only to run without a Firebase project, where registration/login instead persist a PBKDF2-HMAC-SHA256 verifier (100k rounds) in `GetStorage` and legacy single-round hashes are upgraded on the next successful sign-in.
-- The profile is written to Firestore and, in offline mode, persisted through `LocalProfile` (`lib/core/settings/local_profile.dart`), which merges instead of overwriting so editing cannot erase earlier answers.
+- The profile is written to Firestore at `users/{uid}` / `usersExtraInfo/{uid}` and, in offline mode, persisted through `LocalProfile` (`lib/core/settings/local_profile.dart`), which merges instead of overwriting so editing cannot erase earlier answers. The UI currently reads the local profile; the Firestore copy is a write-only backup until a read-back screen is added.
 - Notifications use `inexactAllowWhileIdle`; Android may delay a reminder under Doze. Exact delivery needs `SCHEDULE_EXACT_ALARM` plus a Play Store justification.
 - Static visuals: step counter and heart rate render `--` because no sensor/health source is wired up; the workout chart series are fixed sample data.
-- Remaining deployment work: iOS `DEVELOPMENT_TEAM` signing and rate limiting / attestation on the River proxy (the shared-token guard is in place).
+- Remaining deployment work: iOS `DEVELOPMENT_TEAM` signing, App Check plus `email_verified` enforcement in Firebase, and rate limiting / attestation on the River proxy (the shared-token guard, body cap and upstream timeout are in place).
 - Firebase project `nutrifix-8650f`: Android app `com.nutrifix.app` and iOS app `com.nutrifix.app` are registered, Email/Password is enabled, and the default Firestore database is Native/Standard in `eur3` on the free tier. `google-services.json`, `GoogleService-Info.plist`, and `lib/firebase_options.dart` all point at it. The Gradle `google-services` plugin is intentionally **not** applied: Firebase is initialised from `firebase_options.dart`, so a fresh clone (and CI) builds without the gitignored `google-services.json`. Add the plugin back — plus a CI secret holding the file — only if you introduce native modules such as Messaging or Analytics.
 - Toolchain deprecation warnings on `flutter build`: Gradle 8.14.0 (Flutter wants >= 9.1.0), AGP 8.11.1 (>= 9.0.1), Kotlin 2.2.20 (>= 2.3.20). Builds pass today; plan the upgrade before the next Flutter major.
 
@@ -206,9 +206,9 @@ Firestore access is locked down by `firestore.rules`. Deploy it with:
 firebase deploy --only firestore:rules
 ```
 
-`.firebaserc` pins the default project to `nutrifix-8650f`, so no `--project` flag is needed. The rules scope `users` and `usersExtraInfo` documents to their owner: create, read, update, and delete all require the stored `uid` to match the authenticated user, and every other path is denied.
+`.firebaserc` pins the default project to `nutrifix-8650f`, so no `--project` flag is needed. The hardened rules key each document by UID (`users/{uid}`, `usersExtraInfo/{uid}`), require the request `uid` to match the authenticated UID on every write, keep `uid` immutable, allow-list the document fields and cap their sizes, and deny every other path.
 
-Verified against the live project: an authenticated user can create and read their own `users` / `usersExtraInfo` documents (HTTP 200), a create carrying a different `uid` is denied (403), and an unauthenticated read is denied (403).
+These hardened rules still need to be deployed and re-verified against the live project (owner create/read 200, foreign-`uid` create 403, unauthenticated read 403). App Check and email-verification enforcement are Firebase-console steps, not code-only changes.
 
 ## License
 

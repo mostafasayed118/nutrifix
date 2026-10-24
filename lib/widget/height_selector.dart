@@ -10,7 +10,9 @@ class HeightSelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    BMIController bmiConroller = Get.put(BMIController());
+    final bmiConroller = Get.isRegistered<BMIController>()
+        ? Get.find<BMIController>()
+        : Get.put(BMIController());
     final l10n = AppLocalizations.of(context);
     return Expanded(
       child: Container(

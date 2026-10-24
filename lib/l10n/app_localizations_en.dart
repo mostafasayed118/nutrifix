@@ -1729,6 +1729,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get registerCouldNotCreate => 'Could not create account. Try again.';
 
   @override
+  String get profileCouldNotSave =>
+      'Could not save your profile. Please try again.';
+
+  @override
   String get registerProcessingInfo => 'We are processing your information...';
 
   @override

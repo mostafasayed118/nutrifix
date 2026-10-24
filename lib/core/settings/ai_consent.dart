@@ -1,3 +1,4 @@
+import 'package:fitness_workout_app_1/core/utils/app_logger.dart';
 import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:get_storage/get_storage.dart';
@@ -50,7 +51,9 @@ class AiConsent {
     _cached = true;
     try {
       await GetStorage().write(storageKey, true);
-    } catch (_) {}
+    } catch (error) {
+      AppLogger.error('AiConsent.ensureAccepted', error);
+    }
     return true;
   }
 
@@ -58,6 +61,8 @@ class AiConsent {
     _cached = null;
     try {
       await GetStorage().remove(storageKey);
-    } catch (_) {}
+    } catch (error) {
+      AppLogger.error('AiConsent.resetForTest', error);
+    }
   }
 }

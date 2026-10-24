@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:fitness_workout_app_1/core/utils/app_assets.dart';
 import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
 import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
 import 'package:fitness_workout_app_1/notification/local_notification_service.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 import '../../core/utils/app_colors.dart';
 import '../../widget/notification_row.dart';
@@ -16,6 +19,8 @@ class NotificationView extends StatefulWidget {
 }
 
 class _NotificationViewState extends State<NotificationView> {
+  StreamSubscription<NotificationResponse>? _subscription;
+
   List<Map<String, String>> notificationArr(AppLocalizations l10n) => [
         {
           "image": "assets/images/not_3.png",
@@ -50,15 +55,25 @@ class _NotificationViewState extends State<NotificationView> {
       ];
 
   void listenToNotificationStream() {
-    LocalNotificationService.streamController.stream.listen((event) {
-      setState(() {});
+    _subscription = LocalNotificationService.streamController.stream.listen((
+      event,
+    ) {
+      if (mounted) {
+        setState(() {});
+      }
     });
   }
 
   @override
   void initState() {
-    listenToNotificationStream();
     super.initState();
+    listenToNotificationStream();
+  }
+
+  @override
+  void dispose() {
+    _subscription?.cancel();
+    super.dispose();
   }
 
   @override

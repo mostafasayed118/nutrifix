@@ -1,4 +1,5 @@
 import 'package:fitness_workout_app_1/core/utils/app_colors.dart';
+import 'package:fitness_workout_app_1/core/utils/app_logger.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 
@@ -24,7 +25,9 @@ class ThemeController extends GetxController {
     try {
       await GetStorage.init();
       _storageReady = true;
-    } catch (_) {}
+    } catch (error) {
+      AppLogger.error('ThemeController.init', error);
+    }
 
     var value = _fallbackDark;
     if (_storageReady) {
@@ -33,7 +36,9 @@ class ThemeController extends GetxController {
         if (stored != null) {
           value = stored;
         }
-      } catch (_) {}
+      } catch (error) {
+        AppLogger.error('ThemeController.init', error);
+      }
     }
     isDark.value = value;
     AppColor.isDark = value;
@@ -46,7 +51,9 @@ class ThemeController extends GetxController {
     if (_storageReady) {
       try {
         GetStorage().write(storageKey, value);
-      } catch (_) {}
+      } catch (error) {
+        AppLogger.error('ThemeController.setDark', error);
+      }
     }
   }
 

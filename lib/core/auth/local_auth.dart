@@ -179,11 +179,6 @@ class LocalAuth {
       _saveUsers(users);
       return true;
     }
-    if (saved is String && saved == password) {
-      users[key] = _hashEntry(_generateSalt(), key, password);
-      _saveUsers(users);
-      return true;
-    }
     return false;
   }
 

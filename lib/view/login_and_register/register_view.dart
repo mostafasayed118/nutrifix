@@ -1,10 +1,7 @@
-import 'dart:developer';
-
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:fitness_workout_app_1/core/auth/local_auth.dart';
+import 'package:fitness_workout_app_1/core/data/repositories/authentication_repository.dart';
+import 'package:fitness_workout_app_1/core/data/repositories/user_profile_repository.dart';
 import 'package:fitness_workout_app_1/core/helper/show_snack_bar.dart';
-import 'package:fitness_workout_app_1/core/settings/local_profile.dart';
 import 'package:fitness_workout_app_1/core/utils/app_assets.dart';
 import 'package:fitness_workout_app_1/core/utils/app_colors.dart';
 import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
@@ -12,6 +9,7 @@ import 'package:fitness_workout_app_1/core/utils/validators/validators.dart';
 import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
 // import 'package:fitness_workout_app_1/common_widget/round_button.dart';
 import 'package:fitness_workout_app_1/view/login_and_register/complete_profile_view.dart';
+import 'package:get/get.dart';
 import 'package:fitness_workout_app_1/view/login_and_register/login_view.dart';
 import 'package:flutter/material.dart';
 import 'package:modal_progress_hud_nsn/modal_progress_hud_nsn.dart';
@@ -41,10 +39,16 @@ class RegisterViewState extends State<RegisterView> {
   bool isSee = false;
   bool isLoading = false;
 
-  /// Resolved lazily on first use: touching `FirebaseFirestore` while the
-  /// widget is being built throws when Firebase is not initialized yet.
-  CollectionReference get _users =>
-      FirebaseFirestore.instance.collection('users');
+  @override
+  void dispose() {
+    fullNameController.dispose();
+    phoneController.dispose();
+    emailController.dispose();
+    countryController.dispose();
+    confirmPasswordController.dispose();
+    passwordController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -205,90 +209,63 @@ class RegisterViewState extends State<RegisterView> {
                       textColor: AppColor.onPrimary,
                       text: AppStrings.register,
                       onPressed: () async {
-                        if (registerFormKey.currentState!.validate()) {
-                          isLoading = true;
-                          setState(() {});
+                        if (!(registerFormKey.currentState?.validate() ??
+                            false)) {
+                          return;
+                        }
+                        setState(() => isLoading = true);
+                        try {
+                          final auth = _authRepository();
+                          await registerUser();
                           try {
-                            await registerUser();
                             await addUser();
-                            if (!context.mounted) return;
-                            showSnackBar(
-                              context,
-                              l10n.registerSuccessToast,
-                              AppColor.primaryColor1,
-                            );
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) =>
-                                    const CompleteProfileView(),
-                              ),
-                            );
-                          } on FirebaseAuthException catch (e) {
-                            if (e.code == 'weak-password') {
-                              if (!context.mounted) return;
-                              showSnackBar(
-                                context,
-                                l10n.weekPasswordMessage,
-                                AppColor.red,
-                              );
-                              return;
-                            } else if (e.code == 'email-already-in-use') {
-                              if (!context.mounted) return;
-                              showSnackBar(
-                                context,
-                                l10n.emailAlreadyInUseMessage,
-                                AppColor.red,
-                              );
-                              return;
-                            }
-
-                            if (e.code == 'invalid-email') {
-                              if (!context.mounted) return;
-                              showSnackBar(
-                                context,
-                                l10n.invalidEmailMessage,
-                                AppColor.red,
-                              );
-                              return;
-                            }
-
-                            if (e.code == 'operation-not-allowed') {
-                              if (!context.mounted) return;
-                              showSnackBar(
-                                context,
-                                l10n.registerOperationNotAllowed,
-                                AppColor.red,
-                              );
-                              return;
-                            }
-
-                            if (e.code == 'user-disabled') {
-                              if (!context.mounted) return;
-                              showSnackBar(
-                                context,
-                                l10n.registerUserDisabled,
-                                AppColor.red,
-                              );
-                              return;
-                            }
-                          } catch (e) {
-                            if (!context.mounted) return;
-                            showSnackBar(
-                              context,
-                              l10n.registerCouldNotCreate,
-                              AppColor.red,
-                            );
+                          } catch (error) {
+                            await auth.deleteCurrentUser();
+                            rethrow;
                           }
-                          isLoading = false;
-                          setState(() {});
-                        } else {}
-                        fullNameController.clear();
-                        phoneController.clear();
-                        emailController.clear();
-                        countryController.clear();
-                        passwordController.clear();
-                        confirmPasswordController.clear();
+                          if (!context.mounted) return;
+                          fullNameController.clear();
+                          phoneController.clear();
+                          emailController.clear();
+                          countryController.clear();
+                          passwordController.clear();
+                          confirmPasswordController.clear();
+                          showSnackBar(
+                            context,
+                            l10n.registerSuccessToast,
+                            AppColor.primaryColor1,
+                          );
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => const CompleteProfileView(),
+                            ),
+                          );
+                        } on FirebaseAuthException catch (e) {
+                          if (!context.mounted) return;
+                          final message = switch (e.code) {
+                            'weak-password' => l10n.weekPasswordMessage,
+                            'email-already-in-use' =>
+                              l10n.emailAlreadyInUseMessage,
+                            'invalid-email' => l10n.invalidEmailMessage,
+                            'operation-not-allowed' =>
+                              l10n.registerOperationNotAllowed,
+                            'user-disabled' => l10n.registerUserDisabled,
+                            _ => l10n.registerCouldNotCreate,
+                          };
+                          showSnackBar(context, message, AppColor.red);
+                        } catch (_) {
+                          if (!context.mounted) return;
+                          showSnackBar(
+                            context,
+                            l10n.registerCouldNotCreate,
+                            AppColor.red,
+                          );
+                        } finally {
+                          if (mounted) {
+                            setState(() => isLoading = false);
+                          }
+                        }
                       },
                       backgroundColor: AppColor.primarySurface,
                       widthSize: 330,
@@ -342,40 +319,32 @@ class RegisterViewState extends State<RegisterView> {
   }
 
   Future<void> addUser() {
-    if (LocalAuth.enabled) {
-      return LocalProfile.merge({
-        'fullName': fullNameController.value.text,
-        'phoneNumber': phoneController.value.text,
-      });
-    }
-    // Call the user's CollectionReference to add a new user
-    return _users
-        .add({
-          'fullName': fullNameController.value.text,
-          'phoneNumber': phoneController.value.text,
-          'email': emailController.value.text,
-          'country': countryController.value.text,
-          'uid': FirebaseAuth.instance.currentUser!.uid,
-          'createdAt': DateTime.now(),
-        })
-        .then((value) => log("User Added"))
-        .catchError((error) => log("Failed to add user: $error"));
+    return _profileRepository().saveAccount(
+      fullName: fullNameController.text,
+      phoneNumber: phoneController.text,
+      email: emailController.text,
+      country: countryController.text,
+    );
   }
 
-  Future<void> registerUser() async {
-    if (LocalAuth.enabled) {
-      LocalAuth.register(
-        emailController.text.trim(),
-        passwordController.text,
-      );
-      LocalAuth.setSession(emailController.text);
-      return;
-    }
-    await FirebaseAuth.instance.createUserWithEmailAndPassword(
-      email: emailController.text.trim(),
+  Future<void> registerUser() {
+    return _authRepository().register(
+      email: emailController.text,
       password: passwordController.text,
     );
   }
-}
 
-//act as expert flutter developer to enchance this code according to your requirements and needs for better performance and better user experience and make it a responsive widget with media query and make it change value when user select one value from drop menu and pass this value  text field to
+  AuthenticationRepository _authRepository() {
+    if (!Get.isRegistered<AuthenticationRepository>()) {
+      Get.put(AuthenticationRepository());
+    }
+    return Get.find<AuthenticationRepository>();
+  }
+
+  UserProfileRepository _profileRepository() {
+    if (!Get.isRegistered<UserProfileRepository>()) {
+      Get.put(UserProfileRepository());
+    }
+    return Get.find<UserProfileRepository>();
+  }
+}

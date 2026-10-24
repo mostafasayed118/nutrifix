@@ -1717,6 +1717,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get registerCouldNotCreate => 'تعذّر إنشاء الحساب. حاول مرة أخرى.';
 
   @override
+  String get profileCouldNotSave => 'تعذر حفظ ملفك الشخصي. حاول مرة أخرى.';
+
+  @override
   String get registerProcessingInfo => 'جارٍ معالجة بياناتك...';
 
   @override

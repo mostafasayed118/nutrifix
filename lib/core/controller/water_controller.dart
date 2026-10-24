@@ -1,3 +1,4 @@
+import 'package:fitness_workout_app_1/core/utils/app_logger.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
@@ -118,6 +119,8 @@ class WaterController extends GetxController {
     }
     try {
       GetStorage().write(_todayKey, waterIntake.value);
-    } catch (_) {}
+    } catch (error) {
+      AppLogger.error('WaterController._saveToday', error);
+    }
   }
 }

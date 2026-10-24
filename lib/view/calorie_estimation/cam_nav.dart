@@ -1,7 +1,7 @@
 ﻿import 'package:fitness_workout_app_1/core/utils/app_assets.dart';
 import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
 import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
-import 'package:fitness_workout_app_1/geminl_calories/new/views/home_view.dart';
+import 'package:fitness_workout_app_1/river_calories/new/views/home_view.dart';
 import 'package:fitness_workout_app_1/view/photo_progress/photo_progress_view.dart';
 import 'package:fitness_workout_app_1/widget/normal_button.dart';
 import 'package:flutter/material.dart';

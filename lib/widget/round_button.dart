@@ -21,7 +21,6 @@ class RoundButton extends StatelessWidget {
     required this.fontSize,
     this.icon,
     required this.fontWeight,
-    required double elevation,
   });
 
   @override

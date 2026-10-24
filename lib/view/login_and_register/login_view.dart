@@ -1,6 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:fitness_workout_app_1/core/auth/local_auth.dart';
 import 'package:fitness_workout_app_1/core/cache/cache_helper.dart';
+import 'package:fitness_workout_app_1/core/data/repositories/authentication_repository.dart';
 import 'package:fitness_workout_app_1/core/helper/show_snack_bar.dart';
 import 'package:fitness_workout_app_1/core/utils/app_assets.dart';
 import 'package:fitness_workout_app_1/core/utils/app_colors.dart';
@@ -10,9 +10,9 @@ import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
 import 'package:fitness_workout_app_1/view/login_and_register/register_view.dart';
 import 'package:fitness_workout_app_1/view/main_tab/main_tab_view.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:modal_progress_hud_nsn/modal_progress_hud_nsn.dart';
 
-import '../../core/services/service.locator.dart';
 import '../../widget/normal_button.dart';
 import '../../widget/round_textfield.dart';
 
@@ -30,6 +30,13 @@ class _LoginViewState extends State<LoginView> {
 
   final passwordController = TextEditingController();
   final emailController = TextEditingController();
+
+  @override
+  void dispose() {
+    emailController.dispose();
+    passwordController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -162,66 +169,56 @@ class _LoginViewState extends State<LoginView> {
                       textColor: AppColor.onPrimary,
                       text: AppStrings.login,
                       onPressed: () async {
-                        if (loginFormKey.currentState!.validate()) {
-                          isLoading = true;
-                          setState(() {});
-
-                          try {
-                            await loginUser();
-                            sl<CacheHelper>()
-                                .saveData(
-                              key: AppStrings.onBoardingkey,
-                              value: true,
-                            )
-                                .then((value) {
-                              if (!context.mounted) return;
-                              Navigator.pushReplacement(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) => const MainTabView(),
-                                ),
-                              );
-                            }).catchError((error) {
-                              if (!context.mounted) return;
-                              showSnackBar(
-                                context,
-                                l10n.loginCouldNotSignIn,
-                                AppColor.red,
-                              );
-                            });
-                            if (!context.mounted) return;
-                            showSnackBar(
-                              context,
-                              l10n.loginSuccessToast,
-                              AppColor.primaryColor1,
-                            );
-                          } on FirebaseAuthException catch (e) {
-                            if (!context.mounted) return;
-                            const invalidCredentials = {
-                              'user-not-found',
-                              'wrong-password',
-                              'invalid-credential',
-                            };
-                            showSnackBar(
-                              context,
-                              invalidCredentials.contains(e.code)
-                                  ? l10n.loginInvalidCredentials
-                                  : l10n.loginCouldNotSignIn,
-                              AppColor.red,
-                            );
-                          } catch (_) {
-                            if (!context.mounted) return;
-                            showSnackBar(
-                              context,
-                              l10n.loginCouldNotSignIn,
-                              AppColor.red,
-                            );
+                        if (!(loginFormKey.currentState?.validate() ?? false)) {
+                          return;
+                        }
+                        setState(() => isLoading = true);
+                        try {
+                          await loginUser();
+                          await Get.find<CacheHelper>().saveData(
+                            key: AppStrings.onBoardingkey,
+                            value: true,
+                          );
+                          if (!context.mounted) return;
+                          emailController.clear();
+                          passwordController.clear();
+                          showSnackBar(
+                            context,
+                            l10n.loginSuccessToast,
+                            AppColor.primaryColor1,
+                          );
+                          Navigator.pushReplacement(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => const MainTabView(),
+                            ),
+                          );
+                        } on FirebaseAuthException catch (e) {
+                          if (!context.mounted) return;
+                          const invalidCredentials = {
+                            'user-not-found',
+                            'wrong-password',
+                            'invalid-credential',
+                          };
+                          showSnackBar(
+                            context,
+                            invalidCredentials.contains(e.code)
+                                ? l10n.loginInvalidCredentials
+                                : l10n.loginCouldNotSignIn,
+                            AppColor.red,
+                          );
+                        } catch (_) {
+                          if (!context.mounted) return;
+                          showSnackBar(
+                            context,
+                            l10n.loginCouldNotSignIn,
+                            AppColor.red,
+                          );
+                        } finally {
+                          if (mounted) {
+                            setState(() => isLoading = false);
                           }
-                          isLoading = false;
-                          setState(() {});
-                        } else {}
-                        emailController.clear();
-                        passwordController.clear();
+                        }
                       },
                       backgroundColor: AppColor.primarySurface,
                       widthSize: 330,
@@ -274,20 +271,17 @@ class _LoginViewState extends State<LoginView> {
     );
   }
 
-  Future<void> loginUser() async {
-    if (LocalAuth.enabled) {
-      if (!LocalAuth.validate(
-        emailController.text,
-        passwordController.text,
-      )) {
-        throw LocalAuthException('Wrong email or password');
-      }
-      LocalAuth.setSession(emailController.text);
-      return;
-    }
-    await FirebaseAuth.instance.signInWithEmailAndPassword(
+  Future<void> loginUser() {
+    return _authRepository().signIn(
       email: emailController.text,
       password: passwordController.text,
     );
+  }
+
+  AuthenticationRepository _authRepository() {
+    if (!Get.isRegistered<AuthenticationRepository>()) {
+      Get.put(AuthenticationRepository());
+    }
+    return Get.find<AuthenticationRepository>();
   }
 }

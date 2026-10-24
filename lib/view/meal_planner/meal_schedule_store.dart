@@ -1,3 +1,5 @@
+import 'package:fitness_workout_app_1/core/utils/app_logger.dart';
+import 'package:flutter/foundation.dart';
 import 'package:get_storage/get_storage.dart';
 
 import 'models/meal_schedule_entry.dart';
@@ -94,12 +96,15 @@ class MealScheduleStore {
         .toList();
   }
 
-  static void resetForTest() {
+  static void clear() {
     _entries.clear();
     _storageReady = false;
     _loaded = false;
     _nextId = 1;
   }
+
+  @visibleForTesting
+  static void resetForTest() => clear();
 
   static int _mealTypeRank(String mealType) {
     final index = MealScheduleEntry.mealTypes.indexOf(mealType);
@@ -125,6 +130,8 @@ class MealScheduleStore {
         storageKey,
         _entries.map((entry) => entry.toJson()).toList(),
       );
-    } catch (_) {}
+    } catch (error) {
+      AppLogger.error('MealScheduleStore._persist', error);
+    }
   }
 }

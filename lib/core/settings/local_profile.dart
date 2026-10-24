@@ -1,3 +1,4 @@
+import 'package:fitness_workout_app_1/core/utils/app_logger.dart';
 import 'package:get_storage/get_storage.dart';
 
 /// The signed-in user's profile in local-auth mode.
@@ -15,14 +16,26 @@ class LocalProfile {
       if (stored is Map) {
         return Map<String, dynamic>.from(stored);
       }
-    } catch (_) {}
+    } catch (error) {
+      AppLogger.error('LocalProfile.read', error);
+    }
     return <String, dynamic>{};
   }
 
   static Future<void> save(Map<String, dynamic> values) async {
     try {
       await GetStorage().write(storageKey, values);
-    } catch (_) {}
+    } catch (error) {
+      AppLogger.error('LocalProfile.save', error);
+    }
+  }
+
+  static Future<void> clear() async {
+    try {
+      await GetStorage().remove(storageKey);
+    } catch (error) {
+      AppLogger.error('LocalProfile.clear', error);
+    }
   }
 
   /// Writes only the non-empty values, so an edit form left blank does not

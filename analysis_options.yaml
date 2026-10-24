@@ -9,3 +9,5 @@ include: package:flutter_lints/flutter.yaml
 
 linter:
   rules:
+    avoid_empty_else: true
+    avoid_print: true

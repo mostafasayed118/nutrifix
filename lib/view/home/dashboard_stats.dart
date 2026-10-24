@@ -1,3 +1,4 @@
+import 'package:fitness_workout_app_1/core/utils/app_logger.dart';
 import 'package:get_storage/get_storage.dart';
 
 import '../../core/auth/local_auth.dart';
@@ -50,7 +51,9 @@ class DashboardStats {
         email: LocalAuth.currentEmail,
       );
       bmi = bmiFor(_toNum(profile['height']), _toNum(profile['weight']));
-    } catch (_) {}
+    } catch (error) {
+      AppLogger.error('DashboardStats.load', error);
+    }
     return DashboardStats(
       caloriesConsumed: caloriesConsumed,
       caloriesGoal: caloriesGoal,
@@ -70,7 +73,9 @@ class DashboardStats {
         MealScheduleStore.load(),
         SleepAlarmStore.load(),
       ]);
-    } catch (_) {}
+    } catch (error) {
+      AppLogger.error('DashboardStats.loadAsync', error);
+    }
     return DashboardStats.load(caloriesGoal: caloriesGoal);
   }
 
@@ -115,7 +120,9 @@ class DashboardStats {
       if (stored is Map) {
         return Map<String, dynamic>.from(stored);
       }
-    } catch (_) {}
+    } catch (error) {
+      AppLogger.error('DashboardStats._readProfile', error);
+    }
     return const {};
   }
 

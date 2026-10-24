@@ -6,7 +6,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/utils/app_colors.dart';
-import '../../geminl_meal/new/views/home_page_meal.dart';
+import '../../river_meal/new/views/home_page_meal.dart';
 import '../../widget/find_eat_cell.dart';
 import '../../widget/normal_button.dart';
 // import '../../common_widget/round_button.dart';

@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:fitness_workout_app_1/core/utils/app_assets.dart';
+import 'package:fitness_workout_app_1/core/utils/app_logger.dart';
 import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
 import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
 import 'package:fitness_workout_app_1/widget/normal_button.dart';
@@ -227,7 +228,9 @@ class _PhotoProgressViewState extends State<PhotoProgressView> {
       if (await file.exists()) {
         await file.delete();
       }
-    } catch (_) {}
+    } catch (error) {
+      AppLogger.error('_PhotoProgressViewState._confirmDelete', error);
+    }
     if (!mounted) {
       return;
     }
@@ -553,6 +556,7 @@ class _PhotoProgressViewState extends State<PhotoProgressView> {
                     child: Image.file(
                       File(photo.path),
                       fit: BoxFit.cover,
+                      cacheWidth: 300,
                       errorBuilder: (context, error, stackTrace) => Container(
                         color: AppColor.lightGray,
                         alignment: Alignment.center,

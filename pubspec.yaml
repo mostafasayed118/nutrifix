@@ -46,7 +46,6 @@ dependencies:
   flutter_svg: ^2.0.10+1
   flutter_timezone: ^3.0.0
   get: ^4.7.0
-  get_it: ^7.6.7
   get_storage: ^2.1.1
   image_picker: ^1.2.0
   intl: ^0.20.3
@@ -55,7 +54,7 @@ dependencies:
   path_provider: ^2.1.6
   percent_indicator: ^4.2.3
   readmore: ^2.2.0
-  shared_preferences: ^2.2.2
+  shared_preferences: ^2.5.6
   simple_animation_progress_bar: ^1.9.0
   simple_circular_progress_bar: ^1.0.2
   sizer: ^3.1.3

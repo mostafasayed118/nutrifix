@@ -1,11 +1,10 @@
-﻿import 'package:fitness_workout_app_1/core/cache/cache_helper.dart';
+import 'package:fitness_workout_app_1/core/cache/cache_helper.dart';
 import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
 import 'package:fitness_workout_app_1/view/home/home_view.dart';
 import 'package:fitness_workout_app_1/view/on_boarding/started_view.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:lottie/lottie.dart';
-
-import '../../core/services/service.locator.dart';
 
 class Loading extends StatefulWidget {
   const Loading({super.key});
@@ -21,7 +20,7 @@ class LoadingState extends State<Loading> with SingleTickerProviderStateMixin {
   @override
   void initState() {
     bool isVisted =
-        sl<CacheHelper>().getData(key: AppStrings.onBoardingkey) ?? false;
+        Get.find<CacheHelper>().getData(key: AppStrings.onBoardingkey) ?? false;
     super.initState();
 
     Future.delayed(const Duration(seconds: 5)).then((value) {

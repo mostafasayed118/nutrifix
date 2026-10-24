@@ -1,3 +1,5 @@
+import 'package:fitness_workout_app_1/core/utils/app_logger.dart';
+import 'package:flutter/foundation.dart';
 import 'package:get_storage/get_storage.dart';
 
 import 'models/progress_photo.dart';
@@ -56,12 +58,15 @@ class ProgressPhotoStore {
     _persist();
   }
 
-  static void resetForTest() {
+  static void clear() {
     _photos.clear();
     _storageReady = false;
     _loaded = false;
     _nextId = 1;
   }
+
+  @visibleForTesting
+  static void resetForTest() => clear();
 
   static void _refreshNextId() {
     var highest = 0;
@@ -82,6 +87,8 @@ class ProgressPhotoStore {
         storageKey,
         _photos.map((photo) => photo.toJson()).toList(),
       );
-    } catch (_) {}
+    } catch (error) {
+      AppLogger.error('ProgressPhotoStore._persist', error);
+    }
   }
 }

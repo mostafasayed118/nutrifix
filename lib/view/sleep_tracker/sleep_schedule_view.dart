@@ -1,4 +1,5 @@
 import 'package:fitness_workout_app_1/core/utils/app_assets.dart';
+import 'package:fitness_workout_app_1/core/utils/app_logger.dart';
 import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
 import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
 import 'package:fitness_workout_app_1/view/sleep_tracker/learn_more.dart';
@@ -85,7 +86,9 @@ class _SleepScheduleViewState extends State<SleepScheduleView> {
   Future<void> _deleteAlarm(SleepAlarm alarm) async {
     try {
       await SleepAlarmScheduler.cancel(alarm);
-    } catch (_) {}
+    } catch (error) {
+      AppLogger.error('_SleepScheduleViewState._deleteAlarm', error);
+    }
     SleepAlarmStore.remove(alarm.id);
     if (!mounted) {
       return;

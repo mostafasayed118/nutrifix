@@ -46,11 +46,16 @@ class HomeViewState extends State<HomeView> with WidgetsBindingObserver {
     usesCompletion: false,
   );
   bool _monthly = false;
+  int _workoutRevision = -1;
+  List<Map<String, dynamic>> _workoutCache = const <Map<String, dynamic>>[];
 
   /// The "latest workout" list is built from the real workout schedule.
   /// A schedule entry stores no calorie/duration information, so those
   /// metrics are rendered as a placeholder instead of an invented number.
   List<Map<String, dynamic>> lastWorkoutArr() {
+    if (_workoutRevision == WorkoutScheduleStore.revision) {
+      return _workoutCache;
+    }
     final entries = WorkoutScheduleStore.entries.toList()
       ..sort((a, b) => b.date.compareTo(a.date));
     const images = [
@@ -58,7 +63,7 @@ class HomeViewState extends State<HomeView> with WidgetsBindingObserver {
       "assets/images/Workout_2.png",
       "assets/images/Workout_3.png",
     ];
-    return entries.take(3).toList().asMap().entries.map((indexed) {
+    final result = entries.take(3).toList().asMap().entries.map((indexed) {
       final entry = indexed.value;
       return <String, dynamic>{
         "name": entry.title,
@@ -68,6 +73,9 @@ class HomeViewState extends State<HomeView> with WidgetsBindingObserver {
         "progress": entry.done ? 1.0 : 0.0,
       };
     }).toList();
+    _workoutRevision = WorkoutScheduleStore.revision;
+    _workoutCache = result;
+    return result;
   }
 
   List waterArr = [
@@ -1066,32 +1074,6 @@ class HomeViewState extends State<HomeView> with WidgetsBindingObserver {
             radius: 42,
             titlePositionPercentageOffset: 0.55,
           );
-        // case 2:
-        //   return PieChartSectionData(
-        //     color: color2,
-        //     value: 25,
-        //     title: '',
-        //     radius: 60,
-        //     titlePositionPercentageOffset: 0.6,
-        //     borderSide: isTouched
-        //         ? const BorderSide(
-        //             color: AppColors.contentColorWhite, width: 6)
-        //         : BorderSide(
-        //             color: AppColors.contentColorWhite.withValues(alpha: 0)),
-        //   );
-        // case 3:
-        //   return PieChartSectionData(
-        //     color: color3,
-        //     value: 25,
-        //     title: '',
-        //     radius: 70,
-        //     titlePositionPercentageOffset: 0.55,
-        //     borderSide: isTouched
-        //         ? const BorderSide(
-        //             color: AppColors.contentColorWhite, width: 6)
-        //         : BorderSide(
-        //             color: AppColors.contentColorWhite.withValues(alpha: 0)),
-        //   );
         default:
           throw Error();
       }

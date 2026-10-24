@@ -20,7 +20,7 @@ class RiverAiService {
   static const String _defaultBaseUrl =
       'https://api.river.ai/v1/chat/completions';
 
-  static const int _maxImageBytes = 2500000;
+  static const int _maxImageBytes = 500000;
 
   final String _apiKey;
   final String _proxyToken;
@@ -142,7 +142,7 @@ class RiverAiService {
     final codec = await ui.instantiateImageCodec(raw);
     final frame = await codec.getNextFrame();
     final image = frame.image;
-    const target = 1024.0;
+    const target = 768.0;
     final largest = math.max(image.width, image.height).toDouble();
     final scale = largest > target ? target / largest : 1.0;
     final width = math.max(1, (image.width * scale).round());

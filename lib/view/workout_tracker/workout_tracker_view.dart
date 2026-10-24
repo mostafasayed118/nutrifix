@@ -1,6 +1,6 @@
 import 'package:fitness_workout_app_1/core/utils/app_assets.dart';
 import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
-import 'package:fitness_workout_app_1/geminl_workout/views/home_page_workout.dart';
+import 'package:fitness_workout_app_1/river_workout/views/home_page_workout.dart';
 import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
 import 'package:fitness_workout_app_1/view/workout_tracker/workout_schedule_view.dart';
 import 'package:fitness_workout_app_1/widget/generate_plans.dart';

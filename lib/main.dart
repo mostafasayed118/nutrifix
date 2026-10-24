@@ -3,15 +3,15 @@ import 'dart:async';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:fitness_workout_app_1/core/cache/cache_helper.dart';
 import 'package:fitness_workout_app_1/core/controller/medicine_controller.dart';
-import 'package:fitness_workout_app_1/core/data/repositories.authebtication/authentication_repository.dart';
-import 'package:fitness_workout_app_1/core/services/service.locator.dart';
+import 'package:fitness_workout_app_1/core/data/repositories/authentication_repository.dart';
+import 'package:fitness_workout_app_1/core/data/repositories/user_profile_repository.dart';
 import 'package:fitness_workout_app_1/core/settings/ai_model_store.dart';
 import 'package:fitness_workout_app_1/core/settings/locale_controller.dart';
 import 'package:fitness_workout_app_1/core/settings/theme_controller.dart';
 import 'package:fitness_workout_app_1/core/utils/app_colors.dart';
 import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
 import 'package:fitness_workout_app_1/firebase_options.dart';
-import 'package:fitness_workout_app_1/geminl_calories/new/bindings/app_binding.dart';
+import 'package:fitness_workout_app_1/river_calories/new/bindings/app_binding.dart';
 import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
 import 'package:fitness_workout_app_1/notification/local_notification_service.dart';
 import 'package:fitness_workout_app_1/view/home/home_view.dart';
@@ -31,25 +31,28 @@ Future<void> main() async {
   // Widgets Binding
   final WidgetsBinding widgetsBinding =
       WidgetsFlutterBinding.ensureInitialized();
-  // Add local storage
-  await AiModelStore.init();
-
-  //await splash until other items load
+  // Keep the native splash until the app is ready to render.
   FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
 
-  initServiceLoactor();
-  await sl<CacheHelper>().init();
+  Get.put(CacheHelper());
+  await Future.wait<dynamic>([
+    AiModelStore.init(),
+    Get.find<CacheHelper>().init(),
+    LocalNotificationService.init(),
+    Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    ),
+  ]);
+
   Get.put(MedicineController());
-
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  ).then((FirebaseApp value) => Get.put(AuthenticationRepository()));
-
-  await LocalNotificationService.init();
+  Get.put(AuthenticationRepository());
+  Get.put(UserProfileRepository());
   Get.put(LocaleController());
-  await LocaleController.to.init();
   Get.put(ThemeController());
-  await ThemeController.to.init();
+  await Future.wait<dynamic>([
+    LocaleController.to.init(),
+    ThemeController.to.init(),
+  ]);
   AppStrings.attach(
     await AppLocalizations.delegate.load(LocaleController.to.locale.value),
   );

@@ -3308,6 +3308,12 @@ abstract class AppLocalizations {
   /// **'Could not create account. Try again.'**
   String get registerCouldNotCreate;
 
+  /// No description provided for @profileCouldNotSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save your profile. Please try again.'**
+  String get profileCouldNotSave;
+
   /// No description provided for @registerProcessingInfo.
   ///
   /// In en, this message translates to:

@@ -1,3 +1,5 @@
+import 'package:fitness_workout_app_1/core/utils/app_logger.dart';
+import 'package:flutter/foundation.dart';
 import 'package:get_storage/get_storage.dart';
 
 /// Stores the "today target" the user sets from the activity tracker.
@@ -38,8 +40,9 @@ class DailyTargetStore {
         });
       }
       _storageReady = true;
-    } catch (_) {
+    } catch (error) {
       // GetStorage is unavailable: the in-memory copy stays authoritative.
+      AppLogger.error('DailyTargetStore.load', error);
     }
     _loaded = true;
   }
@@ -54,12 +57,17 @@ class DailyTargetStore {
     }
     try {
       GetStorage().write(storageKey, Map<String, int>.from(_memory));
-    } catch (_) {}
+    } catch (error) {
+      AppLogger.error('DailyTargetStore.setTarget', error);
+    }
   }
 
-  static void resetForTest() {
+  static void clear() {
     _memory.clear();
     _loaded = false;
     _storageReady = false;
   }
+
+  @visibleForTesting
+  static void resetForTest() => clear();
 }

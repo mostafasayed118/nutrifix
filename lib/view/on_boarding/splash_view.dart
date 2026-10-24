@@ -9,8 +9,8 @@ import 'package:fitness_workout_app_1/view/main_tab/main_tab_view.dart';
 import 'package:fitness_workout_app_1/view/on_boarding/started_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
+import 'package:get/get.dart';
 
-import '../../core/services/service.locator.dart';
 import 'package:fitness_workout_app_1/core/utils/app_colors.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -35,11 +35,12 @@ class _SplashScreenState extends State<SplashScreen>
     _fadeAnimation = CurvedAnimation(parent: _controller, curve: Curves.easeIn);
     _controller.forward();
 
-    Timer(const Duration(milliseconds: 2000), () {
+    Timer(const Duration(milliseconds: 700), () {
       FlutterNativeSplash.remove();
       if (!mounted) return;
       bool isVisited =
-          sl<CacheHelper>().getData(key: AppStrings.onBoardingkey) ?? false;
+          Get.find<CacheHelper>().getData(key: AppStrings.onBoardingkey) ??
+              false;
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
