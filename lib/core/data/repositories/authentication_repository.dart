@@ -9,8 +9,6 @@ import '../../auth/local_auth.dart';
 /// Keeps the Firebase/local-auth switch out of the screens and makes the
 /// session source consistent across the app.
 class AuthenticationRepository extends GetxController {
-  static AuthenticationRepository get instance => Get.find();
-
   FirebaseAuth get _auth => FirebaseAuth.instance;
 
   String? get currentEmail => LocalAuth.currentEmail;

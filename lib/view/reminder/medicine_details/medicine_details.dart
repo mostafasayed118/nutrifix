@@ -164,8 +164,6 @@ class _MedicineDetailsState extends State<MedicineDetails> {
               onPressed: () {
                 //global block to delete medicine
                 medicineController.removeMedicine(widget.medicine);
-                // Navigator.of(context).pop();
-                // Navigator.popUntil(context, ModalRoute.withName('/'));
                 Navigator.push(
                   context,
                   MaterialPageRoute(

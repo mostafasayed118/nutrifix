@@ -68,9 +68,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reset => 'Reset';
 
   @override
-  String get addWater => 'Add Water';
-
-  @override
   String get sleepAlarms => 'Sleep Alarms';
 
   @override
@@ -101,9 +98,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get compare => 'Compare';
 
   @override
-  String get noPhotos => 'No photos';
-
-  @override
   String get addPhoto => 'Add photo';
 
   @override
@@ -122,9 +116,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get privacyIntro =>
       'This policy explains what data NutriFix collects, how it is stored, and when it is sent to third-party AI services.';
-
-  @override
-  String get nextAlarm => 'Next Alarm';
 
   @override
   String get noAlarm => 'No alarm';
@@ -296,16 +287,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get workoutSchedule => 'Workout Schedule';
 
   @override
-  String get calorie => 'Calorie';
-
-  @override
-  String get totalCalories => 'Total Calories';
-
-  @override
   String get details => 'Details';
-
-  @override
-  String get scan => 'Scan';
 
   @override
   String get conclusion => 'Conclusion';
@@ -359,15 +341,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get titleBmi => 'BMI Calculator';
 
   @override
-  String get addReminder => 'Add Reminder';
-
-  @override
-  String get addReminderHint => 'Enter Reminder';
-
-  @override
-  String get addReminderLabel => 'Add Reminder';
-
-  @override
   String get worryLess => 'Worry less. \nLive healthier.';
 
   @override
@@ -398,18 +371,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tablet => 'Tablet';
 
   @override
-  String get searchHint => '';
-
-  @override
-  String get searchLabel => 'Search';
-
-  @override
-  String get oopsMessage => 'Oops! Something went wrong. Please try again.';
-
-  @override
-  String get successMessage => 'Successfully Registered';
-
-  @override
   String get errorMessage => 'something went wrong';
 
   @override
@@ -421,24 +382,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get invalidEmailMessage => 'The email address is badly formatted.';
-
-  @override
-  String get vallationMessage => 'Please fill all fields';
-
-  @override
-  String get successLogin => 'Successfully Logged In';
-
-  @override
-  String get successLogout => 'Successfully Logged Out';
-
-  @override
-  String get logoutMessage => 'Are you sure you want to logout?';
-
-  @override
-  String get userNotFound => 'No user found for that email.';
-
-  @override
-  String get wrongPassword => 'Wrong password provided for that user.';
 
   @override
   String get nutrifix => 'NutriFix';
@@ -482,9 +425,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get viewMore => 'View More';
 
   @override
-  String get viewLess => 'View Less';
-
-  @override
   String get check => 'Check';
 
   @override
@@ -518,13 +458,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get startWorkout => 'Start Workout';
 
   @override
-  String get startWorkoutHint => 'Start Workout';
-
-  @override
   String get view => 'View';
-
-  @override
-  String get addFood => 'Add Food';
 
   @override
   String get select => 'Select';
@@ -540,12 +474,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get caloriesEstimation => 'Calories Estimation';
-
-  @override
-  String get firstNameHint => 'First Name';
-
-  @override
-  String get lastNameHint => 'Last Name';
 
   @override
   String get phoneHint => 'Phone Number';
@@ -962,74 +890,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get photoProgressBackToPhotos => 'Back to photos';
-
-  @override
-  String get resultTitle => 'Result';
-
-  @override
-  String get resultTabPhoto => 'Photo';
-
-  @override
-  String get resultTabStatistic => 'Statistic';
-
-  @override
-  String get resultAverageProgress => 'Average Progress';
-
-  @override
-  String get resultGood => 'Good';
-
-  @override
-  String get resultBackToHome => 'Back to Home';
-
-  @override
-  String get resultFrontFacing => 'Front Facing';
-
-  @override
-  String get resultBackFacing => 'Back Facing';
-
-  @override
-  String get resultLeftFacing => 'Left Facing';
-
-  @override
-  String get resultRightFacing => 'Right Facing';
-
-  @override
-  String get resultLoseWeight => 'Lose Weight';
-
-  @override
-  String get resultHeightIncrease => 'Height Increase';
-
-  @override
-  String get resultMuscleMassIncrease => 'Muscle Mass Increase';
-
-  @override
-  String get resultAbs => 'Abs';
-
-  @override
-  String get resultMonthJan => 'Jan';
-
-  @override
-  String get resultMonthFeb => 'Feb';
-
-  @override
-  String get resultMonthMar => 'Mar';
-
-  @override
-  String get resultMonthApr => 'Apr';
-
-  @override
-  String get resultMonthMay => 'May';
-
-  @override
-  String get resultMonthJun => 'Jun';
-
-  @override
-  String get resultMonthJul => 'Jul';
-
-  @override
-  String resultMinsAgo(int minutes) {
-    return '$minutes mins ago';
-  }
 
   @override
   String get sleepAlarm => 'Alarm';
@@ -1733,12 +1593,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not save your profile. Please try again.';
 
   @override
-  String get registerProcessingInfo => 'We are processing your information...';
-
-  @override
-  String get registerErrorTitle => 'Oh Snap!';
-
-  @override
   String get forgotPasswordTitle =>
       'Please Enter Your Email Address To Send A Password Reset Link';
 
@@ -1876,15 +1730,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiWorkoutResultTitle => 'Workout Plan Result';
 
   @override
-  String get commonToday => 'Today';
-
-  @override
-  String get commonTomorrow => 'Tomorrow';
-
-  @override
-  String get commonYesterday => 'Yesterday';
-
-  @override
   String get commonSelectPage => 'Select Page';
 
   @override
@@ -1901,28 +1746,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get homeWorkoutFullBody => 'Full Body Workout';
-
-  @override
-  String get homeWorkoutLowerBody => 'Lower Body Workout';
-
-  @override
-  String get homeWorkoutAb => 'Ab Workout';
-
-  @override
   String get homeNormalWeightHint => 'You have a normal weight';
 
   @override
-  String get activityDrinkWaterTitle => 'Drinking 300ml Water';
-
-  @override
-  String get activityEatSnackTitle => 'Eat Snack (Fitbar)';
-
-  @override
   String get activityOneMinuteAgo => 'About 1 minutes ago';
-
-  @override
-  String get activityTenMinutesAgo => 'About 10 minutes ago';
 
   @override
   String get notificationLunchTitle => 'Hey, it\'s time for lunch';

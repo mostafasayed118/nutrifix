@@ -212,12 +212,6 @@ abstract class AppLocalizations {
   /// **'Reset'**
   String get reset;
 
-  /// No description provided for @addWater.
-  ///
-  /// In en, this message translates to:
-  /// **'Add Water'**
-  String get addWater;
-
   /// No description provided for @sleepAlarms.
   ///
   /// In en, this message translates to:
@@ -278,12 +272,6 @@ abstract class AppLocalizations {
   /// **'Compare'**
   String get compare;
 
-  /// No description provided for @noPhotos.
-  ///
-  /// In en, this message translates to:
-  /// **'No photos'**
-  String get noPhotos;
-
   /// No description provided for @addPhoto.
   ///
   /// In en, this message translates to:
@@ -319,12 +307,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This policy explains what data NutriFix collects, how it is stored, and when it is sent to third-party AI services.'**
   String get privacyIntro;
-
-  /// No description provided for @nextAlarm.
-  ///
-  /// In en, this message translates to:
-  /// **'Next Alarm'**
-  String get nextAlarm;
 
   /// No description provided for @noAlarm.
   ///
@@ -644,29 +626,11 @@ abstract class AppLocalizations {
   /// **'Workout Schedule'**
   String get workoutSchedule;
 
-  /// No description provided for @calorie.
-  ///
-  /// In en, this message translates to:
-  /// **'Calorie'**
-  String get calorie;
-
-  /// No description provided for @totalCalories.
-  ///
-  /// In en, this message translates to:
-  /// **'Total Calories'**
-  String get totalCalories;
-
   /// No description provided for @details.
   ///
   /// In en, this message translates to:
   /// **'Details'**
   String get details;
-
-  /// No description provided for @scan.
-  ///
-  /// In en, this message translates to:
-  /// **'Scan'**
-  String get scan;
 
   /// No description provided for @conclusion.
   ///
@@ -758,24 +722,6 @@ abstract class AppLocalizations {
   /// **'BMI Calculator'**
   String get titleBmi;
 
-  /// No description provided for @addReminder.
-  ///
-  /// In en, this message translates to:
-  /// **'Add Reminder'**
-  String get addReminder;
-
-  /// No description provided for @addReminderHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter Reminder'**
-  String get addReminderHint;
-
-  /// No description provided for @addReminderLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Add Reminder'**
-  String get addReminderLabel;
-
   /// No description provided for @worryLess.
   ///
   /// In en, this message translates to:
@@ -836,30 +782,6 @@ abstract class AppLocalizations {
   /// **'Tablet'**
   String get tablet;
 
-  /// No description provided for @searchHint.
-  ///
-  /// In en, this message translates to:
-  /// **''**
-  String get searchHint;
-
-  /// No description provided for @searchLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Search'**
-  String get searchLabel;
-
-  /// No description provided for @oopsMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Oops! Something went wrong. Please try again.'**
-  String get oopsMessage;
-
-  /// No description provided for @successMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Successfully Registered'**
-  String get successMessage;
-
   /// No description provided for @errorMessage.
   ///
   /// In en, this message translates to:
@@ -883,42 +805,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The email address is badly formatted.'**
   String get invalidEmailMessage;
-
-  /// No description provided for @vallationMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Please fill all fields'**
-  String get vallationMessage;
-
-  /// No description provided for @successLogin.
-  ///
-  /// In en, this message translates to:
-  /// **'Successfully Logged In'**
-  String get successLogin;
-
-  /// No description provided for @successLogout.
-  ///
-  /// In en, this message translates to:
-  /// **'Successfully Logged Out'**
-  String get successLogout;
-
-  /// No description provided for @logoutMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Are you sure you want to logout?'**
-  String get logoutMessage;
-
-  /// No description provided for @userNotFound.
-  ///
-  /// In en, this message translates to:
-  /// **'No user found for that email.'**
-  String get userNotFound;
-
-  /// No description provided for @wrongPassword.
-  ///
-  /// In en, this message translates to:
-  /// **'Wrong password provided for that user.'**
-  String get wrongPassword;
 
   /// No description provided for @nutrifix.
   ///
@@ -998,12 +884,6 @@ abstract class AppLocalizations {
   /// **'View More'**
   String get viewMore;
 
-  /// No description provided for @viewLess.
-  ///
-  /// In en, this message translates to:
-  /// **'View Less'**
-  String get viewLess;
-
   /// No description provided for @check.
   ///
   /// In en, this message translates to:
@@ -1070,23 +950,11 @@ abstract class AppLocalizations {
   /// **'Start Workout'**
   String get startWorkout;
 
-  /// No description provided for @startWorkoutHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Start Workout'**
-  String get startWorkoutHint;
-
   /// No description provided for @view.
   ///
   /// In en, this message translates to:
   /// **'View'**
   String get view;
-
-  /// No description provided for @addFood.
-  ///
-  /// In en, this message translates to:
-  /// **'Add Food'**
-  String get addFood;
 
   /// No description provided for @select.
   ///
@@ -1117,18 +985,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Calories Estimation'**
   String get caloriesEstimation;
-
-  /// No description provided for @firstNameHint.
-  ///
-  /// In en, this message translates to:
-  /// **'First Name'**
-  String get firstNameHint;
-
-  /// No description provided for @lastNameHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Last Name'**
-  String get lastNameHint;
 
   /// No description provided for @phoneHint.
   ///
@@ -1897,138 +1753,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Back to photos'**
   String get photoProgressBackToPhotos;
-
-  /// No description provided for @resultTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Result'**
-  String get resultTitle;
-
-  /// No description provided for @resultTabPhoto.
-  ///
-  /// In en, this message translates to:
-  /// **'Photo'**
-  String get resultTabPhoto;
-
-  /// No description provided for @resultTabStatistic.
-  ///
-  /// In en, this message translates to:
-  /// **'Statistic'**
-  String get resultTabStatistic;
-
-  /// No description provided for @resultAverageProgress.
-  ///
-  /// In en, this message translates to:
-  /// **'Average Progress'**
-  String get resultAverageProgress;
-
-  /// No description provided for @resultGood.
-  ///
-  /// In en, this message translates to:
-  /// **'Good'**
-  String get resultGood;
-
-  /// No description provided for @resultBackToHome.
-  ///
-  /// In en, this message translates to:
-  /// **'Back to Home'**
-  String get resultBackToHome;
-
-  /// No description provided for @resultFrontFacing.
-  ///
-  /// In en, this message translates to:
-  /// **'Front Facing'**
-  String get resultFrontFacing;
-
-  /// No description provided for @resultBackFacing.
-  ///
-  /// In en, this message translates to:
-  /// **'Back Facing'**
-  String get resultBackFacing;
-
-  /// No description provided for @resultLeftFacing.
-  ///
-  /// In en, this message translates to:
-  /// **'Left Facing'**
-  String get resultLeftFacing;
-
-  /// No description provided for @resultRightFacing.
-  ///
-  /// In en, this message translates to:
-  /// **'Right Facing'**
-  String get resultRightFacing;
-
-  /// No description provided for @resultLoseWeight.
-  ///
-  /// In en, this message translates to:
-  /// **'Lose Weight'**
-  String get resultLoseWeight;
-
-  /// No description provided for @resultHeightIncrease.
-  ///
-  /// In en, this message translates to:
-  /// **'Height Increase'**
-  String get resultHeightIncrease;
-
-  /// No description provided for @resultMuscleMassIncrease.
-  ///
-  /// In en, this message translates to:
-  /// **'Muscle Mass Increase'**
-  String get resultMuscleMassIncrease;
-
-  /// No description provided for @resultAbs.
-  ///
-  /// In en, this message translates to:
-  /// **'Abs'**
-  String get resultAbs;
-
-  /// No description provided for @resultMonthJan.
-  ///
-  /// In en, this message translates to:
-  /// **'Jan'**
-  String get resultMonthJan;
-
-  /// No description provided for @resultMonthFeb.
-  ///
-  /// In en, this message translates to:
-  /// **'Feb'**
-  String get resultMonthFeb;
-
-  /// No description provided for @resultMonthMar.
-  ///
-  /// In en, this message translates to:
-  /// **'Mar'**
-  String get resultMonthMar;
-
-  /// No description provided for @resultMonthApr.
-  ///
-  /// In en, this message translates to:
-  /// **'Apr'**
-  String get resultMonthApr;
-
-  /// No description provided for @resultMonthMay.
-  ///
-  /// In en, this message translates to:
-  /// **'May'**
-  String get resultMonthMay;
-
-  /// No description provided for @resultMonthJun.
-  ///
-  /// In en, this message translates to:
-  /// **'Jun'**
-  String get resultMonthJun;
-
-  /// No description provided for @resultMonthJul.
-  ///
-  /// In en, this message translates to:
-  /// **'Jul'**
-  String get resultMonthJul;
-
-  /// No description provided for @resultMinsAgo.
-  ///
-  /// In en, this message translates to:
-  /// **'{minutes} mins ago'**
-  String resultMinsAgo(int minutes);
 
   /// No description provided for @sleepAlarm.
   ///
@@ -3314,18 +3038,6 @@ abstract class AppLocalizations {
   /// **'Could not save your profile. Please try again.'**
   String get profileCouldNotSave;
 
-  /// No description provided for @registerProcessingInfo.
-  ///
-  /// In en, this message translates to:
-  /// **'We are processing your information...'**
-  String get registerProcessingInfo;
-
-  /// No description provided for @registerErrorTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Oh Snap!'**
-  String get registerErrorTitle;
-
   /// No description provided for @forgotPasswordTitle.
   ///
   /// In en, this message translates to:
@@ -3578,24 +3290,6 @@ abstract class AppLocalizations {
   /// **'Workout Plan Result'**
   String get aiWorkoutResultTitle;
 
-  /// No description provided for @commonToday.
-  ///
-  /// In en, this message translates to:
-  /// **'Today'**
-  String get commonToday;
-
-  /// No description provided for @commonTomorrow.
-  ///
-  /// In en, this message translates to:
-  /// **'Tomorrow'**
-  String get commonTomorrow;
-
-  /// No description provided for @commonYesterday.
-  ///
-  /// In en, this message translates to:
-  /// **'Yesterday'**
-  String get commonYesterday;
-
   /// No description provided for @commonSelectPage.
   ///
   /// In en, this message translates to:
@@ -3620,53 +3314,17 @@ abstract class AppLocalizations {
   /// **'Step {number}'**
   String foodStepNumber(String number);
 
-  /// No description provided for @homeWorkoutFullBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Full Body Workout'**
-  String get homeWorkoutFullBody;
-
-  /// No description provided for @homeWorkoutLowerBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Lower Body Workout'**
-  String get homeWorkoutLowerBody;
-
-  /// No description provided for @homeWorkoutAb.
-  ///
-  /// In en, this message translates to:
-  /// **'Ab Workout'**
-  String get homeWorkoutAb;
-
   /// No description provided for @homeNormalWeightHint.
   ///
   /// In en, this message translates to:
   /// **'You have a normal weight'**
   String get homeNormalWeightHint;
 
-  /// No description provided for @activityDrinkWaterTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Drinking 300ml Water'**
-  String get activityDrinkWaterTitle;
-
-  /// No description provided for @activityEatSnackTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Eat Snack (Fitbar)'**
-  String get activityEatSnackTitle;
-
   /// No description provided for @activityOneMinuteAgo.
   ///
   /// In en, this message translates to:
   /// **'About 1 minutes ago'**
   String get activityOneMinuteAgo;
-
-  /// No description provided for @activityTenMinutesAgo.
-  ///
-  /// In en, this message translates to:
-  /// **'About 10 minutes ago'**
-  String get activityTenMinutesAgo;
 
   /// No description provided for @notificationLunchTitle.
   ///

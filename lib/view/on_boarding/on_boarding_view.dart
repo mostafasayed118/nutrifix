@@ -60,7 +60,6 @@ class _OnBoardingViewState extends State<OnBoardingView> {
 
   @override
   Widget build(BuildContext context) {
-    // var media = MediaQuery.of(context).size;
     return Scaffold(
       backgroundColor: AppColor.backgroundColor,
       body: Stack(

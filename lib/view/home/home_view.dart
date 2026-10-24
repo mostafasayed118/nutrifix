@@ -12,7 +12,6 @@ import 'package:fitness_workout_app_1/view/home/dashboard_stats.dart';
 import 'package:fitness_workout_app_1/view/home/finished_workout_view.dart';
 import 'package:fitness_workout_app_1/view/water_tracker/water_tracker_view.dart';
 import 'package:fitness_workout_app_1/widget/normal_button.dart';
-// import 'package:fitness_workout_app_1/view/login/complete_profile_view.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';

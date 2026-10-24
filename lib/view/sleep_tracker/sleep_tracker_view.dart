@@ -20,7 +20,6 @@ class SleepTrackerView extends StatefulWidget {
 }
 
 class _SleepTrackerViewState extends State<SleepTrackerView> {
-  bool isNotificationOn = true;
   List<Map<String, String>> todaySleepArr = [];
   bool _loadingSchedule = true;
   AppLocalizations? _l10n;
@@ -69,19 +68,6 @@ class _SleepTrackerViewState extends State<SleepTrackerView> {
       DateTime(date.year, date.month, date.day, hour, minute),
     );
   }
-
-  List findEatArr(AppLocalizations l10n) => [
-        {
-          "name": l10n.mealTypeBreakfast,
-          "image": "assets/images/m_3.png",
-          "number": l10n.mealPlannerFoodsCount(120),
-        },
-        {
-          "name": l10n.mealTypeLunch,
-          "image": "assets/images/m_4.png",
-          "number": l10n.mealPlannerFoodsCount(130),
-        },
-      ];
 
   List<int> showingTooltipOnSpots = [4];
 
@@ -430,10 +416,6 @@ class _SleepTrackerViewState extends State<SleepTrackerView> {
   LineChartBarData get lineChartBarData1_1 => LineChartBarData(
         isCurved: true,
         color: AppColor.primaryColor8.withValues(alpha: 0.3),
-        // gradient: LinearGradient(colors: [
-        //   TColor.primaryColor4,
-        //   TColor.primaryColor1,
-        // ]),
         barWidth: 2,
         isStrokeCapRound: true,
         dotData: const FlDotData(show: false),

@@ -45,8 +45,6 @@ void main() {
           child: NutritionCardNew(
             title: 'Oatmeal',
             description: '290 kcal',
-            sugar: '5 g',
-            protein: '10 g',
           ),
         ),
       ),

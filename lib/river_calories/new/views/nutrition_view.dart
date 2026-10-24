@@ -18,15 +18,6 @@ class NutritionViewNew extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      // appBar: AppBar(
-      //   title: const Text('Nutrition Information'),
-      //   actions: [
-      //     IconButton(
-      //       icon: const Icon(Icons.save),
-      //       onPressed: controller.saveRequest,
-      //     )
-      //   ],
-      // ),
       appBar: AppBar(
         backgroundColor: AppColor.backgroundColor,
         centerTitle: true,

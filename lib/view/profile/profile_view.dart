@@ -34,8 +34,6 @@ class ProfileView extends StatefulWidget {
 
 class _ProfileViewState extends State<ProfileView> {
   bool positiveNotification = false;
-  bool positiveNightMode = false;
-  bool positiveLightMode = false;
   Map<String, dynamic> _profile = const <String, dynamic>{};
 
   @override

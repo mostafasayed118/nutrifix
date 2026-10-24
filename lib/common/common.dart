@@ -1,4 +1,3 @@
-import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
 import 'package:intl/intl.dart';
 
 String getTime(int value, {String formatStr = "hh:mm a"}) {
@@ -22,37 +21,14 @@ DateTime stringToDate(String dateStr, {String formatStr = "hh:mm a"}) {
   return format.parse(dateStr);
 }
 
-DateTime dateToStartDate(DateTime date) {
-  return DateTime(date.year, date.month, date.day);
-}
-
 String dateToString(DateTime date, {String formatStr = "dd/MM/yyyy hh:mm a"}) {
   var format = DateFormat(formatStr);
   return format.format(date);
 }
 
-String getDayTitle(String dateStr, {String formatStr = "dd/MM/yyyy hh:mm a"}) {
-  var date = stringToDate(dateStr, formatStr: formatStr);
-
-  if (date.isToday) {
-    return AppStrings.commonToday;
-  } else if (date.isTomorrow) {
-    return AppStrings.commonTomorrow;
-  } else if (date.isYesterday) {
-    return AppStrings.commonYesterday;
-  } else {
-    var outFormat = DateFormat("E");
-    return outFormat.format(date);
-  }
-}
-
 extension DateHelpers on DateTime {
   bool get isToday {
     return DateTime(year, month, day).difference(DateTime.now()).inDays == 0;
-  }
-
-  bool get isYesterday {
-    return DateTime(year, month, day).difference(DateTime.now()).inDays == -1;
   }
 
   bool get isTomorrow {

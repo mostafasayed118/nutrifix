@@ -13,7 +13,6 @@ class RoundTextfield extends StatelessWidget {
   final EdgeInsets? margin;
   final Widget? rightIcon;
   final bool obscureText;
-  final int? maxLines;
   final Function(String)? onChanged;
 
   final void Function()? onTap;
@@ -28,7 +27,6 @@ class RoundTextfield extends StatelessWidget {
     this.margin,
     this.rightIcon,
     this.obscureText = false,
-    this.maxLines,
     this.onChanged,
     this.onTap,
     this.maxLength,
@@ -66,13 +64,6 @@ class RoundTextfield extends StatelessWidget {
             horizontal: screenWidth * 0.05,
             vertical: screenHeight * 0.02,
           ),
-
-          // EdgeInsets.only(
-          //   left: screenWidth * 0.05,
-          //   right: screenWidth * 0.05,
-          //   top: screenHeight * 0.01,
-          //   bottom: screenHeight * 0.01,
-          // ),
           enabledBorder: InputBorder.none,
           focusedBorder: InputBorder.none,
           hintText: hitText,

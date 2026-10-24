@@ -9,8 +9,6 @@ class OnBoardingPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // PageController controller = PageController();
-
     var media = MediaQuery.of(context).size;
     var imageWidth = media.width;
     var titleStyle = TextStyle(

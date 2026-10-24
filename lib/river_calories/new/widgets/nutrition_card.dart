@@ -6,19 +6,11 @@ import '../../../core/utils/app_strings.dart';
 class NutritionCardNew extends StatelessWidget {
   final String title;
   final String description;
-  final String? sugar;
-  final String? protein;
-  final String? fibers;
-  final String? fats;
 
   const NutritionCardNew({
     super.key,
     required this.title,
     required this.description,
-    this.sugar,
-    this.protein,
-    this.fibers,
-    this.fats,
   });
 
   @override

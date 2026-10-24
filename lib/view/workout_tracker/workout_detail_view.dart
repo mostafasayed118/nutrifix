@@ -7,7 +7,6 @@ import '../../core/utils/app_colors.dart';
 import '../../widget/exercises_set_section.dart';
 import '../../widget/icon_title_next_row.dart';
 import '../../widget/normal_button.dart';
-// import '../../common_widget/round_button.dart';
 import '../main_tab/select_view.dart';
 import 'exercises_step_details.dart';
 import 'workout_schedule_view.dart';
@@ -22,19 +21,6 @@ class WorkoutDetailView extends StatefulWidget {
 
 class _WorkoutDetailViewState extends State<WorkoutDetailView> {
   bool _isFavorite = false;
-
-  List latestArr = [
-    {
-      "image": "assets/images/Workout1.png",
-      "title": AppStrings.workoutFullbody,
-      "time": "Today, 03:00pm",
-    },
-    {
-      "image": "assets/images/Workout2.png",
-      "title": AppStrings.workoutUpperbody,
-      "time": "June 05, 02:00pm",
-    },
-  ];
 
   @override
   Widget build(BuildContext context) {
@@ -215,7 +201,6 @@ class _WorkoutDetailViewState extends State<WorkoutDetailView> {
             body: Stack(
               children: [
                 SingleChildScrollView(
-                  // physics: const BouncingScrollPhysics(),
                   child: Column(
                     children: [
                       const SizedBox(height: 10),

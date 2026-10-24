@@ -16,7 +16,6 @@ class AppColor {
     'primaryColor6': Color(0xff48AB5F),
     'primaryColor7': Color(0xff00FF0A),
     'primaryColor8': Color(0xffC58BF2),
-    'primaryColor9': Color(0xff18FF04),
     'secondaryColor1': Color(0xff2A2A33),
     'secondaryColor2': Color(0xff3A3A44),
     'secondaryColor3': Color(0xffE89770),
@@ -27,7 +26,6 @@ class AppColor {
     'lightGray': Color(0xff1E1E24),
     'red': Color(0xffff0000),
     'white': Color(0xff1C1C22),
-    'green': Color(0xff359a9f),
     'backgroundColor': Color(0xff101014),
   };
 
@@ -45,8 +43,6 @@ class AppColor {
       isDark ? _dark['primaryColor7']! : const Color(0xff00FF0A);
   static Color get primaryColor8 =>
       isDark ? _dark['primaryColor8']! : const Color(0xffC58BF2);
-  static Color get primaryColor9 =>
-      isDark ? _dark['primaryColor9']! : const Color(0xff18FF04);
   //
   static Color get secondaryColor1 =>
       isDark ? _dark['secondaryColor1']! : const Color(0xffFAFAFB);
@@ -62,12 +58,6 @@ class AppColor {
   static List<Color> get primaryG1 => isDark
       ? const [Color(0xff1A5F88), Color(0xff357A3C)]
       : [primaryColor4, primaryColor1];
-  static List<Color> get primaryG2 => isDark
-      ? const [Color(0xff236469), Color(0xff357A3C)]
-      : [primaryColor3, primaryColor1];
-  static List<Color> get primaryG3 => isDark
-      ? const [Color(0xff2F6B47), Color(0xff236469)]
-      : [primaryColor6, primaryColor3];
   static List<Color> get primaryG4 => isDark
       ? const [Color(0xff1A5F88), Color(0xff5B7FA8)]
       : [primaryColor4, secondaryColor4];
@@ -84,13 +74,6 @@ class AppColor {
   static List<Color> get primaryG8 => isDark
       ? const [Color(0xff357A3C), Color(0xff1A5F88)]
       : [primaryColor1, primaryColor4];
-  static List<Color> get primaryG9 => isDark
-      ? const [Color(0xff1C1C22), Color(0xff101014)]
-      : [white, backgroundColor];
-  // static List<Color> get secondaryG => [secondaryColor2, secondaryColor1];
-  static List<Color> get secondaryG1 => isDark
-      ? const [Color(0xff7E9BC4), Color(0xff7986C4)]
-      : [secondaryColor4, secondaryColor5];
 
   static Color get black => isDark ? _dark['black']! : const Color(0xff1D1617);
   static Color get gray => isDark ? _dark['gray']! : const Color(0xff7B6F72);
@@ -98,7 +81,6 @@ class AppColor {
       isDark ? _dark['lightGray']! : const Color(0xffF7F8F8);
   static Color get red => isDark ? _dark['red']! : const Color(0xffFF0000);
   static Color get white => isDark ? _dark['white']! : const Color(0xffFAFAF8);
-  static Color get green => isDark ? _dark['green']! : const Color(0xff359a9f);
   static Color get backgroundColor =>
       isDark ? _dark['backgroundColor']! : const Color(0xffF5F5F5);
 
@@ -149,10 +131,6 @@ class AppColor {
   /// Informational accent (cyan-blue).
   static Color get info =>
       isDark ? const Color(0xFF5CB8D0) : const Color(0xFF399DB8);
-
-  /// Muted page and card surface.
-  static Color get surfaceMuted =>
-      isDark ? const Color(0xFF17171C) : const Color(0xFFF3F4F8);
 
   /// Coral secondary accent.
   static Color get accent =>
@@ -207,10 +185,6 @@ class AppColor {
   static Color get dangerSoftText =>
       isDark ? const Color(0xFFFFB1C6) : const Color(0xFFB01B4B);
 
-  /// Secondary label text.
-  static Color get textSecondary =>
-      isDark ? const Color(0xFFB9B2C4) : const Color(0xFFC5BDCD);
-
   /// Amber status: BMI underweight and the warning toast.
   static Color get warning =>
       isDark ? const Color(0xFFFFB800) : const Color(0xFFFFB800);
@@ -222,10 +196,6 @@ class AppColor {
   /// Soft red status: BMI overweight.
   static Color get dangerSoft =>
       isDark ? const Color(0xFFFF5858) : const Color(0xFFFF5858);
-
-  /// Purple accent (photo progress track).
-  static Color get purple =>
-      isDark ? const Color(0xFFC77BD6) : const Color(0xFF9C27B0);
 
   /// Deep teal backdrop of the launch splash.
   static Color get splash =>

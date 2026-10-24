@@ -395,10 +395,6 @@ class _SleepScheduleViewState extends State<SleepScheduleView> {
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
                     color: AppColor.primaryColor7.withValues(alpha: 0.25),
-                    // gradient: LinearGradient(colors: [
-                    //   TColor.primaryColor1.withValues(alpha: 0.4),
-                    //   TColor.primaryColor1.withValues(alpha: 0.4)
-                    // ]),
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Column(

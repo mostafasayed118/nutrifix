@@ -56,13 +56,4 @@ class AiConsent {
     }
     return true;
   }
-
-  static Future<void> resetForTest() async {
-    _cached = null;
-    try {
-      await GetStorage().remove(storageKey);
-    } catch (error) {
-      AppLogger.error('AiConsent.resetForTest', error);
-    }
-  }
 }

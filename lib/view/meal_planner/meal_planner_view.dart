@@ -9,7 +9,6 @@ import '../../core/utils/app_colors.dart';
 import '../../river_meal/new/views/home_page_meal.dart';
 import '../../widget/find_eat_cell.dart';
 import '../../widget/normal_button.dart';
-// import '../../common_widget/round_button.dart';
 import '../main_tab/select_view.dart';
 import 'meal_food_details_view.dart';
 import 'meal_schedule_store.dart';
@@ -201,7 +200,6 @@ class _MealPlannerViewState extends State<MealPlannerView> {
                         height: 30,
                         padding: const EdgeInsets.symmetric(horizontal: 8),
                         decoration: BoxDecoration(
-                          // gradient: LinearGradient(colors: TColor.primaryG1),
                           borderRadius: BorderRadius.circular(15),
                           border: Border.all(
                             color: AppColor.primaryColor1,
@@ -250,35 +248,13 @@ class _MealPlannerViewState extends State<MealPlannerView> {
                     width: double.maxFinite,
                     child: LineChart(
                       LineChartData(
-                        // showingTooltipIndicators:
-                        //     showingTooltipOnSpots.map((index) {
-                        //   return ShowingTooltipIndicators([
-                        //     LineBarSpot(
-                        //       tooltipsOnBar,
-                        //       lineBarsData.indexOf(tooltipsOnBar),
-                        //       tooltipsOnBar.spots[index],
-                        //     ),
-                        //   ]);
-                        // }).toList(),
                         lineTouchData: LineTouchData(
                           enabled: true,
                           handleBuiltInTouches: false,
                           touchCallback: (
                             FlTouchEvent event,
                             LineTouchResponse? response,
-                          ) {
-                            // if (response == null || response.lineBarSpots == null) {
-                            //   return;
-                            // }
-                            // if (event is FlTapUpEvent) {
-                            //   final spotIndex =
-                            //       response.lineBarSpots!.first.spotIndex;
-                            //   showingTooltipOnSpots.clear();
-                            //   setState(() {
-                            //     showingTooltipOnSpots.add(spotIndex);
-                            //   });
-                            // }
-                          },
+                          ) {},
                           mouseCursorResolver: (
                             FlTouchEvent event,
                             LineTouchResponse? response,
@@ -424,7 +400,6 @@ class _MealPlannerViewState extends State<MealPlannerView> {
                         height: 30,
                         padding: const EdgeInsets.symmetric(horizontal: 8),
                         decoration: BoxDecoration(
-                          // gradient: LinearGradient(colors: TColor.primaryG1),
                           border: Border.all(
                             color: AppColor.primaryColor1,
                             width: 1.5,

@@ -323,9 +323,6 @@ class _ActivityTrackerViewState extends State<ActivityTrackerView> {
                           child: Container(
                             decoration: BoxDecoration(
                               color: AppColor.primarySurface,
-                              // gradient: LinearGradient(
-                              //   colors: TColor.primaryG1,
-                              // ),
                               borderRadius: BorderRadius.circular(10),
                             ),
                             child: MaterialButton(
@@ -411,7 +408,6 @@ class _ActivityTrackerViewState extends State<ActivityTrackerView> {
                     padding: const EdgeInsets.symmetric(horizontal: 8),
                     decoration: BoxDecoration(
                       color: AppColor.white,
-                      // gradient: LinearGradient(colors: TColor.primaryG1),
                       borderRadius: BorderRadius.circular(15),
                       border: Border.all(color: AppColor.primaryBorder),
                     ),

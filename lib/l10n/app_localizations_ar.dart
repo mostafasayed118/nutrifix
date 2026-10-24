@@ -68,9 +68,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get reset => 'إعادة تعيين';
 
   @override
-  String get addWater => 'إضافة ماء';
-
-  @override
   String get sleepAlarms => 'منبهات النوم';
 
   @override
@@ -101,9 +98,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get compare => 'مقارنة';
 
   @override
-  String get noPhotos => 'لا توجد صور';
-
-  @override
   String get addPhoto => 'إضافة صورة';
 
   @override
@@ -122,9 +116,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get privacyIntro =>
       'توضح هذه السياسة البيانات التي يجمعها NutriFix، وكيفية تخزينها، ومتى ترسل إلى خدمات ذكاء اصطناعي تابعة لجهات خارجية.';
-
-  @override
-  String get nextAlarm => 'المنبه التالي';
 
   @override
   String get noAlarm => 'لا يوجد منبه';
@@ -293,16 +284,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get workoutSchedule => 'جدول التمارين';
 
   @override
-  String get calorie => 'سعرة';
-
-  @override
-  String get totalCalories => 'إجمالي السعرات';
-
-  @override
   String get details => 'التفاصيل';
-
-  @override
-  String get scan => 'مسح';
 
   @override
   String get conclusion => 'الخلاصة';
@@ -356,15 +338,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get titleBmi => 'حاسبة مؤشر كتلة الجسم';
 
   @override
-  String get addReminder => 'أضف تذكيرًا';
-
-  @override
-  String get addReminderHint => 'أدخل التذكير';
-
-  @override
-  String get addReminderLabel => 'أضف تذكيرًا';
-
-  @override
   String get worryLess => 'قلق أقل. \nحياة أكثر صحة.';
 
   @override
@@ -395,18 +368,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tablet => 'قرص';
 
   @override
-  String get searchHint => '';
-
-  @override
-  String get searchLabel => 'بحث';
-
-  @override
-  String get oopsMessage => 'عذرًا! حدث خطأ ما. حاول مرة أخرى.';
-
-  @override
-  String get successMessage => 'تم التسجيل بنجاح';
-
-  @override
   String get errorMessage => 'حدث خطأ ما';
 
   @override
@@ -418,24 +379,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get invalidEmailMessage => 'صيغة البريد الإلكتروني غير صحيحة.';
-
-  @override
-  String get vallationMessage => 'يرجى ملء جميع الحقول';
-
-  @override
-  String get successLogin => 'تم تسجيل الدخول بنجاح';
-
-  @override
-  String get successLogout => 'تم تسجيل الخروج بنجاح';
-
-  @override
-  String get logoutMessage => 'هل أنت متأكد من تسجيل الخروج؟';
-
-  @override
-  String get userNotFound => 'لا يوجد مستخدم بهذا البريد الإلكتروني.';
-
-  @override
-  String get wrongPassword => 'كلمة المرور غير صحيحة لهذا المستخدم.';
 
   @override
   String get nutrifix => 'نوتري فيكس';
@@ -477,9 +420,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get viewMore => 'عرض المزيد';
 
   @override
-  String get viewLess => 'عرض أقل';
-
-  @override
   String get check => 'تحقق';
 
   @override
@@ -513,13 +453,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get startWorkout => 'ابدأ التمرين';
 
   @override
-  String get startWorkoutHint => 'ابدأ التمرين';
-
-  @override
   String get view => 'عرض';
-
-  @override
-  String get addFood => 'أضف طعامًا';
 
   @override
   String get select => 'اختر';
@@ -535,12 +469,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get caloriesEstimation => 'تقدير السعرات';
-
-  @override
-  String get firstNameHint => 'الاسم الأول';
-
-  @override
-  String get lastNameHint => 'اسم العائلة';
 
   @override
   String get phoneHint => 'رقم الهاتف';
@@ -953,74 +881,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get photoProgressBackToPhotos => 'العودة إلى الصور';
-
-  @override
-  String get resultTitle => 'النتيجة';
-
-  @override
-  String get resultTabPhoto => 'صورة';
-
-  @override
-  String get resultTabStatistic => 'إحصائيات';
-
-  @override
-  String get resultAverageProgress => 'متوسط التقدم';
-
-  @override
-  String get resultGood => 'جيد';
-
-  @override
-  String get resultBackToHome => 'العودة إلى الرئيسية';
-
-  @override
-  String get resultFrontFacing => 'من الأمام';
-
-  @override
-  String get resultBackFacing => 'من الخلف';
-
-  @override
-  String get resultLeftFacing => 'من اليسار';
-
-  @override
-  String get resultRightFacing => 'من اليمين';
-
-  @override
-  String get resultLoseWeight => 'فقدان الوزن';
-
-  @override
-  String get resultHeightIncrease => 'زيادة الطول';
-
-  @override
-  String get resultMuscleMassIncrease => 'زيادة الكتلة العضلية';
-
-  @override
-  String get resultAbs => 'البطن';
-
-  @override
-  String get resultMonthJan => 'يناير';
-
-  @override
-  String get resultMonthFeb => 'فبراير';
-
-  @override
-  String get resultMonthMar => 'مارس';
-
-  @override
-  String get resultMonthApr => 'أبريل';
-
-  @override
-  String get resultMonthMay => 'مايو';
-
-  @override
-  String get resultMonthJun => 'يونيو';
-
-  @override
-  String get resultMonthJul => 'يوليو';
-
-  @override
-  String resultMinsAgo(int minutes) {
-    return 'منذ $minutes دقيقة';
-  }
 
   @override
   String get sleepAlarm => 'المنبه';
@@ -1720,12 +1580,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profileCouldNotSave => 'تعذر حفظ ملفك الشخصي. حاول مرة أخرى.';
 
   @override
-  String get registerProcessingInfo => 'جارٍ معالجة بياناتك...';
-
-  @override
-  String get registerErrorTitle => 'عفوًا!';
-
-  @override
   String get forgotPasswordTitle =>
       'الرجاء إدخال بريدك الإلكتروني لإرسال رابط إعادة تعيين كلمة المرور';
 
@@ -1864,15 +1718,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get aiWorkoutResultTitle => 'نتيجة خطة التمارين';
 
   @override
-  String get commonToday => 'اليوم';
-
-  @override
-  String get commonTomorrow => 'غدًا';
-
-  @override
-  String get commonYesterday => 'أمس';
-
-  @override
   String get commonSelectPage => 'اختر الصفحة';
 
   @override
@@ -1889,28 +1734,10 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get homeWorkoutFullBody => 'تمرين الجسم الكامل';
-
-  @override
-  String get homeWorkoutLowerBody => 'تمرين الجزء السفلي';
-
-  @override
-  String get homeWorkoutAb => 'تمرين البطن';
-
-  @override
   String get homeNormalWeightHint => 'لديك وزن طبيعي';
 
   @override
-  String get activityDrinkWaterTitle => 'شرب 300 مل من الماء';
-
-  @override
-  String get activityEatSnackTitle => 'تناول وجبة خفيفة (فيت بار)';
-
-  @override
   String get activityOneMinuteAgo => 'منذ دقيقة تقريبًا';
-
-  @override
-  String get activityTenMinutesAgo => 'منذ 10 دقائق تقريبًا';
 
   @override
   String get notificationLunchTitle => 'حان وقت الغداء';

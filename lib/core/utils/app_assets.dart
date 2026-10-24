@@ -8,38 +8,23 @@ class AppAssets {
   static const String twoDotsIcon = '${basePathIcon}two_dots_icon.png';
   static const String threeDotsVerticalIcon =
       '${basePathIcon}three_dots_vertical_icon.png';
-  static const String threeDotsVerticalBlackIcon =
-      '${basePathIcon}three_dots_vertical_black_icon.png';
-  static const String remindersOnIcon = '${basePathIcon}reminders_on_icon.png';
-  static const String remindersOffIcon =
-      '${basePathIcon}reminders_off_icon.png';
   static const String closeIcon = '${basePathIcon}close_icon.png';
   static const String clockIcon = '${basePathIcon}clock_icon.png';
-  static const String favoriteIcon = '${basePathIcon}favorite_icon.png';
   static const String womanIcon = '${basePathIcon}woman_icon.png';
   static const String maleIcon = '${basePathIcon}male_icon.png';
   static const String iconCalendarWeek =
       '${basePathIcon}icon_calendar_week.png';
-  static const String iconCapsule = '${basePathIcon}icon_capsule.png';
   static const String iconMedicalInsurance =
       '${basePathIcon}icon_medical_Insurance.png';
-  static const String iconSleep = '${basePathIcon}icon_sleep.png';
-  static const String iconStrength = '${basePathIcon}icon_strength.png';
   static const String iconLevel = '${basePathIcon}icon_level.png';
   static const String iconHours = '${basePathIcon}Icon_hours.png';
   static const String iconActivity = '${basePathIcon}icon_activity.png';
   static const String iconRepeat = '${basePathIcon}icon_repeat.png';
 
-  // global gradient icon
-
-  static const String rightArrowGradinIcon =
-      '${basePathIcon}right_arrow_gradin_icon.png';
-
   // animation
   static const String basePathAnimation = 'assets/animation/';
   static const String animationWelcome =
       '${basePathAnimation}animation _welcome.json';
-  static const String successCheck = '${basePathAnimation}success_check.flr';
 
   static const String basePathIcon = 'assets/icons/';
   // arrows
@@ -47,14 +32,8 @@ class AppAssets {
   static const String leftArrowIcon = '${basePathIcon}left_arrow_icon.png';
   static const String rightArrowNormalIcon =
       '${basePathIcon}right_arrow_normal_icon.png';
-  static const String rightArrowGradinNormalIcon =
-      '${basePathIcon}right_arrow_gradin_normal_icon.png';
   static const String rightArrowBlackIcon =
       '${basePathIcon}right_arrow_black_icon.png';
-  static const String leftArrowGrayIcon =
-      '${basePathIcon}left_arrow_gray_icon.png';
-  static const String rightArrowGrayIcon =
-      '${basePathIcon}right_arrow_gray_icon.png';
 
   // login page and register page
   static const String userIcon = '${basePathIcon}user_icon.png';
@@ -77,8 +56,6 @@ class AppAssets {
       '${basePathIcon}notification_active_icon.png';
   static const String homeAddWaterIcon = '${basePathIcon}add_water_icon.png';
   static const String profileIcon = '${basePathIcon}profile_icon.png';
-  static const String settingIcon = '${basePathIcon}setting_icon.png';
-  static const String logoutIcon = '${basePathIcon}logout_icon.png';
   //main tab screen
   static const String homeTabIcon = '${basePathIcon}home_tab_icon.png';
   static const String homeActiveIcon = '${basePathIcon}home_active_icon.png';
@@ -91,15 +68,10 @@ class AppAssets {
   static const String profileTabIcon = '${basePathIcon}profile_tab_icon.png';
   static const String profileIconActive =
       '${basePathIcon}profile_active_icon.png';
-  static const String settingIconActive =
-      '${basePathIcon}setting_icon_active.png';
 
   //ACTIVITY TRACKER SCREEN icons
   static const String glassIcon = '${basePathIcon}glass_icon.png';
   static const String footIcon = '${basePathIcon}foot_icon.png';
-
-  //calories screen
-  static const String galleryIcon = '${basePathIcon}gallery_icon.png';
 
   static const String basePathImage = 'assets/images/';
 
@@ -131,15 +103,9 @@ class AppAssets {
   static const String homeImageBackgroundDots =
       '${basePathImage}background_dots.png';
   static const String homeImageTSleepGraph = '${basePathImage}sleep_graph.png';
-  static const String homeImageThree = '${basePathImage}home_image_3.png';
-
-  static const String splashImage = '${basePathImage}splash.jpg';
-  static const String loginImage = '${basePathImage}login.png';
 
   //workout tracker screen
   static const String personOne = '${basePathImage}person_1.png';
-  static const String personTwo = '${basePathImage}person_2.png';
-  static const String personThree = '${basePathImage}person_3.png';
 
   //sleep tracker screen
   static const String sleepImage = '${basePathImage}sleep_image.png';
@@ -150,12 +116,3 @@ class AppAssets {
   static const String syringeIcon = '${basePathIcon}syringe_icon.svg';
   static const String tabletIcon = '${basePathIcon}tablet_icon.svg';
 }
-
-// act as  flutter developer to optimize this code according to your requirements and needs for better performance and better user experience.
-//'Poppins'
-//next_icon_p.png >> rightArrowGradinIcon
-//More_V.png >== three dots black
-//Icon_Arrow >> rightArrowNormalIcon
-//favorite_icon.png >> favoriteIcon
-//act as  expert flutter developer to optimize this code according to your requirements and needs for better performance and better user experience.and make it a responsive widget with media query and change all fontfamily poppins to AppStrings.fontFamilyPoppins while fontfamily hind to AppStrings.fontFamilyHind
-//act as expert flutter developer to implement water tracking and optimize this code according to your requirements and needs for better performance and better user experience.

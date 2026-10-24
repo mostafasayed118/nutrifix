@@ -24,7 +24,6 @@ class MainTabViewState extends State<MainTabView> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    // final mediaQuery = MediaQuery.of(context);
 
     return Scaffold(
       backgroundColor: AppColor.backgroundColor,

@@ -97,10 +97,6 @@ class SavedRequestsView extends StatelessWidget {
               child: NutritionCardNew(
                 title: request.title,
                 description: request.description,
-                sugar: request.sugar,
-                protein: request.protein,
-                fibers: request.fibers,
-                fats: request.fats,
               ),
             );
           },

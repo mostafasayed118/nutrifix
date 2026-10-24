@@ -44,7 +44,6 @@ class ExercisesSetSection extends StatelessWidget {
               return ExercisesRow(
                 eObj: eObj,
                 onPressed: () {
-                  // onPressed(eObj)
                   Navigator.push(
                     context,
                     MaterialPageRoute(

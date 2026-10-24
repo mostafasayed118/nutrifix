@@ -7,7 +7,6 @@ import 'package:fitness_workout_app_1/core/utils/app_colors.dart';
 import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
 import 'package:fitness_workout_app_1/core/utils/validators/validators.dart';
 import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
-// import 'package:fitness_workout_app_1/common_widget/round_button.dart';
 import 'package:fitness_workout_app_1/view/login_and_register/complete_profile_view.dart';
 import 'package:get/get.dart';
 import 'package:fitness_workout_app_1/view/login_and_register/login_view.dart';
@@ -36,7 +35,6 @@ class RegisterViewState extends State<RegisterView> {
 
   GlobalKey<FormState> registerFormKey = GlobalKey<FormState>();
 
-  bool isSee = false;
   bool isLoading = false;
 
   @override

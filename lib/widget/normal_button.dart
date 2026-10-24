@@ -10,7 +10,6 @@ class NormalButton extends StatelessWidget {
   final Color backgroundColor;
   final double widthSize;
   final double heightSize;
-  final IconData? icon;
   final double fontSize;
   final FontWeight? fontWeight;
   final TextAlign? textAlign;
@@ -23,7 +22,6 @@ class NormalButton extends StatelessWidget {
     required this.onPressed,
     required this.backgroundColor,
     required this.widthSize,
-    this.icon,
     required this.heightSize,
     required this.borderColor,
     required this.fontSize,

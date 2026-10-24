@@ -42,8 +42,4 @@ class LocaleController extends GetxController {
     // next frame, which never arrives inside a widget test.
     unawaited(Get.updateLocale(value));
   }
-
-  Future<void> toggle() async {
-    await setLocale(Locale(locale.value.languageCode == 'en' ? 'ar' : 'en'));
-  }
 }

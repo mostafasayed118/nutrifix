@@ -7,7 +7,6 @@ import 'package:readmore/readmore.dart';
 
 import '../../core/utils/app_colors.dart';
 import '../../widget/food_step_detail_row.dart';
-// import '../../common_widget/round_button.dart';
 import '../main_tab/select_view.dart';
 import 'meal_schedule_store.dart';
 import 'meal_type_labels.dart';
@@ -388,12 +387,6 @@ class _FoodInfoDetailsViewState extends State<FoodInfoDetailsView> {
                               decoration: BoxDecoration(
                                 color: AppColor.primaryColor4
                                     .withValues(alpha: 0.3),
-                                // gradient: LinearGradient(
-                                //   colors: [
-                                //     TColor.primaryColor2.withValues(alpha: 0.4),
-                                //     TColor.primaryColor1.withValues(alpha: 0.4)
-                                //   ],
-                                // ),
                                 borderRadius: BorderRadius.circular(10),
                               ),
                               child: Row(

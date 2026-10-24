@@ -58,10 +58,6 @@ class AppStrings {
     'activityStatus': 'Activity Status',
     'heartRate': 'Heart Rate',
     'realTimeUpdates': 'Real Time Updates',
-    'steps': 'Steps',
-    'exercise': 'Exercise',
-    'sleep': 'Sleep',
-    'water': 'Water',
     'addWaterIntake': 'Add Water Intake',
     'calories': 'Calories',
     'workoutProgress': 'Workout Progress',
@@ -74,10 +70,7 @@ class AppStrings {
     'upcomingWorkout': 'Upcoming Workout',
     'whatDoYouWant': 'What Do You Want to Train',
     'workoutSchedule': 'Workout Schedule',
-    'calorie': 'Calorie',
-    'totalCalories': 'Total Calories',
     'details': 'Details',
-    'scan': 'Scan',
     'conclusion': 'Conclusion',
     'learnMoreTitle': 'Understanding Your Ideal Sleep Hours',
     'learnMoreSubTitle':
@@ -94,13 +87,7 @@ class AppStrings {
     'learnMoreConclusion':
         'Understanding your unique sleep patterns and needs is essential. By prioritizing quality sleep and adopting healthy sleep habits, you can optimize your rest and overall well-being.',
     'calculate': 'Calculate',
-    'height': 'Height',
-    'weight': 'Weight',
-    'age': 'Age',
     'titleBmi': 'BMI Calculator',
-    'addReminder': 'Add Reminder',
-    'addReminderHint': 'Enter Reminder',
-    'addReminderLabel': 'Add Reminder',
     'worryLess': 'Worry less. \nLive healthier.',
     'welcomeToDailyDose': 'Welcome to Daily Dose.',
     'noMedicine': 'No Medicine',
@@ -112,21 +99,6 @@ class AppStrings {
     'pills': 'Pill',
     'syringe': 'Syringe',
     'tablet': 'Tablet',
-    'searchHint': '',
-    'searchLabel': 'Search',
-    'oopsMessage': 'Oops! Something went wrong. Please try again.',
-    'successMessage': 'Successfully Registered',
-    'errorMessage': 'something went wrong',
-    'weekPasswordMessage': 'The password provided is too weak.',
-    'emailAlreadyInUseMessage': 'The account already exists for that email.',
-    'invalidEmailMessage': 'The email address is badly formatted.',
-    'vallationMessage': 'Please fill all fields',
-    'successLogin': 'Successfully Logged In',
-    'successLogout': 'Successfully Logged Out',
-    'logOut': 'Log Out',
-    'logoutMessage': 'Are you sure you want to logout?',
-    'userNotFound': 'No user found for that email.',
-    'wrongPassword': 'Wrong password provided for that user.',
     'nutrifix': 'NutriFix',
     'skip': 'Skip',
     'welcomeBack': 'Welcome Back',
@@ -141,7 +113,6 @@ class AppStrings {
     'next': 'Next Step',
     'confirm': 'Confirm',
     'viewMore': 'View More',
-    'viewLess': 'View Less',
     'check': 'Check',
     'done': 'Done',
     'home': 'Home',
@@ -150,20 +121,13 @@ class AppStrings {
     'mealPlanner': 'Meal Planner',
     'sleepTracker': 'Sleep Tracker',
     'backToHome': 'Back To Home',
-    'back': 'Back',
-    'start': 'Start',
-    'startWorkout': 'Start Workout',
-    'startWorkoutHint': 'Start Workout',
     'view': 'View',
-    'addFood': 'Add Food',
     'select': 'Select',
     'markAsDone': 'Mark As Done',
     'idealSleep': 'Ideal Sleep Hours',
     'reminder': 'Reminder',
     'delete': 'Delete',
     'caloriesEstimation': 'Calories Estimation',
-    'firstNameHint': 'First Name',
-    'lastNameHint': 'Last Name',
     'phoneHint': 'Phone Number',
     'emailHint': 'Email',
     'fulNameHint': 'Full Name',
@@ -179,10 +143,8 @@ class AppStrings {
     'cm': 'CM',
     'male': 'Male',
     'female': 'Female',
-    'other': 'Other',
     'monthly': 'Monthly',
     'weekly': 'Weekly',
-    'daily': 'Daily',
     'sunday': 'Sun',
     'monday': 'Mon',
     'tuesday': 'Tue',
@@ -200,8 +162,7 @@ class AppStrings {
     'bedtime': 'Bedtime',
     'sleepAlarm': 'Alarm',
     'workoutFullbody': 'Fullbody Workout',
-    'workoutUpperbody': 'Upperbody Workout',
-    // AI meal plan
+// AI meal plan
     'aiMealGeneratedTitle': 'Generated Meal Plan',
     'aiMealGeneratedSubtitle': 'Based on your input',
     'aiMealGenerateFailed': 'Failed to generate meal plan',
@@ -224,20 +185,12 @@ class AppStrings {
     // Shared labels
     'commonError': 'Error',
     'commonSuccess': 'Success',
-    'commonLoading': 'Loading',
     'commonGuest': 'Guest',
-    'commonToday': 'Today',
-    'commonTomorrow': 'Tomorrow',
-    'commonYesterday': 'Yesterday',
     'noAlarm': 'No alarm',
     // Registration
-    'registerProcessingInfo': 'We are processing your information...',
-    'registerErrorTitle': 'Oh Snap!',
-    'registerCouldNotCreate': 'Could not create account. Try again.',
-    'profileCouldNotSave': 'Could not save your profile. Please try again.',
-    // Validation
-    'validationFieldRequired': '{field} is required',
+// Validation
     'validationInvalidEmailAddress': 'Invalid Email Address',
+    'validationFieldRequired': '{field} is required',
     'validationEmailRequired': 'Email is required',
     'validationPasswordRequired': 'Password is required',
     'validationPasswordMinLength': 'Password must be at least 6 characters',
@@ -272,7 +225,6 @@ class AppStrings {
     'validationCountryRequired': 'Country is required',
     'validationCountryMinLength': 'Country must be at least 3 characters',
     // Settings
-    'darkMode': 'Dark Mode',
   };
 
   static String get welcomeIn => _l10n?.welcomeIn ?? _fallbackEn['welcomeIn']!;
@@ -338,10 +290,6 @@ class AppStrings {
   static String get heartRate => _l10n?.heartRate ?? _fallbackEn['heartRate']!;
   static String get realTimeUpdates =>
       _l10n?.realTimeUpdates ?? _fallbackEn['realTimeUpdates']!;
-  static String get steps => _l10n?.steps ?? _fallbackEn['steps']!;
-  static String get exercise => _l10n?.exercise ?? _fallbackEn['exercise']!;
-  static String get sleep => _l10n?.sleep ?? _fallbackEn['sleep']!;
-  static String get water => _l10n?.water ?? _fallbackEn['water']!;
   static String get addWaterIntake =>
       _l10n?.addWaterIntake ?? _fallbackEn['addWaterIntake']!;
   static String get calories => _l10n?.calories ?? _fallbackEn['calories']!;
@@ -364,11 +312,7 @@ class AppStrings {
       _l10n?.whatDoYouWant ?? _fallbackEn['whatDoYouWant']!;
   static String get workoutSchedule =>
       _l10n?.workoutSchedule ?? _fallbackEn['workoutSchedule']!;
-  static String get calorie => _l10n?.calorie ?? _fallbackEn['calorie']!;
-  static String get totalCalories =>
-      _l10n?.totalCalories ?? _fallbackEn['totalCalories']!;
   static String get details => _l10n?.details ?? _fallbackEn['details']!;
-  static String get scan => _l10n?.scan ?? _fallbackEn['scan']!;
   static String get conclusion =>
       _l10n?.conclusion ?? _fallbackEn['conclusion']!;
   static String get learnMoreTitle =>
@@ -393,16 +337,7 @@ class AppStrings {
   static String get learnMoreConclusion =>
       _l10n?.learnMoreConclusion ?? _fallbackEn['learnMoreConclusion']!;
   static String get calculate => _l10n?.calculate ?? _fallbackEn['calculate']!;
-  static String get height => _l10n?.height ?? _fallbackEn['height']!;
-  static String get weight => _l10n?.weight ?? _fallbackEn['weight']!;
-  static String get age => _l10n?.age ?? _fallbackEn['age']!;
   static String get titleBmi => _l10n?.titleBmi ?? _fallbackEn['titleBmi']!;
-  static String get addReminder =>
-      _l10n?.addReminder ?? _fallbackEn['addReminder']!;
-  static String get addReminderHint =>
-      _l10n?.addReminderHint ?? _fallbackEn['addReminderHint']!;
-  static String get addReminderLabel =>
-      _l10n?.addReminderLabel ?? _fallbackEn['addReminderLabel']!;
   static String get worryLess => _l10n?.worryLess ?? _fallbackEn['worryLess']!;
   static String get welcomeToDailyDose =>
       _l10n?.welcomeToDailyDose ?? _fallbackEn['welcomeToDailyDose']!;
@@ -417,36 +352,6 @@ class AppStrings {
   static String get pills => _l10n?.pills ?? _fallbackEn['pills']!;
   static String get syringe => _l10n?.syringe ?? _fallbackEn['syringe']!;
   static String get tablet => _l10n?.tablet ?? _fallbackEn['tablet']!;
-  static String get searchHint =>
-      _l10n?.searchHint ?? _fallbackEn['searchHint']!;
-  static String get searchLabel =>
-      _l10n?.searchLabel ?? _fallbackEn['searchLabel']!;
-  static String get oopsMessage =>
-      _l10n?.oopsMessage ?? _fallbackEn['oopsMessage']!;
-  static String get successMessage =>
-      _l10n?.successMessage ?? _fallbackEn['successMessage']!;
-  static String get errorMessage =>
-      _l10n?.errorMessage ?? _fallbackEn['errorMessage']!;
-  static String get weekPasswordMessage =>
-      _l10n?.weekPasswordMessage ?? _fallbackEn['weekPasswordMessage']!;
-  static String get emailAlreadyInUseMessage =>
-      _l10n?.emailAlreadyInUseMessage ??
-      _fallbackEn['emailAlreadyInUseMessage']!;
-  static String get invalidEmailMessage =>
-      _l10n?.invalidEmailMessage ?? _fallbackEn['invalidEmailMessage']!;
-  static String get vallationMessage =>
-      _l10n?.vallationMessage ?? _fallbackEn['vallationMessage']!;
-  static String get successLogin =>
-      _l10n?.successLogin ?? _fallbackEn['successLogin']!;
-  static String get successLogout =>
-      _l10n?.successLogout ?? _fallbackEn['successLogout']!;
-  static String get logOut => _l10n?.logOut ?? _fallbackEn['logOut']!;
-  static String get logoutMessage =>
-      _l10n?.logoutMessage ?? _fallbackEn['logoutMessage']!;
-  static String get userNotFound =>
-      _l10n?.userNotFound ?? _fallbackEn['userNotFound']!;
-  static String get wrongPassword =>
-      _l10n?.wrongPassword ?? _fallbackEn['wrongPassword']!;
   static String get nutrifix => _l10n?.nutrifix ?? _fallbackEn['nutrifix']!;
   static String get skip => _l10n?.skip ?? _fallbackEn['skip']!;
   static String get welcomeBack =>
@@ -463,7 +368,6 @@ class AppStrings {
   static String get next => _l10n?.next ?? _fallbackEn['next']!;
   static String get confirm => _l10n?.confirm ?? _fallbackEn['confirm']!;
   static String get viewMore => _l10n?.viewMore ?? _fallbackEn['viewMore']!;
-  static String get viewLess => _l10n?.viewLess ?? _fallbackEn['viewLess']!;
   static String get check => _l10n?.check ?? _fallbackEn['check']!;
   static String get done => _l10n?.done ?? _fallbackEn['done']!;
   static String get home => _l10n?.home ?? _fallbackEn['home']!;
@@ -477,14 +381,7 @@ class AppStrings {
       _l10n?.sleepTracker ?? _fallbackEn['sleepTracker']!;
   static String get backToHome =>
       _l10n?.backToHome ?? _fallbackEn['backToHome']!;
-  static String get back => _l10n?.back ?? _fallbackEn['back']!;
-  static String get start => _l10n?.start ?? _fallbackEn['start']!;
-  static String get startWorkout =>
-      _l10n?.startWorkout ?? _fallbackEn['startWorkout']!;
-  static String get startWorkoutHint =>
-      _l10n?.startWorkoutHint ?? _fallbackEn['startWorkoutHint']!;
   static String get view => _l10n?.view ?? _fallbackEn['view']!;
-  static String get addFood => _l10n?.addFood ?? _fallbackEn['addFood']!;
   static String get select => _l10n?.select ?? _fallbackEn['select']!;
   static String get markAsDone =>
       _l10n?.markAsDone ?? _fallbackEn['markAsDone']!;
@@ -494,10 +391,6 @@ class AppStrings {
   static String get delete => _l10n?.delete ?? _fallbackEn['delete']!;
   static String get caloriesEstimation =>
       _l10n?.caloriesEstimation ?? _fallbackEn['caloriesEstimation']!;
-  static String get firstNameHint =>
-      _l10n?.firstNameHint ?? _fallbackEn['firstNameHint']!;
-  static String get lastNameHint =>
-      _l10n?.lastNameHint ?? _fallbackEn['lastNameHint']!;
   static String get phoneHint => _l10n?.phoneHint ?? _fallbackEn['phoneHint']!;
   static String get emailHint => _l10n?.emailHint ?? _fallbackEn['emailHint']!;
   static String get fulNameHint =>
@@ -521,10 +414,8 @@ class AppStrings {
   static String get cm => _l10n?.cm ?? _fallbackEn['cm']!;
   static String get male => _l10n?.male ?? _fallbackEn['male']!;
   static String get female => _l10n?.female ?? _fallbackEn['female']!;
-  static String get other => _l10n?.other ?? _fallbackEn['other']!;
   static String get monthly => _l10n?.monthly ?? _fallbackEn['monthly']!;
   static String get weekly => _l10n?.weekly ?? _fallbackEn['weekly']!;
-  static String get daily => _l10n?.daily ?? _fallbackEn['daily']!;
   static String get sunday => _l10n?.sunday ?? _fallbackEn['sunday']!;
   static String get monday => _l10n?.monday ?? _fallbackEn['monday']!;
   static String get tuesday => _l10n?.tuesday ?? _fallbackEn['tuesday']!;
@@ -551,8 +442,6 @@ class AppStrings {
       _l10n?.sleepAlarm ?? _fallbackEn['sleepAlarm']!;
   static String get workoutFullbody =>
       _l10n?.workoutFullbody ?? _fallbackEn['workoutFullbody']!;
-  static String get workoutUpperbody =>
-      _l10n?.workoutUpperbody ?? _fallbackEn['workoutUpperbody']!;
 
   // AI meal plan
   static String get aiMealGeneratedTitle =>
@@ -603,27 +492,11 @@ class AppStrings {
       _l10n?.commonError ?? _fallbackEn['commonError']!;
   static String get commonSuccess =>
       _l10n?.commonSuccess ?? _fallbackEn['commonSuccess']!;
-  static String get commonLoading =>
-      _l10n?.commonLoading ?? _fallbackEn['commonLoading']!;
   static String get commonGuest =>
       _l10n?.commonGuest ?? _fallbackEn['commonGuest']!;
-  static String get commonToday =>
-      _l10n?.commonToday ?? _fallbackEn['commonToday']!;
-  static String get commonTomorrow =>
-      _l10n?.commonTomorrow ?? _fallbackEn['commonTomorrow']!;
-  static String get commonYesterday =>
-      _l10n?.commonYesterday ?? _fallbackEn['commonYesterday']!;
   static String get noAlarm => _l10n?.noAlarm ?? _fallbackEn['noAlarm']!;
 
   // Registration
-  static String get registerProcessingInfo =>
-      _l10n?.registerProcessingInfo ?? _fallbackEn['registerProcessingInfo']!;
-  static String get registerErrorTitle =>
-      _l10n?.registerErrorTitle ?? _fallbackEn['registerErrorTitle']!;
-  static String get registerCouldNotCreate =>
-      _l10n?.registerCouldNotCreate ?? _fallbackEn['registerCouldNotCreate']!;
-  static String get profileCouldNotSave =>
-      _l10n?.profileCouldNotSave ?? _fallbackEn['profileCouldNotSave']!;
 
   // Validation
   static String validationFieldRequired(String field) =>
@@ -706,11 +579,8 @@ class AppStrings {
       _l10n?.validationCountryMinLength ??
       _fallbackEn['validationCountryMinLength']!;
 
-  static String get darkMode => _l10n?.darkMode ?? _fallbackEn['darkMode']!;
-
   // Technical identifiers: not display text, so they stay `const`.
   static const String fontFamilyPoppins = 'Poppins';
   static const String fontFamilyHind = 'Hind';
   static const String onBoardingkey = 'onBoarding';
-  static const String https = 'https:';
 }

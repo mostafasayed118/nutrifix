@@ -22,8 +22,6 @@ class WorkoutTrackerView extends StatefulWidget {
 }
 
 class _WorkoutTrackerViewState extends State<WorkoutTrackerView> {
-  bool changeColor = false;
-
   @override
   Widget build(BuildContext context) {
     var media = MediaQuery.of(context).size;
@@ -157,14 +155,6 @@ class _WorkoutTrackerViewState extends State<WorkoutTrackerView> {
                         if (response == null || response.lineBarSpots == null) {
                           return;
                         }
-                        // if (event is FlTapUpEvent) {
-                        //   final spotIndex =
-                        //       response.lineBarSpots!.first.spotIndex;
-                        //   showingTooltipOnSpots.clear();
-                        //   setState(() {
-                        //     showingTooltipOnSpots.add(spotIndex);
-                        //   });
-                        // }
                       },
                       mouseCursorResolver:
                           (FlTouchEvent event, LineTouchResponse? response) {
@@ -412,13 +402,6 @@ class _WorkoutTrackerViewState extends State<WorkoutTrackerView> {
       ),
     );
   }
-
-  LineTouchData get lineTouchData1 => LineTouchData(
-        handleBuiltInTouches: true,
-        touchTooltipData: LineTouchTooltipData(
-          getTooltipColor: (_) => Colors.blueGrey.withValues(alpha: 0.8),
-        ),
-      );
 
   List<LineChartBarData> get lineBarsData1 => [
         lineChartBarData1_1,
