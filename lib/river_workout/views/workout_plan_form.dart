@@ -187,35 +187,38 @@ class _WorkoutPlanFormState extends State<WorkoutPlanForm> {
                   text: l10n.aiWorkoutGenerateButton,
                   onPressed: () async {
                     if (!await AiConsent.ensureAccepted(context)) return;
-                    if (_formKey.currentState!.validate()) {
-                      final inputs = _controllers.map(
-                        (key, value) => MapEntry(key, value.text),
+                    if (!mounted) return;
+                    final form = _formKey.currentState;
+                    if (form == null || !form.validate()) return;
+                    final inputs = _controllers.map(
+                      (key, value) => MapEntry(key, value.text),
+                    );
+                    await workoutPlanViewModel.generateWorkoutPlan(inputs);
+                    if (!mounted) return;
+                    if (workoutPlanViewModel.workoutPlan.value != null) {
+                      Get.to(WorkoutPlanResult());
+                    } else if (workoutPlanViewModel
+                        .errorMessage.value.isNotEmpty) {
+                      Get.snackbar(
+                        l10n.commonError,
+                        workoutPlanViewModel.errorMessage.value,
+                        snackPosition: SnackPosition.BOTTOM,
+                        backgroundColor: AppColor.red,
+                        colorText: AppColor.onPrimary,
+                        duration: const Duration(seconds: 4),
+                        isDismissible: true,
+                        shouldIconPulse: true,
+                        borderRadius: 15,
+                        dismissDirection: DismissDirection.horizontal,
+                        margin: const EdgeInsets.all(20),
+                        animationDuration: const Duration(seconds: 1),
+                        forwardAnimationCurve: Curves.easeOutBack,
+                        icon: Icon(
+                          Icons.error,
+                          color: AppColor.onPrimary,
+                          size: 30,
+                        ),
                       );
-                      await workoutPlanViewModel.generateWorkoutPlan(inputs);
-                      if (workoutPlanViewModel.errorMessage.value.isEmpty) {
-                        Get.to(WorkoutPlanResult());
-                      } else {
-                        Get.snackbar(
-                          l10n.commonError,
-                          workoutPlanViewModel.errorMessage.value,
-                          snackPosition: SnackPosition.BOTTOM,
-                          backgroundColor: AppColor.red,
-                          colorText: AppColor.onPrimary,
-                          duration: const Duration(seconds: 4),
-                          isDismissible: true,
-                          shouldIconPulse: true,
-                          borderRadius: 15,
-                          dismissDirection: DismissDirection.horizontal,
-                          margin: const EdgeInsets.all(20),
-                          animationDuration: const Duration(seconds: 1),
-                          forwardAnimationCurve: Curves.easeOutBack,
-                          icon: Icon(
-                            Icons.error,
-                            color: AppColor.onPrimary,
-                            size: 30,
-                          ),
-                        );
-                      }
                     }
                   },
                   backgroundColor: AppColor.white,

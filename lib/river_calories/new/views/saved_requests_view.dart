@@ -91,12 +91,15 @@ class SavedRequestsView extends StatelessWidget {
             final request = controller.savedRequests[index];
             return Dismissible(
               key: UniqueKey(),
-              onDismissed: (direction) {
-                controller.deleteRequest(index);
-              },
+              confirmDismiss: (direction) => controller.deleteRequest(index),
+              onDismissed: (direction) {},
               child: NutritionCardNew(
                 title: request.title,
                 description: request.description,
+                sugar: request.sugar,
+                protein: request.protein,
+                fibers: request.fibers,
+                fats: request.fats,
               ),
             );
           },

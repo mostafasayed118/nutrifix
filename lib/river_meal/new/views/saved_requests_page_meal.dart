@@ -114,9 +114,12 @@ class SavedRequestsMealPage extends StatelessWidget {
             trailing: IconButton(
               // tooltip: 'Delete',
               icon: Icon(Icons.delete, color: AppColor.dangerText, size: 30),
-              onPressed: () {
-                viewModelMeal.deleteMealPlan(index);
-                // Refresh the list of saved plans after deleting a plan at the same time
+              onPressed: () async {
+                final deleted = await viewModelMeal.deleteMealPlan(index);
+                if (!deleted) {
+                  return;
+                }
+                // Refresh the list of saved plans after deleting a plan.
                 Get.off(SavedRequestsMealPage());
                 Get.forceAppUpdate();
               },

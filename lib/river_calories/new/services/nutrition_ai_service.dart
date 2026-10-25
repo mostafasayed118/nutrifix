@@ -4,6 +4,8 @@ import '../../../core/services/river_ai_service.dart';
 import '../../../core/utils/app_strings.dart';
 
 class NutritionAiService {
+  static const int maxResponseLength = 20000;
+
   final RiverAiService _aiService = RiverAiService();
 
   Future<Map<String, dynamic>> getNutritionValues(XFile file) async {
@@ -16,15 +18,80 @@ class NutritionAiService {
          """;
 
     final response = await _aiService.analyzeImage(file, prompt);
+    return parseNutritionResponse(response);
+  }
+
+  Map<String, dynamic> parseNutritionResponse(String response) {
+    final trimmed = response.trim();
+    if (trimmed.isEmpty) {
+      throw Exception('Nutrition response is empty.');
+    }
+    if (trimmed.length > maxResponseLength) {
+      throw Exception('Nutrition response is too long.');
+    }
+
+    final cleaned = trimmed.replaceAll(RegExp(r'[*#]'), '');
+    final lines = cleaned.split('\n');
+    final titlePattern = RegExp(
+      r'^\s*Title\s*:\s*(.*)$',
+      caseSensitive: false,
+    );
+    final descriptionPattern = RegExp(
+      r'^\s*Description\s*:\s*(.*)$',
+      caseSensitive: false,
+    );
+
+    var title = '';
+    final descriptionLines = <String>[];
+    final fallbackLines = <String>[];
+    var collectingDescription = false;
+    for (final line in lines) {
+      final titleMatch = titlePattern.firstMatch(line);
+      if (titleMatch != null) {
+        title = titleMatch.group(1)!.trim();
+        continue;
+      }
+      final descriptionMatch = descriptionPattern.firstMatch(line);
+      if (descriptionMatch != null) {
+        collectingDescription = true;
+        final firstLine = descriptionMatch.group(1)!.trim();
+        if (firstLine.isNotEmpty) {
+          descriptionLines.add(firstLine);
+        }
+        continue;
+      }
+      if (_isNutrientLine(line)) {
+        collectingDescription = false;
+        continue;
+      }
+      final text = line.trim();
+      if (text.isEmpty) continue;
+      fallbackLines.add(text);
+      if (collectingDescription) {
+        descriptionLines.add(text);
+      }
+    }
+
+    final description =
+        (descriptionLines.isEmpty ? fallbackLines : descriptionLines)
+            .join('\n')
+            .trim();
 
     return {
-      'title': AppStrings.aiCaloriesNutritionValues,
-      'description': response,
-      'sugar': extractNutritionValue(response, 'Sugar'),
-      'protein': extractNutritionValue(response, 'Protein'),
-      'fibers': extractNutritionValue(response, 'Fibers'),
-      'fats': extractNutritionValue(response, 'Fats'),
+      'title': title.isEmpty ? AppStrings.aiCaloriesNutritionValues : title,
+      'description': description,
+      'sugar': extractNutritionValue(cleaned, 'Sugar'),
+      'protein': extractNutritionValue(cleaned, 'Protein'),
+      'fibers': extractNutritionValue(cleaned, 'Fibers'),
+      'fats': extractNutritionValue(cleaned, 'Fats'),
     };
+  }
+
+  bool _isNutrientLine(String line) {
+    return RegExp(
+      r'^\s*(sugar|protein|fibers|fats|fat|vitamin\s*a|vitamin\s*c|selenium|magnesium|calories)\s*:',
+      caseSensitive: false,
+    ).hasMatch(line);
   }
 
   String extractNutritionValue(String response, String nutrient) {
