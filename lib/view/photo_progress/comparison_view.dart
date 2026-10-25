@@ -8,7 +8,6 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../core/utils/app_colors.dart';
-import '../main_tab/main_tab_view.dart';
 import '../main_tab/select_view.dart';
 import 'models/progress_photo.dart';
 import 'progress_photo_store.dart';
@@ -73,14 +72,7 @@ class _ComparisonViewState extends State<ComparisonView> {
         elevation: 0,
         leading: InkWell(
           onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) {
-                  return const MainTabView();
-                },
-              ),
-            );
+            Navigator.maybePop(context);
           },
           child: Container(
             margin: const EdgeInsets.all(10),

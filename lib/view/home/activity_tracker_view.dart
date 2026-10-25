@@ -12,7 +12,6 @@ import 'package:get/get.dart';
 import '../../core/utils/app_colors.dart';
 import '../../widget/latest_activity_row.dart';
 import '../../widget/today_target_cell.dart';
-import '../main_tab/main_tab_view.dart';
 import '../main_tab/select_view.dart';
 import '../workout_tracker/models/workout_schedule_entry.dart';
 import '../workout_tracker/workout_schedule_store.dart';
@@ -230,14 +229,7 @@ class _ActivityTrackerViewState extends State<ActivityTrackerView> {
         elevation: 0,
         leading: InkWell(
           onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) {
-                  return const MainTabView();
-                },
-              ),
-            );
+            Navigator.maybePop(context);
           },
           child: Container(
             margin: const EdgeInsets.all(10),

@@ -6,7 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:readmore/readmore.dart';
 
 import '../../core/utils/app_colors.dart';
-import '../../widget/food_step_detail_row.dart';
 import '../main_tab/select_view.dart';
 import 'meal_schedule_store.dart';
 import 'meal_type_labels.dart';
@@ -28,60 +27,28 @@ class FoodInfoDetailsView extends StatefulWidget {
 class _FoodInfoDetailsViewState extends State<FoodInfoDetailsView> {
   bool _isFavorite = false;
 
-  List get nutritionArr {
-    final l10n = AppLocalizations.of(context);
-    return [
-      {
-        "image": "assets/images/burn.png",
-        "title": l10n.foodInfoNutritionCalories
-      },
-      {"image": "assets/images/egg.png", "title": l10n.foodInfoNutritionFats},
-      {
-        "image": "assets/images/proteins.png",
-        "title": l10n.foodInfoNutritionProteins
-      },
-      {
-        "image": "assets/images/carbo.png",
-        "title": l10n.foodInfoNutritionCarbs
-      },
-    ];
+  String? _field(String key) {
+    final value = widget.dObj[key]?.toString().trim();
+    if (value == null || value.isEmpty || value == 'null') {
+      return null;
+    }
+    return value;
   }
 
-  List get ingredientsArr {
-    final l10n = AppLocalizations.of(context);
-    return [
-      {
-        "image": "assets/images/flour.png",
-        "title": l10n.foodInfoIngredientFlour,
-        "value": l10n.foodInfoAmountGrams,
-      },
-      {
-        "image": "assets/images/sugar.png",
-        "title": l10n.foodInfoIngredientSugar,
-        "value": l10n.foodInfoAmountTablespoon,
-      },
-      {
-        "image": "assets/images/baking_soda.png",
-        "title": l10n.foodInfoIngredientBakingSoda,
-        "value": l10n.foodInfoAmountTeaspoon,
-      },
-      {
-        "image": "assets/images/eggs.png",
-        "title": l10n.foodInfoIngredientEggs,
-        "value": l10n.foodInfoAmountItems,
-      },
-    ];
-  }
+  List<Map<String, String>> get nutritionArr {
+    final entries = <Map<String, String>>[];
+    void add(String key, String image) {
+      final value = _field(key);
+      if (value != null) {
+        entries.add({"image": image, "value": value});
+      }
+    }
 
-  List get stepArr {
-    final l10n = AppLocalizations.of(context);
-    return [
-      {"no": "1", "detail": l10n.foodInfoStepPrepare},
-      {"no": "2", "detail": l10n.foodInfoStepMixDry},
-      {"no": "3", "detail": l10n.foodInfoStepMixEggsMilk},
-      {"no": "4", "detail": l10n.foodInfoStepCombine},
-      {"no": "5", "detail": l10n.foodInfoStepPrepare},
-    ];
+    add('kcal', 'assets/images/burn.png');
+    add('fats', 'assets/images/egg.png');
+    add('proteins', 'assets/images/proteins.png');
+    add('carbs', 'assets/images/carbo.png');
+    return entries;
   }
 
   int get _caloriesValue {
@@ -176,6 +143,12 @@ class _FoodInfoDetailsViewState extends State<FoodInfoDetailsView> {
   Widget build(BuildContext context) {
     var media = MediaQuery.of(context).size;
     final l10n = AppLocalizations.of(context);
+    final foodImage = _field('b_image') ?? _field('image');
+    final description = _field('description');
+    final facts = [_field('size'), _field('time')].whereType<String>().join(
+          ' · ',
+        );
+    final nutrition = nutritionArr;
     return Container(
       decoration: BoxDecoration(
         gradient: LinearGradient(colors: AppColor.primaryG1),
@@ -264,12 +237,14 @@ class _FoodInfoDetailsViewState extends State<FoodInfoDetailsView> {
                       scale: 1.25,
                       child: Align(
                         alignment: Alignment.bottomCenter,
-                        child: Image.asset(
-                          widget.dObj["b_image"].toString(),
-                          width: media.width * 0.50,
-                          height: media.width * 0.51,
-                          fit: BoxFit.contain,
-                        ),
+                        child: foodImage == null
+                            ? const SizedBox.shrink()
+                            : Image.asset(
+                                foodImage,
+                                width: media.width * 0.50,
+                                height: media.width * 0.51,
+                                fit: BoxFit.contain,
+                              ),
                       ),
                     ),
                   ],
@@ -335,6 +310,15 @@ class _FoodInfoDetailsViewState extends State<FoodInfoDetailsView> {
                                       fontWeight: FontWeight.w500,
                                     ),
                                   ),
+                                  if (facts.isNotEmpty)
+                                    Text(
+                                      facts,
+                                      style: TextStyle(
+                                        color: AppColor.gray,
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
                                 ],
                               ),
                             ),
@@ -354,225 +338,108 @@ class _FoodInfoDetailsViewState extends State<FoodInfoDetailsView> {
                           ],
                         ),
                       ),
-                      SizedBox(height: media.width * 0.05),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 15),
-                        child: Text(
-                          l10n.foodInfoNutrition,
-                          style: TextStyle(
-                            color: AppColor.black,
-                            fontSize: 18,
-                            fontWeight: FontWeight.w600,
-                            fontFamily: AppStrings.fontFamilyPoppins,
-                          ),
-                        ),
-                      ),
-                      SizedBox(
-                        height: 50,
-                        child: ListView.builder(
-                          padding: const EdgeInsets.symmetric(horizontal: 12),
-                          scrollDirection: Axis.horizontal,
-                          shrinkWrap: true,
-                          itemCount: nutritionArr.length,
-                          itemBuilder: (context, index) {
-                            var nObj = nutritionArr[index] as Map? ?? {};
-                            return Container(
-                              margin: const EdgeInsets.symmetric(
-                                vertical: 8,
-                                horizontal: 4,
-                              ),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                              ),
-                              decoration: BoxDecoration(
-                                color: AppColor.primaryColor4
-                                    .withValues(alpha: 0.3),
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                crossAxisAlignment: CrossAxisAlignment.center,
-                                children: [
-                                  Image.asset(
-                                    nObj["image"].toString(),
-                                    width: 15,
-                                    height: 15,
-                                    fit: BoxFit.contain,
-                                  ),
-                                  Padding(
-                                    padding: const EdgeInsets.all(8.0),
-                                    child: Text(
-                                      nObj["title"].toString(),
-                                      style: TextStyle(
-                                        color: AppColor.black,
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w500,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            );
-                          },
-                        ),
-                      ),
-                      SizedBox(height: media.width * 0.05),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 15),
-                        child: Text(
-                          l10n.foodInfoDescriptions,
-                          style: TextStyle(
-                            color: AppColor.black,
-                            fontSize: 18,
-                            fontWeight: FontWeight.w600,
-                            fontFamily: AppStrings.fontFamilyPoppins,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 15),
-                        child: ReadMoreText(
-                          l10n.foodInfoDescription,
-                          trimLines: 4,
-                          colorClickableText: AppColor.red,
-                          trimMode: TrimMode.Line,
-                          trimCollapsedText: l10n.foodInfoReadMore,
-                          trimExpandedText: l10n.foodInfoReadLess,
-                          style: TextStyle(
-                            color: AppColor.gray,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                          ),
-                          moreStyle: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                            color: AppColor.primaryColor4,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 15),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 15),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              l10n.foodInfoIngredientsTitle,
-                              style: TextStyle(
-                                color: AppColor.black,
-                                fontSize: 18,
-                                fontWeight: FontWeight.w600,
-                                fontFamily: AppStrings.fontFamilyPoppins,
-                              ),
+                      if (nutrition.isNotEmpty) ...[
+                        SizedBox(height: media.width * 0.05),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 15),
+                          child: Text(
+                            l10n.foodInfoNutrition,
+                            style: TextStyle(
+                              color: AppColor.black,
+                              fontSize: 18,
+                              fontWeight: FontWeight.w600,
+                              fontFamily: AppStrings.fontFamilyPoppins,
                             ),
-                            Text(
-                              l10n.foodInfoIngredientsCount(
-                                ingredientsArr.length,
-                              ),
-                              style: TextStyle(
-                                color: AppColor.gray,
-                                fontSize: 14,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                          ],
+                          ),
                         ),
-                      ),
-                      SizedBox(
-                        height: (media.width * 0.25) + 40,
-                        child: ListView.builder(
-                          padding: const EdgeInsets.symmetric(horizontal: 12),
-                          scrollDirection: Axis.horizontal,
-                          shrinkWrap: true,
-                          itemCount: ingredientsArr.length,
-                          itemBuilder: (context, index) {
-                            var nObj = ingredientsArr[index] as Map? ?? {};
-                            return Container(
-                              margin: const EdgeInsets.symmetric(horizontal: 4),
-                              width: media.width * 0.23,
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Container(
-                                    width: media.width * 0.23,
-                                    height: media.width * 0.23,
-                                    decoration: BoxDecoration(
-                                      color: AppColor.gray
-                                          .withValues(alpha: 0.050),
-                                      borderRadius: BorderRadius.circular(10),
-                                    ),
-                                    alignment: Alignment.center,
-                                    child: Image.asset(
-                                      nObj["image"].toString(),
-                                      width: 45,
-                                      height: 45,
+                        SizedBox(
+                          height: 50,
+                          child: ListView.builder(
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                            scrollDirection: Axis.horizontal,
+                            shrinkWrap: true,
+                            itemCount: nutrition.length,
+                            itemBuilder: (context, index) {
+                              final nObj = nutrition[index];
+                              return Container(
+                                margin: const EdgeInsets.symmetric(
+                                  vertical: 8,
+                                  horizontal: 4,
+                                ),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: AppColor.primaryColor4.withValues(
+                                    alpha: 0.3,
+                                  ),
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  crossAxisAlignment: CrossAxisAlignment.center,
+                                  children: [
+                                    Image.asset(
+                                      nObj["image"]!,
+                                      width: 15,
+                                      height: 15,
                                       fit: BoxFit.contain,
                                     ),
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    nObj["title"].toString(),
-                                    style: TextStyle(
-                                      color: AppColor.black,
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w500,
+                                    Padding(
+                                      padding: const EdgeInsets.all(8.0),
+                                      child: Text(
+                                        nObj["value"]!,
+                                        style: TextStyle(
+                                          color: AppColor.black,
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                      ),
                                     ),
-                                  ),
-                                  Text(
-                                    nObj["value"].toString(),
-                                    style: TextStyle(
-                                      color: AppColor.gray,
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w500,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            );
-                          },
+                                  ],
+                                ),
+                              );
+                            },
+                          ),
                         ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 15),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              l10n.foodInfoStepByStep,
-                              style: TextStyle(
-                                color: AppColor.black,
-                                fontSize: 18,
-                                fontWeight: FontWeight.w600,
-                                fontFamily: AppStrings.fontFamilyPoppins,
-                              ),
+                      ],
+                      if (description != null) ...[
+                        SizedBox(height: media.width * 0.05),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 15),
+                          child: Text(
+                            l10n.foodInfoDescriptions,
+                            style: TextStyle(
+                              color: AppColor.black,
+                              fontSize: 18,
+                              fontWeight: FontWeight.w600,
+                              fontFamily: AppStrings.fontFamilyPoppins,
                             ),
-                            Text(
-                              l10n.foodInfoStepsCount(stepArr.length),
-                              style: TextStyle(
-                                color: AppColor.gray,
-                                fontSize: 14,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                          ],
+                          ),
                         ),
-                      ),
-                      ListView.builder(
-                        physics: const NeverScrollableScrollPhysics(),
-                        padding: const EdgeInsets.symmetric(horizontal: 15),
-                        shrinkWrap: true,
-                        itemCount: stepArr.length,
-                        itemBuilder: ((context, index) {
-                          var sObj = stepArr[index] as Map? ?? {};
-
-                          return FoodStepDetailRow(
-                            sObj: sObj,
-                            isLast: stepArr.last == sObj,
-                          );
-                        }),
-                      ),
+                        const SizedBox(height: 4),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 15),
+                          child: ReadMoreText(
+                            description,
+                            trimLines: 4,
+                            colorClickableText: AppColor.red,
+                            trimMode: TrimMode.Line,
+                            trimCollapsedText: l10n.foodInfoReadMore,
+                            trimExpandedText: l10n.foodInfoReadLess,
+                            style: TextStyle(
+                              color: AppColor.gray,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                            ),
+                            moreStyle: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: AppColor.primaryColor4,
+                            ),
+                          ),
+                        ),
+                      ],
                       SizedBox(height: media.width * 0.25),
                     ],
                   ),

@@ -35,6 +35,16 @@ class _WorkoutDetailViewState extends State<WorkoutDetailView> {
       {"image": "assets/images/bottle.png", "title": l10n.workoutItemBottle},
     ];
 
+    final metrics = <String>[
+      if (widget.dObj["exercises"]?.toString().trim().isNotEmpty ?? false)
+        widget.dObj["exercises"].toString(),
+      if (widget.dObj["time"]?.toString().trim().isNotEmpty ?? false)
+        widget.dObj["time"].toString(),
+      if (widget.dObj["calories"] is num)
+        l10n.workoutCaloriesBurn((widget.dObj["calories"] as num).toInt()),
+    ];
+    final schedule = widget.dObj["schedule"]?.toString().trim() ?? '';
+
     final exercisesArr = [
       {
         "name": l10n.workoutSetNumber(1),
@@ -228,14 +238,15 @@ class _WorkoutDetailViewState extends State<WorkoutDetailView> {
                                     fontWeight: FontWeight.w700,
                                   ),
                                 ),
-                                Text(
-                                  "${widget.dObj["exercises"].toString()} | ${widget.dObj["time"].toString()} | ${l10n.workoutCaloriesBurn(320)}",
-                                  style: TextStyle(
-                                    color: AppColor.gray,
-                                    fontSize: 12,
-                                    fontFamily: AppStrings.fontFamilyPoppins,
+                                if (metrics.isNotEmpty)
+                                  Text(
+                                    metrics.join(' | '),
+                                    style: TextStyle(
+                                      color: AppColor.gray,
+                                      fontSize: 12,
+                                      fontFamily: AppStrings.fontFamilyPoppins,
+                                    ),
                                   ),
-                                ),
                               ],
                             ),
                           ),
@@ -254,21 +265,24 @@ class _WorkoutDetailViewState extends State<WorkoutDetailView> {
                         ],
                       ),
                       SizedBox(height: media.width * 0.05),
-                      IconTitleNextRow(
-                        icon: "assets/images/time.png",
-                        title: l10n.workoutScheduleWorkout,
-                        time: "2/17, 09:00 AM",
-                        color: AppColor.primaryColor4.withValues(alpha: 0.4),
-                        onPressed: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => const WorkoutScheduleView(),
-                            ),
-                          );
-                        },
-                      ),
-                      SizedBox(height: media.width * 0.03),
+                      if (schedule.isNotEmpty) ...[
+                        IconTitleNextRow(
+                          icon: "assets/images/time.png",
+                          title: l10n.workoutScheduleWorkout,
+                          time: schedule,
+                          color: AppColor.primaryColor4.withValues(alpha: 0.4),
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) =>
+                                    const WorkoutScheduleView(),
+                              ),
+                            );
+                          },
+                        ),
+                        SizedBox(height: media.width * 0.03),
+                      ],
                       IconTitleNextRow(
                         icon: "assets/images/difficulity.png",
                         title: l10n.workoutDifficulty,

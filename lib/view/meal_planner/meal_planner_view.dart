@@ -2,7 +2,6 @@ import 'package:fitness_workout_app_1/core/utils/app_assets.dart';
 import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
 import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
 import 'package:fitness_workout_app_1/widget/generate_plans.dart';
-import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/utils/app_colors.dart';
@@ -24,6 +23,8 @@ class MealPlannerView extends StatefulWidget {
 }
 
 class _MealPlannerViewState extends State<MealPlannerView> {
+  static const int _mealFoodCatalogCount = 4;
+
   final TextEditingController _searchController = TextEditingController();
   String _selectedMealType = 'All';
   String _searchQuery = '';
@@ -34,12 +35,12 @@ class _MealPlannerViewState extends State<MealPlannerView> {
       {
         "name": l10n.mealTypeBreakfast,
         "image": "assets/images/m_3.png",
-        "number": l10n.mealPlannerFoodsCount(120),
+        "number": l10n.mealPlannerFoodsCount(_mealFoodCatalogCount),
       },
       {
         "name": l10n.mealTypeLunch,
         "image": "assets/images/m_4.png",
-        "number": l10n.mealPlannerFoodsCount(130),
+        "number": l10n.mealPlannerFoodsCount(_mealFoodCatalogCount),
       },
     ];
   }
@@ -184,153 +185,30 @@ class _MealPlannerViewState extends State<MealPlannerView> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        l10n.mealPlannerNutritionTitle,
-                        style: TextStyle(
-                          color: AppColor.black,
-                          fontSize: 18,
-                          fontWeight: FontWeight.w700,
-                          fontFamily: 'Khand',
-                        ),
-                      ),
-                      Container(
-                        height: 30,
-                        padding: const EdgeInsets.symmetric(horizontal: 8),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(15),
-                          border: Border.all(
-                            color: AppColor.primaryColor1,
-                            width: 1.5,
-                          ),
-                        ),
-                        child: DropdownButtonHideUnderline(
-                          child: DropdownButton(
-                            items: [l10n.weekly, l10n.monthly]
-                                .map(
-                                  (name) => DropdownMenuItem(
-                                    value: name,
-                                    child: Text(
-                                      name,
-                                      style: TextStyle(
-                                        color: AppColor.primaryColor4,
-                                        fontSize: 14,
-                                      ),
-                                    ),
-                                  ),
-                                )
-                                .toList(),
-                            onChanged: (value) {},
-                            icon: Icon(
-                              Icons.expand_more,
-                              color: AppColor.primaryText,
-                            ),
-                            hint: Text(
-                              l10n.weekly,
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                color: AppColor.primaryText,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
+                  Text(
+                    l10n.mealPlannerNutritionTitle,
+                    style: TextStyle(
+                      color: AppColor.black,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                      fontFamily: 'Khand',
+                    ),
                   ),
                   SizedBox(height: media.width * 0.05),
                   Container(
-                    padding: const EdgeInsets.only(left: 15),
-                    height: media.width * 0.5,
                     width: double.maxFinite,
-                    child: LineChart(
-                      LineChartData(
-                        lineTouchData: LineTouchData(
-                          enabled: true,
-                          handleBuiltInTouches: false,
-                          touchCallback: (
-                            FlTouchEvent event,
-                            LineTouchResponse? response,
-                          ) {},
-                          mouseCursorResolver: (
-                            FlTouchEvent event,
-                            LineTouchResponse? response,
-                          ) {
-                            if (response == null ||
-                                response.lineBarSpots == null) {
-                              return SystemMouseCursors.basic;
-                            }
-                            return SystemMouseCursors.click;
-                          },
-                          getTouchedSpotIndicator: (
-                            LineChartBarData barData,
-                            List<int> spotIndexes,
-                          ) {
-                            return spotIndexes.map((index) {
-                              return TouchedSpotIndicatorData(
-                                const FlLine(color: Colors.transparent),
-                                FlDotData(
-                                  show: true,
-                                  getDotPainter:
-                                      (spot, percent, barData, index) =>
-                                          FlDotCirclePainter(
-                                    radius: 3,
-                                    color: AppColor.onPrimary,
-                                    strokeWidth: 3,
-                                    strokeColor: AppColor.primaryColor1,
-                                  ),
-                                ),
-                              );
-                            }).toList();
-                          },
-                          touchTooltipData: LineTouchTooltipData(
-                            getTooltipColor: (_) => AppColor.secondaryColor1,
-                            tooltipRoundedRadius: 20,
-                            getTooltipItems: (List<LineBarSpot> lineBarsSpot) {
-                              return lineBarsSpot.map((lineBarSpot) {
-                                return LineTooltipItem(
-                                  l10n.mealPlannerMinsAgo(
-                                    lineBarSpot.x.toInt(),
-                                  ),
-                                  TextStyle(
-                                    color: AppColor.black,
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                );
-                              }).toList();
-                            },
-                          ),
-                        ),
-                        lineBarsData: lineBarsData1,
-                        minY: -0.5,
-                        maxY: 110,
-                        titlesData: FlTitlesData(
-                          show: true,
-                          leftTitles: const AxisTitles(),
-                          topTitles: const AxisTitles(),
-                          bottomTitles: AxisTitles(sideTitles: bottomTitles),
-                          rightTitles: AxisTitles(sideTitles: rightTitles),
-                        ),
-                        gridData: FlGridData(
-                          show: true,
-                          drawHorizontalLine: true,
-                          horizontalInterval: 25,
-                          drawVerticalLine: false,
-                          getDrawingHorizontalLine: (value) {
-                            return FlLine(
-                              color: AppColor.gray.withValues(alpha: 0.15),
-                              strokeWidth: 2,
-                            );
-                          },
-                        ),
-                        borderData: FlBorderData(
-                          show: true,
-                          border: Border.all(color: Colors.transparent),
-                        ),
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      color: AppColor.primaryColor4.withValues(alpha: 0.3),
+                      borderRadius: BorderRadius.circular(15),
+                    ),
+                    child: Text(
+                      l10n.mealPlannerNoNutritionData,
+                      style: TextStyle(
+                        color: AppColor.gray,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                        fontFamily: AppStrings.fontFamilyPoppins,
                       ),
                     ),
                   ),
@@ -585,124 +463,6 @@ class _MealPlannerViewState extends State<MealPlannerView> {
         ),
       ),
     );
-  }
-
-  List<LineChartBarData> get lineBarsData1 => [lineChartBarData1_1];
-
-  LineChartBarData get lineChartBarData1_1 => LineChartBarData(
-        isCurved: true,
-        color: AppColor.primaryColor4,
-        barWidth: 2,
-        isStrokeCapRound: true,
-        dotData: FlDotData(
-          show: true,
-          getDotPainter: (spot, percent, barData, index) => FlDotCirclePainter(
-            radius: 3,
-            color: AppColor.onPrimary,
-            strokeWidth: 1,
-            strokeColor: AppColor.secondaryColor5,
-          ),
-        ),
-        belowBarData: BarAreaData(show: false),
-        spots: const [
-          FlSpot(1, 35),
-          FlSpot(2, 70),
-          FlSpot(3, 40),
-          FlSpot(4, 80),
-          FlSpot(5, 25),
-          FlSpot(6, 70),
-          FlSpot(7, 35),
-        ],
-      );
-
-  SideTitles get rightTitles => SideTitles(
-        getTitlesWidget: rightTitleWidgets,
-        showTitles: true,
-        interval: 20,
-        reservedSize: 40,
-      );
-
-  Widget rightTitleWidgets(double value, TitleMeta meta) {
-    String text;
-    switch (value.toInt()) {
-      case 0:
-        text = '0%';
-        break;
-      case 20:
-        text = '20%';
-        break;
-      case 40:
-        text = '40%';
-        break;
-      case 60:
-        text = '60%';
-        break;
-      case 80:
-        text = '80%';
-        break;
-      case 100:
-        text = '100%';
-        break;
-      default:
-        return Container();
-    }
-
-    return Text(
-      text,
-      style: TextStyle(
-        color: AppColor.gray,
-        fontSize: 13,
-        fontWeight: FontWeight.w500,
-        fontFamily: AppStrings.fontFamilyPoppins,
-      ),
-      textAlign: TextAlign.center,
-    );
-  }
-
-  SideTitles get bottomTitles => SideTitles(
-        showTitles: true,
-        reservedSize: 32,
-        interval: 1,
-        getTitlesWidget: bottomTitleWidgets,
-      );
-
-  Widget bottomTitleWidgets(double value, TitleMeta meta) {
-    var style = TextStyle(
-      color: AppColor.gray,
-      fontSize: 13,
-      fontWeight: FontWeight.w500,
-      fontFamily: AppStrings.fontFamilyPoppins,
-    );
-    final l10n = AppLocalizations.of(context);
-    Widget text;
-    switch (value.toInt()) {
-      case 1:
-        text = Text(l10n.sunday, style: style);
-        break;
-      case 2:
-        text = Text(l10n.monday, style: style);
-        break;
-      case 3:
-        text = Text(l10n.tuesday, style: style);
-        break;
-      case 4:
-        text = Text(l10n.wednesday, style: style);
-        break;
-      case 5:
-        text = Text(l10n.thursday, style: style);
-        break;
-      case 6:
-        text = Text(l10n.friday, style: style);
-        break;
-      case 7:
-        text = Text(l10n.saturday, style: style);
-        break;
-      default:
-        text = const Text('');
-        break;
-    }
-
-    return SideTitleWidget(axisSide: meta.axisSide, space: 10, child: text);
   }
 }
 

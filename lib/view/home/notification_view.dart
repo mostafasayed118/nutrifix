@@ -19,49 +19,31 @@ class NotificationView extends StatefulWidget {
 }
 
 class _NotificationViewState extends State<NotificationView> {
-  StreamSubscription<NotificationResponse>? _subscription;
+  static const int _maxNotifications = 20;
 
-  List<Map<String, String>> notificationArr(AppLocalizations l10n) => [
-        {
-          "image": "assets/images/not_3.png",
-          "title": l10n.notificationLunchTitle,
-          "time": l10n.activityOneMinuteAgo,
-        },
-        {
-          "image": "assets/images/Workout_2.png",
-          "title": l10n.notificationLowerBodyWorkoutTitle,
-          "time": l10n.notificationThreeHoursAgo,
-        },
-        {
-          "image": "assets/images/not_2.png",
-          "title": l10n.notificationAddMealsTitle,
-          "time": l10n.notificationThreeHoursAgo,
-        },
-        {
-          "image": "assets/images/Workout_3.png",
-          "title": l10n.notificationWorkoutFinishedTitle,
-          "time": l10n.notificationDateTwentyNineMay,
-        },
-        {
-          "image": "assets/images/not_1.png",
-          "title": l10n.notificationLunchTitle,
-          "time": l10n.notificationDateEightApril,
-        },
-        {
-          "image": "assets/images/Workout_2.png",
-          "title": l10n.notificationMissedWorkoutTitle,
-          "time": l10n.notificationDateEightApril,
-        },
-      ];
+  StreamSubscription<NotificationResponse>? _subscription;
+  final List<DateTime> _receivedAt = <DateTime>[];
 
   void listenToNotificationStream() {
     _subscription = LocalNotificationService.streamController.stream.listen((
-      event,
+      _,
     ) {
-      if (mounted) {
-        setState(() {});
+      if (!mounted) {
+        return;
       }
+      setState(() {
+        _receivedAt.insert(0, DateTime.now());
+        if (_receivedAt.length > _maxNotifications) {
+          _receivedAt.removeRange(_maxNotifications, _receivedAt.length);
+        }
+      });
     });
+  }
+
+  String _receivedLabel(BuildContext context, DateTime time) {
+    final material = MaterialLocalizations.of(context);
+    final clock = material.formatTimeOfDay(TimeOfDay.fromDateTime(time));
+    return '${material.formatShortDate(time)} $clock';
   }
 
   @override
@@ -81,7 +63,6 @@ class _NotificationViewState extends State<NotificationView> {
     final double screenWidth = MediaQuery.of(context).size.width;
     final double screenHeight = MediaQuery.of(context).size.height;
     final l10n = AppLocalizations.of(context);
-    final notificationArr = this.notificationArr(l10n);
 
     return Scaffold(
       appBar: AppBar(
@@ -143,21 +124,51 @@ class _NotificationViewState extends State<NotificationView> {
           ),
         ],
       ),
-      // backgroundColor: AppColor.white,
-      body: ListView.separated(
-        padding: EdgeInsets.symmetric(
-          vertical: screenHeight * 0.02,
-          horizontal: screenWidth * 0.05,
-        ),
-        itemBuilder: (context, index) {
-          var nObj = notificationArr[index];
-          return NotificationRow(nObj: nObj);
-        },
-        separatorBuilder: (context, index) {
-          return Divider(color: AppColor.divider, height: 1);
-        },
-        itemCount: notificationArr.length,
-      ),
+      body: _receivedAt.isEmpty
+          ? Center(
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.1),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.notifications_none,
+                      size: screenWidth * 0.15,
+                      color: AppColor.gray,
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      l10n.notificationsEmpty,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: AppColor.gray,
+                        fontSize: 14,
+                        fontFamily: AppStrings.fontFamilyHind,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            )
+          : ListView.separated(
+              padding: EdgeInsets.symmetric(
+                vertical: screenHeight * 0.02,
+                horizontal: screenWidth * 0.05,
+              ),
+              itemBuilder: (context, index) {
+                return NotificationRow(
+                  nObj: {
+                    "image": AppAssets.notificationActiveIcon,
+                    "title": l10n.notifications,
+                    "time": _receivedLabel(context, _receivedAt[index]),
+                  },
+                );
+              },
+              separatorBuilder: (context, index) {
+                return Divider(color: AppColor.divider, height: 1);
+              },
+              itemCount: _receivedAt.length,
+            ),
     );
   }
 }

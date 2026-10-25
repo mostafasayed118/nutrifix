@@ -11,7 +11,6 @@ import 'package:intl/intl.dart';
 
 import '../../core/helper/show_snack_bar.dart';
 import '../../core/utils/app_colors.dart';
-import '../main_tab/main_tab_view.dart';
 import '../main_tab/select_view.dart';
 import 'comparison_view.dart';
 import 'models/progress_photo.dart';
@@ -251,14 +250,7 @@ class _PhotoProgressViewState extends State<PhotoProgressView> {
           child: ExcludeSemantics(
             child: InkWell(
               onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) {
-                      return const MainTabView();
-                    },
-                  ),
-                );
+                Navigator.maybePop(context);
               },
               child: Container(
                 margin: const EdgeInsets.all(10),

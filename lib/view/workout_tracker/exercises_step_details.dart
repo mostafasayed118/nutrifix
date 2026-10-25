@@ -183,16 +183,19 @@ class _ExercisesStepDetailsState extends State<ExercisesStepDetails> {
                   fontFamily: AppStrings.fontFamilyPoppins,
                 ),
               ),
-              const SizedBox(height: 4),
-              Text(
-                "${l10n.workoutEasy} | ${l10n.workoutCaloriesBurn(390)}", //come from api
-                style: TextStyle(
-                  color: AppColor.gray,
-                  fontSize: 13,
-                  fontFamily: AppStrings.fontFamilyHind,
-                  fontWeight: FontWeight.w500,
+              if (widget.eObj["value"]?.toString().trim().isNotEmpty ??
+                  false) ...[
+                const SizedBox(height: 4),
+                Text(
+                  widget.eObj["value"].toString(),
+                  style: TextStyle(
+                    color: AppColor.gray,
+                    fontSize: 13,
+                    fontFamily: AppStrings.fontFamilyHind,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
-              ),
+              ],
               const SizedBox(height: 15),
               Text(
                 l10n.workoutDescriptions,

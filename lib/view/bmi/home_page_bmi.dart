@@ -1,4 +1,5 @@
 import 'package:fitness_workout_app_1/core/controller/bmi_controller.dart';
+import 'package:fitness_workout_app_1/core/settings/local_profile.dart';
 import 'package:fitness_workout_app_1/core/utils/app_assets.dart';
 import 'package:fitness_workout_app_1/core/utils/app_colors.dart';
 import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
@@ -23,6 +24,8 @@ class HomePageBmi extends StatelessWidget {
         : Get.put(BMIController());
     final l10n = AppLocalizations.of(context);
     final double screenWidth = MediaQuery.of(context).size.width;
+    final profileName =
+        LocalProfile.read()['fullName']?.toString().trim() ?? '';
 
     return Scaffold(
       appBar: AppBar(
@@ -98,18 +101,19 @@ class HomePageBmi extends StatelessWidget {
                   ),
                 ],
               ),
-              Row(
-                children: [
-                  Text(
-                    l10n.bmiUserName,
-                    style: TextStyle(
-                      fontSize: 30,
-                      fontWeight: FontWeight.bold,
-                      color: AppColor.primaryText,
+              if (profileName.isNotEmpty)
+                Row(
+                  children: [
+                    Text(
+                      profileName,
+                      style: TextStyle(
+                        fontSize: 30,
+                        fontWeight: FontWeight.bold,
+                        color: AppColor.primaryText,
+                      ),
                     ),
-                  ),
-                ],
-              ),
+                  ],
+                ),
               const SizedBox(height: 20),
               Row(
                 children: [

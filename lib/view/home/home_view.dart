@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:dotted_dashed_line/dotted_dashed_line.dart';
+import 'package:fitness_workout_app_1/core/controller/bmi_controller.dart';
 import 'package:fitness_workout_app_1/core/controller/water_controller.dart';
 import 'package:fitness_workout_app_1/core/utils/app_assets.dart';
 import 'package:fitness_workout_app_1/core/utils/app_colors.dart';
@@ -77,13 +78,38 @@ class HomeViewState extends State<HomeView> with WidgetsBindingObserver {
     return result;
   }
 
-  List waterArr = [
-    {"title": "6am - 8am", "subtitle": "600ml"},
-    {"title": "9am - 11am", "subtitle": "500ml"},
-    {"title": "11am - 2pm", "subtitle": "1000ml"},
-    {"title": "2pm - 4pm", "subtitle": "700ml"},
-    {"title": "4pm - now", "subtitle": "900ml"},
-  ];
+  /// The BMI the card can honestly show: a value calculated in this session
+  /// if one exists, otherwise the value derived from the saved profile.
+  double? get _bmiValue {
+    if (Get.isRegistered<BMIController>()) {
+      final parsed = double.tryParse(Get.find<BMIController>().bmi.value);
+      if (parsed != null) {
+        return parsed;
+      }
+    }
+    return _stats.bmi;
+  }
+
+  String _bmiHint(AppLocalizations l10n) {
+    final bmi = _bmiValue;
+    if (bmi == null) {
+      return l10n.homeBmiAddMeasurements;
+    }
+    if (bmi < 18.5) {
+      return l10n.homeBmiUnderweight;
+    }
+    if (bmi < 25) {
+      return l10n.homeNormalWeightHint;
+    }
+    if (bmi < 30) {
+      return l10n.homeBmiOverweight;
+    }
+    if (bmi < 35) {
+      return l10n.homeBmiObese;
+    }
+    return l10n.homeBmiExtremelyObese;
+  }
+
   @override
   void initState() {
     super.initState();
@@ -258,55 +284,58 @@ class HomeViewState extends State<HomeView> with WidgetsBindingObserver {
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  AppStrings.bmi,
-                                  style: TextStyle(
-                                    color: AppColor.onPrimary,
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w700,
-                                    fontFamily: AppStrings.fontFamilyHind,
+                            Expanded(
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    AppStrings.bmi,
+                                    style: TextStyle(
+                                      color: AppColor.onPrimary,
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w700,
+                                      fontFamily: AppStrings.fontFamilyHind,
+                                    ),
                                   ),
-                                ),
-                                Text(
-                                  l10n.homeNormalWeightHint, // condition will be here according to api
-                                  style: TextStyle(
-                                    color: AppColor.onPrimary
-                                        .withValues(alpha: 0.7),
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w700,
-                                    fontFamily: AppStrings.fontFamilyHind,
+                                  Text(
+                                    _bmiHint(l10n),
+                                    style: TextStyle(
+                                      color: AppColor.onPrimary
+                                          .withValues(alpha: 0.7),
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w700,
+                                      fontFamily: AppStrings.fontFamilyHind,
+                                    ),
                                   ),
-                                ),
-                                SizedBox(height: media.width * 0.05),
-                                SizedBox(
-                                  width: 120,
-                                  height: 35,
-                                  child: NormalButton(
-                                    textColor: AppColor.primaryText,
-                                    text: AppStrings.viewMore,
-                                    onPressed: () {
-                                      Navigator.push(
-                                        context,
-                                        MaterialPageRoute(
-                                          builder: (context) =>
-                                              const HomePageBmi(),
-                                        ),
-                                      );
-                                      //Function to go to BMI
-                                    },
-                                    backgroundColor: AppColor.white,
-                                    widthSize: 120,
-                                    heightSize: 30,
-                                    borderColor: AppColor.primaryText,
-                                    fontSize: 14,
+                                  SizedBox(height: media.width * 0.05),
+                                  SizedBox(
+                                    width: 120,
+                                    height: 35,
+                                    child: NormalButton(
+                                      textColor: AppColor.primaryText,
+                                      text: AppStrings.viewMore,
+                                      onPressed: () {
+                                        Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (context) =>
+                                                const HomePageBmi(),
+                                          ),
+                                        );
+                                        //Function to go to BMI
+                                      },
+                                      backgroundColor: AppColor.white,
+                                      widthSize: 120,
+                                      heightSize: 30,
+                                      borderColor: AppColor.primaryText,
+                                      fontSize: 14,
+                                    ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
+                            const SizedBox(width: 12),
                             AspectRatio(
                               aspectRatio: 1,
                               child: Stack(
@@ -328,7 +357,7 @@ class HomeViewState extends State<HomeView> with WidgetsBindingObserver {
                                     ),
                                   ),
                                   Text(
-                                    stats.bmi?.toStringAsFixed(1) ?? '--',
+                                    _bmiValue?.toStringAsFixed(1) ?? '--',
                                     style: TextStyle(
                                       color: AppColor.primaryText,
                                       fontFamily: AppStrings.fontFamilyHind,
@@ -543,80 +572,102 @@ class HomeViewState extends State<HomeView> with WidgetsBindingObserver {
                                       fontFamily: AppStrings.fontFamilyPoppins,
                                     ),
                                   ),
-                                  Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: waterArr.map((waterObject) {
-                                      var isLast = waterObject == waterArr.last;
-                                      return Row(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Column(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.start,
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.center,
-                                            children: [
-                                              Container(
-                                                margin:
-                                                    const EdgeInsets.symmetric(
-                                                  vertical: 4,
+                                  Obx(() {
+                                    final waterTimeline = <Map<String, String>>[
+                                      {
+                                        'title': l10n.water,
+                                        'subtitle':
+                                            '${waterController.totalMl} ml',
+                                      },
+                                      {
+                                        'title': AppStrings.todayTarget,
+                                        'subtitle':
+                                            '${WaterController.dailyGoalMl} ml',
+                                      },
+                                    ];
+                                    return Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children:
+                                          waterTimeline.map((waterObject) {
+                                        final isLast =
+                                            waterObject == waterTimeline.last;
+                                        return Row(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Column(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.start,
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.center,
+                                              children: [
+                                                Container(
+                                                  margin: const EdgeInsets
+                                                      .symmetric(
+                                                    vertical: 4,
+                                                  ),
+                                                  width: 10,
+                                                  height: 7,
+                                                  decoration: BoxDecoration(
+                                                    color: AppColor
+                                                        .primaryColor1
+                                                        .withValues(alpha: 0.5),
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                      5,
+                                                    ),
+                                                  ),
                                                 ),
-                                                width: 10,
-                                                height: 7,
-                                                decoration: BoxDecoration(
-                                                  color: AppColor.primaryColor1
-                                                      .withValues(alpha: 0.5),
-                                                  borderRadius:
-                                                      BorderRadius.circular(5),
+                                                if (!isLast)
+                                                  DottedDashedLine(
+                                                    height: media.width * 0.078,
+                                                    width: 0,
+                                                    axis: Axis.vertical,
+                                                    dashColor: AppColor
+                                                        .primaryColor1
+                                                        .withValues(
+                                                      alpha: 0.5,
+                                                    ),
+                                                  ),
+                                              ],
+                                            ),
+                                            const SizedBox(width: 10),
+                                            Column(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.start,
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              children: [
+                                                Text(
+                                                  waterObject['title']
+                                                      .toString(),
+                                                  style: TextStyle(
+                                                    color: AppColor.gray,
+                                                    fontSize: 10,
+                                                    fontWeight: FontWeight.w600,
+                                                    fontFamily: AppStrings
+                                                        .fontFamilyHind,
+                                                  ),
                                                 ),
-                                              ),
-                                              if (!isLast)
-                                                DottedDashedLine(
-                                                  height: media.width * 0.078,
-                                                  width: 0,
-                                                  axis: Axis.vertical,
-                                                  dashColor: AppColor
-                                                      .primaryColor1
-                                                      .withValues(alpha: 0.5),
+                                                Text(
+                                                  waterObject['subtitle']
+                                                      .toString(),
+                                                  style: TextStyle(
+                                                    color: AppColor.primaryText,
+                                                    fontSize: 12,
+                                                    fontWeight: FontWeight.w700,
+                                                    fontFamily: AppStrings
+                                                        .fontFamilyHind,
+                                                  ),
                                                 ),
-                                            ],
-                                          ),
-                                          const SizedBox(width: 10),
-                                          Column(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.start,
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
-                                            children: [
-                                              Text(
-                                                waterObject['title'].toString(),
-                                                style: TextStyle(
-                                                  color: AppColor.gray,
-                                                  fontSize: 10,
-                                                  fontWeight: FontWeight.w600,
-                                                  fontFamily:
-                                                      AppStrings.fontFamilyHind,
-                                                ),
-                                              ),
-                                              Text(
-                                                waterObject['subtitle']
-                                                    .toString(),
-                                                style: TextStyle(
-                                                  color: AppColor.primaryText,
-                                                  fontSize: 12,
-                                                  fontWeight: FontWeight.w700,
-                                                  fontFamily:
-                                                      AppStrings.fontFamilyHind,
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ],
-                                      );
-                                    }).toList(),
-                                  ),
+                                              ],
+                                            ),
+                                          ],
+                                        );
+                                      }).toList(),
+                                    );
+                                  }),
                                   SizedBox(height: media.width * 0.001),
                                   TextField(
                                     controller: textController,
@@ -850,6 +901,8 @@ class HomeViewState extends State<HomeView> with WidgetsBindingObserver {
                       ),
                       child: DropdownButtonHideUnderline(
                         child: DropdownButton(
+                          value:
+                              _monthly ? AppStrings.monthly : AppStrings.weekly,
                           items: [AppStrings.weekly, AppStrings.monthly]
                               .map(
                                 (name) => DropdownMenuItem(
@@ -1051,7 +1104,7 @@ class HomeViewState extends State<HomeView> with WidgetsBindingObserver {
 
   List<PieChartSectionData> showingSections() {
     // The filled arc follows the real BMI (0 when no BMI is known yet).
-    final bmi = _stats.bmi;
+    final bmi = _bmiValue;
     final filled = bmi == null ? 0.0 : (bmi / 40).clamp(0.0, 1.0).toDouble();
     return List.generate(2, (i) {
       var color0 = AppColor.primaryColor1;
