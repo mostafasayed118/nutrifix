@@ -35,22 +35,39 @@ ResponseBody _body(String body, int statusCode) {
   );
 }
 
+/// A [RiverAiService] that answers every request with [content], paired with
+/// the adapter so tests can inspect the request that was sent.
+(RiverAiService, FakeRiverAdapter) riverRecording(String content) {
+  final adapter = FakeRiverAdapter(
+    (_) async => _body(
+      jsonEncode({
+        'choices': [
+          {
+            'message': {'content': content},
+          },
+        ],
+      }),
+      200,
+    ),
+  );
+  final dio = Dio()..httpClientAdapter = adapter;
+  return (RiverAiService(dio: dio, apiKey: 'test-key'), adapter);
+}
+
 /// A [RiverAiService] that answers every request with [content].
 RiverAiService riverReturning(String content) {
-  final dio = Dio()
-    ..httpClientAdapter = FakeRiverAdapter(
-      (_) async => _body(
-        jsonEncode({
-          'choices': [
-            {
-              'message': {'content': content},
-            },
-          ],
-        }),
-        200,
-      ),
-    );
-  return RiverAiService(dio: dio, apiKey: 'test-key');
+  final (service, _) = riverRecording(content);
+  return service;
+}
+
+/// The single user prompt carried by the last recorded request.
+String lastPrompt(FakeRiverAdapter adapter) {
+  final data = adapter.lastRequest?.data;
+  if (data is! Map) return '';
+  final messages = data['messages'];
+  if (messages is! List || messages.isEmpty) return '';
+  final first = messages.first;
+  return first is Map ? first['content'] as String? ?? '' : '';
 }
 
 /// A [RiverAiService] whose responses contain no choices, so callers throw.

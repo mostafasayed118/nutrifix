@@ -1,6 +1,9 @@
 import 'package:fitness_workout_app_1/view/photo_progress/models/progress_photo.dart';
 import 'package:fitness_workout_app_1/view/photo_progress/progress_photo_store.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:get_storage/get_storage.dart';
+
+import '../../support/temp_storage.dart';
 
 ProgressPhoto _photo(int id, {String label = ''}) {
   return ProgressPhoto(
@@ -12,7 +15,14 @@ ProgressPhoto _photo(int id, {String label = ''}) {
 }
 
 void main() {
-  setUp(ProgressPhotoStore.resetForTest);
+  setUpAll(() async {
+    await initIsolatedGetStorage('progress_photo_store');
+  });
+
+  setUp(() async {
+    ProgressPhotoStore.resetForTest();
+    await GetStorage().erase();
+  });
   tearDown(ProgressPhotoStore.resetForTest);
 
   group('ProgressPhotoStore', () {
@@ -25,6 +35,24 @@ void main() {
 
       ProgressPhotoStore.add(_photo(10));
       expect(ProgressPhotoStore.nextId, 11);
+    });
+
+    test('a corrupt stored item is skipped without blocking valid entries',
+        () async {
+      await GetStorage().write(ProgressPhotoStore.storageKey, <Object>[
+        <String, Object>{'id': 'broken'},
+        <String, Object>{
+          'id': 2,
+          'path': 'progress/2.jpg',
+          'date': '2026-01-02',
+          'label': '',
+        },
+      ]);
+
+      await ProgressPhotoStore.load();
+
+      expect(ProgressPhotoStore.photos.map((photo) => photo.id), <int>[2]);
+      expect(ProgressPhotoStore.nextId, 3);
     });
 
     test('add and remove keep the in-memory list in sync', () async {

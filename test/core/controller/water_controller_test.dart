@@ -1,7 +1,24 @@
 import 'package:fitness_workout_app_1/core/controller/water_controller.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
+
+import '../../support/temp_storage.dart';
 
 void main() {
+  setUpAll(() async {
+    await initIsolatedGetStorage('water_controller');
+  });
+
+  setUp(() async {
+    await GetStorage().erase();
+  });
+
+  tearDown(() async {
+    Get.reset();
+    await GetStorage().erase();
+  });
+
   test('starts at zero', () {
     final controller = WaterController();
     expect(controller.waterIntake.value, 0);
@@ -84,5 +101,19 @@ void main() {
     expect(controller.totalMl, 0);
     expect(controller.waterIntake.value, 0);
     expect(controller.litersText, '0.0 Liters');
+  });
+
+  test('a tap before the async load keeps the stored count', () async {
+    const key = 'water_2026-03-03';
+    await GetStorage().write(key, 5);
+
+    final controller = WaterController();
+    controller.debugSetDate('2026-03-03');
+    Get.put(controller);
+    controller.incrementWaterIntake();
+    await Future<void>.delayed(Duration.zero);
+
+    expect(controller.waterIntake.value, 5);
+    expect(GetStorage().read(key), 5);
   });
 }

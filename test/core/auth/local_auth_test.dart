@@ -120,10 +120,10 @@ void main() {
   });
 
   group('LocalAuth.register and validate', () {
-    test('stores a PBKDF2 entry that validate accepts', () {
+    test('stores a PBKDF2 entry that validate accepts', () async {
       const email = 'new-user@example.com';
 
-      LocalAuth.register(email, 'Secret123');
+      await LocalAuth.register(email, 'Secret123');
 
       final stored = _storedEntry(email);
       expect(stored['kdf'], LocalAuth.kdfId);
@@ -133,11 +133,11 @@ void main() {
       expect(LocalAuth.validate(email, 'wrong-password'), isFalse);
     });
 
-    test('refuses to register the same email twice', () {
-      LocalAuth.register('dup@example.com', 'Secret123');
+    test('refuses to register the same email twice', () async {
+      await LocalAuth.register('dup@example.com', 'Secret123');
 
-      expect(
-        () => LocalAuth.register('dup@example.com', 'Other123'),
+      await expectLater(
+        LocalAuth.register('dup@example.com', 'Other123'),
         throwsA(isA<LocalAuthException>()),
       );
     });
@@ -160,6 +160,15 @@ void main() {
       expect(upgraded['salt'], salt);
       expect(upgraded['hash'], isNot(legacy));
       expect(LocalAuth.validate(email, password), isTrue);
+    });
+
+    test('reports a corrupt account store instead of treating it as empty', () {
+      GetStorage().write('localAuthUsers', 'corrupt');
+
+      expect(
+        () => LocalAuth.validate('user@example.com', 'Secret123'),
+        throwsA(isA<LocalAuthException>()),
+      );
     });
 
     test('rejects a wrong password for a legacy entry without upgrading it',

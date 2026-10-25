@@ -4,6 +4,21 @@ import 'package:fitness_workout_app_1/core/controller/medicine_controller.dart';
 import 'package:fitness_workout_app_1/core/models/medicine.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
+
+class _FailingPreferencesStore extends InMemorySharedPreferencesStore {
+  _FailingPreferencesStore() : super.empty();
+
+  bool failWrites = false;
+
+  @override
+  Future<bool> setValue(String valueType, String key, Object value) async {
+    if (failWrites) {
+      return false;
+    }
+    return super.setValue(valueType, key, value);
+  }
+}
 
 Medicine _medicine(String name, {int interval = 24}) => Medicine(
       notificationIDs: <dynamic>['1001'],
@@ -50,6 +65,70 @@ void main() {
     expect(stored.length, 2);
   });
 
+  group('when the platform rejects writes', () {
+    late _FailingPreferencesStore store;
+
+    setUp(() {
+      store = _FailingPreferencesStore();
+      SharedPreferencesStorePlatform.instance = store;
+      SharedPreferences.resetStatic();
+    });
+
+    tearDown(() {
+      SharedPreferences.setMockInitialValues(<String, Object>{});
+    });
+
+    test('a rejected save leaves memory untouched', () async {
+      store.failWrites = true;
+      final controller = MedicineController();
+
+      expect(
+        await controller.updateMedicineList(_medicine('Aspirin')),
+        isFalse,
+      );
+      expect(controller.medicines, isEmpty);
+    });
+
+    test('a rejected delete keeps the medicine in memory and storage',
+        () async {
+      final controller = MedicineController();
+      expect(
+        await controller.updateMedicineList(_medicine('Aspirin')),
+        isTrue,
+      );
+
+      store.failWrites = true;
+      expect(
+        await controller.removeMedicine(_medicine('Aspirin')),
+        isFalse,
+      );
+      expect(controller.medicines.single.medicineName, 'Aspirin');
+
+      final stored = await store.getAll();
+      final saved =
+          stored['flutter.${MedicineController.storageKey}'] as List<Object?>;
+      expect(saved, hasLength(1));
+    });
+  });
+
+  test('concurrent saves keep both medicines', () async {
+    final controller = MedicineController();
+
+    final results = await Future.wait([
+      controller.updateMedicineList(_medicine('Aspirin')),
+      controller.updateMedicineList(_medicine('Ibuprofen')),
+    ]);
+
+    expect(results, everyElement(isTrue));
+    expect(
+      controller.medicines.map((medicine) => medicine.medicineName),
+      containsAll(<String>['Aspirin', 'Ibuprofen']),
+    );
+    final prefs = await SharedPreferences.getInstance();
+    final stored = prefs.getStringList(MedicineController.storageKey)!;
+    expect(stored.length, 2);
+  });
+
   test('load restores the persisted medicines', () async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setStringList(MedicineController.storageKey, [
@@ -63,6 +142,25 @@ void main() {
     expect(controller.medicines.length, 2);
     expect(controller.medicines.first.medicineName, 'Aspirin');
     expect(controller.medicines.last.medicineName, 'Ibuprofen');
+  });
+
+  test('load skips a corrupt entry, keeps the valid one and sanitizes storage',
+      () async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList(MedicineController.storageKey, <String>[
+      '{not valid json',
+      jsonEncode(_medicine('Aspirin').toJson()),
+    ]);
+
+    final controller = MedicineController();
+    await controller.load();
+
+    expect(controller.medicines.length, 1);
+    expect(controller.medicines.single.medicineName, 'Aspirin');
+
+    final stored = prefs.getStringList(MedicineController.storageKey)!;
+    expect(stored.length, 1);
+    expect(_decoded(stored.single).medicineName, 'Aspirin');
   });
 
   test('makeMedicineList is an alias of load', () async {
@@ -100,5 +198,37 @@ void main() {
     final stored = prefs.getStringList(MedicineController.storageKey)!;
     expect(stored.length, 1);
     expect(_decoded(stored.first).medicineName, 'Ibuprofen');
+  });
+
+  test('removeMedicine keeps cancelling the remaining ids after a failure',
+      () async {
+    final controller = MedicineController();
+    final Medicine medicine = Medicine(
+      notificationIDs: <dynamic>['1', '2', '3'],
+      medicineName: 'Aspirin',
+      dosage: 5,
+      medicineType: 'Bottle',
+      interval: 8,
+      startTime: '0800',
+    );
+    await controller.updateMedicineList(medicine);
+
+    final List<int> attempted = <int>[];
+    MedicineController.cancelNotification = (int id) async {
+      attempted.add(id);
+      if (id == 1) {
+        throw Exception('platform channel failed');
+      }
+    };
+    addTearDown(MedicineController.resetNotificationCanceller);
+
+    await controller.removeMedicine(medicine);
+
+    expect(attempted, <int>[1, 2, 3]);
+    expect(controller.medicines, isEmpty);
+
+    final prefs = await SharedPreferences.getInstance();
+    final stored = prefs.getStringList(MedicineController.storageKey)!;
+    expect(stored, isEmpty);
   });
 }

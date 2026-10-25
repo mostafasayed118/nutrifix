@@ -5,8 +5,20 @@ import 'package:fitness_workout_app_1/view/sleep_tracker/sleep_schedule_view.dar
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
+
+import '../../support/temp_storage.dart';
 
 void main() {
+  setUpAll(() async {
+    await initIsolatedGetStorage('sleep_schedule_view');
+  });
+
+  setUp(() async {
+    SleepAlarmStore.resetForTest();
+    await GetStorage().erase();
+  });
+
   testWidgets('renders the sleep schedule title, empty state and add control', (
     tester,
   ) async {
@@ -15,7 +27,6 @@ void main() {
     addTearDown(tester.view.reset);
 
     Get.reset();
-    SleepAlarmStore.resetForTest();
     await tester.runAsync(SleepAlarmStore.load);
 
     await tester.pumpWidget(
@@ -41,6 +52,7 @@ void main() {
     addTearDown(tester.view.reset);
 
     Get.reset();
+    await tester.runAsync(SleepAlarmStore.load);
     SleepAlarmStore.add(
       SleepAlarm(
         id: 1,

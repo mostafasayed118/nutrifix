@@ -1,6 +1,9 @@
 import 'package:fitness_workout_app_1/view/workout_tracker/models/workout_schedule_entry.dart';
 import 'package:fitness_workout_app_1/view/workout_tracker/workout_schedule_store.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:get_storage/get_storage.dart';
+
+import '../../support/temp_storage.dart';
 
 WorkoutScheduleEntry _entry(
   int id, {
@@ -21,7 +24,14 @@ WorkoutScheduleEntry _entry(
 }
 
 void main() {
-  setUp(WorkoutScheduleStore.resetForTest);
+  setUpAll(() async {
+    await initIsolatedGetStorage('workout_schedule_store');
+  });
+
+  setUp(() async {
+    WorkoutScheduleStore.resetForTest();
+    await GetStorage().erase();
+  });
   tearDown(WorkoutScheduleStore.resetForTest);
 
   group('WorkoutScheduleStore', () {
@@ -36,6 +46,26 @@ void main() {
 
       WorkoutScheduleStore.add(_entry(10, date: DateTime(2026, 10, 21)));
       expect(WorkoutScheduleStore.nextId, 11);
+    });
+
+    test('a corrupt stored item is skipped without blocking valid entries',
+        () async {
+      await GetStorage().write(WorkoutScheduleStore.storageKey, <Object>[
+        <String, Object>{'id': 'broken'},
+        <String, Object>{
+          'id': 2,
+          'date': '2026-10-21',
+          'hour': 9,
+          'minute': 0,
+          'title': 'Run',
+          'done': false,
+        },
+      ]);
+
+      await WorkoutScheduleStore.load();
+
+      expect(WorkoutScheduleStore.entries.map((entry) => entry.id), <int>[2]);
+      expect(WorkoutScheduleStore.nextId, 3);
     });
 
     test('add, update and remove keep the in-memory list in sync', () async {

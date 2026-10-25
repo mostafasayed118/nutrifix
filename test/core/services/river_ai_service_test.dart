@@ -180,6 +180,23 @@ void main() {
     expect(() => service.generateText('hi'), _throwsMessage('empty content'));
   });
 
+  test('generateText reports the transport type when there is no response',
+      () async {
+    final adapter = _FakeAdapter((options) async {
+      throw DioException(
+        requestOptions: options,
+        type: DioExceptionType.connectionTimeout,
+        message: 'connection timeout',
+      );
+    });
+    final service = _serviceWith(adapter);
+
+    await expectLater(
+      service.generateText('hi'),
+      _throwsMessage('River request failed (connectionTimeout)'),
+    );
+  });
+
   test('generateText wraps a Dio 500 response', () async {
     final adapter = _FakeAdapter((options) async {
       throw DioException(
@@ -362,4 +379,104 @@ void main() {
       'Bearer proxy-token',
     );
   });
+
+  test('refuses to send a proxy token to the public River endpoint', () async {
+    final adapter = _FakeAdapter(
+      (_) async => _jsonResponse(jsonEncode({'choices': []})),
+    );
+    final service = RiverAiService(
+      dio: _dioWith(adapter),
+      apiKey: 'direct-key',
+      proxyToken: 'proxy-token',
+    );
+
+    expect(
+      () => service.generateText('hi'),
+      _throwsMessage('proxy token'),
+    );
+    expect(adapter.lastRequest, isNull);
+  });
+
+  test('direct API keys are rejected when allowDirectKey is false', () async {
+    final adapter = _FakeAdapter(
+      (_) async => _jsonResponse(jsonEncode({'choices': []})),
+    );
+    final service = RiverAiService(
+      dio: _dioWith(adapter),
+      apiKey: 'direct-key',
+      allowDirectKey: false,
+    );
+
+    expect(
+      () => service.generateText('hi'),
+      _throwsMessage('allowDirectKey'),
+    );
+    expect(adapter.lastRequest, isNull);
+  });
+
+  test('generateText surfaces a string error body with the status', () async {
+    final adapter = _FakeAdapter((options) async {
+      throw DioException(
+        requestOptions: options,
+        response: Response<Map<String, dynamic>>(
+          requestOptions: options,
+          statusCode: 500,
+          data: {'error': 'boom'},
+        ),
+      );
+    });
+    final service = _serviceWith(adapter);
+
+    expect(
+      () => service.generateText('hi'),
+      throwsA(
+        isA<Exception>().having(
+          (error) => error.toString(),
+          'message',
+          allOf(
+            contains('River request failed (500)'),
+            contains('boom'),
+          ),
+        ),
+      ),
+    );
+  });
+
+  for (final body in <Map<String, dynamic>>[
+    {'choices': 'x'},
+    {},
+    {
+      'choices': ['x'],
+    },
+    {
+      'choices': [
+        {'message': 'x'},
+      ],
+    },
+    {
+      'choices': [
+        {
+          'message': {'content': 5},
+        },
+      ],
+    },
+  ]) {
+    test('generateText rejects a malformed 200 response: $body', () async {
+      final adapter = _FakeAdapter(
+        (_) async => _jsonResponse(jsonEncode(body)),
+      );
+      final service = _serviceWith(adapter);
+
+      expect(
+        () => service.generateText('hi'),
+        throwsA(
+          isA<Exception>().having(
+            (error) => error.toString(),
+            'message',
+            contains('River returned'),
+          ),
+        ),
+      );
+    });
+  }
 }

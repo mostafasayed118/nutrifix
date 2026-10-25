@@ -1,12 +1,34 @@
+import 'dart:io';
+
 import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
+import 'package:fitness_workout_app_1/view/photo_progress/comparison_view.dart';
 import 'package:fitness_workout_app_1/view/photo_progress/models/progress_photo.dart';
 import 'package:fitness_workout_app_1/view/photo_progress/progress_photo_store.dart';
 import 'package:fitness_workout_app_1/view/photo_progress/photo_progress_view.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
+
+import '../../support/temp_storage.dart';
 
 void main() {
+  setUpAll(() async {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+      const MethodChannel('plugins.flutter.io/path_provider'),
+      (call) async => Directory.systemTemp.path,
+    );
+    await initIsolatedGetStorage('photo_progress_view');
+  });
+
+  setUp(() async {
+    Get.reset();
+    ProgressPhotoStore.resetForTest();
+    await GetStorage().erase();
+  });
+
   testWidgets('renders the empty photo state and the add control', (
     tester,
   ) async {
@@ -41,7 +63,7 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
-    Get.reset();
+    await tester.runAsync(ProgressPhotoStore.load);
     ProgressPhotoStore.add(
       ProgressPhoto(
         id: 1,
@@ -79,5 +101,87 @@ void main() {
     expect(find.text('Compare my Photo'), findsOneWidget);
     expect(find.text('Select two photos below'), findsOneWidget);
     expect(find.text('Progress Photo'), findsOneWidget);
+  });
+
+  testWidgets('the photo progress back control pops to the host route', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    await tester.runAsync(ProgressPhotoStore.load);
+
+    final navigatorKey = GlobalKey<NavigatorState>();
+    await tester.pumpWidget(
+      MaterialApp(
+        navigatorKey: navigatorKey,
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: const [Locale('en'), Locale('ar')],
+        home: const Scaffold(body: Center(child: Text('HOST'))),
+      ),
+    );
+    navigatorKey.currentState!.push(
+      MaterialPageRoute<void>(builder: (context) => const PhotoProgressView()),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    await tester.tap(
+      find
+          .descendant(
+            of: find.byType(AppBar),
+            matching: find.byType(InkWell),
+          )
+          .first,
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('HOST'), findsOneWidget);
+    expect(find.byType(PhotoProgressView), findsNothing);
+  });
+
+  testWidgets('the comparison back control pops to the host route', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    await tester.runAsync(ProgressPhotoStore.load);
+
+    final navigatorKey = GlobalKey<NavigatorState>();
+    await tester.pumpWidget(
+      MaterialApp(
+        navigatorKey: navigatorKey,
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: const [Locale('en'), Locale('ar')],
+        home: const Scaffold(body: Center(child: Text('HOST'))),
+      ),
+    );
+    navigatorKey.currentState!.push(
+      MaterialPageRoute<void>(builder: (context) => const ComparisonView()),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    await tester.tap(
+      find
+          .descendant(
+            of: find.byType(AppBar),
+            matching: find.byType(InkWell),
+          )
+          .first,
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('HOST'), findsOneWidget);
+    expect(find.byType(ComparisonView), findsNothing);
   });
 }

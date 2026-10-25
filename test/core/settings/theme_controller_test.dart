@@ -13,18 +13,18 @@ void main() {
     AppColor.isDark = false;
   });
 
-  test('setDark flips the palette flag and the reactive flag', () {
+  test('setDark flips the palette flag and the reactive flag', () async {
     final controller = ThemeController();
 
     expect(AppColor.isDark, isFalse);
     expect(controller.isDark.value, isFalse);
 
-    controller.setDark(true);
+    await controller.setDark(true);
 
     expect(AppColor.isDark, isTrue);
     expect(controller.isDark.value, isTrue);
 
-    controller.setDark(false);
+    await controller.setDark(false);
 
     expect(AppColor.isDark, isFalse);
     expect(controller.isDark.value, isFalse);
@@ -34,7 +34,7 @@ void main() {
       () async {
     final first = ThemeController();
     await first.init();
-    first.setDark(true);
+    await first.setDark(true);
 
     final second = ThemeController();
     await second.init();

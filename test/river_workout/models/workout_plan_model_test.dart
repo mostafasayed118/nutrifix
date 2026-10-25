@@ -8,18 +8,54 @@ void main() {
     );
 
     expect(plan.description, 'Day 1\n Warm up\n- Squats 3x10');
+    expect(plan.title, 'Day 1');
   });
 
-  test('fromApiResponse sets the fixed title and subtitle', () {
-    final plan = WorkoutPlan.fromApiResponse('anything');
+  test('fromApiResponse uses an explicit Title line and drops its scaffolding',
+      () {
+    final plan = WorkoutPlan.fromApiResponse(
+      'Title: Push Pull\nDescription: Day 1: bench 3x10.',
+    );
 
-    expect(plan.title, 'Generated Workout Plan');
+    expect(plan.title, 'Push Pull');
+    expect(plan.description, 'Day 1: bench 3x10.');
     expect(plan.subtitle, 'Based on your input');
   });
 
-  test('fromApiResponse keeps plain text unchanged', () {
-    final plan = WorkoutPlan.fromApiResponse('Rest day');
+  test('fromApiResponse rejects an empty reply', () {
+    expect(
+      () => WorkoutPlan.fromApiResponse('   \n  '),
+      throwsA(isA<InvalidPlanResponseException>()),
+    );
+  });
 
-    expect(plan.description, 'Rest day');
+  test('fromApiResponse rejects an oversized reply', () {
+    expect(
+      () => WorkoutPlan.fromApiResponse('x' * 20001),
+      throwsA(isA<InvalidPlanResponseException>()),
+    );
+  });
+
+  test('fromApiResponse rejects a refusal instead of storing it', () {
+    expect(
+      () => WorkoutPlan.fromApiResponse('As an AI I cannot create that plan.'),
+      throwsA(isA<InvalidPlanResponseException>()),
+    );
+  });
+
+  test('fromStoredMap only accepts complete string maps', () {
+    final plan = WorkoutPlan.fromStoredMap(<Object?, Object?>{
+      'title': 'One',
+      'subtitle': 'S1',
+      'description': 'D1',
+    });
+
+    expect(plan, isNotNull);
+    expect(plan!.title, 'One');
+    expect(plan.subtitle, 'S1');
+    expect(plan.description, 'D1');
+    expect(WorkoutPlan.fromStoredMap('not a map'), isNull);
+    expect(
+        WorkoutPlan.fromStoredMap(<Object?, Object?>{'title': 'One'}), isNull);
   });
 }

@@ -1,10 +1,43 @@
 import 'package:fitness_workout_app_1/view/sleep_tracker/models/sleep_alarm.dart';
 import 'package:fitness_workout_app_1/view/sleep_tracker/sleep_alarm_store.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:get_storage/get_storage.dart';
+
+import '../../support/temp_storage.dart';
 
 void main() {
-  setUp(SleepAlarmStore.resetForTest);
+  setUpAll(() async {
+    await initIsolatedGetStorage('sleep_alarm_store');
+  });
+
+  setUp(() async {
+    SleepAlarmStore.resetForTest();
+    await GetStorage().erase();
+  });
   tearDown(SleepAlarmStore.resetForTest);
+
+  group('SleepAlarmStore', () {
+    test('a corrupt stored item is skipped without blocking valid entries',
+        () async {
+      await GetStorage().write(SleepAlarmStore.storageKey, <Object>[
+        <String, Object>{'id': 'broken'},
+        <String, Object>{
+          'id': 2,
+          'bedHour': 21,
+          'bedMinute': 0,
+          'wakeHour': 6,
+          'wakeMinute': 0,
+          'days': <int>[1],
+          'enabled': true,
+        },
+      ]);
+
+      await SleepAlarmStore.load();
+
+      expect(SleepAlarmStore.alarms.map((alarm) => alarm.id), <int>[2]);
+      expect(SleepAlarmStore.nextId, 3);
+    });
+  });
 
   group('SleepAlarm', () {
     test('toJson/fromJson round-trips every field', () {

@@ -5,8 +5,20 @@ import 'package:fitness_workout_app_1/view/workout_tracker/workout_schedule_view
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
+
+import '../../support/temp_storage.dart';
 
 void main() {
+  setUpAll(() async {
+    await initIsolatedGetStorage('workout_schedule_view');
+  });
+
+  setUp(() async {
+    WorkoutScheduleStore.resetForTest();
+    await GetStorage().erase();
+  });
+
   testWidgets('renders the schedule title, empty state and add control', (
     tester,
   ) async {
@@ -15,7 +27,6 @@ void main() {
     addTearDown(tester.view.reset);
 
     Get.reset();
-    WorkoutScheduleStore.resetForTest();
     await tester.runAsync(WorkoutScheduleStore.load);
 
     await tester.pumpWidget(
@@ -40,6 +51,7 @@ void main() {
     addTearDown(tester.view.reset);
 
     Get.reset();
+    await tester.runAsync(WorkoutScheduleStore.load);
     WorkoutScheduleStore.add(
       WorkoutScheduleEntry(
         id: 1,

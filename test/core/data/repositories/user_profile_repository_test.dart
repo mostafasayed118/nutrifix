@@ -23,6 +23,7 @@ void main() {
 
   tearDown(() async {
     LocalAuth.enabled = false;
+    UserProfileRepository.resetDocumentReader();
     await GetStorage().erase();
   });
 
@@ -72,4 +73,101 @@ void main() {
     expect(profile['gender'], 'Female');
     expect(profile['weight'], '73');
   });
+
+  test('fetchProfile returns the local profile in local-auth mode', () async {
+    await LocalProfile.merge({'fullName': 'Nour'});
+
+    expect(await repository.fetchProfile(), {'fullName': 'Nour'});
+
+    await GetStorage().erase();
+
+    expect(await repository.fetchProfile(), isNull);
+  });
+
+  test(
+    'fetchProfile merges account and extra documents, stripping metadata',
+    () async {
+      LocalAuth.enabled = false;
+      UserProfileRepository.readUid = () => 'uid-1';
+      UserProfileRepository.readDocument = (collection, uid) async {
+        expect(uid, 'uid-1');
+        if (collection == 'users') {
+          return <String, dynamic>{
+            'fullName': 'Nour',
+            'email': 'nour@example.com',
+            'country': 'EG',
+            'uid': uid,
+            'createdAt': 'server-timestamp',
+          };
+        }
+        return <String, dynamic>{
+          'height': '170',
+          'weight': '72',
+          'uid': uid,
+          'createdAt': 'server-timestamp',
+        };
+      };
+
+      final profile = await repository.fetchProfile();
+
+      expect(profile, {
+        'fullName': 'Nour',
+        'email': 'nour@example.com',
+        'country': 'EG',
+        'height': '170',
+        'weight': '72',
+      });
+    },
+  );
+
+  test(
+    'fetchProfile returns null when both documents are absent or empty',
+    () async {
+      LocalAuth.enabled = false;
+      UserProfileRepository.readUid = () => 'uid-1';
+      UserProfileRepository.readDocument = (collection, uid) async => null;
+
+      expect(await repository.fetchProfile(), isNull);
+
+      UserProfileRepository.readDocument =
+          (collection, uid) async => <String, dynamic>{};
+
+      expect(await repository.fetchProfile(), isNull);
+    },
+  );
+
+  test(
+    'hydrateLocalProfile merges remote values without erasing local ones',
+    () async {
+      LocalAuth.enabled = false;
+      UserProfileRepository.readUid = () => 'uid-1';
+      await LocalProfile.merge({'fullName': 'Old', 'height': '175'});
+      UserProfileRepository.readDocument = (collection, uid) async {
+        if (collection == 'users') {
+          return <String, dynamic>{'fullName': 'Remote Nour'};
+        }
+        return <String, dynamic>{'height': '', 'weight': '72'};
+      };
+
+      expect(await repository.hydrateLocalProfile(), isTrue);
+
+      expect(LocalProfile.read(), {
+        'fullName': 'Remote Nour',
+        'height': '175',
+        'weight': '72',
+      });
+    },
+  );
+
+  test(
+    'hydrateLocalProfile reports false when nothing is stored remotely',
+    () async {
+      LocalAuth.enabled = false;
+      UserProfileRepository.readUid = () => 'uid-1';
+      UserProfileRepository.readDocument = (collection, uid) async => null;
+
+      expect(await repository.hydrateLocalProfile(), isFalse);
+      expect(LocalProfile.read(), isEmpty);
+    },
+  );
 }

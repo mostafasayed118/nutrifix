@@ -1,4 +1,6 @@
+import 'package:fitness_workout_app_1/core/settings/locale_controller.dart';
 import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
+import 'package:fitness_workout_app_1/river_meal/new/models/meal_plan_model.dart';
 import 'package:fitness_workout_app_1/river_meal/new/viewmodels/meal_plan_viewmodel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -23,8 +25,33 @@ void main() {
   });
 
   setUp(() async {
+    MealPlanViewModel.writeOverride = null;
     await GetStorage().erase();
     Get.reset();
+  });
+
+  tearDown(() {
+    MealPlanViewModel.writeOverride = null;
+  });
+
+  test('buildMealPlanPrompt carries the task, fields, format and language', () {
+    const inputs = <String, String>{
+      'Age': '30',
+      'Height': '180',
+      'Weight': '75',
+      'Fitness Goal': 'cut',
+    };
+
+    final prompt = buildMealPlanPrompt(inputs, languageCode: 'ar');
+
+    expect(prompt, contains('meal plan'));
+    for (final entry in inputs.entries) {
+      expect(prompt, contains('${entry.key}: ${entry.value}'));
+    }
+    expect(prompt, contains('Title:'));
+    expect(prompt, contains('Description:'));
+    expect(prompt, contains('Arabic'));
+    expect(prompt, contains('ar'));
   });
 
   testWidgets('generateMealPlan parses the reply and clears loading',
@@ -44,11 +71,75 @@ void main() {
     expect(viewModel.mealPlans.value!.description, contains('Day 1 oats'));
     expect(viewModel.mealPlans.value!.description, isNot(contains('#')));
     expect(viewModel.mealPlans.value!.description, isNot(contains('*')));
-    expect(viewModel.mealPlans.value!.title, AppStrings.aiMealGeneratedTitle);
+    expect(viewModel.mealPlans.value!.title, 'Plan');
     expect(
       viewModel.mealPlans.value!.subtitle,
       AppStrings.aiMealGeneratedSubtitle,
     );
+  });
+
+  testWidgets('generateMealPlan sends the explicit prompt to the service',
+      (tester) async {
+    await _pumpHost(tester);
+    final (service, adapter) = riverRecording('# Plan\n**Day 1** oats');
+    final viewModel = MealPlanViewModel(aiService: service);
+    const inputs = <String, String>{
+      'Age': '30',
+      'Height': '180',
+      'Fitness Goal': 'cut',
+    };
+
+    await tester.runAsync(() => viewModel.generateMealPlan(inputs));
+
+    final prompt = lastPrompt(adapter);
+    expect(prompt, contains('meal plan'));
+    for (final entry in inputs.entries) {
+      expect(prompt, contains('${entry.key}: ${entry.value}'));
+    }
+    expect(prompt, contains('Title:'));
+    expect(prompt, contains('Description:'));
+    expect(prompt, contains('English'));
+  });
+
+  testWidgets('generateMealPlan uses the active app language', (tester) async {
+    await _pumpHost(tester);
+    Get.put(LocaleController()).locale.value = const Locale('ar');
+    final (service, adapter) = riverRecording('# Plan\n**Day 1** oats');
+    final viewModel = MealPlanViewModel(aiService: service);
+
+    await tester.runAsync(
+      () => viewModel.generateMealPlan({'Age': '30'}),
+    );
+
+    expect(lastPrompt(adapter), contains('Arabic'));
+  });
+
+  testWidgets('generateMealPlan rejects a refusal reply', (tester) async {
+    await _pumpHost(tester);
+    final viewModel = MealPlanViewModel(
+      aiService: riverReturning("I'm sorry, I can't help with that."),
+    );
+
+    await tester.runAsync(
+      () => viewModel.generateMealPlan({'goal': 'cut'}),
+    );
+
+    expect(viewModel.isLoading.value, isFalse);
+    expect(viewModel.errorMessage.value, AppStrings.aiMealGenerateFailed);
+    expect(viewModel.mealPlans.value, isNull);
+  });
+
+  testWidgets('generateMealPlan rejects an oversized reply', (tester) async {
+    await _pumpHost(tester);
+    final viewModel = MealPlanViewModel(aiService: riverReturning('x' * 20001));
+
+    await tester.runAsync(
+      () => viewModel.generateMealPlan({'goal': 'cut'}),
+    );
+
+    expect(viewModel.isLoading.value, isFalse);
+    expect(viewModel.errorMessage.value, AppStrings.aiMealGenerateFailed);
+    expect(viewModel.mealPlans.value, isNull);
   });
 
   testWidgets('generateMealPlan reports the failure message and clears loading',
@@ -63,6 +154,54 @@ void main() {
     expect(viewModel.isLoading.value, isFalse);
     expect(viewModel.errorMessage.value, AppStrings.aiMealGenerateFailed);
     expect(viewModel.mealPlans.value, isNull);
+  });
+
+  testWidgets('saveMealPlan stores the same plan only once', (tester) async {
+    await _pumpHost(tester);
+    final viewModel = MealPlanViewModel(aiService: riverReturning('x'));
+    viewModel.mealPlans.value = MealPlan(
+      title: 'Cut',
+      subtitle: 'Week 1',
+      description: 'Day 1',
+    );
+
+    expect(await viewModel.saveMealPlan(), isTrue);
+    expect(await viewModel.saveMealPlan(), isTrue);
+    await tester.pumpAndSettle();
+
+    expect(viewModel.getSavedMealPlans(), hasLength(1));
+  });
+
+  testWidgets('saveMealPlan rolls back when the write fails', (tester) async {
+    await _pumpHost(tester);
+    final viewModel = MealPlanViewModel(aiService: riverReturning('x'));
+    MealPlanViewModel.writeOverride = (key, value) async {
+      throw Exception('disk full');
+    };
+    viewModel.mealPlans.value = MealPlan(
+      title: 'Cut',
+      subtitle: 'Week 1',
+      description: 'Day 1',
+    );
+
+    expect(await viewModel.saveMealPlan(), isFalse);
+    expect(viewModel.getSavedMealPlans(), isEmpty);
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('deleteMealPlan rolls back when the write fails', (tester) async {
+    await _pumpHost(tester);
+    final viewModel = MealPlanViewModel(aiService: riverReturning('x'));
+    viewModel.mealPlanStorage.writeInMemory('mealPlans', <Object>[
+      {'title': 'Keep', 'subtitle': 'S', 'description': 'D'},
+    ]);
+    MealPlanViewModel.writeOverride = (key, value) async {
+      throw Exception('disk full');
+    };
+
+    expect(await viewModel.deleteMealPlan(0), isFalse);
+    expect(viewModel.getSavedMealPlans().single.title, 'Keep');
+    await tester.pumpAndSettle();
   });
 
   testWidgets('getSavedMealPlans maps every stored entry', (tester) async {
@@ -81,11 +220,36 @@ void main() {
     expect(saved.last.description, 'D2');
   });
 
+  testWidgets('getSavedMealPlans skips malformed entries', (tester) async {
+    await _pumpHost(tester);
+    final viewModel = MealPlanViewModel(aiService: riverReturning('x'));
+    viewModel.mealPlanStorage.write('mealPlans', <Object>[
+      {'title': 'One', 'subtitle': 'S1', 'description': 'D1'},
+      {'title': 'Two'},
+      'not a map',
+    ]);
+
+    final saved = viewModel.getSavedMealPlans();
+
+    expect(saved, hasLength(1));
+    expect(saved.single.title, 'One');
+  });
+
   testWidgets('getSavedMealPlans is empty when nothing is stored',
       (tester) async {
     await _pumpHost(tester);
     final viewModel = MealPlanViewModel(aiService: riverReturning('x'));
 
+    expect(viewModel.getSavedMealPlans(), isEmpty);
+  });
+
+  testWidgets('getSavedMealPlans survives a corrupt storage container',
+      (tester) async {
+    await _pumpHost(tester);
+    final viewModel = MealPlanViewModel(aiService: riverReturning('x'));
+    viewModel.mealPlanStorage.write('mealPlans', 'not-a-list');
+
+    expect(tester.takeException(), isNull);
     expect(viewModel.getSavedMealPlans(), isEmpty);
   });
 }

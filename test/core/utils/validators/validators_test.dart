@@ -42,8 +42,11 @@ void main() {
       expect(TextValidator.validateEmail('a@b'), 'Invalid Email Address');
     });
 
-    test('matches prefixes because the pattern is not end-anchored', () {
-      expect(TextValidator.validateEmail('a@b.com extra'), isNull);
+    test('rejects trailing junk after the domain', () {
+      expect(
+        TextValidator.validateEmail('a@b.com x'),
+        'Invalid Email Address',
+      );
     });
   });
 
@@ -154,6 +157,11 @@ void main() {
       expect(TextValidator.validatePhoneNumber('1234567890123'),
           'Phone number must be at most 11 characters');
     });
+
+    test('rejects letters in the phone number', () {
+      expect(TextValidator.validatePhoneNumber('abc123'), isNotNull);
+      expect(TextValidator.validatePhoneNumber('abcdefghijk'), isNotNull);
+    });
   });
 
   group('TextValidator.validateName', () {
@@ -229,6 +237,11 @@ void main() {
 
     test('accepts a numeric weight', () {
       expect(TextValidator.validateWeight('70'), isNull);
+    });
+
+    test('rejects zero and negative weights', () {
+      expect(TextValidator.validateWeight('0'), isNotNull);
+      expect(TextValidator.validateWeight('-5'), isNotNull);
     });
   });
 

@@ -4,11 +4,21 @@ import 'package:fitness_workout_app_1/view/meal_planner/meal_schedule_view.dart'
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
+
+import '../../support/temp_storage.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  setUp(MealScheduleStore.resetForTest);
+  setUpAll(() async {
+    await initIsolatedGetStorage('meal_schedule_view');
+  });
+
+  setUp(() async {
+    MealScheduleStore.resetForTest();
+    await GetStorage().erase();
+  });
   tearDown(MealScheduleStore.resetForTest);
 
   testWidgets('renders empty sections when the store has no entries',
@@ -18,6 +28,7 @@ void main() {
     addTearDown(tester.view.reset);
 
     Get.reset();
+    await tester.runAsync(MealScheduleStore.load);
 
     await tester.pumpWidget(
       const GetMaterialApp(

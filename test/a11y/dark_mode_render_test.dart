@@ -9,7 +9,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 
 void main() {
+  setUp(() {
+    ThemeController.resetForTest();
+    AppColor.isDark = false;
+    Get.reset();
+  });
+
   tearDown(() {
+    ThemeController.resetForTest();
     AppColor.isDark = false;
     Get.reset();
   });
@@ -33,6 +40,7 @@ void main() {
     expect(AppColor.backgroundColor, const Color(0xff101014));
     expect(AppColor.white, const Color(0xff1C1C22));
     expect(AppColor.black, const Color(0xfff2f2f4));
+    await tester.pump(const Duration(seconds: 4));
   });
 
   testWidgets('keeps the light background by default', (tester) async {
@@ -48,6 +56,7 @@ void main() {
 
     final scaffold = tester.widget<Scaffold>(find.byType(Scaffold).first);
     expect(scaffold.backgroundColor, const Color(0xffF5F5F5));
+    await tester.pump(const Duration(seconds: 4));
   });
 
   testWidgets('the profile dark mode switch flips the palette', (tester) async {
@@ -73,5 +82,6 @@ void main() {
 
     expect(theme.isDark.value, isTrue);
     expect(AppColor.isDark, isTrue);
+    await tester.pump(const Duration(seconds: 4));
   });
 }

@@ -1,6 +1,9 @@
 import 'package:fitness_workout_app_1/view/meal_planner/meal_schedule_store.dart';
 import 'package:fitness_workout_app_1/view/meal_planner/models/meal_schedule_entry.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:get_storage/get_storage.dart';
+
+import '../../support/temp_storage.dart';
 
 MealScheduleEntry _entry(
   int id, {
@@ -21,7 +24,14 @@ MealScheduleEntry _entry(
 }
 
 void main() {
-  setUp(MealScheduleStore.resetForTest);
+  setUpAll(() async {
+    await initIsolatedGetStorage('meal_schedule_store');
+  });
+
+  setUp(() async {
+    MealScheduleStore.resetForTest();
+    await GetStorage().erase();
+  });
   tearDown(MealScheduleStore.resetForTest);
 
   group('MealScheduleStore', () {
@@ -51,6 +61,26 @@ void main() {
 
       MealScheduleStore.remove(1);
       expect(MealScheduleStore.entries, isEmpty);
+    });
+
+    test('a corrupt stored item is skipped without blocking valid entries',
+        () async {
+      await GetStorage().write(MealScheduleStore.storageKey, <Object>[
+        <String, Object>{'id': 'broken'},
+        <String, Object>{
+          'id': 2,
+          'date': '2026-10-21',
+          'mealType': 'Lunch',
+          'foodName': 'Rice',
+          'calories': 300,
+          'done': false,
+        },
+      ]);
+
+      await MealScheduleStore.load();
+
+      expect(MealScheduleStore.entries.map((entry) => entry.id), <int>[2]);
+      expect(MealScheduleStore.nextId, 3);
     });
 
     test('byDate filters a single day and sorts by meal type', () async {

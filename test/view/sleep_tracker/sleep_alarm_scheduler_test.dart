@@ -1,3 +1,5 @@
+import 'package:fitness_workout_app_1/notification/local_notification_service.dart';
+import 'package:fitness_workout_app_1/view/sleep_tracker/models/sleep_alarm.dart';
 import 'package:fitness_workout_app_1/view/sleep_tracker/sleep_alarm_scheduler.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
@@ -7,6 +9,43 @@ void main() {
   setUpAll(() {
     tzdata.initializeTimeZones();
     tz.setLocalLocation(tz.getLocation('UTC'));
+  });
+
+  test('schedule refuses to run when the local time zone is unknown', () async {
+    LocalNotificationService.timeZoneFallback = true;
+    addTearDown(() => LocalNotificationService.timeZoneFallback = false);
+
+    await expectLater(
+      SleepAlarmScheduler.schedule(
+        SleepAlarm(
+          id: 1,
+          bedHour: 21,
+          bedMinute: 0,
+          wakeHour: 6,
+          wakeMinute: 0,
+        ),
+      ),
+      throwsA(isA<LocalTimeZoneUnavailableException>()),
+    );
+  });
+
+  test('schedule refuses to run without notification permission', () async {
+    final original = SleepAlarmScheduler.requestPermission;
+    SleepAlarmScheduler.requestPermission = () async => false;
+    addTearDown(() => SleepAlarmScheduler.requestPermission = original);
+
+    await expectLater(
+      SleepAlarmScheduler.schedule(
+        SleepAlarm(
+          id: 1,
+          bedHour: 21,
+          bedMinute: 0,
+          wakeHour: 6,
+          wakeMinute: 0,
+        ),
+      ),
+      throwsA(isA<SleepAlarmPermissionException>()),
+    );
   });
 
   group('SleepAlarmScheduler.nextForDay', () {

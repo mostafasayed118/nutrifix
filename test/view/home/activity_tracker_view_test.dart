@@ -30,4 +30,44 @@ void main() {
     expect(find.text(AppStrings.activityProgress), findsOneWidget);
     expect(find.text(AppStrings.latestWorkout), findsOneWidget);
   });
+
+  testWidgets('the activity tracker back control pops to the host route', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(800, 1600);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    final navigatorKey = GlobalKey<NavigatorState>();
+    await tester.pumpWidget(
+      MaterialApp(
+        navigatorKey: navigatorKey,
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: const [Locale('en'), Locale('ar')],
+        home: const Scaffold(body: Center(child: Text('HOST'))),
+      ),
+    );
+    navigatorKey.currentState!.push(
+      MaterialPageRoute<void>(
+          builder: (context) => const ActivityTrackerView()),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    await tester.tap(
+      find
+          .descendant(
+            of: find.byType(AppBar),
+            matching: find.byType(InkWell),
+          )
+          .first,
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('HOST'), findsOneWidget);
+    expect(find.byType(ActivityTrackerView), findsNothing);
+  });
 }

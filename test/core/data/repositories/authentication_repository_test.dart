@@ -71,9 +71,21 @@ void main() {
     expect(repository.hasSession, isFalse);
   });
 
-  test('password reset and user deletion are no-ops in local mode', () async {
-    await repository.sendPasswordResetEmail('local-user@example.com');
+  test('password reset is unavailable and deletion is a no-op in local mode',
+      () async {
+    await expectLater(
+      repository.sendPasswordResetEmail('local-user@example.com'),
+      throwsA(isA<LocalAuthException>()),
+    );
     await repository.deleteCurrentUser();
     expect(repository.hasSession, isFalse);
+  });
+
+  test('local mode cannot request email verification', () async {
+    expect(repository.emailNeedsVerification, isFalse);
+    await expectLater(
+      repository.resendVerificationEmail(),
+      throwsA(isA<LocalAuthException>()),
+    );
   });
 }
