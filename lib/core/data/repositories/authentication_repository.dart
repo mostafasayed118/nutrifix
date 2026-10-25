@@ -1,8 +1,8 @@
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 
 import '../../auth/local_auth.dart';
+import '../../utils/app_logger.dart';
 
 /// Single entry point for sign-in, registration, sign-out and password reset.
 ///
@@ -15,14 +15,44 @@ class AuthenticationRepository extends GetxController {
 
   bool get hasSession => LocalAuth.hasSession;
 
+  /// True only for a signed-in Firebase user whose address is unverified.
+  bool get emailNeedsVerification {
+    if (LocalAuth.enabled) {
+      return false;
+    }
+    try {
+      final user = _auth.currentUser;
+      return user != null && !user.emailVerified;
+    } catch (error) {
+      AppLogger.error(
+        'AuthenticationRepository.emailNeedsVerification',
+        error,
+      );
+      return false;
+    }
+  }
+
+  Future<void> resendVerificationEmail() async {
+    if (LocalAuth.enabled) {
+      throw LocalAuthException(
+        'Email verification is unavailable in offline mode.',
+      );
+    }
+    final user = _auth.currentUser;
+    if (user == null) {
+      throw StateError('No signed-in user.');
+    }
+    await user.sendEmailVerification();
+  }
+
   Future<void> register({
     required String email,
     required String password,
   }) async {
     final normalizedEmail = email.trim();
     if (LocalAuth.enabled) {
-      LocalAuth.register(normalizedEmail, password);
-      LocalAuth.setSession(normalizedEmail);
+      await LocalAuth.register(normalizedEmail, password);
+      await LocalAuth.setSession(normalizedEmail);
       return;
     }
     final credential = await _auth.createUserWithEmailAndPassword(
@@ -32,8 +62,11 @@ class AuthenticationRepository extends GetxController {
     try {
       await credential.user?.sendEmailVerification();
     } catch (error) {
-      // Registration still succeeds; the user can resend verification later.
-      debugPrint('AuthenticationRepository: verification email failed: $error');
+      // Registration still succeeds; the delivery failure is logged.
+      AppLogger.error(
+        'AuthenticationRepository.sendEmailVerification',
+        error,
+      );
     }
   }
 
@@ -46,7 +79,7 @@ class AuthenticationRepository extends GetxController {
       if (!LocalAuth.validate(normalizedEmail, password)) {
         throw LocalAuthException('Wrong email or password');
       }
-      LocalAuth.setSession(normalizedEmail);
+      await LocalAuth.setSession(normalizedEmail);
       return;
     }
     await _auth.signInWithEmailAndPassword(
@@ -56,15 +89,23 @@ class AuthenticationRepository extends GetxController {
   }
 
   Future<void> signOut() async {
-    LocalAuth.clearSession();
-    if (!LocalAuth.enabled) {
-      await _auth.signOut();
+    if (LocalAuth.enabled) {
+      await LocalAuth.clearSession();
+      return;
+    }
+    await _auth.signOut();
+    try {
+      await LocalAuth.clearSession();
+    } catch (error) {
+      AppLogger.error('AuthenticationRepository.signOut local session', error);
     }
   }
 
   Future<void> sendPasswordResetEmail(String email) async {
     if (LocalAuth.enabled) {
-      return;
+      throw LocalAuthException(
+        'Password reset is unavailable in offline mode.',
+      );
     }
     await _auth.sendPasswordResetEmail(email: email.trim());
   }
@@ -78,7 +119,16 @@ class AuthenticationRepository extends GetxController {
     try {
       await _auth.currentUser?.delete();
     } catch (error) {
-      debugPrint('AuthenticationRepository: could not delete user: $error');
+      AppLogger.error('AuthenticationRepository.deleteCurrentUser', error);
+      try {
+        await _auth.signOut();
+      } catch (signOutError) {
+        AppLogger.error(
+          'AuthenticationRepository.deleteCurrentUser signOut',
+          signOutError,
+        );
+      }
+      rethrow;
     }
   }
 }

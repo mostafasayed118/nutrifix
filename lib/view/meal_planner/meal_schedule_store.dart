@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fitness_workout_app_1/core/utils/app_logger.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get_storage/get_storage.dart';
@@ -10,6 +12,7 @@ class MealScheduleStore {
   static final List<MealScheduleEntry> _entries = <MealScheduleEntry>[];
   static bool _storageReady = false;
   static bool _loaded = false;
+  static Future<void>? _loading;
   static int _nextId = 1;
 
   static List<MealScheduleEntry> get entries =>
@@ -17,21 +20,29 @@ class MealScheduleStore {
 
   static int get nextId => _nextId;
 
-  static Future<void> load() async {
+  static Future<void> load() {
     if (_loaded) {
-      return;
+      return Future<void>.value();
     }
-    _loaded = true;
+    return _loading ??= _doLoad();
+  }
+
+  static Future<void> _doLoad() async {
     try {
       await GetStorage.init();
       final stored = GetStorage().read(storageKey);
       if (stored is List) {
         final parsed = <MealScheduleEntry>[];
         for (final item in stored) {
-          if (item is Map) {
+          if (item is! Map) {
+            continue;
+          }
+          try {
             parsed.add(
               MealScheduleEntry.fromJson(Map<String, dynamic>.from(item)),
             );
+          } catch (error) {
+            AppLogger.error('MealScheduleStore.load item', error);
           }
         }
         _entries
@@ -39,10 +50,14 @@ class MealScheduleStore {
           ..addAll(parsed);
       }
       _storageReady = true;
-    } catch (_) {
+      _loaded = true;
+    } catch (error) {
       _storageReady = false;
+      AppLogger.error('MealScheduleStore.load', error);
+    } finally {
+      _loading = null;
+      _refreshNextId();
     }
-    _refreshNextId();
   }
 
   static void add(MealScheduleEntry entry) {
@@ -50,7 +65,7 @@ class MealScheduleStore {
     if (entry.id >= _nextId) {
       _nextId = entry.id + 1;
     }
-    _persist();
+    unawaited(_persist());
   }
 
   static void update(MealScheduleEntry entry) {
@@ -59,12 +74,12 @@ class MealScheduleStore {
       return;
     }
     _entries[index] = entry;
-    _persist();
+    unawaited(_persist());
   }
 
   static void remove(int id) {
     _entries.removeWhere((entry) => entry.id == id);
-    _persist();
+    unawaited(_persist());
   }
 
   static List<MealScheduleEntry> byDate(DateTime date) {
@@ -121,12 +136,12 @@ class MealScheduleStore {
     _nextId = highest + 1;
   }
 
-  static void _persist() {
+  static Future<void> _persist() async {
     if (!_storageReady) {
       return;
     }
     try {
-      GetStorage().write(
+      await GetStorage().write(
         storageKey,
         _entries.map((entry) => entry.toJson()).toList(),
       );

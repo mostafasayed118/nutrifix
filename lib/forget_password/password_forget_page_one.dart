@@ -1,7 +1,10 @@
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:fitness_workout_app_1/core/auth/local_auth.dart';
 import 'package:fitness_workout_app_1/core/data/repositories/authentication_repository.dart';
 import 'package:fitness_workout_app_1/core/helper/show_snack_bar.dart';
 import 'package:fitness_workout_app_1/core/utils/app_assets.dart';
 import 'package:fitness_workout_app_1/core/utils/app_colors.dart';
+import 'package:fitness_workout_app_1/core/utils/validators/validators.dart';
 import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
 import 'package:fitness_workout_app_1/view/login_and_register/login_view.dart';
 import 'package:fitness_workout_app_1/widget/normal_button.dart';
@@ -12,6 +15,10 @@ import '../widget/round_textfield.dart';
 
 class PasswordForgetEmailPage extends StatefulWidget {
   const PasswordForgetEmailPage({super.key});
+
+  /// Test seam so each test can inject its own repository.
+  @visibleForTesting
+  static AuthenticationRepository Function()? repositoryFactory;
 
   @override
   State<PasswordForgetEmailPage> createState() =>
@@ -29,21 +36,55 @@ class _PasswordForgetEmailPageState extends State<PasswordForgetEmailPage> {
     super.dispose();
   }
 
-  Future passwordRest() async {
+  Future<bool> passwordRest() async {
+    final l10n = AppLocalizations.of(context);
     try {
-      await _authRepository().sendPasswordResetEmail(_emailController.text);
+      await _authRepository().sendPasswordResetEmail(
+        _emailController.text.trim(),
+      );
+    } on LocalAuthException {
+      if (!mounted) return false;
+      showSnackBar(
+        context,
+        l10n.forgotPasswordOfflineUnavailable,
+        AppColor.red,
+      );
+      return false;
+    } on FirebaseAuthException catch (error) {
+      // Only "no such account" is neutral; a network or quota failure must be
+      // visible or the user waits for an email that was never sent.
+      if (error.code != 'user-not-found') {
+        if (!mounted) return false;
+        showSnackBar(
+          context,
+          l10n.forgotPasswordCouldNotSend,
+          AppColor.red,
+        );
+        return false;
+      }
     } catch (_) {
-      // Deliberately neutral: never reveal whether an address is registered.
+      if (!mounted) return false;
+      showSnackBar(
+        context,
+        l10n.forgotPasswordCouldNotSend,
+        AppColor.red,
+      );
+      return false;
     }
-    if (!mounted) return;
+    if (!mounted) return false;
     showSnackBar(
       context,
-      AppLocalizations.of(context).forgotPasswordCheckEmail,
+      l10n.forgotPasswordCheckEmail,
       AppColor.primaryColor1,
     );
+    return true;
   }
 
   AuthenticationRepository _authRepository() {
+    final override = PasswordForgetEmailPage.repositoryFactory;
+    if (override != null) {
+      return override();
+    }
     if (!Get.isRegistered<AuthenticationRepository>()) {
       Get.put(AuthenticationRepository());
     }
@@ -111,12 +152,7 @@ class _PasswordForgetEmailPageState extends State<PasswordForgetEmailPage> {
                         SizedBox(height: media.width * 0.08),
                         RoundTextfield(
                           controller: _emailController,
-                          validator: (value) {
-                            if (value!.isEmpty) {
-                              return l10n.forgotPasswordEmailRequired;
-                            }
-                            return null;
-                          },
+                          validator: TextValidator.validateEmail,
                           hitText: l10n.forgotPasswordEmailHint,
                           iconPath: AppAssets.emailIcon,
                           keyboardType: TextInputType.emailAddress,
@@ -125,9 +161,12 @@ class _PasswordForgetEmailPageState extends State<PasswordForgetEmailPage> {
                         NormalButton(
                           textColor: AppColor.primaryText,
                           text: l10n.forgotPasswordSendButton,
-                          onPressed: () {
+                          onPressed: () async {
                             if (resetPasswordFormKey.currentState!.validate()) {
-                              passwordRest();
+                              final sent = await passwordRest();
+                              if (!context.mounted || !sent) {
+                                return;
+                              }
                               Navigator.push(
                                 context,
                                 MaterialPageRoute(

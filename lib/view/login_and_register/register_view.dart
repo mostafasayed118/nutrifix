@@ -4,6 +4,7 @@ import 'package:fitness_workout_app_1/core/data/repositories/user_profile_reposi
 import 'package:fitness_workout_app_1/core/helper/show_snack_bar.dart';
 import 'package:fitness_workout_app_1/core/utils/app_assets.dart';
 import 'package:fitness_workout_app_1/core/utils/app_colors.dart';
+import 'package:fitness_workout_app_1/core/utils/app_logger.dart';
 import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
 import 'package:fitness_workout_app_1/core/utils/validators/validators.dart';
 import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
@@ -218,7 +219,14 @@ class RegisterViewState extends State<RegisterView> {
                           try {
                             await addUser();
                           } catch (error) {
-                            await auth.deleteCurrentUser();
+                            try {
+                              await auth.deleteCurrentUser();
+                            } catch (cleanupError) {
+                              AppLogger.error(
+                                'RegisterView.rollbackAccount',
+                                cleanupError,
+                              );
+                            }
                             rethrow;
                           }
                           if (!context.mounted) return;
@@ -233,7 +241,7 @@ class RegisterViewState extends State<RegisterView> {
                             l10n.registerSuccessToast,
                             AppColor.primaryColor1,
                           );
-                          Navigator.push(
+                          Navigator.pushReplacement(
                             context,
                             MaterialPageRoute(
                               builder: (context) => const CompleteProfileView(),
@@ -274,7 +282,7 @@ class RegisterViewState extends State<RegisterView> {
                     SizedBox(height: media.width * 0.04),
                     TextButton(
                       onPressed: () {
-                        Navigator.push(
+                        Navigator.pushReplacement(
                           context,
                           MaterialPageRoute(
                             builder: (context) => const LoginView(),

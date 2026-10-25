@@ -1,14 +1,17 @@
 import 'dart:async';
+import 'dart:ui' show PlatformDispatcher;
 
 import 'package:firebase_core/firebase_core.dart';
 import 'package:fitness_workout_app_1/core/cache/cache_helper.dart';
 import 'package:fitness_workout_app_1/core/controller/medicine_controller.dart';
 import 'package:fitness_workout_app_1/core/data/repositories/authentication_repository.dart';
+import 'package:fitness_workout_app_1/core/services/app_check_service.dart';
 import 'package:fitness_workout_app_1/core/data/repositories/user_profile_repository.dart';
 import 'package:fitness_workout_app_1/core/settings/ai_model_store.dart';
 import 'package:fitness_workout_app_1/core/settings/locale_controller.dart';
 import 'package:fitness_workout_app_1/core/settings/theme_controller.dart';
 import 'package:fitness_workout_app_1/core/utils/app_colors.dart';
+import 'package:fitness_workout_app_1/core/utils/app_logger.dart';
 import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
 import 'package:fitness_workout_app_1/firebase_options.dart';
 import 'package:fitness_workout_app_1/river_calories/new/bindings/app_binding.dart';
@@ -28,39 +31,67 @@ import 'package:get/get.dart';
 import 'package:sizer/sizer.dart';
 
 Future<void> main() async {
-  // Widgets Binding
-  final WidgetsBinding widgetsBinding =
-      WidgetsFlutterBinding.ensureInitialized();
-  // Keep the native splash until the app is ready to render.
-  FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
+  await runZonedGuarded<Future<void>>(() async {
+    // Widgets Binding
+    final WidgetsBinding widgetsBinding =
+        WidgetsFlutterBinding.ensureInitialized();
+    // Keep the native splash until the app is ready to render.
+    FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
 
-  Get.put(CacheHelper());
-  await Future.wait<dynamic>([
-    AiModelStore.init(),
-    Get.find<CacheHelper>().init(),
-    LocalNotificationService.init(),
-    Firebase.initializeApp(
-      options: DefaultFirebaseOptions.currentPlatform,
-    ),
-  ]);
+    FlutterError.onError = (details) {
+      FlutterError.presentError(details);
+      AppLogger.error('FlutterError', details.exception);
+    };
+    PlatformDispatcher.instance.onError = (error, stack) {
+      AppLogger.error('PlatformDispatcher.onError', error);
+      return true;
+    };
 
-  Get.put(MedicineController());
-  Get.put(AuthenticationRepository());
-  Get.put(UserProfileRepository());
-  Get.put(LocaleController());
-  Get.put(ThemeController());
-  await Future.wait<dynamic>([
-    LocaleController.to.init(),
-    ThemeController.to.init(),
-  ]);
-  AppStrings.attach(
-    await AppLocalizations.delegate.load(LocaleController.to.locale.value),
-  );
-  SystemChrome.setPreferredOrientations([
-    DeviceOrientation.portraitUp,
-    DeviceOrientation.portraitDown,
-  ]);
-  runApp(const MyApp());
+    Get.put(CacheHelper());
+    await _safeInit('AiModelStore', AiModelStore.init);
+    await _safeInit('CacheHelper', () => Get.find<CacheHelper>().init());
+    await _safeInit('LocalNotificationService', LocalNotificationService.init);
+    await _safeInit(
+      'Firebase',
+      () => Firebase.initializeApp(
+        options: DefaultFirebaseOptions.currentPlatform,
+      ),
+    );
+
+    // Must run after Firebase.initializeApp and before backend calls. A failure
+    // is logged and leaves requests unattested instead of blocking startup.
+    await _safeInit('AppCheckService', AppCheckService.activate);
+
+    Get.put(MedicineController());
+    Get.put(AuthenticationRepository());
+    Get.put(UserProfileRepository());
+    Get.put(LocaleController());
+    Get.put(ThemeController());
+    await _safeInit('LocaleController', LocaleController.to.init);
+    await _safeInit('ThemeController', ThemeController.to.init);
+    try {
+      AppStrings.attach(
+        await AppLocalizations.delegate.load(LocaleController.to.locale.value),
+      );
+    } catch (error) {
+      AppLogger.error('main.localizations', error);
+    }
+    SystemChrome.setPreferredOrientations([
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
+    ]);
+    runApp(const MyApp());
+  }, (error, stack) {
+    AppLogger.error('main.uncaughtZoneError', error);
+  });
+}
+
+Future<void> _safeInit(String name, Future<dynamic> Function() init) async {
+  try {
+    await init().timeout(const Duration(seconds: 10));
+  } catch (error) {
+    AppLogger.error('main.$name', error);
+  }
 }
 
 class MyApp extends StatefulWidget {

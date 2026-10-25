@@ -1,3 +1,4 @@
+import 'package:fitness_workout_app_1/core/settings/local_profile.dart';
 import 'package:fitness_workout_app_1/core/utils/app_assets.dart';
 import 'package:fitness_workout_app_1/core/utils/app_colors.dart';
 import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
@@ -13,6 +14,10 @@ class WelcomeView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     var media = MediaQuery.of(context).size;
+    final storedName = LocalProfile.read()['fullName']?.toString().trim() ?? '';
+    final greeting = storedName.isEmpty
+        ? AppStrings.welcome
+        : '${AppStrings.welcome}, $storedName';
     return Scaffold(
       backgroundColor: AppColor.backgroundColor,
       body: SingleChildScrollView(
@@ -43,7 +48,7 @@ class WelcomeView extends StatelessWidget {
                 ),
                 const SizedBox(height: 10),
                 Text(
-                  "${AppStrings.welcome}, Mustafa", // user name fetch from Api
+                  greeting,
                   style: TextStyle(
                     color: AppColor.primaryColor2,
                     fontSize: 30,
@@ -67,11 +72,11 @@ class WelcomeView extends StatelessWidget {
                   textColor: AppColor.onPrimary,
                   text: AppStrings.goToHome,
                   onPressed: () {
-                    Navigator.push(
-                      context,
+                    Navigator.of(context).pushAndRemoveUntil(
                       MaterialPageRoute(
                         builder: (context) => const MainTabView(),
                       ),
+                      (route) => false,
                     );
                   },
                   backgroundColor: AppColor.primarySurface,

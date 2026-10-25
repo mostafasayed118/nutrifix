@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fitness_workout_app_1/core/utils/app_logger.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
@@ -57,17 +59,16 @@ class WaterController extends GetxController {
       }
       final today = _todayKey;
       _loadedDate = today;
-      if (waterIntake.value == 0) {
-        final stored = GetStorage().read(today);
-        if (stored is int && stored > 0) {
-          waterIntake.value = stored;
-        }
+      final stored = GetStorage().read(today);
+      if (stored is int && stored > waterIntake.value) {
+        waterIntake.value = stored;
       }
       if (waterIntake.value > 0) {
         _saveToday();
       }
-    } catch (_) {
+    } catch (error) {
       _storageReady = false;
+      AppLogger.error('WaterController._loadToday', error);
     }
   }
 
@@ -117,8 +118,13 @@ class WaterController extends GetxController {
     if (!_storageReady) {
       return;
     }
+    final key = _todayKey;
+    unawaited(_writeToday(key, waterIntake.value));
+  }
+
+  Future<void> _writeToday(String key, int value) async {
     try {
-      GetStorage().write(_todayKey, waterIntake.value);
+      await GetStorage().write(key, value);
     } catch (error) {
       AppLogger.error('WaterController._saveToday', error);
     }

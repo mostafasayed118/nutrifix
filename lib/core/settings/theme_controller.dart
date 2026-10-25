@@ -44,13 +44,13 @@ class ThemeController extends GetxController {
     AppColor.isDark = value;
   }
 
-  void setDark(bool value) {
+  Future<void> setDark(bool value) async {
     AppColor.isDark = value;
     isDark.value = value;
     _fallbackDark = value;
     if (_storageReady) {
       try {
-        GetStorage().write(storageKey, value);
+        await GetStorage().write(storageKey, value);
       } catch (error) {
         AppLogger.error('ThemeController.setDark', error);
       }

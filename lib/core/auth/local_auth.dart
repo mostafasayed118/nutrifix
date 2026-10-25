@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
@@ -5,6 +6,8 @@ import 'package:crypto/crypto.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get_storage/get_storage.dart';
+
+import '../utils/app_logger.dart';
 
 class LocalAuth {
   LocalAuth._();
@@ -33,10 +36,16 @@ class LocalAuth {
       if (raw is Map) {
         return Map<String, dynamic>.from(raw);
       }
-    } catch (_) {
+      if (raw != null) {
+        throw LocalAuthException('Could not read the saved accounts.');
+      }
       return <String, dynamic>{};
+    } on LocalAuthException {
+      rethrow;
+    } catch (error) {
+      AppLogger.error('LocalAuth._users', error);
+      throw LocalAuthException('Could not read the saved accounts.');
     }
-    return <String, dynamic>{};
   }
 
   static String hashPassword(String salt, String email, String password) {
@@ -109,11 +118,13 @@ class LocalAuth {
     };
   }
 
-  static void _saveUsers(Map<String, dynamic> users) {
+  static Future<bool> _saveUsers(Map<String, dynamic> users) async {
     try {
-      _box.write('localAuthUsers', users);
-    } catch (_) {
-      return;
+      await _box.write('localAuthUsers', users);
+      return true;
+    } catch (error) {
+      AppLogger.error('LocalAuth._saveUsers', error);
+      return false;
     }
   }
 
@@ -136,19 +147,29 @@ class LocalAuth {
 
   static bool get hasSession => currentEmail != null;
 
-  static void setSession(String email) {
-    try {
-      _box.write('localAuthSession', email.trim().toLowerCase());
-    } catch (_) {
-      return;
+  static Future<void> setSession(String email) async {
+    final saved = await _write('localAuthSession', email.trim().toLowerCase());
+    if (!saved) {
+      throw LocalAuthException('Could not save the session on this device.');
     }
   }
 
-  static void clearSession() {
+  static Future<void> clearSession() async {
     try {
-      _box.remove('localAuthSession');
-    } catch (_) {
-      return;
+      await _box.remove('localAuthSession');
+    } catch (error) {
+      AppLogger.error('LocalAuth.clearSession', error);
+      throw LocalAuthException('Could not clear the saved session.');
+    }
+  }
+
+  static Future<bool> _write(String key, Object value) async {
+    try {
+      await _box.write(key, value);
+      return true;
+    } catch (error) {
+      AppLogger.error('LocalAuth._write', error);
+      return false;
     }
   }
 
@@ -176,13 +197,13 @@ class LocalAuth {
         return false;
       }
       users[key] = _hashEntry(salt, key, password);
-      _saveUsers(users);
+      unawaited(_saveUsers(users));
       return true;
     }
     return false;
   }
 
-  static void register(String email, String password) {
+  static Future<void> register(String email, String password) async {
     final key = email.trim().toLowerCase();
     final users = _users();
     if (users.containsKey(key) || (hasDemoAccount && key == _demoEmailKey)) {
@@ -191,7 +212,9 @@ class LocalAuth {
       );
     }
     users[key] = _hashEntry(_generateSalt(), key, password);
-    _saveUsers(users);
+    if (!await _saveUsers(users)) {
+      throw LocalAuthException('Could not save the account on this device.');
+    }
   }
 }
 

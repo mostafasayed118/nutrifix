@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:simple_animation_progress_bar/simple_animation_progress_bar.dart';
 
 import '../../core/utils/app_colors.dart';
+import '../../notification/local_notification_service.dart';
 import '../../widget/week_date_strip.dart';
 import '../main_tab/select_view.dart';
 import 'models/sleep_alarm.dart';
@@ -69,16 +70,21 @@ class _SleepScheduleViewState extends State<SleepScheduleView> {
       } else {
         await SleepAlarmScheduler.cancel(updated);
       }
-    } catch (_) {
+    } catch (error) {
       SleepAlarmStore.update(alarm);
       if (!mounted) {
         return;
       }
       setState(() => _alarms = SleepAlarmStore.alarms);
+      final l10n = AppLocalizations.of(context);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-            content:
-                Text(AppLocalizations.of(context).sleepCouldNotUpdateAlarm)),
+          content: Text(
+            error is LocalTimeZoneUnavailableException
+                ? l10n.notificationTimeZoneUnavailable
+                : l10n.sleepCouldNotUpdateAlarm,
+          ),
+        ),
       );
     }
   }
@@ -88,6 +94,17 @@ class _SleepScheduleViewState extends State<SleepScheduleView> {
       await SleepAlarmScheduler.cancel(alarm);
     } catch (error) {
       AppLogger.error('_SleepScheduleViewState._deleteAlarm', error);
+      if (!mounted) {
+        return;
+      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            AppLocalizations.of(context).sleepCouldNotUpdateAlarm,
+          ),
+        ),
+      );
+      return;
     }
     SleepAlarmStore.remove(alarm.id);
     if (!mounted) {

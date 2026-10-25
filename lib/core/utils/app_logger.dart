@@ -4,8 +4,6 @@ class AppLogger {
   AppLogger._();
 
   static void error(String context, Object error) {
-    if (kDebugMode) {
-      debugPrint('$context: $error');
-    }
+    debugPrint('$context: $error');
   }
 }

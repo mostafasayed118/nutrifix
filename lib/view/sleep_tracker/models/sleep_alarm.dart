@@ -97,7 +97,7 @@ class SleepAlarm {
   factory SleepAlarm.fromJson(Map<String, dynamic> json) {
     final rawDays = json['days'];
     final parsedDays = rawDays is List
-        ? rawDays.map((day) => (day as num).toInt()).toList()
+        ? rawDays.whereType<num>().map((day) => day.toInt()).toList()
         : <int>[];
     return SleepAlarm(
       id: (json['id'] as num?)?.toInt() ?? 0,

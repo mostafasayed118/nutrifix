@@ -8,6 +8,7 @@ import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
 import 'package:fitness_workout_app_1/forget_password/password_forget_page_one.dart';
 import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
 import 'package:fitness_workout_app_1/view/login_and_register/register_view.dart';
+import 'package:fitness_workout_app_1/view/login_and_register/verification_email_dialog.dart';
 import 'package:fitness_workout_app_1/view/main_tab/main_tab_view.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -175,10 +176,34 @@ class _LoginViewState extends State<LoginView> {
                         setState(() => isLoading = true);
                         try {
                           await loginUser();
+                          final auth = _authRepository();
+                          final needsVerification = auth.emailNeedsVerification;
                           await Get.find<CacheHelper>().saveData(
                             key: AppStrings.onBoardingkey,
                             value: true,
                           );
+                          if (!context.mounted) return;
+                          if (needsVerification) {
+                            final resend = await showDialog<bool>(
+                              context: context,
+                              builder: (dialogContext) =>
+                                  VerificationEmailDialog(repository: auth),
+                            );
+                            if (!context.mounted) return;
+                            if (resend == true) {
+                              showSnackBar(
+                                context,
+                                l10n.verificationSent,
+                                AppColor.primaryColor1,
+                              );
+                            } else if (resend == false) {
+                              showSnackBar(
+                                context,
+                                l10n.verificationCouldNotSend,
+                                AppColor.red,
+                              );
+                            }
+                          }
                           if (!context.mounted) return;
                           emailController.clear();
                           passwordController.clear();

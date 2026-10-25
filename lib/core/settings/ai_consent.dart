@@ -8,6 +8,10 @@ class AiConsent {
 
   static bool? _cached;
 
+  static void resetCache() {
+    _cached = null;
+  }
+
   static bool get accepted {
     final cached = _cached;
     if (cached != null) {

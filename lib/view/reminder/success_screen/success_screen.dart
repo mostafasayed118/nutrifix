@@ -31,7 +31,7 @@ class _SuccessScreenState extends State<SuccessScreen>
 
     Timer(const Duration(milliseconds: 2200), () {
       if (mounted) {
-        Navigator.push(
+        Navigator.pushReplacement(
           context,
           MaterialPageRoute(
             builder: (context) {

@@ -1,9 +1,11 @@
 import 'package:fitness_workout_app_1/core/constants.dart';
 import 'package:fitness_workout_app_1/core/controller/medicine_controller.dart';
+import 'package:fitness_workout_app_1/core/helper/show_snack_bar.dart';
 import 'package:fitness_workout_app_1/core/models/medicine.dart';
 import 'package:fitness_workout_app_1/core/utils/app_assets.dart';
 import 'package:fitness_workout_app_1/core/utils/app_colors.dart';
 import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
+import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
 import 'package:fitness_workout_app_1/view/main_tab/select_view.dart';
 import 'package:fitness_workout_app_1/view/reminder/home_page_reminder.dart';
 import 'package:fitness_workout_app_1/view/reminder/medicine_details/extended_section.dart';
@@ -161,9 +163,22 @@ class _MedicineDetailsState extends State<MedicineDetails> {
               ),
             ),
             TextButton(
-              onPressed: () {
+              onPressed: () async {
                 //global block to delete medicine
-                medicineController.removeMedicine(widget.medicine);
+                final removed = await medicineController.removeMedicine(
+                  widget.medicine,
+                );
+                if (!context.mounted) {
+                  return;
+                }
+                if (!removed) {
+                  showSnackBar(
+                    context,
+                    AppLocalizations.of(context).reminderCouldNotSave,
+                    AppColor.red,
+                  );
+                  return;
+                }
                 Navigator.push(
                   context,
                   MaterialPageRoute(

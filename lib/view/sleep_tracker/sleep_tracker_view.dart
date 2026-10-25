@@ -3,7 +3,6 @@ import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
 import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
 import 'package:fitness_workout_app_1/view/main_tab/select_view.dart';
 import 'package:fitness_workout_app_1/widget/normal_button.dart';
-import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -69,13 +68,10 @@ class _SleepTrackerViewState extends State<SleepTrackerView> {
     );
   }
 
-  List<int> showingTooltipOnSpots = [4];
-
   @override
   Widget build(BuildContext context) {
     var media = MediaQuery.of(context).size;
     final l10n = AppLocalizations.of(context);
-    final tooltipsOnBar = lineBarsData1[0];
     return Scaffold(
       appBar: AppBar(
         backgroundColor: AppColor.backgroundColor,
@@ -152,123 +148,8 @@ class _SleepTrackerViewState extends State<SleepTrackerView> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Container(
-                    padding: const EdgeInsets.only(left: 15),
-                    height: media.width * 0.5,
                     width: double.maxFinite,
-                    child: LineChart(
-                      LineChartData(
-                        showingTooltipIndicators: showingTooltipOnSpots.map((
-                          index,
-                        ) {
-                          return ShowingTooltipIndicators([
-                            LineBarSpot(
-                              tooltipsOnBar,
-                              lineBarsData1.indexOf(tooltipsOnBar),
-                              tooltipsOnBar.spots[index],
-                            ),
-                          ]);
-                        }).toList(),
-                        lineTouchData: LineTouchData(
-                          enabled: true,
-                          handleBuiltInTouches: false,
-                          touchCallback: (
-                            FlTouchEvent event,
-                            LineTouchResponse? response,
-                          ) {
-                            if (response == null ||
-                                response.lineBarSpots == null) {
-                              return;
-                            }
-                            if (event is FlTapUpEvent) {
-                              final spotIndex =
-                                  response.lineBarSpots!.first.spotIndex;
-                              showingTooltipOnSpots.clear();
-                              setState(() {
-                                showingTooltipOnSpots.add(spotIndex);
-                              });
-                            }
-                          },
-                          mouseCursorResolver: (
-                            FlTouchEvent event,
-                            LineTouchResponse? response,
-                          ) {
-                            if (response == null ||
-                                response.lineBarSpots == null) {
-                              return SystemMouseCursors.basic;
-                            }
-                            return SystemMouseCursors.click;
-                          },
-                          getTouchedSpotIndicator: (
-                            LineChartBarData barData,
-                            List<int> spotIndexes,
-                          ) {
-                            return spotIndexes.map((index) {
-                              return TouchedSpotIndicatorData(
-                                const FlLine(color: Colors.transparent),
-                                FlDotData(
-                                  show: true,
-                                  getDotPainter:
-                                      (spot, percent, barData, index) =>
-                                          FlDotCirclePainter(
-                                    radius: 3,
-                                    color: AppColor.onPrimary,
-                                    strokeWidth: 1,
-                                    strokeColor: AppColor.primaryColor2,
-                                  ),
-                                ),
-                              );
-                            }).toList();
-                          },
-                          touchTooltipData: LineTouchTooltipData(
-                            getTooltipColor: (_) => AppColor.white,
-                            tooltipRoundedRadius: 5,
-                            getTooltipItems: (List<LineBarSpot> lineBarsSpot) {
-                              return lineBarsSpot.map((lineBarSpot) {
-                                return LineTooltipItem(
-                                  l10n.sleepChartHours(lineBarSpot.y.toInt()),
-                                  TextStyle(
-                                    color: AppColor.primaryText,
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                );
-                              }).toList();
-                            },
-                          ),
-                        ),
-                        lineBarsData: lineBarsData1,
-                        minY: -0.01,
-                        maxY: 10.01,
-                        titlesData: FlTitlesData(
-                          show: true,
-                          leftTitles: const AxisTitles(),
-                          topTitles: const AxisTitles(),
-                          bottomTitles: AxisTitles(sideTitles: bottomTitles),
-                          rightTitles: AxisTitles(sideTitles: rightTitles),
-                        ),
-                        gridData: FlGridData(
-                          show: true,
-                          drawHorizontalLine: true,
-                          horizontalInterval: 2,
-                          drawVerticalLine: false,
-                          getDrawingHorizontalLine: (value) {
-                            return FlLine(
-                              color: AppColor.gray.withValues(alpha: 0.15),
-                              strokeWidth: 2,
-                            );
-                          },
-                        ),
-                        borderData: FlBorderData(
-                          show: true,
-                          border: Border.all(color: Colors.transparent),
-                        ),
-                      ),
-                    ),
-                  ),
-                  SizedBox(height: media.width * 0.05),
-                  Container(
-                    width: double.maxFinite,
-                    height: media.width * 0.4,
+                    padding: const EdgeInsets.all(20),
                     decoration: BoxDecoration(
                       gradient: LinearGradient(colors: AppColor.primaryG4),
                       borderRadius: BorderRadius.circular(20),
@@ -276,40 +157,29 @@ class _SleepTrackerViewState extends State<SleepTrackerView> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const SizedBox(height: 15),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 15),
-                          child: Row(
-                            children: [
-                              Text(
-                                l10n.sleepLastNight,
-                                style: TextStyle(
-                                  color: AppColor.onPrimary,
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w500,
-                                  fontFamily: 'Khand',
-                                ),
+                        Row(
+                          children: [
+                            Text(
+                              l10n.sleepLastNight,
+                              style: TextStyle(
+                                color: AppColor.onPrimary,
+                                fontSize: 16,
+                                fontWeight: FontWeight.w500,
+                                fontFamily: 'Khand',
                               ),
-                              SizedBox(width: media.width * 0.05),
-                              Image.asset("assets/images/stars.png", width: 30),
-                            ],
-                          ),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 15),
-                          child: Text(
-                            "8h 20m",
-                            style: TextStyle(
-                              color: AppColor.onPrimary,
-                              fontSize: 16,
-                              fontWeight: FontWeight.w500,
                             ),
-                          ),
+                            SizedBox(width: media.width * 0.05),
+                            Image.asset("assets/images/stars.png", width: 30),
+                          ],
                         ),
-                        const Spacer(),
-                        Image.asset(
-                          "assets/images/SleepGraph.png",
-                          width: double.maxFinite,
+                        const SizedBox(height: 12),
+                        Text(
+                          l10n.sleepNoData,
+                          style: TextStyle(
+                            color: AppColor.onPrimary,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w500,
+                          ),
                         ),
                       ],
                     ),
@@ -409,119 +279,5 @@ class _SleepTrackerViewState extends State<SleepTrackerView> {
         ),
       ),
     );
-  }
-
-  List<LineChartBarData> get lineBarsData1 => [lineChartBarData1_1];
-
-  LineChartBarData get lineChartBarData1_1 => LineChartBarData(
-        isCurved: true,
-        color: AppColor.primaryColor8.withValues(alpha: 0.3),
-        barWidth: 2,
-        isStrokeCapRound: true,
-        dotData: const FlDotData(show: false),
-        belowBarData: BarAreaData(
-          show: true,
-          gradient: LinearGradient(
-            colors: [AppColor.primaryColor4, AppColor.white],
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-          ),
-        ),
-        spots: const [
-          FlSpot(1, 3),
-          FlSpot(2, 5),
-          FlSpot(3, 4),
-          FlSpot(4, 7),
-          FlSpot(5, 4),
-          FlSpot(6, 8),
-          FlSpot(7, 5),
-        ],
-      );
-
-  SideTitles get rightTitles => SideTitles(
-        getTitlesWidget: rightTitleWidgets,
-        showTitles: true,
-        interval: 2,
-        reservedSize: 40,
-      );
-
-  Widget rightTitleWidgets(double value, TitleMeta meta) {
-    String text;
-    switch (value.toInt()) {
-      case 0:
-        text = '0h';
-        break;
-      case 2:
-        text = '2h';
-        break;
-      case 4:
-        text = '4h';
-        break;
-      case 6:
-        text = '6h';
-        break;
-      case 8:
-        text = '8h';
-        break;
-      case 10:
-        text = '10h';
-        break;
-      default:
-        return Container();
-    }
-
-    return Text(
-      text,
-      style: TextStyle(
-        color: AppColor.gray,
-        fontSize: 12,
-        fontWeight: FontWeight.w500,
-      ),
-      textAlign: TextAlign.center,
-    );
-  }
-
-  SideTitles get bottomTitles => SideTitles(
-        showTitles: true,
-        reservedSize: 32,
-        interval: 1,
-        getTitlesWidget: bottomTitleWidgets,
-      );
-
-  Widget bottomTitleWidgets(double value, TitleMeta meta) {
-    var style = TextStyle(
-      color: AppColor.gray,
-      fontSize: 12,
-      fontWeight: FontWeight.w500,
-    );
-    Widget text;
-    switch (value.toInt()) {
-      case 1:
-        text = Text(AppStrings.sunday, style: style);
-        break;
-      case 2:
-        text = Text(AppStrings.monday, style: style);
-        break;
-      case 3:
-        text = Text(AppStrings.tuesday, style: style);
-        break;
-      case 4:
-        text = Text(AppStrings.wednesday, style: style);
-        break;
-      case 5:
-        text = Text(AppStrings.thursday, style: style);
-        break;
-      case 6:
-        text = Text(AppStrings.friday, style: style);
-        break;
-      case 7:
-        text = Text(AppStrings.saturday, style: style);
-        break;
-      default:
-        text = const Text('');
-        break;
-    }
-
-    return SideTitleWidget(axisSide: meta.axisSide, space: 10, child: text);
   }
 }

@@ -136,7 +136,7 @@ class WhatYourGoalView extends StatelessWidget {
                     textColor: AppColor.onPrimary,
                     text: AppStrings.confirm,
                     onPressed: () {
-                      Navigator.push(
+                      Navigator.pushReplacement(
                         context,
                         MaterialPageRoute(
                           builder: (context) => const WelcomeView(),

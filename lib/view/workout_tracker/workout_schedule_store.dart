@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fitness_workout_app_1/core/utils/app_logger.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get_storage/get_storage.dart';
@@ -10,6 +12,7 @@ class WorkoutScheduleStore {
   static final List<WorkoutScheduleEntry> _entries = <WorkoutScheduleEntry>[];
   static bool _storageReady = false;
   static bool _loaded = false;
+  static Future<void>? _loading;
   static int _nextId = 1;
   static int _revision = 0;
 
@@ -20,21 +23,29 @@ class WorkoutScheduleStore {
 
   static int get revision => _revision;
 
-  static Future<void> load() async {
+  static Future<void> load() {
     if (_loaded) {
-      return;
+      return Future<void>.value();
     }
-    _loaded = true;
+    return _loading ??= _doLoad();
+  }
+
+  static Future<void> _doLoad() async {
     try {
       await GetStorage.init();
       final stored = GetStorage().read(storageKey);
       if (stored is List) {
         final parsed = <WorkoutScheduleEntry>[];
         for (final item in stored) {
-          if (item is Map) {
+          if (item is! Map) {
+            continue;
+          }
+          try {
             parsed.add(
               WorkoutScheduleEntry.fromJson(Map<String, dynamic>.from(item)),
             );
+          } catch (error) {
+            AppLogger.error('WorkoutScheduleStore.load item', error);
           }
         }
         _entries
@@ -42,11 +53,15 @@ class WorkoutScheduleStore {
           ..addAll(parsed);
       }
       _storageReady = true;
-    } catch (_) {
+      _loaded = true;
+    } catch (error) {
       _storageReady = false;
+      AppLogger.error('WorkoutScheduleStore.load', error);
+    } finally {
+      _loading = null;
+      _refreshNextId();
+      _revision++;
     }
-    _refreshNextId();
-    _revision++;
   }
 
   static void add(WorkoutScheduleEntry entry) {
@@ -55,7 +70,7 @@ class WorkoutScheduleStore {
       _nextId = entry.id + 1;
     }
     _revision++;
-    _persist();
+    unawaited(_persist());
   }
 
   static void update(WorkoutScheduleEntry entry) {
@@ -65,13 +80,13 @@ class WorkoutScheduleStore {
     }
     _entries[index] = entry;
     _revision++;
-    _persist();
+    unawaited(_persist());
   }
 
   static void remove(int id) {
     _entries.removeWhere((entry) => entry.id == id);
     _revision++;
-    _persist();
+    unawaited(_persist());
   }
 
   static List<WorkoutScheduleEntry> byDate(DateTime date) {
@@ -115,12 +130,12 @@ class WorkoutScheduleStore {
     _nextId = highest + 1;
   }
 
-  static void _persist() {
+  static Future<void> _persist() async {
     if (!_storageReady) {
       return;
     }
     try {
-      GetStorage().write(
+      await GetStorage().write(
         storageKey,
         _entries.map((entry) => entry.toJson()).toList(),
       );

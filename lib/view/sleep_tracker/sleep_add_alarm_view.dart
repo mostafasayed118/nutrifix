@@ -9,6 +9,7 @@ import '../../core/utils/app_colors.dart';
 import '../../widget/icon_title_next_row.dart';
 import '../main_tab/select_view.dart';
 import 'models/sleep_alarm.dart';
+import '../../notification/local_notification_service.dart';
 import 'sleep_alarm_scheduler.dart';
 import 'sleep_alarm_store.dart';
 
@@ -75,15 +76,18 @@ class _SleepAddAlarmViewState extends State<SleepAddAlarmView> {
     );
     try {
       await SleepAlarmScheduler.schedule(alarm);
-    } catch (_) {
+    } catch (error) {
       if (!mounted) {
         return;
       }
       setState(() => _saving = false);
+      final l10n = AppLocalizations.of(context);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            AppLocalizations.of(context).sleepCouldNotScheduleAlarm,
+            error is LocalTimeZoneUnavailableException
+                ? l10n.notificationTimeZoneUnavailable
+                : l10n.sleepCouldNotScheduleAlarm,
           ),
         ),
       );

@@ -82,7 +82,7 @@ class AppAssets {
   static const String onboarding1 = '${basePathImage}on_1.png';
   static const String onboarding2 = '${basePathImage}on_2.png';
   static const String onboarding3 = '${basePathImage}on_3.png';
-  static const String onboarding4 = '${basePathImage}on_3.png';
+  static const String onboarding4 = '${basePathImage}on_4.png';
 
   //create account
   static const String createAccount = '${basePathImage}create_acc.png';

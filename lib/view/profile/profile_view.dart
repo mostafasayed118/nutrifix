@@ -1,23 +1,25 @@
 import 'package:animated_toggle_switch/animated_toggle_switch.dart';
 import 'package:fitness_workout_app_1/core/data/repositories/authentication_repository.dart';
+import 'package:fitness_workout_app_1/core/data/repositories/user_profile_repository.dart';
 import 'package:fitness_workout_app_1/core/settings/local_profile.dart';
 import 'package:fitness_workout_app_1/core/settings/locale_controller.dart';
 import 'package:fitness_workout_app_1/core/settings/theme_controller.dart';
 import 'package:fitness_workout_app_1/core/settings/user_data_reset.dart';
 import 'package:fitness_workout_app_1/core/utils/app_assets.dart';
+import 'package:fitness_workout_app_1/core/utils/app_logger.dart';
 import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
 import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
 import 'package:fitness_workout_app_1/notification/local_notification_service.dart';
 import 'package:fitness_workout_app_1/view/home/activity_tracker_view.dart';
 import 'package:fitness_workout_app_1/view/login_and_register/complete_profile_view.dart';
 import 'package:fitness_workout_app_1/view/login_and_register/login_view.dart';
-import 'package:fitness_workout_app_1/view/main_tab/main_tab_view.dart';
 import 'package:fitness_workout_app_1/view/workout_tracker/workout_tracker_view.dart';
 import 'package:fitness_workout_app_1/widget/normal_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 
+import '../../core/helper/show_snack_bar.dart';
 import '../../core/utils/app_colors.dart';
 import '../../widget/setting_row.dart';
 import '../../widget/title_subtitle_cell.dart';
@@ -40,8 +42,24 @@ class _ProfileViewState extends State<ProfileView> {
   void initState() {
     super.initState();
     _profile = LocalProfile.read();
+    _hydrateRemoteProfile();
     if (!Get.isRegistered<ThemeController>()) {
       Get.put(ThemeController());
+    }
+  }
+
+  /// Pulls the stored profile from the account so a new device or a fresh
+  /// sign-in does not show blank fields. Failures stay silent: the local cache
+  /// is still usable offline.
+  Future<void> _hydrateRemoteProfile() async {
+    try {
+      final hydrated = await UserProfileRepository().hydrateLocalProfile();
+      if (!mounted || !hydrated) {
+        return;
+      }
+      setState(() => _profile = LocalProfile.read());
+    } catch (error) {
+      debugPrint('ProfileView: could not hydrate remote profile: $error');
     }
   }
 
@@ -105,12 +123,25 @@ class _ProfileViewState extends State<ProfileView> {
       "label": (AppLocalizations l10n) => l10n.logOut,
       "tag": "8",
       "onTap": (BuildContext context) async {
+        final l10n = AppLocalizations.of(context);
         try {
           await UserDataReset.clear();
         } catch (error) {
-          debugPrint('ProfileView: could not clear local user data: $error');
+          AppLogger.error('ProfileView.clearUserData', error);
+          if (context.mounted) {
+            showSnackBar(context, l10n.profileCouldNotResetData, AppColor.red);
+          }
+          return;
         }
-        await _authRepository().signOut();
+        try {
+          await _authRepository().signOut();
+        } catch (error) {
+          AppLogger.error('ProfileView.signOut', error);
+          if (context.mounted) {
+            showSnackBar(context, l10n.profileCouldNotResetData, AppColor.red);
+          }
+          return;
+        }
         Get.offAll(() => const LoginView());
       },
     },
@@ -204,7 +235,7 @@ class _ProfileViewState extends State<ProfileView> {
             ? emailPrefix
             : l10n.commonGuest;
     final dob = DateTime.tryParse(profile['dateOfBirth']?.toString() ?? '');
-    var ageText = l10n.profileDefaultAge;
+    var ageText = '—';
     if (dob != null) {
       final now = DateTime.now();
       var years = now.year - dob.year;
@@ -223,14 +254,7 @@ class _ProfileViewState extends State<ProfileView> {
         elevation: 0,
         leading: InkWell(
           onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) {
-                  return const MainTabView();
-                },
-              ),
-            );
+            Navigator.maybePop(context);
           },
           child: Container(
             margin: const EdgeInsets.all(10),
@@ -625,8 +649,9 @@ class _ProfileViewState extends State<ProfileView> {
                             () => Switch(
                               value: ThemeController.to.isDark.value,
                               activeThumbColor: AppColor.primaryColor1,
-                              onChanged: (value) =>
-                                  ThemeController.to.setDark(value),
+                              onChanged: (value) {
+                                ThemeController.to.setDark(value);
+                              },
                             ),
                           ),
                         ],

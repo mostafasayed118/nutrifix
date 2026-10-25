@@ -1,9 +1,9 @@
 import 'dart:convert';
 import 'dart:math' as math;
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../settings/ai_model_store.dart';
@@ -25,20 +25,27 @@ class RiverAiService {
   final String _apiKey;
   final String _proxyToken;
   final String _baseUrl;
+  final bool _allowDirectKey;
   final Dio _dio;
 
-  RiverAiService(
-      {Dio? dio, String? apiKey, String? proxyToken, String? baseUrl})
-      : _apiKey = apiKey ?? _envApiKey,
+  RiverAiService({
+    Dio? dio,
+    String? apiKey,
+    String? proxyToken,
+    String? baseUrl,
+    bool allowDirectKey = !kReleaseMode,
+  })  : _apiKey = apiKey ?? _envApiKey,
         _proxyToken = proxyToken ?? _envProxyToken,
         _baseUrl = baseUrl != null && baseUrl.isNotEmpty
             ? baseUrl
             : (_envBaseUrl.isNotEmpty ? _envBaseUrl : _defaultBaseUrl),
+        _allowDirectKey = allowDirectKey,
         _dio = dio ?? _buildDio();
 
   static Dio _buildDio() => Dio(
         BaseOptions(
           connectTimeout: const Duration(seconds: 30),
+          sendTimeout: const Duration(seconds: 30),
           receiveTimeout: const Duration(minutes: 3),
           headers: {
             'Content-Type': 'application/json',
@@ -94,6 +101,20 @@ class RiverAiService {
   }
 
   Future<String> _chat(Map<String, dynamic> payload) async {
+    if (_proxyToken.isNotEmpty && _baseUrl == _defaultBaseUrl) {
+      throw Exception(
+        'RIVER_PROXY_TOKEN is set but RIVER_API_BASE_URL still points at the '
+        'public River endpoint. Refusing to send the proxy token upstream; '
+        'set RIVER_API_BASE_URL to your proxy.',
+      );
+    }
+    if (_proxyToken.isEmpty && _apiKey.isNotEmpty && !_allowDirectKey) {
+      throw Exception(
+        'Direct RIVER_API_KEY use is disabled in release builds. Configure '
+        'RIVER_API_BASE_URL + RIVER_PROXY_TOKEN, or pass allowDirectKey: true '
+        'for local builds.',
+      );
+    }
     if (_apiKey.isEmpty && _baseUrl == _defaultBaseUrl) {
       throw Exception(
         'River API key not configured. Set RIVER_API_KEY or point '
@@ -102,34 +123,90 @@ class RiverAiService {
     }
     try {
       final authToken = _proxyToken.isNotEmpty ? _proxyToken : _apiKey;
-      final response = await _dio.post<Map<String, dynamic>>(
+      final response = await _dio.post<dynamic>(
         _baseUrl,
         data: payload,
         options: authToken.isEmpty
             ? null
             : Options(headers: {'Authorization': 'Bearer $authToken'}),
       );
-      final choices = response.data?['choices'] as List?;
-      if (choices == null || choices.isEmpty) {
+      final body = response.data;
+      if (body is! Map) {
+        throw Exception(
+          'River returned a non-JSON response (HTTP ${response.statusCode}).',
+        );
+      }
+      final choices = body['choices'];
+      if (choices is! List) {
+        throw Exception(
+          'River returned an unexpected response shape '
+          '(choices is not a list).',
+        );
+      }
+      if (choices.isEmpty) {
         throw Exception('River returned no choices.');
       }
-      final message = choices[0]['message'] as Map<String, dynamic>?;
-      final content = message?['content'] as String?;
-      if (content == null || content.trim().isEmpty) {
+      final first = choices.first;
+      if (first is! Map) {
+        throw Exception(
+          'River returned an unexpected response shape '
+          '(choices[0] is not an object).',
+        );
+      }
+      final message = first['message'];
+      if (message is! Map) {
+        throw Exception(
+          'River returned an unexpected response shape '
+          '(message is not an object).',
+        );
+      }
+      final content = message['content'];
+      if (content is! String) {
+        throw Exception(
+          'River returned an unexpected response shape '
+          '(content is not text).',
+        );
+      }
+      if (content.trim().isEmpty) {
         throw Exception(
           'River returned empty content. Increase max_tokens or retry.',
         );
       }
       return content;
     } on DioException catch (e) {
-      final data = e.response?.data;
-      final detail = data is Map
-          ? (data['error']?['message'] ?? data.toString())
-          : e.message;
+      final reason = e.response?.statusCode?.toString() ?? e.type.name;
       throw Exception(
-        'River request failed (${e.response?.statusCode}): $detail',
+        'River request failed ($reason): '
+        '${_errorDetail(e.response?.data, e.message)}',
       );
     }
+  }
+
+  static String _errorDetail(Object? data, String? fallback) {
+    if (data is Map) {
+      final error = data['error'];
+      if (error is Map) {
+        final message = error['message'];
+        if (message is String && message.isNotEmpty) {
+          return _truncate(message);
+        }
+      } else if (error is String && error.isNotEmpty) {
+        return _truncate(error);
+      }
+      if (data.isNotEmpty) {
+        return _truncate(data.toString());
+      }
+    } else if (data is String && data.isNotEmpty) {
+      return _truncate(data);
+    }
+    return _truncate(fallback ?? 'unknown error');
+  }
+
+  static String _truncate(String value) {
+    const maxLength = 200;
+    return value.length <= maxLength
+        ? value
+        : '${value.substring(0, maxLength)}…';
   }
 
   Future<(Uint8List, String)> _prepareImage(
@@ -140,13 +217,36 @@ class RiverAiService {
       return (raw, originalMime);
     }
     final codec = await ui.instantiateImageCodec(raw);
-    final frame = await codec.getNextFrame();
+    final ui.FrameInfo frame;
+    try {
+      frame = await codec.getNextFrame();
+    } finally {
+      codec.dispose();
+    }
     final image = frame.image;
-    const target = 768.0;
-    final largest = math.max(image.width, image.height).toDouble();
-    final scale = largest > target ? target / largest : 1.0;
-    final width = math.max(1, (image.width * scale).round());
-    final height = math.max(1, (image.height * scale).round());
+    try {
+      const target = 768.0;
+      final largest = math.max(image.width, image.height).toDouble();
+      final scale = largest > target ? target / largest : 1.0;
+      var width = math.max(1, (image.width * scale).round());
+      var height = math.max(1, (image.height * scale).round());
+      for (var attempt = 0; attempt < 4; attempt++) {
+        final encoded = await _encodePng(image, width, height);
+        if (encoded.lengthInBytes <= _maxImageBytes) {
+          return (encoded, 'image/png');
+        }
+        width = math.max(1, (width * 0.75).round());
+        height = math.max(1, (height * 0.75).round());
+      }
+      throw Exception(
+        'Image is still larger than $_maxImageBytes bytes after downscaling.',
+      );
+    } finally {
+      image.dispose();
+    }
+  }
+
+  Future<Uint8List> _encodePng(ui.Image image, int width, int height) async {
     final recorder = ui.PictureRecorder();
     final canvas = ui.Canvas(recorder);
     canvas.drawImageRect(
@@ -156,13 +256,20 @@ class RiverAiService {
       ui.Paint(),
     );
     final picture = recorder.endRecording();
-    final resized = await picture.toImage(width, height);
-    final data = await resized.toByteData(format: ui.ImageByteFormat.png);
-    image.dispose();
-    resized.dispose();
-    if (data == null) {
-      throw Exception('Failed to process image for River request.');
+    final ui.Image resized;
+    try {
+      resized = await picture.toImage(width, height);
+    } finally {
+      picture.dispose();
     }
-    return (data.buffer.asUint8List(), 'image/png');
+    try {
+      final data = await resized.toByteData(format: ui.ImageByteFormat.png);
+      if (data == null) {
+        throw Exception('Failed to process image for River request.');
+      }
+      return data.buffer.asUint8List();
+    } finally {
+      resized.dispose();
+    }
   }
 }

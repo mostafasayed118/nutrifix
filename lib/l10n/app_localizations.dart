@@ -176,6 +176,12 @@ abstract class AppLocalizations {
   /// **'Notification'**
   String get notifications;
 
+  /// No description provided for @notificationsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No notifications yet'**
+  String get notificationsEmpty;
+
   /// No description provided for @popUpNotification.
   ///
   /// In en, this message translates to:
@@ -1190,6 +1196,12 @@ abstract class AppLocalizations {
   /// **'Meal Nutrition'**
   String get mealPlannerNutritionTitle;
 
+  /// No description provided for @mealPlannerNoNutritionData.
+  ///
+  /// In en, this message translates to:
+  /// **'No nutrition data yet'**
+  String get mealPlannerNoNutritionData;
+
   /// No description provided for @mealPlannerMinsAgo.
   ///
   /// In en, this message translates to:
@@ -1796,11 +1808,23 @@ abstract class AppLocalizations {
   /// **'Could not schedule the alarm. Please try again.'**
   String get sleepCouldNotScheduleAlarm;
 
+  /// No description provided for @notificationTimeZoneUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are unavailable because the device time zone could not be read. Check your device settings.'**
+  String get notificationTimeZoneUnavailable;
+
   /// No description provided for @sleepLastNight.
   ///
   /// In en, this message translates to:
   /// **'Last Night Sleep'**
   String get sleepLastNight;
+
+  /// No description provided for @sleepNoData.
+  ///
+  /// In en, this message translates to:
+  /// **'No sleep data yet'**
+  String get sleepNoData;
 
   /// No description provided for @sleepDailySchedule.
   ///
@@ -2444,6 +2468,18 @@ abstract class AppLocalizations {
   /// **'Meal plan saved successfully!'**
   String get aiMealSavedSuccess;
 
+  /// No description provided for @aiSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save. Please try again.'**
+  String get aiSaveFailed;
+
+  /// No description provided for @aiDeleteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not delete. Please try again.'**
+  String get aiDeleteFailed;
+
   /// No description provided for @aiMealDeletedSuccess.
   ///
   /// In en, this message translates to:
@@ -2581,6 +2617,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Request deleted successfully'**
   String get aiCaloriesRequestDeleted;
+
+  /// No description provided for @aiCaloriesSugar.
+  ///
+  /// In en, this message translates to:
+  /// **'Sugar'**
+  String get aiCaloriesSugar;
+
+  /// No description provided for @aiCaloriesProtein.
+  ///
+  /// In en, this message translates to:
+  /// **'Protein'**
+  String get aiCaloriesProtein;
+
+  /// No description provided for @aiCaloriesFibers.
+  ///
+  /// In en, this message translates to:
+  /// **'Fibers'**
+  String get aiCaloriesFibers;
+
+  /// No description provided for @aiCaloriesFats.
+  ///
+  /// In en, this message translates to:
+  /// **'Fats'**
+  String get aiCaloriesFats;
+
+  /// No description provided for @aiCaloriesNoValues.
+  ///
+  /// In en, this message translates to:
+  /// **'No nutrition values found'**
+  String get aiCaloriesNoValues;
 
   /// No description provided for @aiNutritionInformationTitle.
   ///
@@ -2834,6 +2900,12 @@ abstract class AppLocalizations {
   /// **'Could not schedule reminder'**
   String get reminderCouldNotSchedule;
 
+  /// No description provided for @reminderCouldNotSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the medicine. Please try again.'**
+  String get reminderCouldNotSave;
+
   /// No description provided for @reminderEnableNotifications.
   ///
   /// In en, this message translates to:
@@ -3038,6 +3110,12 @@ abstract class AppLocalizations {
   /// **'Could not save your profile. Please try again.'**
   String get profileCouldNotSave;
 
+  /// No description provided for @profileCouldNotResetData.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not clear your data. Please try again.'**
+  String get profileCouldNotResetData;
+
   /// No description provided for @forgotPasswordTitle.
   ///
   /// In en, this message translates to:
@@ -3073,6 +3151,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter Valid Email'**
   String get forgotPasswordInvalidEmail;
+
+  /// No description provided for @forgotPasswordCouldNotSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not send the reset email. Check your connection and try again.'**
+  String get forgotPasswordCouldNotSend;
+
+  /// No description provided for @forgotPasswordOfflineUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Password reset is unavailable in offline mode.'**
+  String get forgotPasswordOfflineUnavailable;
+
+  /// No description provided for @verifyEmailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify your email'**
+  String get verifyEmailTitle;
+
+  /// No description provided for @verifyEmailMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your email is not verified yet. Check your inbox or resend the verification email.'**
+  String get verifyEmailMessage;
+
+  /// No description provided for @resendVerification.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend email'**
+  String get resendVerification;
+
+  /// No description provided for @verificationSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification email sent.'**
+  String get verificationSent;
+
+  /// No description provided for @verificationCouldNotSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not send the verification email. Please try again.'**
+  String get verificationCouldNotSend;
 
   /// No description provided for @aiModelLabel.
   ///
@@ -3319,6 +3439,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You have a normal weight'**
   String get homeNormalWeightHint;
+
+  /// No description provided for @homeBmiAddMeasurements.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your height and weight to see your BMI'**
+  String get homeBmiAddMeasurements;
+
+  /// No description provided for @homeBmiUnderweight.
+  ///
+  /// In en, this message translates to:
+  /// **'Underweight'**
+  String get homeBmiUnderweight;
+
+  /// No description provided for @homeBmiOverweight.
+  ///
+  /// In en, this message translates to:
+  /// **'Overweight'**
+  String get homeBmiOverweight;
+
+  /// No description provided for @homeBmiObese.
+  ///
+  /// In en, this message translates to:
+  /// **'Obese'**
+  String get homeBmiObese;
+
+  /// No description provided for @homeBmiExtremelyObese.
+  ///
+  /// In en, this message translates to:
+  /// **'Extremely obese'**
+  String get homeBmiExtremelyObese;
 
   /// No description provided for @activityOneMinuteAgo.
   ///

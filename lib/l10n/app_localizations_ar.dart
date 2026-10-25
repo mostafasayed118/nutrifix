@@ -48,6 +48,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get notifications => 'الإشعارات';
 
   @override
+  String get notificationsEmpty => 'لا توجد إشعارات بعد';
+
+  @override
   String get popUpNotification => 'الإشعار المنبثق';
 
   @override
@@ -573,6 +576,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get mealPlannerNutritionTitle => 'تغذية الوجبات';
 
   @override
+  String get mealPlannerNoNutritionData => 'لا توجد بيانات تغذية بعد';
+
+  @override
   String mealPlannerMinsAgo(int minutes) {
     return 'منذ $minutes دقيقة';
   }
@@ -905,7 +911,14 @@ class AppLocalizationsAr extends AppLocalizations {
       'تعذّر جدولة المنبه. يرجى المحاولة مرة أخرى.';
 
   @override
+  String get notificationTimeZoneUnavailable =>
+      'الإشعارات غير متاحة لتعذّر قراءة المنطقة الزمنية للجهاز. تحقّق من إعدادات الجهاز.';
+
+  @override
   String get sleepLastNight => 'نوم ليلة الأمس';
+
+  @override
+  String get sleepNoData => 'لا توجد بيانات نوم بعد';
 
   @override
   String get sleepDailySchedule => 'جدول النوم اليومي';
@@ -1260,6 +1273,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get aiMealSavedSuccess => 'تم حفظ خطة الوجبات بنجاح!';
 
   @override
+  String get aiSaveFailed => 'تعذّر الحفظ. حاول مرة أخرى.';
+
+  @override
+  String get aiDeleteFailed => 'تعذّر الحذف. حاول مرة أخرى.';
+
+  @override
   String get aiMealDeletedSuccess => 'تم حذف خطة الوجبات بنجاح!';
 
   @override
@@ -1329,6 +1348,21 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get aiCaloriesRequestDeleted => 'تم حذف الطلب بنجاح';
+
+  @override
+  String get aiCaloriesSugar => 'السكر';
+
+  @override
+  String get aiCaloriesProtein => 'البروتين';
+
+  @override
+  String get aiCaloriesFibers => 'الألياف';
+
+  @override
+  String get aiCaloriesFats => 'الدهون';
+
+  @override
+  String get aiCaloriesNoValues => 'لم يتم العثور على قيم غذائية';
 
   @override
   String get aiNutritionInformationTitle => 'المعلومات الغذائية';
@@ -1467,6 +1501,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get reminderCouldNotSchedule => 'تعذّر جدولة التذكير';
 
   @override
+  String get reminderCouldNotSave => 'تعذّر حفظ الدواء. حاول مرة أخرى.';
+
+  @override
   String get reminderEnableNotifications =>
       'فعّل الإشعارات من الإعدادات لاستلام التذكيرات';
 
@@ -1580,6 +1617,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profileCouldNotSave => 'تعذر حفظ ملفك الشخصي. حاول مرة أخرى.';
 
   @override
+  String get profileCouldNotResetData => 'تعذر مسح بياناتك. حاول مرة أخرى.';
+
+  @override
   String get forgotPasswordTitle =>
       'الرجاء إدخال بريدك الإلكتروني لإرسال رابط إعادة تعيين كلمة المرور';
 
@@ -1597,6 +1637,31 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get forgotPasswordInvalidEmail => 'أدخل بريدًا إلكترونيًا صالحًا';
+
+  @override
+  String get forgotPasswordCouldNotSend =>
+      'تعذّر إرسال رابط إعادة التعيين. تحقّق من الاتصال وحاول مرة أخرى.';
+
+  @override
+  String get forgotPasswordOfflineUnavailable =>
+      'إعادة تعيين كلمة المرور غير متاحة في وضع عدم الاتصال.';
+
+  @override
+  String get verifyEmailTitle => 'تحقّق من بريدك الإلكتروني';
+
+  @override
+  String get verifyEmailMessage =>
+      'لم يتم التحقق من بريدك الإلكتروني بعد. تحقّق من صندوق الوارد أو أعد إرسال رسالة التحقق.';
+
+  @override
+  String get resendVerification => 'إعادة إرسال الرسالة';
+
+  @override
+  String get verificationSent => 'تم إرسال رسالة التحقق.';
+
+  @override
+  String get verificationCouldNotSend =>
+      'تعذّر إرسال رسالة التحقق. حاول مرة أخرى.';
 
   @override
   String get aiModelLabel => 'نموذج الذكاء الاصطناعي';
@@ -1735,6 +1800,21 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get homeNormalWeightHint => 'لديك وزن طبيعي';
+
+  @override
+  String get homeBmiAddMeasurements => 'أضف طولك ووزنك لعرض مؤشر كتلة الجسم';
+
+  @override
+  String get homeBmiUnderweight => 'نقص في الوزن';
+
+  @override
+  String get homeBmiOverweight => 'زيادة في الوزن';
+
+  @override
+  String get homeBmiObese => 'سمنة';
+
+  @override
+  String get homeBmiExtremelyObese => 'سمنة مفرطة';
 
   @override
   String get activityOneMinuteAgo => 'منذ دقيقة تقريبًا';

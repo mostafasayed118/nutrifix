@@ -371,18 +371,33 @@ class _NewEntryPageState extends State<NewEntryPage> {
                             return;
                           }
 
+                          // Persist first so an alarm can never outlive the
+                          // medicine it belongs to.
+                          final saved = await medicineController
+                              .updateMedicineList(newEntryMedicine);
+                          if (!saved) {
+                            if (!mounted) return;
+                            displayError(l10n.reminderCouldNotSave);
+                            return;
+                          }
+
                           try {
                             await scheduleNotification(newEntryMedicine);
+                          } on LocalTimeZoneUnavailableException {
+                            await medicineController.removeMedicine(
+                              newEntryMedicine,
+                            );
+                            if (!mounted) return;
+                            displayError(l10n.notificationTimeZoneUnavailable);
+                            return;
                           } catch (_) {
+                            await medicineController.removeMedicine(
+                              newEntryMedicine,
+                            );
                             if (!mounted) return;
                             displayError(l10n.reminderCouldNotSchedule);
                             return;
                           }
-
-                          //update medicine list via the shared controller
-                          await medicineController.updateMedicineList(
-                            newEntryMedicine,
-                          );
 
                           if (!context.mounted) return;
                           Navigator.push(
@@ -461,6 +476,7 @@ class _NewEntryPageState extends State<NewEntryPage> {
   }
 
   Future<void> scheduleNotification(Medicine medicine) async {
+    LocalNotificationService.requireLocalTimeZone();
     final l10n = AppLocalizations.of(context);
     final startTime = medicine.startTime;
     if (startTime == null ||

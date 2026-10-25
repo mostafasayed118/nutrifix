@@ -48,6 +48,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notifications => 'Notification';
 
   @override
+  String get notificationsEmpty => 'No notifications yet';
+
+  @override
   String get popUpNotification => 'Pop-up Notification';
 
   @override
@@ -578,6 +581,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mealPlannerNutritionTitle => 'Meal Nutrition';
 
   @override
+  String get mealPlannerNoNutritionData => 'No nutrition data yet';
+
+  @override
   String mealPlannerMinsAgo(int minutes) {
     return '$minutes mins ago';
   }
@@ -914,7 +920,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not schedule the alarm. Please try again.';
 
   @override
+  String get notificationTimeZoneUnavailable =>
+      'Notifications are unavailable because the device time zone could not be read. Check your device settings.';
+
+  @override
   String get sleepLastNight => 'Last Night Sleep';
+
+  @override
+  String get sleepNoData => 'No sleep data yet';
 
   @override
   String get sleepDailySchedule => 'Daily Sleep Schedule';
@@ -1269,6 +1282,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiMealSavedSuccess => 'Meal plan saved successfully!';
 
   @override
+  String get aiSaveFailed => 'Could not save. Please try again.';
+
+  @override
+  String get aiDeleteFailed => 'Could not delete. Please try again.';
+
+  @override
   String get aiMealDeletedSuccess => 'Meal plan deleted successfully!';
 
   @override
@@ -1339,6 +1358,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aiCaloriesRequestDeleted => 'Request deleted successfully';
+
+  @override
+  String get aiCaloriesSugar => 'Sugar';
+
+  @override
+  String get aiCaloriesProtein => 'Protein';
+
+  @override
+  String get aiCaloriesFibers => 'Fibers';
+
+  @override
+  String get aiCaloriesFats => 'Fats';
+
+  @override
+  String get aiCaloriesNoValues => 'No nutrition values found';
 
   @override
   String get aiNutritionInformationTitle => 'Nutrition Information';
@@ -1478,6 +1512,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reminderCouldNotSchedule => 'Could not schedule reminder';
 
   @override
+  String get reminderCouldNotSave =>
+      'Could not save the medicine. Please try again.';
+
+  @override
   String get reminderEnableNotifications =>
       'Enable notifications in settings to receive reminders';
 
@@ -1593,6 +1631,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not save your profile. Please try again.';
 
   @override
+  String get profileCouldNotResetData =>
+      'Could not clear your data. Please try again.';
+
+  @override
   String get forgotPasswordTitle =>
       'Please Enter Your Email Address To Send A Password Reset Link';
 
@@ -1610,6 +1652,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get forgotPasswordInvalidEmail => 'Enter Valid Email';
+
+  @override
+  String get forgotPasswordCouldNotSend =>
+      'Could not send the reset email. Check your connection and try again.';
+
+  @override
+  String get forgotPasswordOfflineUnavailable =>
+      'Password reset is unavailable in offline mode.';
+
+  @override
+  String get verifyEmailTitle => 'Verify your email';
+
+  @override
+  String get verifyEmailMessage =>
+      'Your email is not verified yet. Check your inbox or resend the verification email.';
+
+  @override
+  String get resendVerification => 'Resend email';
+
+  @override
+  String get verificationSent => 'Verification email sent.';
+
+  @override
+  String get verificationCouldNotSend =>
+      'Could not send the verification email. Please try again.';
 
   @override
   String get aiModelLabel => 'AI Model';
@@ -1747,6 +1814,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeNormalWeightHint => 'You have a normal weight';
+
+  @override
+  String get homeBmiAddMeasurements =>
+      'Add your height and weight to see your BMI';
+
+  @override
+  String get homeBmiUnderweight => 'Underweight';
+
+  @override
+  String get homeBmiOverweight => 'Overweight';
+
+  @override
+  String get homeBmiObese => 'Obese';
+
+  @override
+  String get homeBmiExtremelyObese => 'Extremely obese';
 
   @override
   String get activityOneMinuteAgo => 'About 1 minutes ago';

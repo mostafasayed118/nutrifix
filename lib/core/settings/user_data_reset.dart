@@ -6,6 +6,9 @@ import 'package:get_storage/get_storage.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../utils/app_logger.dart';
+
+import '../../notification/local_notification_service.dart';
 import '../../view/home/daily_target_store.dart';
 import '../../view/meal_planner/meal_schedule_store.dart';
 import '../../view/photo_progress/progress_photo_store.dart';
@@ -34,19 +37,61 @@ class UserDataReset {
     AiConsent.storageKey,
   ];
 
+  /// Test seam: cancels every notification the previous user scheduled.
+  @visibleForTesting
+  static Future<void> Function() cancelNotifications =
+      LocalNotificationService.cancelAll;
+
+  /// Test seam: the process-wide consent flag is not observable from storage.
+  @visibleForTesting
+  static void Function() resetConsentCache = AiConsent.resetCache;
+
   static Future<void> clear() async {
+    final failures = <String>[];
+
+    try {
+      await cancelNotifications();
+    } catch (error) {
+      AppLogger.error('UserDataReset.cancelNotifications', error);
+      failures.add('notifications');
+    }
+
+    try {
+      resetConsentCache();
+    } catch (error) {
+      AppLogger.error('UserDataReset.resetConsentCache', error);
+      failures.add('ai consent');
+    }
+
     final box = GetStorage();
     for (final key in userKeys) {
-      await box.remove(key);
+      try {
+        await box.remove(key);
+      } catch (error) {
+        AppLogger.error('UserDataReset.remove $key', error);
+        failures.add(key);
+      }
     }
     for (final key in box.getKeys().whereType<String>().toList()) {
       if (key.startsWith('water_')) {
-        await box.remove(key);
+        try {
+          await box.remove(key);
+        } catch (error) {
+          AppLogger.error('UserDataReset.remove $key', error);
+          failures.add(key);
+        }
       }
     }
 
-    final preferences = await SharedPreferences.getInstance();
-    await preferences.remove(MedicineController.storageKey);
+    try {
+      final preferences = await SharedPreferences.getInstance();
+      if (!await preferences.remove(MedicineController.storageKey)) {
+        failures.add(MedicineController.storageKey);
+      }
+    } catch (error) {
+      AppLogger.error('UserDataReset.remove medicines', error);
+      failures.add(MedicineController.storageKey);
+    }
 
     if (Get.isRegistered<MedicineController>()) {
       Get.find<MedicineController>().medicines.clear();
@@ -61,10 +106,16 @@ class UserDataReset {
     SleepAlarmStore.clear();
     DailyTargetStore.clear();
 
-    await _deleteProgressPhotos();
+    if (!await _deleteProgressPhotos()) {
+      failures.add('progress photos');
+    }
+
+    if (failures.isNotEmpty) {
+      throw UserDataResetException(failures);
+    }
   }
 
-  static Future<void> _deleteProgressPhotos() async {
+  static Future<bool> _deleteProgressPhotos() async {
     try {
       final documents = await getApplicationDocumentsDirectory();
       final directory = Directory(
@@ -73,8 +124,19 @@ class UserDataReset {
       if (await directory.exists()) {
         await directory.delete(recursive: true);
       }
+      return true;
     } catch (error) {
-      debugPrint('UserDataReset: could not delete progress photos: $error');
+      AppLogger.error('UserDataReset.deleteProgressPhotos', error);
+      return false;
     }
   }
+}
+
+class UserDataResetException implements Exception {
+  UserDataResetException(this.failures);
+
+  final List<String> failures;
+
+  @override
+  String toString() => 'Could not clear user data: ${failures.join(', ')}';
 }

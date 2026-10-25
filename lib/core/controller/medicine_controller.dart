@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:fitness_workout_app_1/core/models/medicine.dart';
+import 'package:fitness_workout_app_1/core/utils/app_logger.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:get/get.dart';
@@ -9,7 +11,22 @@ import 'package:shared_preferences/shared_preferences.dart';
 class MedicineController extends GetxController {
   static const String storageKey = 'medicines';
 
+  /// Test seam for notification cancellation; defaults to the plugin channel.
+  @visibleForTesting
+  static Future<void> Function(int id) cancelNotification =
+      _cancelPlatformNotification;
+
+  static Future<void> _cancelPlatformNotification(int id) =>
+      FlutterLocalNotificationsPlugin().cancel(id);
+
+  @visibleForTesting
+  static void resetNotificationCanceller() {
+    cancelNotification = _cancelPlatformNotification;
+  }
+
   final RxList<Medicine> medicines = <Medicine>[].obs;
+
+  Future<void> _queue = Future<void>.value();
 
   @override
   void onInit() {
@@ -18,57 +35,149 @@ class MedicineController extends GetxController {
   }
 
   /// Reads the persisted reminders back into [medicines].
-  Future<void> load() async {
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
-    final List<String>? jsonList = prefs.getStringList(storageKey);
-    if (jsonList == null) {
-      return;
+  Future<void> load() => _serialize(_load);
+
+  Future<void> _load() async {
+    try {
+      final SharedPreferences prefs = await SharedPreferences.getInstance();
+      final List<String>? jsonList = prefs.getStringList(storageKey);
+      if (jsonList == null) {
+        return;
+      }
+      final List<Medicine> loaded = <Medicine>[];
+      bool skippedCorruptEntry = false;
+      for (final String jsonMedicine in jsonList) {
+        try {
+          loaded.add(
+            Medicine.fromJson(jsonDecode(jsonMedicine) as Map<String, dynamic>),
+          );
+        } catch (error) {
+          skippedCorruptEntry = true;
+          AppLogger.error('MedicineController.load entry', error);
+        }
+      }
+      medicines
+        ..clear()
+        ..addAll(loaded);
+      if (skippedCorruptEntry && !await _persist(prefs)) {
+        AppLogger.error(
+          'MedicineController.load sanitize',
+          'Could not rewrite the cleaned reminder list.',
+        );
+      }
+    } catch (error) {
+      AppLogger.error('MedicineController.load', error);
     }
-    medicines
-      ..clear()
-      ..addAll(
-        jsonList.map(
-          (String jsonMedicine) => Medicine.fromJson(
-              jsonDecode(jsonMedicine) as Map<String, dynamic>),
-        ),
-      );
   }
 
   /// Kept under its original name so existing callers keep working.
   Future<void> makeMedicineList() => load();
 
-  /// Appends [newMedicine] to the list and to the persisted reminders.
-  Future<void> updateMedicineList(Medicine newMedicine) async {
-    medicines.add(newMedicine);
-
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
-    final List<String> jsonList = prefs.getStringList(storageKey) ?? <String>[];
-    jsonList.add(jsonEncode(newMedicine.toJson()));
-    await prefs.setStringList(storageKey, jsonList);
+  /// Appends [newMedicine] only after it is safely persisted.
+  Future<bool> updateMedicineList(Medicine newMedicine) {
+    return _serialize(() async {
+      try {
+        final SharedPreferences prefs = await SharedPreferences.getInstance();
+        final List<String> jsonList =
+            prefs.getStringList(storageKey) ?? <String>[];
+        jsonList.add(jsonEncode(newMedicine.toJson()));
+        if (!await prefs.setStringList(storageKey, jsonList)) {
+          AppLogger.error(
+            'MedicineController.updateMedicineList',
+            'Storage rejected the reminder write.',
+          );
+          return false;
+        }
+        medicines.add(newMedicine);
+        return true;
+      } catch (error) {
+        AppLogger.error('MedicineController.updateMedicineList', error);
+        return false;
+      }
+    });
   }
 
-  /// Drops [tobeRemoved] from the list, cancels its notifications and
-  /// rewrites the persisted reminders.
-  Future<void> removeMedicine(Medicine tobeRemoved) async {
-    medicines.removeWhere(
-      (Medicine medicine) => medicine.medicineName == tobeRemoved.medicineName,
-    );
-
-    final FlutterLocalNotificationsPlugin plugin =
-        FlutterLocalNotificationsPlugin();
-    try {
-      for (int i = 0; i < (24 / tobeRemoved.interval!).floor(); i++) {
-        await plugin.cancel(int.parse(tobeRemoved.notificationIDs![i]));
+  /// Removes [tobeRemoved] from storage first, then memory and the OS alarms.
+  Future<bool> removeMedicine(Medicine tobeRemoved) {
+    return _serialize(() async {
+      try {
+        final SharedPreferences prefs = await SharedPreferences.getInstance();
+        final List<String> stored =
+            prefs.getStringList(storageKey) ?? <String>[];
+        final List<String> next = stored.where((json) {
+          try {
+            final Medicine medicine =
+                Medicine.fromJson(jsonDecode(json) as Map<String, dynamic>);
+            return medicine.medicineName != tobeRemoved.medicineName;
+          } catch (_) {
+            // Keep corrupt entries so a separate load can report them.
+            return true;
+          }
+        }).toList();
+        if (!await prefs.setStringList(storageKey, next)) {
+          AppLogger.error(
+            'MedicineController.removeMedicine',
+            'Storage rejected the reminder write.',
+          );
+          return false;
+        }
+        medicines.removeWhere(
+          (Medicine medicine) =>
+              medicine.medicineName == tobeRemoved.medicineName,
+        );
+        await _cancelNotifications(tobeRemoved);
+        return true;
+      } catch (error) {
+        AppLogger.error('MedicineController.removeMedicine', error);
+        return false;
       }
-    } catch (error) {
-      // A failing platform channel must not keep the reminder in the app.
-      debugPrint('MedicineController: could not cancel notifications: $error');
-    }
+    });
+  }
 
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
-    await prefs.setStringList(
-      storageKey,
-      medicines.map((Medicine m) => jsonEncode(m.toJson())).toList(),
-    );
+  Future<void> _cancelNotifications(Medicine medicine) async {
+    final List<dynamic>? ids = medicine.notificationIDs;
+    final int interval = medicine.interval ?? 0;
+    if (ids == null || interval <= 0) {
+      return;
+    }
+    final int scheduled = (24 / interval).floor();
+    final int count = scheduled < ids.length ? scheduled : ids.length;
+    for (int i = 0; i < count; i++) {
+      final int? id = int.tryParse(ids[i].toString());
+      if (id == null) {
+        continue;
+      }
+      try {
+        await cancelNotification(id);
+      } catch (error) {
+        // One failing platform call must not skip the remaining reminders.
+        AppLogger.error('MedicineController.cancel notification $id', error);
+      }
+    }
+  }
+
+  Future<bool> _persist(SharedPreferences prefs) async {
+    try {
+      return await prefs.setStringList(
+        storageKey,
+        medicines.map((Medicine m) => jsonEncode(m.toJson())).toList(),
+      );
+    } catch (error) {
+      AppLogger.error('MedicineController.persist', error);
+      return false;
+    }
+  }
+
+  /// Serializes read-modify-write cycles so concurrent saves cannot drop one.
+  Future<T> _serialize<T>(Future<T> Function() action) {
+    final Completer<T> completer = Completer<T>();
+    _queue = _queue.then((_) async {
+      try {
+        completer.complete(await action());
+      } catch (error, stack) {
+        completer.completeError(error, stack);
+      }
+    });
+    return completer.future;
   }
 }

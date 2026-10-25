@@ -1,9 +1,14 @@
 import 'dart:async';
 
+import 'package:fitness_workout_app_1/core/utils/app_logger.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
+
+class LocalTimeZoneUnavailableException implements Exception {
+  const LocalTimeZoneUnavailableException();
+}
 
 class LocalNotificationService {
   static FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
@@ -11,17 +16,27 @@ class LocalNotificationService {
   static StreamController<NotificationResponse> streamController =
       StreamController<NotificationResponse>.broadcast();
   static bool permissionGranted = true;
+  static bool timeZoneFallback = false;
 
   static onTap(NotificationResponse notificationResponse) {
     streamController.add(notificationResponse);
   }
+
+  /// Runs in a separate background isolate, so the in-memory [streamController]
+  /// can never reach the UI isolate. Intentionally a no-op until background
+  /// taps are persisted and replayed when the app resumes.
+  @pragma('vm:entry-point')
+  static void onBackgroundTap(NotificationResponse response) {}
 
   static Future init() async {
     try {
       tz.initializeTimeZones();
       final name = await FlutterTimezone.getLocalTimezone();
       tz.setLocalLocation(tz.getLocation(name));
-    } catch (_) {
+      timeZoneFallback = false;
+    } catch (error) {
+      timeZoneFallback = true;
+      AppLogger.error('LocalNotificationService.timezone', error);
       tz.setLocalLocation(tz.UTC);
     }
 
@@ -32,8 +47,15 @@ class LocalNotificationService {
     await flutterLocalNotificationsPlugin.initialize(
       settings,
       onDidReceiveNotificationResponse: onTap,
-      onDidReceiveBackgroundNotificationResponse: onTap,
+      onDidReceiveBackgroundNotificationResponse: onBackgroundTap,
     );
+  }
+
+  /// Reminders scheduled while the local zone is unknown would fire at UTC.
+  static void requireLocalTimeZone() {
+    if (timeZoneFallback) {
+      throw const LocalTimeZoneUnavailableException();
+    }
   }
 
   /// Requests notification permission when the user first schedules a
@@ -75,6 +97,11 @@ class LocalNotificationService {
       );
     }
     return occurrence;
+  }
+
+  /// Cancels every scheduled and shown notification.
+  static Future<void> cancelAll() async {
+    await flutterLocalNotificationsPlugin.cancelAll();
   }
 
   //basic Notification

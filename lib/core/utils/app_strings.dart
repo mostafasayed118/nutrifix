@@ -168,6 +168,8 @@ class AppStrings {
     'aiMealGenerateFailed': 'Failed to generate meal plan',
     'aiMealSavedSuccess': 'Meal plan saved successfully!',
     'aiMealDeletedSuccess': 'Meal plan deleted successfully!',
+    'aiSaveFailed': 'Could not save. Please try again.',
+    'aiDeleteFailed': 'Could not delete. Please try again.',
     // AI workout plan
     'aiWorkoutGeneratedTitle': 'Generated Workout Plan',
     'aiWorkoutGeneratedSubtitle': 'Based on your input',
@@ -454,6 +456,10 @@ class AppStrings {
       _l10n?.aiMealSavedSuccess ?? _fallbackEn['aiMealSavedSuccess']!;
   static String get aiMealDeletedSuccess =>
       _l10n?.aiMealDeletedSuccess ?? _fallbackEn['aiMealDeletedSuccess']!;
+  static String get aiSaveFailed =>
+      _l10n?.aiSaveFailed ?? _fallbackEn['aiSaveFailed']!;
+  static String get aiDeleteFailed =>
+      _l10n?.aiDeleteFailed ?? _fallbackEn['aiDeleteFailed']!;
 
   // AI workout plan
   static String get aiWorkoutGeneratedTitle =>

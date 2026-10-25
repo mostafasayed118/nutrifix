@@ -15,7 +15,7 @@ class TextValidator {
     }
 
     final emailRegExp = RegExp(
-      r"^[a-zA-Z0-9.a-zA-Z0-9.!#$%&'*+-/=?^_`{|}~]+@[a-zA-Z0-9]+\.[a-zA-Z]+",
+      r"^[a-zA-Z0-9.a-zA-Z0-9.!#$%&'*+-/=?^_`{|}~]+@([a-zA-Z0-9]+\.)+[a-zA-Z]+$",
     );
 
     if (!emailRegExp.hasMatch(value)) {
@@ -77,6 +77,9 @@ class TextValidator {
     if (value == null || value.isEmpty) {
       return AppStrings.validationPhoneRequired;
     }
+    if (!RegExp(r'^\d+$').hasMatch(value)) {
+      return AppStrings.validationPhoneMinLength;
+    }
     if (value.length < 11) {
       return AppStrings.validationPhoneMinLength;
     }
@@ -133,7 +136,11 @@ class TextValidator {
     if (value == null || value.isEmpty) {
       return AppStrings.validationWeightRequired;
     }
-    if (int.tryParse(value) == null) {
+    final int? weight = int.tryParse(value);
+    if (weight == null) {
+      return AppStrings.validationWeightNumber;
+    }
+    if (weight <= 0) {
       return AppStrings.validationWeightNumber;
     }
     return null;

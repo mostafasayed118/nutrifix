@@ -27,6 +27,7 @@ class LocalProfile {
       await GetStorage().write(storageKey, values);
     } catch (error) {
       AppLogger.error('LocalProfile.save', error);
+      rethrow;
     }
   }
 
@@ -35,6 +36,7 @@ class LocalProfile {
       await GetStorage().remove(storageKey);
     } catch (error) {
       AppLogger.error('LocalProfile.clear', error);
+      rethrow;
     }
   }
 

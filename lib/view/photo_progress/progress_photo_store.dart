@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fitness_workout_app_1/core/utils/app_logger.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get_storage/get_storage.dart';
@@ -10,6 +12,7 @@ class ProgressPhotoStore {
   static final List<ProgressPhoto> _photos = <ProgressPhoto>[];
   static bool _storageReady = false;
   static bool _loaded = false;
+  static Future<void>? _loading;
   static int _nextId = 1;
 
   static List<ProgressPhoto> get photos =>
@@ -17,21 +20,29 @@ class ProgressPhotoStore {
 
   static int get nextId => _nextId;
 
-  static Future<void> load() async {
+  static Future<void> load() {
     if (_loaded) {
-      return;
+      return Future<void>.value();
     }
-    _loaded = true;
+    return _loading ??= _doLoad();
+  }
+
+  static Future<void> _doLoad() async {
     try {
       await GetStorage.init();
       final stored = GetStorage().read(storageKey);
       if (stored is List) {
         final parsed = <ProgressPhoto>[];
         for (final item in stored) {
-          if (item is Map) {
+          if (item is! Map) {
+            continue;
+          }
+          try {
             parsed.add(
               ProgressPhoto.fromJson(Map<String, dynamic>.from(item)),
             );
+          } catch (error) {
+            AppLogger.error('ProgressPhotoStore.load item', error);
           }
         }
         _photos
@@ -39,10 +50,14 @@ class ProgressPhotoStore {
           ..addAll(parsed);
       }
       _storageReady = true;
-    } catch (_) {
+      _loaded = true;
+    } catch (error) {
       _storageReady = false;
+      AppLogger.error('ProgressPhotoStore.load', error);
+    } finally {
+      _loading = null;
+      _refreshNextId();
     }
-    _refreshNextId();
   }
 
   static void add(ProgressPhoto photo) {
@@ -50,12 +65,12 @@ class ProgressPhotoStore {
     if (photo.id >= _nextId) {
       _nextId = photo.id + 1;
     }
-    _persist();
+    unawaited(_persist());
   }
 
   static void remove(int id) {
     _photos.removeWhere((photo) => photo.id == id);
-    _persist();
+    unawaited(_persist());
   }
 
   static void clear() {
@@ -78,12 +93,12 @@ class ProgressPhotoStore {
     _nextId = highest + 1;
   }
 
-  static void _persist() {
+  static Future<void> _persist() async {
     if (!_storageReady) {
       return;
     }
     try {
-      GetStorage().write(
+      await GetStorage().write(
         storageKey,
         _photos.map((photo) => photo.toJson()).toList(),
       );

@@ -58,6 +58,13 @@ class _CompleteProfileViewState extends State<CompleteProfileView> {
     final itemsGender = ["Male", 'Female'];
     return Scaffold(
       backgroundColor: AppColor.backgroundColor,
+      appBar: Navigator.of(context).canPop()
+          ? AppBar(
+              backgroundColor: AppColor.backgroundColor,
+              elevation: 0,
+              leading: BackButton(color: AppColor.primaryText),
+            )
+          : null,
       body: SingleChildScrollView(
         child: SafeArea(
           child: Padding(
@@ -98,7 +105,9 @@ class _CompleteProfileViewState extends State<CompleteProfileView> {
                         RoundTextfield(
                           validator: (value) {
                             if (value == null || value.isEmpty) {
-                              return l10n.validationDateRequired;
+                              return l10n.validationFieldRequired(
+                                l10n.aiMealFieldGender,
+                              );
                             }
                             return null;
                           },
@@ -159,7 +168,9 @@ class _CompleteProfileViewState extends State<CompleteProfileView> {
                         SizedBox(height: media.width * 0.05),
                         RoundTextfield(
                           validator: (value) {
-                            if (value == null || value.isEmpty) {
+                            final text = value?.trim() ?? '';
+                            if (text.isEmpty ||
+                                DateTime.tryParse(text) == null) {
                               return l10n.validationDateRequired;
                             }
                             return null;
@@ -167,7 +178,8 @@ class _CompleteProfileViewState extends State<CompleteProfileView> {
                           hitText: AppStrings.dateOfBirthHint,
                           controller: dateOfBirthController,
                           iconPath: AppAssets.dateIcon,
-                          keyboardType: TextInputType.number,
+                          keyboardType: TextInputType.none,
+                          onTap: _pickDateOfBirth,
                         ),
                         SizedBox(height: media.width * 0.05),
                         Row(
@@ -253,7 +265,7 @@ class _CompleteProfileViewState extends State<CompleteProfileView> {
                             try {
                               await addUserExtraInfo();
                               if (!context.mounted) return;
-                              Navigator.push(
+                              Navigator.pushReplacement(
                                 context,
                                 MaterialPageRoute(
                                   builder: (context) => WhatYourGoalView(),
@@ -284,6 +296,30 @@ class _CompleteProfileViewState extends State<CompleteProfileView> {
         ),
       ),
     );
+  }
+
+  Future<void> _pickDateOfBirth() async {
+    final today = DateTime.now();
+    final parsed = DateTime.tryParse(dateOfBirthController.text);
+    final initialDate = parsed != null && !parsed.isAfter(today)
+        ? parsed
+        : DateTime(today.year - 18, today.month, today.day);
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: initialDate,
+      firstDate: DateTime(1900),
+      lastDate: today,
+    );
+    if (picked == null || !mounted) return;
+    setState(() {
+      dateOfBirthController.text = _isoDate(picked);
+    });
+  }
+
+  String _isoDate(DateTime date) {
+    final month = date.month.toString().padLeft(2, '0');
+    final day = date.day.toString().padLeft(2, '0');
+    return '${date.year.toString().padLeft(4, '0')}-$month-$day';
   }
 
   Future<void> addUserExtraInfo() {
