@@ -2,13 +2,65 @@ const DEFAULT_BASE_URL = 'https://api.river.ai/v1/chat/completions';
 const MAX_BODY_BYTES = 1_000_000;
 const MAX_TOKENS_LIMIT = 32768;
 const UPSTREAM_TIMEOUT_MS = 120_000;
-const encoder = new TextEncoder();
+const RATE_LIMIT_RETRY_SECONDS = 60;
+
+const CORS_HEADERS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'content-type, authorization',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+};
 
 function jsonResponse(body, status) {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { 'Content-Type': 'application/json' },
+    headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' },
   });
+}
+
+async function readBody(request) {
+  if (!request.body) {
+    return '';
+  }
+  const reader = request.body.getReader();
+  const decoder = new TextDecoder();
+  let text = '';
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) {
+      return text + decoder.decode();
+    }
+    total += value.byteLength;
+    if (total > MAX_BODY_BYTES) {
+      await reader.cancel().catch(() => {});
+      return null;
+    }
+    text += decoder.decode(value, { stream: true });
+  }
+}
+
+async function isRateLimited(env, request) {
+  const limiter = env.RATE_LIMITER;
+  if (!limiter || typeof limiter.limit !== 'function') {
+    return false;
+  }
+  const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+  const result = await limiter.limit({ key: `river:${ip}` });
+  return !(result && result.success === true);
+}
+
+function rateLimitedResponse() {
+  return new Response(
+    JSON.stringify({ error: { message: 'Too many requests. Try again later.' } }),
+    {
+      status: 429,
+      headers: {
+        ...CORS_HEADERS,
+        'Content-Type': 'application/json',
+        'Retry-After': String(RATE_LIMIT_RETRY_SECONDS),
+      },
+    },
+  );
 }
 
 function bearerToken(request) {
@@ -30,8 +82,16 @@ function secureEqual(a, b) {
 
 export default {
   async fetch(request, env) {
+    if (request.method === 'OPTIONS') {
+      return new Response(null, { status: 204, headers: CORS_HEADERS });
+    }
+
     if (request.method !== 'POST') {
       return jsonResponse({ error: { message: 'Only POST is allowed.' } }, 405);
+    }
+
+    if (await isRateLimited(env, request)) {
+      return rateLimitedResponse();
     }
 
     const proxyToken = env.PROXY_TOKEN;
@@ -86,8 +146,8 @@ export default {
       return jsonResponse({ error: { message: 'Request body is too large.' } }, 413);
     }
 
-    const body = await request.text();
-    if (encoder.encode(body).byteLength > MAX_BODY_BYTES) {
+    const body = await readBody(request);
+    if (body === null) {
       return jsonResponse({ error: { message: 'Request body is too large.' } }, 413);
     }
 
@@ -129,20 +189,39 @@ export default {
     // protection (rate limiting, bot detection, App Check/attestation) must
     // be configured at the Cloudflare edge for this route: WAF rate-limiting
     // rules and a Turnstile or managed-challenge check in front of the proxy.
-    const upstream = await fetch(baseUrl, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        'Content-Type': 'application/json',
-      },
-      body,
-      signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
-    });
+    let upstream;
+    try {
+      upstream = await fetch(baseUrl, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          'Content-Type': 'application/json',
+        },
+        body,
+        signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
+      });
+    } catch (error) {
+      const timedOut =
+        error !== null &&
+        typeof error === 'object' &&
+        (error.name === 'TimeoutError' || error.name === 'AbortError');
+      return jsonResponse(
+        {
+          error: {
+            message: timedOut
+              ? 'Upstream request timed out.'
+              : 'Upstream request failed.',
+          },
+        },
+        timedOut ? 504 : 502,
+      );
+    }
 
     return new Response(upstream.body, {
       status: upstream.status,
       statusText: upstream.statusText,
       headers: {
+        ...CORS_HEADERS,
         'Content-Type':
           upstream.headers.get('Content-Type') || 'application/json',
       },

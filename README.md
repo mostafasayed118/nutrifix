@@ -133,7 +133,7 @@ English (`en`) and Arabic (`ar`) are wired through Flutter's `gen-l10n` pipeline
 - `LocaleController` (`lib/core/settings/locale_controller.dart`) owns the active locale, persists it under the `appLocale` storage key, and the root `GetMaterialApp` consumes it through `Obx`.
 - Profile → Other → Language switches between English and العربية; `GlobalMaterialLocalizations` then flips the app to RTL.
 
-Localized today: the ARB carries 608 keys in both `en` and `ar`, and the UI resolves them through `AppStrings` — a locale-aware facade over `AppLocalizations` that mirrors the English literals from `app_en.arb` as a fallback before the localizations are attached and inside unit tests. Privacy Policy section bodies remain English by design.
+Localized today: the ARB carries 604 keys in both `en` and `ar`, and the UI resolves them through `AppStrings` — a locale-aware facade over `AppLocalizations` that mirrors the English literals from `app_en.arb` as a fallback before the localizations are attached and inside unit tests. Privacy Policy section bodies remain English by design.
 
 ## Android release
 
@@ -149,7 +149,7 @@ APK alternative, one artifact per ABI:
 flutter build apk --release --split-per-abi --dart-define-from-file=dart_defines.json
 ```
 
-A release APK built with `RIVER_API_KEY` embeds that key and it can be extracted from the binary. For a shippable build, point `dart_defines.json` at the proxy (`RIVER_API_BASE_URL`) instead — see `tools/river-proxy/`.
+Release builds fail closed when a direct `RIVER_API_KEY` is supplied: the app refuses AI calls unless a proxy is configured (`RIVER_API_BASE_URL` + `RIVER_PROXY_TOKEN`, see `tools/river-proxy/`). The direct-key path is available to local builds only, via `RiverAiService(allowDirectKey: true)`; a key embedded in a release binary can be extracted and billed.
 
 Verified build proof (Flutter 3.47.5, Android SDK 37, 2026-10-22):
 
@@ -161,6 +161,16 @@ Verified build proof (Flutter 3.47.5, Android SDK 37, 2026-10-22):
 | Release signature | APK Signature Scheme v2, certificate SHA-256 `b87bf1c6…bdcbd5` — different from the debug key `b99523da…f59703` (the upload keystore is really in use) |
 
 Release APKs are built without `--dart-define-from-file` in this verification, so they contain no River key; AI calls fail closed until a proxy or key is supplied.
+
+## Backend protection
+
+**App Check** activates at startup through `AppCheckService`: Play Integrity on Android release, App Attest on iOS release, and the debug providers in debug builds. Activation failure is logged and never blocks startup. To enforce it (console steps, once per project):
+
+1. Firebase Console → App Check → Apps → register **Play Integrity** (Android) and **App Attest** (iOS).
+2. For debug builds, copy the debug token printed in the logs and add it under App Check → Apps → Manage debug tokens.
+3. Firebase Console → App Check → **Firestore** and **Authentication** → Enforce.
+
+**Worker rate limiting** is bound in `tools/river-proxy/wrangler.toml` (`RATE_LIMITER`, 20 requests / 60 s per client IP). Deploy with `npx wrangler deploy`; when the binding is absent (local dev), the Worker skips limiting. Responses over the limit are JSON `429` with `Retry-After: 60`. Firestore itself has no per-project rate-limit setting — ownership rules plus App Check enforcement are the abuse controls.
 
 ## iOS release
 
@@ -186,7 +196,7 @@ The repository lives at `https://github.com/mostafasayed118/nutrifix` (private) 
 
 - Tests: 300 passed, 0 skipped.
 - Coverage: 58.62% lcov (6628/11306) of loaded lines; 28 files still report zero hits, including the AI home/form/result/saved-request screens. Unimported files are absent from lcov.
-- Localization: 608 ARB keys in `en` and `ar`, RTL included.
+- Localization: 604 ARB keys in `en` and `ar`, RTL included.
 - Dark mode: available — Profile → Dark Mode switch, persisted by `ThemeController`.
 - State management: GetX for screen state; static stores persist schedules, photos, water and medicines locally.
 - Implemented: sleep alarms, photo progress, workout/meal schedule CRUD, dashboard stats, achievements, contact address, i18n en/ar + RTL, BLoC layer removed, no BlankView/no-op handlers.

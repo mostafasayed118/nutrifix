@@ -4,3 +4,12 @@ compatibility_date = "2026-10-21"
 
 [vars]
 RIVER_BASE_URL = "https://api.river.ai/v1/chat/completions"
+
+# 20 AI requests per minute per client IP (Cloudflare Rate Limiting binding).
+[[ratelimits]]
+name = "RATE_LIMITER"
+namespace_id = "1001"
+
+  [ratelimits.simple]
+  limit = 20
+  period = 60
