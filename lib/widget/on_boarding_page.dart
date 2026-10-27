@@ -26,7 +26,6 @@ class OnBoardingPage extends StatelessWidget {
 
     return SizedBox(
       width: media.width,
-      height: media.height,
       child: Column(
         mainAxisAlignment: MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.start,

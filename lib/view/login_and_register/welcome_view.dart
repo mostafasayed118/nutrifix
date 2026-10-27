@@ -22,8 +22,9 @@ class WelcomeView extends StatelessWidget {
       backgroundColor: AppColor.backgroundColor,
       body: SingleChildScrollView(
         child: SafeArea(
+          bottom: false,
           child: Container(
-            height: media.height,
+            height: media.height - MediaQuery.paddingOf(context).vertical,
             padding: const EdgeInsets.symmetric(vertical: 25, horizontal: 25),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.center,

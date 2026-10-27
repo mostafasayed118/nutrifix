@@ -1,4 +1,4 @@
-﻿import 'package:fitness_workout_app_1/core/controller/bmi_controller.dart';
+import 'package:fitness_workout_app_1/core/controller/bmi_controller.dart';
 import 'package:fitness_workout_app_1/core/utils/app_assets.dart';
 import 'package:fitness_workout_app_1/core/utils/app_colors.dart';
 import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
@@ -84,105 +84,107 @@ class ResultPage extends StatelessWidget {
         body: Padding(
           padding: EdgeInsets.all(screenWidth * 0.02),
           child: SafeArea(
-            child: Column(
-              children: [
-                SizedBox(height: screenHeight * 0.02),
-                Row(
-                  children: [
-                    Obx(
-                      () => Padding(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: screenWidth * 0.02,
-                        ),
-                        child: Text(
-                          l10n.bmiYourBmiIsTitle,
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 28,
-                            color: bmiController.colorStattusText.value,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                SizedBox(height: screenHeight * 0.01),
-                SizedBox(
-                  height: screenHeight * 0.4,
-                  child: Obx(
-                    () => CircularPercentIndicator(
-                      animationDuration: 1000,
-                      footer: Padding(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: screenWidth * 0.02,
-                        ),
-                        child: Text(
-                          bmiController.bmiStatus.value,
-                          style: TextStyle(
-                            color: bmiController.colorStattusText.value,
-                            fontSize: 20,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                      radius: screenWidth * 0.3,
-                      lineWidth: screenWidth * 0.06,
-                      animation: true,
-                      circularStrokeCap: CircularStrokeCap.round,
-                      percent: bmiController.tempBMI.value / 100,
-                      center: Text(
-                        "${bmiController.bmi.value}%",
-                        style: TextStyle(
-                          color: bmiController.colorStattusText.value,
-                          fontSize: 50,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      progressColor: bmiController.colorStattus.value,
-                      backgroundColor: bmiController.colorStattus.value
-                          .withValues(alpha: 0.2),
-                    ),
-                  ),
-                ),
-                SizedBox(height: screenHeight * 0.02),
-                Container(
-                  decoration: BoxDecoration(
-                    color: AppColor.primaryColor1.withValues(alpha: 0.2),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  padding: EdgeInsets.all(screenWidth * 0.02),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+            child: SingleChildScrollView(
+              child: Column(
+                children: [
+                  SizedBox(height: screenHeight * 0.02),
+                  Row(
                     children: [
-                      Row(
-                        children: [
-                          Text(l10n.bmiYourBmiIs),
-                          Text(
-                            "${bmiController.bmi.value} ${l10n.bmiPerSquareMeter}",
-                            style: const TextStyle(
+                      Obx(
+                        () => Padding(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: screenWidth * 0.02,
+                          ),
+                          child: Text(
+                            l10n.bmiYourBmiIsTitle,
+                            style: TextStyle(
                               fontWeight: FontWeight.bold,
+                              fontSize: 28,
+                              color: bmiController.colorStattusText.value,
                             ),
                           ),
-                        ],
-                      ),
-                      SizedBox(height: screenHeight * 0.01),
-                      Text(
-                        l10n.bmiCategoryAdvice(
-                          bmiController.bmiStatus.value,
                         ),
                       ),
                     ],
                   ),
-                ),
-                SizedBox(height: screenHeight * 0.02),
-                MyRactButton(
-                  onPress: () {
-                    Get.back();
-                  },
-                  btnName: AppStrings.done,
-                  icon: Icons.arrow_back_ios_new_outlined,
-                ),
-              ],
+                  SizedBox(height: screenHeight * 0.01),
+                  SizedBox(
+                    height: screenHeight * 0.4,
+                    child: Obx(
+                      () => CircularPercentIndicator(
+                        animationDuration: 1000,
+                        footer: Padding(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: screenWidth * 0.02,
+                          ),
+                          child: Text(
+                            bmiController.bmiStatus.value,
+                            style: TextStyle(
+                              color: bmiController.colorStattusText.value,
+                              fontSize: 20,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                        radius: screenWidth * 0.3,
+                        lineWidth: screenWidth * 0.06,
+                        animation: true,
+                        circularStrokeCap: CircularStrokeCap.round,
+                        percent: bmiController.tempBMI.value / 100,
+                        center: Text(
+                          "${bmiController.bmi.value}%",
+                          style: TextStyle(
+                            color: bmiController.colorStattusText.value,
+                            fontSize: 50,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        progressColor: bmiController.colorStattus.value,
+                        backgroundColor: bmiController.colorStattus.value
+                            .withValues(alpha: 0.2),
+                      ),
+                    ),
+                  ),
+                  SizedBox(height: screenHeight * 0.02),
+                  Container(
+                    decoration: BoxDecoration(
+                      color: AppColor.primaryColor1.withValues(alpha: 0.2),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    padding: EdgeInsets.all(screenWidth * 0.02),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Text(l10n.bmiYourBmiIs),
+                            Text(
+                              "${bmiController.bmi.value} ${l10n.bmiPerSquareMeter}",
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
+                        ),
+                        SizedBox(height: screenHeight * 0.01),
+                        Text(
+                          l10n.bmiCategoryAdvice(
+                            bmiController.bmiStatus.value,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  SizedBox(height: screenHeight * 0.02),
+                  MyRactButton(
+                    onPress: () {
+                      Get.back();
+                    },
+                    btnName: AppStrings.done,
+                    icon: Icons.arrow_back_ios_new_outlined,
+                  ),
+                ],
+              ),
             ),
           ),
         ),

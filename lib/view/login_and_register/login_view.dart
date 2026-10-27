@@ -52,8 +52,9 @@ class _LoginViewState extends State<LoginView> {
         backgroundColor: AppColor.backgroundColor,
         body: SingleChildScrollView(
           child: SafeArea(
+            bottom: false,
             child: Container(
-              height: media.height,
+              height: media.height - MediaQuery.paddingOf(context).vertical,
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Form(
                 key: loginFormKey,
