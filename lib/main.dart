@@ -13,6 +13,7 @@ import 'package:fitness_workout_app_1/core/settings/theme_controller.dart';
 import 'package:fitness_workout_app_1/core/utils/app_colors.dart';
 import 'package:fitness_workout_app_1/core/utils/app_logger.dart';
 import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
+import 'package:fitness_workout_app_1/core/utils/system_ui_style.dart';
 import 'package:fitness_workout_app_1/firebase_options.dart';
 import 'package:fitness_workout_app_1/river_calories/new/bindings/app_binding.dart';
 import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
@@ -123,6 +124,10 @@ class _MyAppState extends State<MyApp> {
           title: AppStrings.nutrifix,
           onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
           debugShowCheckedModeBanner: false,
+          builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+            value: appSystemUiOverlayStyle(Theme.of(context).brightness),
+            child: child ?? const SizedBox.shrink(),
+          ),
           locale: LocaleController.to.locale.value,
           supportedLocales: const [Locale('en'), Locale('ar')],
           localizationsDelegates: AppLocalizations.localizationsDelegates,
