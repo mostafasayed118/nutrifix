@@ -139,25 +139,11 @@ class MealPlanViewModel extends GetxController {
 
   Future<bool> deleteMealPlan(int index) async {
     final savedPlans = _savedPlans;
-    // The page passes the index of the plan it shows, and that list skips
-    // entries `MealPlan.fromStoredMap` rejects. Deleting that index from the
-    // stored list would remove an unreadable row and keep the plan the user
-    // tapped, so the visible index is resolved to the stored row by identity.
-    final visible = _visiblePlans(savedPlans);
-    if (index < 0 || index >= visible.length) {
-      return false;
-    }
-    final target = visible[index];
-    final storedIndex = savedPlans.read().indexWhere(
-          (entry) =>
-              entry['title'] == target.title &&
-              entry['description'] == target.description,
-        );
-    if (storedIndex < 0) {
+    if (index < 0 || index >= savedPlans.read().length) {
       return false;
     }
     try {
-      await savedPlans.deleteAt(storedIndex);
+      await savedPlans.deleteAt(index);
     } catch (error) {
       AppLogger.error('MealPlanViewModel.deleteMealPlan', error);
       showPlanFailureSnackBar(AppStrings.aiDeleteFailed);
@@ -167,11 +153,8 @@ class MealPlanViewModel extends GetxController {
     return true;
   }
 
-  List<MealPlan> getSavedMealPlans() => _visiblePlans(_savedPlans);
-
-  /// The saved plans the page lists, in display order.
-  List<MealPlan> _visiblePlans(SavedPlanStore savedPlans) {
-    return savedPlans
+  List<MealPlan> getSavedMealPlans() {
+    return _savedPlans
         .read()
         .map(MealPlan.fromStoredMap)
         .whereType<MealPlan>()

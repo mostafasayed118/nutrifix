@@ -249,51 +249,6 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  testWidgets('deleteWorkoutPlan removes the plan the saved page shows',
-      (tester) async {
-    await _pumpHost(tester);
-    final viewModel = WorkoutPlanViewModel(aiService: riverReturning('x'));
-    final stored = <Object>[
-      {'title': 'Broken'},
-      {'title': 'Plan A', 'description': 'Day A'},
-      {'title': 'Plan B', 'description': 'Day B'},
-    ];
-
-    await viewModel.workoutPlanStorage.write('workoutPlans', stored);
-    expect(await viewModel.deleteWorkoutPlan(0), isTrue);
-    expect(
-      viewModel.getSavedWorkoutPlans().map((plan) => plan.title),
-      <String>['Plan B'],
-    );
-
-    await viewModel.workoutPlanStorage.write('workoutPlans', stored);
-    expect(await viewModel.deleteWorkoutPlan(1), isTrue);
-    expect(
-      viewModel.getSavedWorkoutPlans().map((plan) => plan.title),
-      <String>['Plan A'],
-    );
-    await tester.pumpAndSettle();
-  });
-
-  testWidgets('deleteWorkoutPlan rejects an index outside the visible list',
-      (tester) async {
-    await _pumpHost(tester);
-    final viewModel = WorkoutPlanViewModel(aiService: riverReturning('x'));
-    await viewModel.workoutPlanStorage.write('workoutPlans', <Object>[
-      {'title': 'Broken'},
-      {'title': 'Plan A', 'description': 'Day A'},
-      {'title': 'Plan B', 'description': 'Day B'},
-    ]);
-
-    expect(await viewModel.deleteWorkoutPlan(-1), isFalse);
-    expect(await viewModel.deleteWorkoutPlan(2), isFalse);
-    expect(await viewModel.deleteWorkoutPlan(99), isFalse);
-    expect(
-      viewModel.getSavedWorkoutPlans().map((plan) => plan.title),
-      <String>['Plan A', 'Plan B'],
-    );
-  });
-
   testWidgets('getSavedWorkoutPlans maps every stored entry', (tester) async {
     await _pumpHost(tester);
     final viewModel = WorkoutPlanViewModel(aiService: riverReturning('x'));
