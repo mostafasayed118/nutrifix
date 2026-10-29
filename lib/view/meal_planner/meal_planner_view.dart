@@ -86,13 +86,19 @@ class _MealPlannerViewState extends State<MealPlannerView> {
     }).toList();
   }
 
-  void _toggleDone(MealScheduleEntry entry) {
-    MealScheduleStore.update(entry.copyWith(done: !entry.done));
+  Future<void> _toggleDone(MealScheduleEntry entry) async {
+    await MealScheduleStore.update(entry.copyWith(done: !entry.done));
+    if (!mounted) {
+      return;
+    }
     setState(() {});
   }
 
-  void _deleteEntry(MealScheduleEntry entry) {
-    MealScheduleStore.remove(entry.id);
+  Future<void> _deleteEntry(MealScheduleEntry entry) async {
+    await MealScheduleStore.remove(entry.id);
+    if (!mounted) {
+      return;
+    }
     setState(() {});
   }
 
@@ -384,8 +390,12 @@ class _MealPlannerViewState extends State<MealPlannerView> {
                         final entry = visibleEntries[index];
                         return _MealScheduleTile(
                           entry: entry,
-                          onToggleDone: () => _toggleDone(entry),
-                          onDelete: () => _deleteEntry(entry),
+                          onToggleDone: () async {
+                            await _toggleDone(entry);
+                          },
+                          onDelete: () async {
+                            await _deleteEntry(entry);
+                          },
                         );
                       },
                     ),

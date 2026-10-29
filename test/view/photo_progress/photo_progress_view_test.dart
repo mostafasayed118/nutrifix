@@ -64,7 +64,7 @@ void main() {
     addTearDown(tester.view.reset);
 
     await tester.runAsync(ProgressPhotoStore.load);
-    ProgressPhotoStore.add(
+    await ProgressPhotoStore.add(
       ProgressPhoto(
         id: 1,
         path: 'assets/images/logo_1.png',

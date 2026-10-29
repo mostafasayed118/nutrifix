@@ -39,12 +39,12 @@ void main() {
       await MealScheduleStore.load();
       expect(MealScheduleStore.nextId, 1);
 
-      MealScheduleStore.add(
+      await MealScheduleStore.add(
         _entry(MealScheduleStore.nextId, date: DateTime(2026, 10, 21)),
       );
       expect(MealScheduleStore.nextId, 2);
 
-      MealScheduleStore.add(_entry(10, date: DateTime(2026, 10, 21)));
+      await MealScheduleStore.add(_entry(10, date: DateTime(2026, 10, 21)));
       expect(MealScheduleStore.nextId, 11);
     });
 
@@ -52,15 +52,47 @@ void main() {
       await MealScheduleStore.load();
       final entry = _entry(1, date: DateTime(2026, 10, 21));
 
-      MealScheduleStore.add(entry);
+      await MealScheduleStore.add(entry);
       expect(MealScheduleStore.entries.single.foodName, 'Oatmeal');
       expect(MealScheduleStore.entries.single.done, isFalse);
 
-      MealScheduleStore.update(entry.copyWith(done: true));
+      await MealScheduleStore.update(entry.copyWith(done: true));
       expect(MealScheduleStore.entries.single.done, isTrue);
 
-      MealScheduleStore.remove(1);
+      await MealScheduleStore.remove(1);
       expect(MealScheduleStore.entries, isEmpty);
+    });
+
+    test('a failed write restores the list and nextId and rethrows', () async {
+      await MealScheduleStore.load();
+      await MealScheduleStore.add(_entry(1, date: DateTime(2026, 10, 21)));
+
+      MealScheduleStore.writeOverride = (key, value) async {
+        throw StateError('write failed');
+      };
+
+      await expectLater(
+        MealScheduleStore.add(_entry(2, date: DateTime(2026, 10, 21))),
+        throwsStateError,
+      );
+      expect(MealScheduleStore.entries.map((entry) => entry.id), <int>[1]);
+      expect(MealScheduleStore.nextId, 2);
+
+      await expectLater(
+        MealScheduleStore.update(
+          _entry(1, date: DateTime(2026, 10, 21), done: true),
+        ),
+        throwsStateError,
+      );
+      expect(MealScheduleStore.entries.single.done, isFalse);
+      expect(MealScheduleStore.nextId, 2);
+
+      await expectLater(
+        MealScheduleStore.remove(1),
+        throwsStateError,
+      );
+      expect(MealScheduleStore.entries.map((entry) => entry.id), <int>[1]);
+      expect(MealScheduleStore.nextId, 2);
     });
 
     test('a corrupt stored item is skipped without blocking valid entries',
@@ -87,11 +119,11 @@ void main() {
       await MealScheduleStore.load();
       final date = DateTime(2026, 10, 21);
 
-      MealScheduleStore.add(_entry(1, date: date, mealType: 'Snack'));
-      MealScheduleStore.add(_entry(2, date: date, mealType: 'Dinner'));
-      MealScheduleStore.add(_entry(3, date: date, mealType: 'Lunch'));
-      MealScheduleStore.add(_entry(4, date: date, mealType: 'Breakfast'));
-      MealScheduleStore.add(
+      await MealScheduleStore.add(_entry(1, date: date, mealType: 'Snack'));
+      await MealScheduleStore.add(_entry(2, date: date, mealType: 'Dinner'));
+      await MealScheduleStore.add(_entry(3, date: date, mealType: 'Lunch'));
+      await MealScheduleStore.add(_entry(4, date: date, mealType: 'Breakfast'));
+      await MealScheduleStore.add(
         _entry(
           5,
           date: date.add(const Duration(days: 1)),
@@ -114,10 +146,10 @@ void main() {
       await MealScheduleStore.load();
       final date = DateTime(2026, 10, 21);
 
-      MealScheduleStore.add(_entry(1, date: date, mealType: 'Breakfast'));
-      MealScheduleStore.add(_entry(2, date: date, mealType: 'Dinner'));
-      MealScheduleStore.add(_entry(3, date: date, mealType: 'Breakfast'));
-      MealScheduleStore.add(
+      await MealScheduleStore.add(_entry(1, date: date, mealType: 'Breakfast'));
+      await MealScheduleStore.add(_entry(2, date: date, mealType: 'Dinner'));
+      await MealScheduleStore.add(_entry(3, date: date, mealType: 'Breakfast'));
+      await MealScheduleStore.add(
         _entry(4, date: date.add(const Duration(days: 1))),
       );
 

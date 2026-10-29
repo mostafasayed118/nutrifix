@@ -93,7 +93,7 @@ class _SleepAddAlarmViewState extends State<SleepAddAlarmView> {
       );
       return;
     }
-    SleepAlarmStore.add(alarm);
+    await SleepAlarmStore.add(alarm);
     if (mounted) {
       Navigator.pop(context);
     }

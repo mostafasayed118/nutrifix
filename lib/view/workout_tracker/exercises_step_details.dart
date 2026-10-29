@@ -74,7 +74,10 @@ class _ExercisesStepDetailsState extends State<ExercisesStepDetails> {
       );
       return;
     }
-    WorkoutScheduleStore.update(entry.copyWith(done: true));
+    await WorkoutScheduleStore.update(entry.copyWith(done: true));
+    if (!mounted) {
+      return;
+    }
     Navigator.pop(context);
   }
 

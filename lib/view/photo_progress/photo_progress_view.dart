@@ -220,7 +220,20 @@ class _PhotoProgressViewState extends State<PhotoProgressView> {
     if (confirmed != true) {
       return;
     }
-    ProgressPhotoStore.remove(photo.id);
+    try {
+      await ProgressPhotoStore.remove(photo.id);
+    } catch (error) {
+      AppLogger.error('_PhotoProgressViewState._confirmDelete', error);
+      if (!mounted) {
+        return;
+      }
+      showSnackBar(
+        context,
+        AppLocalizations.of(context).aiDeleteFailed,
+        AppColor.red,
+      );
+      return;
+    }
     _selectedIds.remove(photo.id);
     try {
       final file = File(photo.path);

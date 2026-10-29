@@ -55,7 +55,7 @@ class ProgressPhotoService {
         path: path,
         date: DateTime.now(),
       );
-      ProgressPhotoStore.add(photo);
+      await ProgressPhotoStore.add(photo);
       return photo;
     } catch (_) {
       throw const ProgressPhotoException(

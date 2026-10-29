@@ -30,10 +30,10 @@ void main() {
       await ProgressPhotoStore.load();
       expect(ProgressPhotoStore.nextId, 1);
 
-      ProgressPhotoStore.add(_photo(ProgressPhotoStore.nextId));
+      await ProgressPhotoStore.add(_photo(ProgressPhotoStore.nextId));
       expect(ProgressPhotoStore.nextId, 2);
 
-      ProgressPhotoStore.add(_photo(10));
+      await ProgressPhotoStore.add(_photo(10));
       expect(ProgressPhotoStore.nextId, 11);
     });
 
@@ -57,8 +57,8 @@ void main() {
 
     test('add and remove keep the in-memory list in sync', () async {
       await ProgressPhotoStore.load();
-      ProgressPhotoStore.add(_photo(1, label: 'Front'));
-      ProgressPhotoStore.add(_photo(2));
+      await ProgressPhotoStore.add(_photo(1, label: 'Front'));
+      await ProgressPhotoStore.add(_photo(2));
 
       expect(
         ProgressPhotoStore.photos.map((photo) => photo.id),
@@ -66,18 +66,41 @@ void main() {
       );
       expect(ProgressPhotoStore.photos.first.label, 'Front');
 
-      ProgressPhotoStore.remove(1);
+      await ProgressPhotoStore.remove(1);
 
       expect(ProgressPhotoStore.photos.single.id, 2);
     });
 
     test('removing a missing id leaves the list unchanged', () async {
       await ProgressPhotoStore.load();
-      ProgressPhotoStore.add(_photo(1));
+      await ProgressPhotoStore.add(_photo(1));
 
-      ProgressPhotoStore.remove(99);
+      await ProgressPhotoStore.remove(99);
 
       expect(ProgressPhotoStore.photos.single.id, 1);
+    });
+
+    test('a failed write restores the list and nextId and rethrows', () async {
+      await ProgressPhotoStore.load();
+      await ProgressPhotoStore.add(_photo(1, label: 'Front'));
+
+      ProgressPhotoStore.writeOverride = (key, value) async {
+        throw StateError('write failed');
+      };
+
+      await expectLater(
+        ProgressPhotoStore.add(_photo(2)),
+        throwsStateError,
+      );
+      expect(ProgressPhotoStore.photos.map((photo) => photo.id), <int>[1]);
+      expect(ProgressPhotoStore.nextId, 2);
+
+      await expectLater(
+        ProgressPhotoStore.remove(1),
+        throwsStateError,
+      );
+      expect(ProgressPhotoStore.photos.single.label, 'Front');
+      expect(ProgressPhotoStore.nextId, 2);
     });
 
     test('photos is unmodifiable', () async {

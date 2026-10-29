@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:fitness_workout_app_1/core/utils/app_logger.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get_storage/get_storage.dart';
@@ -9,8 +7,11 @@ import 'models/workout_schedule_entry.dart';
 class WorkoutScheduleStore {
   static const String storageKey = 'workoutSchedule';
 
+  /// Test seam for simulating storage write failures.
+  @visibleForTesting
+  static Future<void> Function(String key, Object value)? writeOverride;
+
   static final List<WorkoutScheduleEntry> _entries = <WorkoutScheduleEntry>[];
-  static bool _storageReady = false;
   static bool _loaded = false;
   static Future<void>? _loading;
   static int _nextId = 1;
@@ -52,10 +53,8 @@ class WorkoutScheduleStore {
           ..clear()
           ..addAll(parsed);
       }
-      _storageReady = true;
       _loaded = true;
     } catch (error) {
-      _storageReady = false;
       AppLogger.error('WorkoutScheduleStore.load', error);
     } finally {
       _loading = null;
@@ -64,29 +63,65 @@ class WorkoutScheduleStore {
     }
   }
 
-  static void add(WorkoutScheduleEntry entry) {
+  static Future<void> add(WorkoutScheduleEntry entry) async {
+    await load();
+    final snapshot = List<WorkoutScheduleEntry>.of(_entries);
+    final previousNextId = _nextId;
     _entries.add(entry);
     if (entry.id >= _nextId) {
       _nextId = entry.id + 1;
     }
     _revision++;
-    unawaited(_persist());
+    try {
+      await _persist();
+    } catch (error) {
+      _entries
+        ..clear()
+        ..addAll(snapshot);
+      _nextId = previousNextId;
+      _revision++;
+      rethrow;
+    }
   }
 
-  static void update(WorkoutScheduleEntry entry) {
+  static Future<void> update(WorkoutScheduleEntry entry) async {
+    await load();
     final index = _entries.indexWhere((item) => item.id == entry.id);
     if (index == -1) {
       return;
     }
+    final snapshot = List<WorkoutScheduleEntry>.of(_entries);
+    final previousNextId = _nextId;
     _entries[index] = entry;
     _revision++;
-    unawaited(_persist());
+    try {
+      await _persist();
+    } catch (error) {
+      _entries
+        ..clear()
+        ..addAll(snapshot);
+      _nextId = previousNextId;
+      _revision++;
+      rethrow;
+    }
   }
 
-  static void remove(int id) {
+  static Future<void> remove(int id) async {
+    await load();
+    final snapshot = List<WorkoutScheduleEntry>.of(_entries);
+    final previousNextId = _nextId;
     _entries.removeWhere((entry) => entry.id == id);
     _revision++;
-    unawaited(_persist());
+    try {
+      await _persist();
+    } catch (error) {
+      _entries
+        ..clear()
+        ..addAll(snapshot);
+      _nextId = previousNextId;
+      _revision++;
+      rethrow;
+    }
   }
 
   static List<WorkoutScheduleEntry> byDate(DateTime date) {
@@ -111,14 +146,16 @@ class WorkoutScheduleStore {
 
   static void clear() {
     _entries.clear();
-    _storageReady = false;
     _loaded = false;
     _nextId = 1;
     _revision++;
   }
 
   @visibleForTesting
-  static void resetForTest() => clear();
+  static void resetForTest() {
+    clear();
+    writeOverride = null;
+  }
 
   static void _refreshNextId() {
     var highest = 0;
@@ -131,16 +168,17 @@ class WorkoutScheduleStore {
   }
 
   static Future<void> _persist() async {
-    if (!_storageReady) {
-      return;
-    }
+    final payload = _entries.map((entry) => entry.toJson()).toList();
+    final override = writeOverride;
     try {
-      await GetStorage().write(
-        storageKey,
-        _entries.map((entry) => entry.toJson()).toList(),
-      );
+      if (override != null) {
+        await override(storageKey, payload);
+        return;
+      }
+      await GetStorage().write(storageKey, payload);
     } catch (error) {
       AppLogger.error('WorkoutScheduleStore._persist', error);
+      rethrow;
     }
   }
 }

@@ -9,14 +9,17 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
 
-void _addEntry({
+import '../../support/temp_storage.dart';
+
+Future<void> _addEntry({
   required int id,
   required DateTime date,
   bool done = false,
   String title = 'Workout',
-}) {
-  WorkoutScheduleStore.add(
+}) async {
+  await WorkoutScheduleStore.add(
     WorkoutScheduleEntry(
       id: id,
       date: date,
@@ -31,9 +34,14 @@ void _addEntry({
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  setUp(() {
+  setUpAll(() async {
+    await initIsolatedGetStorage('activity_tracker_data');
+  });
+
+  setUp(() async {
     Get.reset();
     WorkoutScheduleStore.resetForTest();
+    await GetStorage().erase();
     DailyTargetStore.resetForTest();
   });
 
@@ -43,11 +51,11 @@ void main() {
   });
 
   group('workout trend', () {
-    test('counts the completed workouts of every day of the week', () {
+    test('counts the completed workouts of every day of the week', () async {
       final now = DateTime(2026, 10, 21, 12);
-      _addEntry(id: 1, date: DateTime(2026, 10, 21), done: true);
-      _addEntry(id: 2, date: DateTime(2026, 10, 21), done: true);
-      _addEntry(id: 3, date: DateTime(2026, 10, 20));
+      await _addEntry(id: 1, date: DateTime(2026, 10, 21), done: true);
+      await _addEntry(id: 2, date: DateTime(2026, 10, 21), done: true);
+      await _addEntry(id: 3, date: DateTime(2026, 10, 20));
 
       final trend = buildWorkoutTrend(
         bucketCount: 7,
@@ -63,11 +71,12 @@ void main() {
       expect(trend.total, 2);
     });
 
-    test('falls back to the scheduled entries when nothing is completed', () {
+    test('falls back to the scheduled entries when nothing is completed',
+        () async {
       final now = DateTime(2026, 10, 21, 12);
-      _addEntry(id: 1, date: DateTime(2026, 10, 21));
-      _addEntry(id: 2, date: DateTime(2026, 10, 21));
-      _addEntry(id: 3, date: DateTime(2026, 10, 20));
+      await _addEntry(id: 1, date: DateTime(2026, 10, 21));
+      await _addEntry(id: 2, date: DateTime(2026, 10, 21));
+      await _addEntry(id: 3, date: DateTime(2026, 10, 20));
 
       final trend = buildWorkoutTrend(
         bucketCount: 7,
@@ -80,10 +89,10 @@ void main() {
       expect(trend.values, <int>[0, 0, 0, 0, 0, 1, 2]);
     });
 
-    test('aggregates the monthly range into four weeks', () {
+    test('aggregates the monthly range into four weeks', () async {
       final now = DateTime(2026, 10, 21, 12);
-      _addEntry(id: 1, date: DateTime(2026, 10, 21), done: true);
-      _addEntry(id: 2, date: DateTime(2026, 10, 2), done: true);
+      await _addEntry(id: 1, date: DateTime(2026, 10, 21), done: true);
+      await _addEntry(id: 2, date: DateTime(2026, 10, 2), done: true);
 
       final trend = buildWorkoutTrend(
         bucketCount: 4,
@@ -127,8 +136,12 @@ void main() {
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
 
-      _addEntry(id: 1, date: DateTime.now(), done: true);
-      _addEntry(id: 2, date: DateTime.now(), done: true);
+      await tester.runAsync(
+        () => _addEntry(id: 1, date: DateTime.now(), done: true),
+      );
+      await tester.runAsync(
+        () => _addEntry(id: 2, date: DateTime.now(), done: true),
+      );
 
       await tester.pumpWidget(
         const MaterialApp(
@@ -154,7 +167,9 @@ void main() {
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
 
-      _addEntry(id: 1, date: DateTime.now(), done: true);
+      await tester.runAsync(
+        () => _addEntry(id: 1, date: DateTime.now(), done: true),
+      );
 
       await tester.pumpWidget(
         const MaterialApp(

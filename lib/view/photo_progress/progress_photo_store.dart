@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:fitness_workout_app_1/core/utils/app_logger.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get_storage/get_storage.dart';
@@ -9,8 +7,11 @@ import 'models/progress_photo.dart';
 class ProgressPhotoStore {
   static const String storageKey = 'progressPhotos';
 
+  /// Test seam for simulating storage write failures.
+  @visibleForTesting
+  static Future<void> Function(String key, Object value)? writeOverride;
+
   static final List<ProgressPhoto> _photos = <ProgressPhoto>[];
-  static bool _storageReady = false;
   static bool _loaded = false;
   static Future<void>? _loading;
   static int _nextId = 1;
@@ -49,10 +50,8 @@ class ProgressPhotoStore {
           ..clear()
           ..addAll(parsed);
       }
-      _storageReady = true;
       _loaded = true;
     } catch (error) {
-      _storageReady = false;
       AppLogger.error('ProgressPhotoStore.load', error);
     } finally {
       _loading = null;
@@ -60,28 +59,52 @@ class ProgressPhotoStore {
     }
   }
 
-  static void add(ProgressPhoto photo) {
+  static Future<void> add(ProgressPhoto photo) async {
+    await load();
+    final snapshot = List<ProgressPhoto>.of(_photos);
+    final previousNextId = _nextId;
     _photos.add(photo);
     if (photo.id >= _nextId) {
       _nextId = photo.id + 1;
     }
-    unawaited(_persist());
+    try {
+      await _persist();
+    } catch (error) {
+      _photos
+        ..clear()
+        ..addAll(snapshot);
+      _nextId = previousNextId;
+      rethrow;
+    }
   }
 
-  static void remove(int id) {
+  static Future<void> remove(int id) async {
+    await load();
+    final snapshot = List<ProgressPhoto>.of(_photos);
+    final previousNextId = _nextId;
     _photos.removeWhere((photo) => photo.id == id);
-    unawaited(_persist());
+    try {
+      await _persist();
+    } catch (error) {
+      _photos
+        ..clear()
+        ..addAll(snapshot);
+      _nextId = previousNextId;
+      rethrow;
+    }
   }
 
   static void clear() {
     _photos.clear();
-    _storageReady = false;
     _loaded = false;
     _nextId = 1;
   }
 
   @visibleForTesting
-  static void resetForTest() => clear();
+  static void resetForTest() {
+    clear();
+    writeOverride = null;
+  }
 
   static void _refreshNextId() {
     var highest = 0;
@@ -94,16 +117,17 @@ class ProgressPhotoStore {
   }
 
   static Future<void> _persist() async {
-    if (!_storageReady) {
-      return;
-    }
+    final payload = _photos.map((photo) => photo.toJson()).toList();
+    final override = writeOverride;
     try {
-      await GetStorage().write(
-        storageKey,
-        _photos.map((photo) => photo.toJson()).toList(),
-      );
+      if (override != null) {
+        await override(storageKey, payload);
+        return;
+      }
+      await GetStorage().write(storageKey, payload);
     } catch (error) {
       AppLogger.error('ProgressPhotoStore._persist', error);
+      rethrow;
     }
   }
 }

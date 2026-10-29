@@ -52,7 +52,7 @@ void main() {
 
     Get.reset();
     await tester.runAsync(WorkoutScheduleStore.load);
-    WorkoutScheduleStore.add(
+    await WorkoutScheduleStore.add(
       WorkoutScheduleEntry(
         id: 1,
         date: DateTime.now(),

@@ -61,16 +61,30 @@ class _WorkoutScheduleViewState extends State<WorkoutScheduleView> {
     return dateToString(entry.date, formatStr: "E");
   }
 
-  void _markDone(WorkoutScheduleEntry entry, BuildContext dialogContext) {
-    WorkoutScheduleStore.update(entry.copyWith(done: true));
-    Navigator.pop(dialogContext);
-    setState(() {});
+  Future<void> _markDone(
+    WorkoutScheduleEntry entry,
+    BuildContext dialogContext,
+  ) async {
+    await WorkoutScheduleStore.update(entry.copyWith(done: true));
+    if (dialogContext.mounted) {
+      Navigator.pop(dialogContext);
+    }
+    if (mounted) {
+      setState(() {});
+    }
   }
 
-  void _delete(WorkoutScheduleEntry entry, BuildContext dialogContext) {
-    WorkoutScheduleStore.remove(entry.id);
-    Navigator.pop(dialogContext);
-    setState(() {});
+  Future<void> _delete(
+    WorkoutScheduleEntry entry,
+    BuildContext dialogContext,
+  ) async {
+    await WorkoutScheduleStore.remove(entry.id);
+    if (dialogContext.mounted) {
+      Navigator.pop(dialogContext);
+    }
+    if (mounted) {
+      setState(() {});
+    }
   }
 
   void _showEntryDialog(WorkoutScheduleEntry entry) {
@@ -134,8 +148,8 @@ class _WorkoutScheduleViewState extends State<WorkoutScheduleView> {
                       label: l10n.workoutDeleteSchedule,
                       child: ExcludeSemantics(
                         child: InkWell(
-                          onTap: () {
-                            _delete(entry, dialogContext);
+                          onTap: () async {
+                            await _delete(entry, dialogContext);
                           },
                           child: Container(
                             margin: const EdgeInsets.all(8),
@@ -210,8 +224,8 @@ class _WorkoutScheduleViewState extends State<WorkoutScheduleView> {
                 NormalButton(
                   textColor: AppColor.primaryText,
                   text: entry.done ? AppStrings.done : AppStrings.markAsDone,
-                  onPressed: () {
-                    _markDone(entry, dialogContext);
+                  onPressed: () async {
+                    await _markDone(entry, dialogContext);
                   },
                   backgroundColor: AppColor.white,
                   widthSize: 200,

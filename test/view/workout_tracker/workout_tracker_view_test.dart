@@ -52,7 +52,7 @@ void main() {
       await WorkoutScheduleStore.load();
     });
     if (entry != null) {
-      WorkoutScheduleStore.add(entry);
+      await WorkoutScheduleStore.add(entry);
     }
 
     await tester.pumpWidget(

@@ -53,7 +53,7 @@ void main() {
 
     Get.reset();
     await tester.runAsync(SleepAlarmStore.load);
-    SleepAlarmStore.add(
+    await SleepAlarmStore.add(
       SleepAlarm(
         id: 1,
         bedHour: 21,

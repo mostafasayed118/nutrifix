@@ -39,12 +39,12 @@ void main() {
       await WorkoutScheduleStore.load();
       expect(WorkoutScheduleStore.nextId, 1);
 
-      WorkoutScheduleStore.add(
+      await WorkoutScheduleStore.add(
         _entry(WorkoutScheduleStore.nextId, date: DateTime(2026, 10, 21)),
       );
       expect(WorkoutScheduleStore.nextId, 2);
 
-      WorkoutScheduleStore.add(_entry(10, date: DateTime(2026, 10, 21)));
+      await WorkoutScheduleStore.add(_entry(10, date: DateTime(2026, 10, 21)));
       expect(WorkoutScheduleStore.nextId, 11);
     });
 
@@ -72,27 +72,72 @@ void main() {
       await WorkoutScheduleStore.load();
       final entry = _entry(1, date: DateTime(2026, 10, 21));
 
-      WorkoutScheduleStore.add(entry);
+      await WorkoutScheduleStore.add(entry);
       expect(WorkoutScheduleStore.entries.single.id, 1);
       expect(WorkoutScheduleStore.entries.single.done, isFalse);
 
-      WorkoutScheduleStore.update(entry.copyWith(done: true));
+      await WorkoutScheduleStore.update(entry.copyWith(done: true));
       expect(WorkoutScheduleStore.entries.single.done, isTrue);
 
-      WorkoutScheduleStore.remove(1);
+      await WorkoutScheduleStore.remove(1);
       expect(WorkoutScheduleStore.entries, isEmpty);
+    });
+
+    test('a failed write restores the list and nextId and rethrows', () async {
+      await WorkoutScheduleStore.load();
+      await WorkoutScheduleStore.add(_entry(1, date: DateTime(2026, 10, 21)));
+
+      WorkoutScheduleStore.writeOverride = (key, value) async {
+        throw StateError('write failed');
+      };
+
+      await expectLater(
+        WorkoutScheduleStore.add(_entry(2, date: DateTime(2026, 10, 21))),
+        throwsStateError,
+      );
+      expect(WorkoutScheduleStore.entries.map((entry) => entry.id), <int>[1]);
+      expect(WorkoutScheduleStore.nextId, 2);
+
+      await expectLater(
+        WorkoutScheduleStore.update(
+          _entry(1, date: DateTime(2026, 10, 21), title: 'Renamed'),
+        ),
+        throwsStateError,
+      );
+      expect(WorkoutScheduleStore.entries.single.title, 'Workout');
+      expect(WorkoutScheduleStore.nextId, 2);
+
+      await expectLater(
+        WorkoutScheduleStore.remove(1),
+        throwsStateError,
+      );
+      expect(WorkoutScheduleStore.entries.map((entry) => entry.id), <int>[1]);
+      expect(WorkoutScheduleStore.nextId, 2);
+    });
+
+    test('add before load persists the entry', () async {
+      await WorkoutScheduleStore.add(_entry(7, date: DateTime(2026, 10, 21)));
+
+      final stored = GetStorage().read<List>(WorkoutScheduleStore.storageKey);
+      expect(stored, hasLength(1));
+
+      WorkoutScheduleStore.resetForTest();
+      await WorkoutScheduleStore.load();
+
+      expect(WorkoutScheduleStore.entries.map((entry) => entry.id), <int>[7]);
+      expect(WorkoutScheduleStore.nextId, 8);
     });
 
     test('byDate filters a single day and sorts by time', () async {
       await WorkoutScheduleStore.load();
       final date = DateTime(2026, 10, 21);
 
-      WorkoutScheduleStore.add(_entry(1, date: date, hour: 15));
-      WorkoutScheduleStore.add(_entry(2, date: date, hour: 9, minute: 30));
-      WorkoutScheduleStore.add(
+      await WorkoutScheduleStore.add(_entry(1, date: date, hour: 15));
+      await WorkoutScheduleStore.add(_entry(2, date: date, hour: 9, minute: 30));
+      await WorkoutScheduleStore.add(
         _entry(3, date: date.add(const Duration(days: 1)), hour: 8),
       );
-      WorkoutScheduleStore.add(_entry(4, date: date, hour: 9, minute: 15));
+      await WorkoutScheduleStore.add(_entry(4, date: date, hour: 9, minute: 15));
 
       expect(
         WorkoutScheduleStore.byDate(date).map((entry) => entry.id),

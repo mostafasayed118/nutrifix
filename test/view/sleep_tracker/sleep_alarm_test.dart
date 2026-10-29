@@ -110,7 +110,7 @@ void main() {
       await SleepAlarmStore.load();
       expect(SleepAlarmStore.nextId, 1);
 
-      SleepAlarmStore.add(
+      await SleepAlarmStore.add(
         SleepAlarm(
           id: SleepAlarmStore.nextId,
           bedHour: 22,
@@ -121,7 +121,7 @@ void main() {
       );
       expect(SleepAlarmStore.nextId, 2);
 
-      SleepAlarmStore.add(
+      await SleepAlarmStore.add(
         SleepAlarm(
           id: 10,
           bedHour: 22,
@@ -143,14 +143,69 @@ void main() {
         wakeMinute: 0,
       );
 
-      SleepAlarmStore.add(alarm);
+      await SleepAlarmStore.add(alarm);
       expect(SleepAlarmStore.alarms.single.id, 1);
 
-      SleepAlarmStore.update(alarm.copyWith(enabled: false));
+      await SleepAlarmStore.update(alarm.copyWith(enabled: false));
       expect(SleepAlarmStore.alarms.single.enabled, isFalse);
 
-      SleepAlarmStore.remove(1);
+      await SleepAlarmStore.remove(1);
       expect(SleepAlarmStore.alarms, isEmpty);
+    });
+
+    test('a failed write restores the list and nextId and rethrows', () async {
+      await SleepAlarmStore.load();
+      await SleepAlarmStore.add(
+        SleepAlarm(
+          id: 1,
+          bedHour: 22,
+          bedMinute: 0,
+          wakeHour: 6,
+          wakeMinute: 0,
+        ),
+      );
+
+      SleepAlarmStore.writeOverride = (key, value) async {
+        throw StateError('write failed');
+      };
+
+      await expectLater(
+        SleepAlarmStore.add(
+          SleepAlarm(
+            id: 2,
+            bedHour: 21,
+            bedMinute: 30,
+            wakeHour: 5,
+            wakeMinute: 10,
+          ),
+        ),
+        throwsStateError,
+      );
+      expect(SleepAlarmStore.alarms.map((alarm) => alarm.id), <int>[1]);
+      expect(SleepAlarmStore.nextId, 2);
+
+      await expectLater(
+        SleepAlarmStore.update(
+          SleepAlarm(
+            id: 1,
+            bedHour: 22,
+            bedMinute: 0,
+            wakeHour: 6,
+            wakeMinute: 0,
+            enabled: false,
+          ),
+        ),
+        throwsStateError,
+      );
+      expect(SleepAlarmStore.alarms.single.enabled, isTrue);
+      expect(SleepAlarmStore.nextId, 2);
+
+      await expectLater(
+        SleepAlarmStore.remove(1),
+        throwsStateError,
+      );
+      expect(SleepAlarmStore.alarms.map((alarm) => alarm.id), <int>[1]);
+      expect(SleepAlarmStore.nextId, 2);
     });
   });
 }

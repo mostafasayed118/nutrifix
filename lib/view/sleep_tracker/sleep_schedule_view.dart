@@ -62,7 +62,10 @@ class _SleepScheduleViewState extends State<SleepScheduleView> {
 
   Future<void> _toggleAlarm(SleepAlarm alarm, bool enabled) async {
     final updated = alarm.copyWith(enabled: enabled);
-    SleepAlarmStore.update(updated);
+    await SleepAlarmStore.update(updated);
+    if (!mounted) {
+      return;
+    }
     setState(() => _alarms = SleepAlarmStore.alarms);
     try {
       if (enabled) {
@@ -71,7 +74,7 @@ class _SleepScheduleViewState extends State<SleepScheduleView> {
         await SleepAlarmScheduler.cancel(updated);
       }
     } catch (error) {
-      SleepAlarmStore.update(alarm);
+      await SleepAlarmStore.update(alarm);
       if (!mounted) {
         return;
       }
@@ -106,7 +109,7 @@ class _SleepScheduleViewState extends State<SleepScheduleView> {
       );
       return;
     }
-    SleepAlarmStore.remove(alarm.id);
+    await SleepAlarmStore.remove(alarm.id);
     if (!mounted) {
       return;
     }

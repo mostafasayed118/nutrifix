@@ -77,7 +77,7 @@ void main() {
   testWidgets('unlocks First Workout when today has an entry', (tester) async {
     await tester.runAsync(_loadStores);
     final now = DateTime.now();
-    WorkoutScheduleStore.add(
+    await WorkoutScheduleStore.add(
       WorkoutScheduleEntry(
         id: 1,
         date: DateTime(now.year, now.month, now.day),

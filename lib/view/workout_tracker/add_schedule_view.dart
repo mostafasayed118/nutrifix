@@ -83,7 +83,7 @@ class _AddScheduleViewState extends State<AddScheduleView> {
       return;
     }
     await WorkoutScheduleStore.load();
-    WorkoutScheduleStore.add(
+    await WorkoutScheduleStore.add(
       WorkoutScheduleEntry(
         id: WorkoutScheduleStore.nextId,
         date: _selectedDate,
@@ -92,7 +92,9 @@ class _AddScheduleViewState extends State<AddScheduleView> {
         title: title,
       ),
     );
-    Get.back();
+    if (mounted) {
+      Get.back();
+    }
   }
 
   @override

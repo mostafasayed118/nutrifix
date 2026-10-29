@@ -120,7 +120,7 @@ class _FoodInfoDetailsViewState extends State<FoodInfoDetailsView> {
       return;
     }
     final now = DateTime.now();
-    MealScheduleStore.add(
+    await MealScheduleStore.add(
       MealScheduleEntry(
         id: MealScheduleStore.nextId,
         date: DateTime(now.year, now.month, now.day),
@@ -129,6 +129,9 @@ class _FoodInfoDetailsViewState extends State<FoodInfoDetailsView> {
         calories: _caloriesValue,
       ),
     );
+    if (!mounted) {
+      return;
+    }
     final l10n = AppLocalizations.of(context);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
