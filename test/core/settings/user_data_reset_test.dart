@@ -57,17 +57,14 @@ void main() {
     );
   });
 
-  tearDownAll(() {
-    if (documents.existsSync()) {
-      documents.deleteSync(recursive: true);
-    }
-  });
-
   setUp(() async {
     await GetStorage().erase();
     AccountDataRegistry.resetForTest();
     registerAccountDataScopes();
     UserDataReset.cancelNotifications = () async {};
+    // These cases run signed out; Firebase is not initialized here, so the
+    // real probe could not answer.
+    UserDataReset.hasActiveSession = () => false;
     LocalNotificationService.clearHistory();
     SharedPreferences.setMockInitialValues(<String, Object>{
       MedicineController.storageKey: <String>['{}'],
@@ -84,6 +81,7 @@ void main() {
   tearDown(() {
     UserDataReset.cancelNotifications = LocalNotificationService.cancelAll;
     UserDataReset.resetConsentCache = AiConsent.resetCache;
+    UserDataReset.resetActiveSessionProbe();
     AiConsent.resetCache();
   });
 
@@ -288,6 +286,55 @@ void main() {
 
       expect(box.read(LocalProfile.storageKey), isNull);
       expect(box.read(UserDataReset.pendingWipeKey), isNull);
+    });
+
+    test('an active session blocks the pending wipe and keeps the marker',
+        () async {
+      final box = GetStorage();
+      await box.write(UserDataReset.pendingWipeKey, true);
+      await box.write(LocalProfile.storageKey, <String, dynamic>{
+        'fullName': 'Nour',
+      });
+      UserDataReset.hasActiveSession = () => true;
+
+      await UserDataReset.resumePendingWipe();
+
+      expect(box.read(LocalProfile.storageKey), isNotNull);
+      expect(box.read(UserDataReset.pendingWipeKey), isTrue);
+      expect(progress.existsSync(), isTrue);
+    });
+
+    test('an unknown session state blocks the pending wipe', () async {
+      final box = GetStorage();
+      await box.write(UserDataReset.pendingWipeKey, true);
+      await box.write(LocalProfile.storageKey, <String, dynamic>{
+        'fullName': 'Nour',
+      });
+      UserDataReset.hasActiveSession = () => throw StateError('no firebase');
+
+      await UserDataReset.resumePendingWipe();
+
+      expect(box.read(UserDataReset.pendingWipeKey), isTrue);
+      expect(box.read(LocalProfile.storageKey), isNotNull);
+      expect(progress.existsSync(), isTrue);
+    });
+
+    test('the marker is readable while the wipe is running', () async {
+      AccountDataRegistry.resetForTest();
+      Object? seenDuringClear;
+      AccountDataRegistry.registerAll(<AccountDataScope>[
+        AccountDataScope(
+          name: 'probe',
+          storageKeys: const <String>{},
+          clearMemory: () async {
+            seenDuringClear = GetStorage().read(UserDataReset.pendingWipeKey);
+          },
+        ),
+      ]);
+
+      await UserDataReset.clear();
+
+      expect(seenDuringClear, isTrue);
     });
 
     test('resumePendingWipe without a marker changes nothing', () async {

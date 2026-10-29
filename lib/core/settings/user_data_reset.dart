@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:path_provider/path_provider.dart';
@@ -8,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../utils/app_logger.dart';
 
 import '../../notification/local_notification_service.dart';
+import '../auth/local_auth.dart';
 import '../controller/medicine_controller.dart';
 import 'account_data_scope.dart';
 import 'ai_consent.dart';
@@ -35,6 +37,23 @@ class UserDataReset {
   /// Test seam: the process-wide consent flag is not observable from storage.
   @visibleForTesting
   static void Function() resetConsentCache = AiConsent.resetCache;
+
+  /// Test seam: true when an account is signed in, in which case a pending
+  /// wipe must not run — it would delete that account's new data.
+  @visibleForTesting
+  static bool Function() hasActiveSession = _defaultHasActiveSession;
+
+  static bool _defaultHasActiveSession() {
+    if (LocalAuth.enabled) {
+      return LocalAuth.hasSession;
+    }
+    return FirebaseAuth.instance.currentUser != null;
+  }
+
+  @visibleForTesting
+  static void resetActiveSessionProbe() {
+    hasActiveSession = _defaultHasActiveSession;
+  }
 
   static Future<void> clear() async {
     final scopes = AccountDataRegistry.scopes;
@@ -138,6 +157,10 @@ class UserDataReset {
 
   /// Retries a wipe that failed on a previous logout. Best-effort: a failure
   /// leaves the marker set, so the next launch tries again.
+  ///
+  /// Never runs while an account is signed in: the marker survives the logout
+  /// it belongs to, so retrying it then would delete the new data of whoever
+  /// signed in afterwards.
   static Future<void> resumePendingWipe() async {
     final box = GetStorage();
     final bool pending;
@@ -148,6 +171,20 @@ class UserDataReset {
       return;
     }
     if (!pending) {
+      return;
+    }
+
+    final bool signedIn;
+    try {
+      signedIn = hasActiveSession();
+    } catch (error) {
+      // Without a trustworthy session state the retry must not run: it could
+      // delete the data of the account that is signed in right now. The
+      // marker stays, so a later launch retries.
+      AppLogger.error('UserDataReset.hasActiveSession', error);
+      return;
+    }
+    if (signedIn) {
       return;
     }
 

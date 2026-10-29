@@ -61,17 +61,19 @@ Future<void> main() async {
       }
     });
     await _safeInit('LocalNotificationService', LocalNotificationService.init);
-    // A wipe interrupted by the previous logout must finish before any screen
-    // reads the account stores.
-    await _safeInit(
-      'UserDataReset.resumePendingWipe',
-      UserDataReset.resumePendingWipe,
-    );
     await _safeInit(
       'Firebase',
       () => Firebase.initializeApp(
         options: DefaultFirebaseOptions.currentPlatform,
       ),
+    );
+    // A wipe interrupted by the previous logout must finish before any screen
+    // reads the account stores. It runs after Firebase so it can tell whether
+    // an account is signed in; a pending wipe never deletes new data of a
+    // signed-in account.
+    await _safeInit(
+      'UserDataReset.resumePendingWipe',
+      UserDataReset.resumePendingWipe,
     );
 
     // Must run after Firebase.initializeApp and before backend calls. A failure

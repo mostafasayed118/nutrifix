@@ -58,12 +58,6 @@ void main() {
     );
   });
 
-  tearDownAll(() {
-    if (documents.existsSync()) {
-      documents.deleteSync(recursive: true);
-    }
-  });
-
   setUp(() async {
     await GetStorage().erase();
     LocalAuth.enabled = true;
