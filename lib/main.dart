@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:ui' show PlatformDispatcher;
 
 import 'package:firebase_core/firebase_core.dart';
+import 'package:fitness_workout_app_1/app/composition/account_data_registration.dart';
 import 'package:fitness_workout_app_1/core/cache/cache_helper.dart';
 import 'package:fitness_workout_app_1/core/controller/medicine_controller.dart';
 import 'package:fitness_workout_app_1/core/data/repositories/authentication_repository.dart';
@@ -49,6 +50,7 @@ Future<void> main() async {
     };
 
     Get.put(CacheHelper());
+    registerAccountDataScopes();
     await _safeInit('AiModelStore', AiModelStore.init);
     await _safeInit('CacheHelper', () => Get.find<CacheHelper>().init());
     await _safeInit('LocalNotificationService', LocalNotificationService.init);

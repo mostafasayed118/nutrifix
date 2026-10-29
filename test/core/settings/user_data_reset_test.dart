@@ -1,10 +1,16 @@
 import 'dart:io';
 
+import 'package:fitness_workout_app_1/app/composition/account_data_registration.dart';
 import 'package:fitness_workout_app_1/core/controller/medicine_controller.dart';
+import 'package:fitness_workout_app_1/core/settings/account_data_scope.dart';
 import 'package:fitness_workout_app_1/core/settings/ai_consent.dart';
 import 'package:fitness_workout_app_1/core/settings/local_profile.dart';
 import 'package:fitness_workout_app_1/core/settings/user_data_reset.dart';
 import 'package:fitness_workout_app_1/notification/local_notification_service.dart';
+import 'package:fitness_workout_app_1/river_calories/new/controllers/nutrition_controller.dart';
+import 'package:fitness_workout_app_1/river_calories/new/models/nutrition_model.dart';
+import 'package:fitness_workout_app_1/river_meal/new/viewmodels/meal_plan_viewmodel.dart';
+import 'package:fitness_workout_app_1/river_workout/viewmodels/workout_plan_viewmodel.dart';
 import 'package:fitness_workout_app_1/view/home/daily_target_store.dart';
 import 'package:fitness_workout_app_1/view/meal_planner/meal_schedule_store.dart';
 import 'package:fitness_workout_app_1/view/photo_progress/progress_photo_store.dart';
@@ -12,6 +18,7 @@ import 'package:fitness_workout_app_1/view/sleep_tracker/sleep_alarm_store.dart'
 import 'package:fitness_workout_app_1/view/workout_tracker/workout_schedule_store.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -55,6 +62,8 @@ void main() {
 
   setUp(() async {
     await GetStorage().erase();
+    AccountDataRegistry.resetForTest();
+    registerAccountDataScopes();
     UserDataReset.cancelNotifications = () async {};
     SharedPreferences.setMockInitialValues(<String, Object>{
       MedicineController.storageKey: <String>['{}'],
@@ -112,6 +121,23 @@ void main() {
     expect(progress.existsSync(), isFalse);
   });
 
+  test('clear succeeds when no medicine was ever saved', () async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    final box = GetStorage();
+    await box.write(LocalProfile.storageKey, <String, dynamic>{
+      'fullName': 'Nour',
+    });
+    await box.write(WorkoutScheduleStore.storageKey, <Object>[]);
+
+    await UserDataReset.clear();
+
+    expect(box.read(LocalProfile.storageKey), isNull);
+    expect(box.read(WorkoutScheduleStore.storageKey), isNull);
+    expect(progress.existsSync(), isFalse);
+    final preferences = await SharedPreferences.getInstance();
+    expect(preferences.containsKey(MedicineController.storageKey), isFalse);
+  });
+
   test('clear is safe when there is no stored data', () async {
     await UserDataReset.clear();
     expect(progress.existsSync(), isFalse);
@@ -166,5 +192,55 @@ void main() {
 
     expect(box.read(LocalProfile.storageKey), isNull);
     expect(progress.existsSync(), isFalse);
+  });
+
+  test('clear drops AI plan, meal plan and nutrition request data', () async {
+    final box = GetStorage();
+    await box.write(WorkoutPlanViewModel.storageKey, <Object>[
+      <String, String>{'title': 'Full body'},
+    ]);
+    await box.write(MealPlanViewModel.storageKey, <Object>[
+      <String, String>{'title': 'Lean'},
+    ]);
+    await box.write(NutritionControllerNew.requestsStorageKey, <Object>[
+      NutritionModelNew(title: 'Oatmeal', description: 'A warm bowl.').toMap(),
+    ]);
+    final nutrition = Get.put(NutritionControllerNew());
+    nutrition.savedRequests.assignAll(<NutritionModelNew>[
+      NutritionModelNew(title: 'Oatmeal', description: 'A warm bowl.'),
+    ]);
+    expect(nutrition.savedRequests, hasLength(1));
+
+    await UserDataReset.clear();
+
+    expect(box.read(WorkoutPlanViewModel.storageKey), isNull);
+    expect(box.read(MealPlanViewModel.storageKey), isNull);
+    expect(box.read(NutritionControllerNew.requestsStorageKey), isNull);
+    expect(nutrition.savedRequests, isEmpty);
+  });
+
+  test('clear fails loudly when no account data scope is registered',
+      () async {
+    AccountDataRegistry.resetForTest();
+    final box = GetStorage();
+    await box.write(LocalProfile.storageKey, <String, dynamic>{
+      'fullName': 'Nour',
+    });
+
+    await expectLater(UserDataReset.clear(), throwsA(isA<StateError>()));
+
+    expect(box.read(LocalProfile.storageKey), isNotNull);
+    expect(progress.existsSync(), isTrue);
+  });
+
+  test('two scopes claiming one storage key are rejected', () {
+    expect(
+      () => AccountDataRegistry.registerAll(const <AccountDataScope>[
+        AccountDataScope(name: 'first', storageKeys: <String>{'sharedKey'}),
+        AccountDataScope(name: 'second', storageKeys: <String>{'sharedKey'}),
+      ]),
+      throwsA(isA<StateError>()),
+    );
+    expect(AccountDataRegistry.storageKeys, isNot(contains('sharedKey')));
   });
 }

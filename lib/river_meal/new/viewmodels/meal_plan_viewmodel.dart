@@ -38,6 +38,8 @@ String buildMealPlanPrompt(
 
 // ViewModel to handle the business logic for meal plan generation
 class MealPlanViewModel extends GetxController {
+  static const String storageKey = 'mealPlans';
+
   /// Test seam for simulating storage write failures.
   @visibleForTesting
   static Future<void> Function(String key, Object value)? writeOverride;
@@ -70,6 +72,13 @@ class MealPlanViewModel extends GetxController {
     } finally {
       isLoading.value = false;
     }
+  }
+
+  /// Drops the generated plan so a new account never sees the old one.
+  void clearAccountState() {
+    mealPlans.value = null;
+    errorMessage.value = '';
+    isLoading.value = false;
   }
 
   String _activeLanguageCode() {
@@ -105,7 +114,7 @@ class MealPlanViewModel extends GetxController {
       await _writePlans(plans);
     } catch (error) {
       AppLogger.error('MealPlanViewModel.saveMealPlan', error);
-      mealPlanStorage.writeInMemory('mealPlans', original);
+      mealPlanStorage.writeInMemory(storageKey, original);
       _showFailure(AppStrings.aiSaveFailed);
       return false;
     }
@@ -124,7 +133,7 @@ class MealPlanViewModel extends GetxController {
       await _writePlans(plans);
     } catch (error) {
       AppLogger.error('MealPlanViewModel.deleteMealPlan', error);
-      mealPlanStorage.writeInMemory('mealPlans', original);
+      mealPlanStorage.writeInMemory(storageKey, original);
       _showFailure(AppStrings.aiDeleteFailed);
       return false;
     }
@@ -176,15 +185,15 @@ class MealPlanViewModel extends GetxController {
   Future<void> _writePlans(List<dynamic> plans) {
     final override = writeOverride;
     if (override != null) {
-      return override('mealPlans', plans);
+      return override(storageKey, plans);
     }
-    return mealPlanStorage.write('mealPlans', plans);
+    return mealPlanStorage.write(storageKey, plans);
   }
 
   List<dynamic> _storedPlans() {
     try {
       return List<dynamic>.of(
-        mealPlanStorage.read<List>('mealPlans') ?? const [],
+        mealPlanStorage.read<List>(storageKey) ?? const [],
       );
     } catch (error) {
       AppLogger.error('MealPlanViewModel.storage', error);

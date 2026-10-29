@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -9,33 +8,17 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../utils/app_logger.dart';
 
 import '../../notification/local_notification_service.dart';
-import '../../view/home/daily_target_store.dart';
-import '../../view/meal_planner/meal_schedule_store.dart';
-import '../../view/photo_progress/progress_photo_store.dart';
-import '../../view/sleep_tracker/sleep_alarm_store.dart';
-import '../../view/workout_tracker/workout_schedule_store.dart';
 import '../controller/medicine_controller.dart';
-import '../controller/water_controller.dart';
+import 'account_data_scope.dart';
 import 'ai_consent.dart';
-import 'local_profile.dart';
 
 /// Removes the signed-in user's health data from the device.
 ///
 /// Theme, locale and onboarding preferences are intentionally kept: they are
-/// device preferences, not account data.
+/// device preferences, not account data. Which keys belong to an account is
+/// declared by each feature through [AccountDataRegistry].
 class UserDataReset {
   UserDataReset._();
-
-  static const List<String> userKeys = <String>[
-    LocalProfile.storageKey,
-    MedicineController.storageKey,
-    ProgressPhotoStore.storageKey,
-    WorkoutScheduleStore.storageKey,
-    MealScheduleStore.storageKey,
-    SleepAlarmStore.storageKey,
-    DailyTargetStore.storageKey,
-    AiConsent.storageKey,
-  ];
 
   /// Test seam: cancels every notification the previous user scheduled.
   @visibleForTesting
@@ -47,6 +30,13 @@ class UserDataReset {
   static void Function() resetConsentCache = AiConsent.resetCache;
 
   static Future<void> clear() async {
+    final scopes = AccountDataRegistry.scopes;
+    if (scopes.isEmpty) {
+      // Fail closed: reporting a successful logout that cleared nothing would
+      // leave the previous account's data readable on the device.
+      throw StateError('Account data scopes are not registered.');
+    }
+
     final failures = <String>[];
 
     try {
@@ -64,14 +54,27 @@ class UserDataReset {
     }
 
     final box = GetStorage();
-    for (final key in userKeys) {
-      try {
-        await box.remove(key);
-      } catch (error) {
-        AppLogger.error('UserDataReset.remove $key', error);
-        failures.add(key);
+    for (final scope in scopes) {
+      final clearMemory = scope.clearMemory;
+      if (clearMemory != null) {
+        try {
+          await clearMemory();
+        } catch (error) {
+          AppLogger.error('UserDataReset.clearMemory ${scope.name}', error);
+          failures.add(scope.name);
+        }
+      }
+      for (final key in scope.storageKeys) {
+        try {
+          await box.remove(key);
+        } catch (error) {
+          AppLogger.error('UserDataReset.remove $key', error);
+          failures.add(key);
+        }
       }
     }
+
+    // Water is stored per calendar day, so its keys cannot be declared.
     for (final key in box.getKeys().whereType<String>().toList()) {
       if (key.startsWith('water_')) {
         try {
@@ -85,26 +88,16 @@ class UserDataReset {
 
     try {
       final preferences = await SharedPreferences.getInstance();
-      if (!await preferences.remove(MedicineController.storageKey)) {
+      // `remove` reports false for a missing key; only an existing key that
+      // refuses to go is a real failure.
+      if (preferences.containsKey(MedicineController.storageKey) &&
+          !await preferences.remove(MedicineController.storageKey)) {
         failures.add(MedicineController.storageKey);
       }
     } catch (error) {
       AppLogger.error('UserDataReset.remove medicines', error);
       failures.add(MedicineController.storageKey);
     }
-
-    if (Get.isRegistered<MedicineController>()) {
-      Get.find<MedicineController>().medicines.clear();
-    }
-    if (Get.isRegistered<WaterController>()) {
-      Get.find<WaterController>().waterIntake.value = 0;
-    }
-
-    ProgressPhotoStore.clear();
-    WorkoutScheduleStore.clear();
-    MealScheduleStore.clear();
-    SleepAlarmStore.clear();
-    DailyTargetStore.clear();
 
     if (!await _deleteProgressPhotos()) {
       failures.add('progress photos');

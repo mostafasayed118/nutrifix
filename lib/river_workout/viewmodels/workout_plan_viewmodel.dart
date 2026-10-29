@@ -39,6 +39,8 @@ String buildWorkoutPlanPrompt(
 }
 
 class WorkoutPlanViewModel extends GetxController {
+  static const String storageKey = 'workoutPlans';
+
   /// Test seam for simulating storage write failures.
   @visibleForTesting
   static Future<void> Function(String key, Object value)? writeOverride;
@@ -71,6 +73,13 @@ class WorkoutPlanViewModel extends GetxController {
     } finally {
       isLoading.value = false;
     }
+  }
+
+  /// Drops the generated plan so a new account never sees the old one.
+  void clearAccountState() {
+    workoutPlan.value = null;
+    errorMessage.value = '';
+    isLoading.value = false;
   }
 
   String _activeLanguageCode() {
@@ -106,7 +115,7 @@ class WorkoutPlanViewModel extends GetxController {
       await _writePlans(plans);
     } catch (error) {
       AppLogger.error('WorkoutPlanViewModel.saveWorkoutPlan', error);
-      workoutPlanStorage.writeInMemory('workoutPlans', original);
+      workoutPlanStorage.writeInMemory(storageKey, original);
       _showFailure(AppStrings.aiSaveFailed);
       return false;
     }
@@ -125,7 +134,7 @@ class WorkoutPlanViewModel extends GetxController {
       await _writePlans(plans);
     } catch (error) {
       AppLogger.error('WorkoutPlanViewModel.deleteWorkoutPlan', error);
-      workoutPlanStorage.writeInMemory('workoutPlans', original);
+      workoutPlanStorage.writeInMemory(storageKey, original);
       _showFailure(AppStrings.aiDeleteFailed);
       return false;
     }
@@ -177,15 +186,15 @@ class WorkoutPlanViewModel extends GetxController {
   Future<void> _writePlans(List<dynamic> plans) {
     final override = writeOverride;
     if (override != null) {
-      return override('workoutPlans', plans);
+      return override(storageKey, plans);
     }
-    return workoutPlanStorage.write('workoutPlans', plans);
+    return workoutPlanStorage.write(storageKey, plans);
   }
 
   List<dynamic> _storedPlans() {
     try {
       return List<dynamic>.of(
-        workoutPlanStorage.read<List>('workoutPlans') ?? const [],
+        workoutPlanStorage.read<List>(storageKey) ?? const [],
       );
     } catch (error) {
       AppLogger.error('WorkoutPlanViewModel.storage', error);

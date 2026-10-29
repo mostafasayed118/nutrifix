@@ -144,6 +144,12 @@ class NutritionControllerNew extends GetxController {
     return true;
   }
 
+  /// Drops the in-memory account state after its storage was removed.
+  void clearAccountState() {
+    savedRequests.clear();
+    nutritionData.value = NutritionModelNew();
+  }
+
   void _showSuccess(String message) {
     Get.snackbar(
       AppStrings.commonSuccess,
