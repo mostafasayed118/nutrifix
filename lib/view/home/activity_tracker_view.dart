@@ -39,9 +39,7 @@ class _ActivityTrackerViewState extends State<ActivityTrackerView> {
     usesCompletion: false,
   );
 
-  final WaterController waterController = Get.isRegistered<WaterController>()
-      ? Get.find<WaterController>()
-      : Get.put(WaterController());
+  final WaterController waterController = Get.find<WaterController>();
   final TextEditingController _targetController = TextEditingController();
 
   @override

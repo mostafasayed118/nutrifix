@@ -1,3 +1,4 @@
+import 'package:fitness_workout_app_1/app/composition/app_dependencies.dart';
 import 'package:fitness_workout_app_1/core/controller/medicine_controller.dart';
 import 'package:fitness_workout_app_1/core/controller/water_controller.dart';
 import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
@@ -17,6 +18,7 @@ void main() {
 
     SharedPreferences.setMockInitialValues({});
     Get.reset();
+    registerAppDependencies();
     Get.put(MedicineController());
 
     await tester.pumpWidget(
@@ -43,6 +45,7 @@ void main() {
 
     SharedPreferences.setMockInitialValues({});
     Get.reset();
+    registerAppDependencies();
     Get.put(MedicineController());
     final waterController = Get.put(WaterController());
     waterController.waterIntake.value = 3;
@@ -72,6 +75,7 @@ void main() {
 
     SharedPreferences.setMockInitialValues({});
     Get.reset();
+    registerAppDependencies();
     Get.put(MedicineController());
 
     await tester.pumpWidget(

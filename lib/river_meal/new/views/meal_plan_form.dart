@@ -23,9 +23,7 @@ class MealPlanForm extends StatefulWidget {
 
 class _MealPlanFormState extends State<MealPlanForm> {
   late final MealPlanViewModel mealPlanViewModel =
-      Get.isRegistered<MealPlanViewModel>()
-          ? Get.find<MealPlanViewModel>()
-          : Get.put(MealPlanViewModel());
+      Get.find<MealPlanViewModel>();
 
   final _formKey = GlobalKey<FormState>();
   final Map<String, TextEditingController> _controllers = {

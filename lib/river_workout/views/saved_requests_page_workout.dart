@@ -11,9 +11,7 @@ import '../viewmodels/workout_plan_viewmodel.dart';
 
 class SavedRequestsWorkoutPage extends StatelessWidget {
   final WorkoutPlanViewModel viewModelWorkout =
-      Get.isRegistered<WorkoutPlanViewModel>()
-          ? Get.find<WorkoutPlanViewModel>()
-          : Get.put(WorkoutPlanViewModel());
+      Get.find<WorkoutPlanViewModel>();
 
   SavedRequestsWorkoutPage({super.key});
 

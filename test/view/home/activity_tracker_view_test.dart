@@ -1,10 +1,19 @@
+import 'package:fitness_workout_app_1/app/composition/app_dependencies.dart';
 import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
 import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
 import 'package:fitness_workout_app_1/view/home/activity_tracker_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../support/temp_storage.dart';
+
 void main() {
+  setUpAll(() async {
+    await initIsolatedGetStorage('activity_tracker_view');
+  });
+
+  setUp(registerAppDependencies);
+
   testWidgets('renders the activity chart and latest activity rows', (
     tester,
   ) async {

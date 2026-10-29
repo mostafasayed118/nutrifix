@@ -16,9 +16,7 @@ class PrimaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bmiConroller = Get.isRegistered<BMIController>()
-        ? Get.find<BMIController>()
-        : Get.put(BMIController());
+    final bmiConroller = Get.find<BMIController>();
     return Expanded(
       child: InkWell(
         onTap: onPress,

@@ -1,3 +1,4 @@
+import 'package:fitness_workout_app_1/app/composition/app_dependencies.dart';
 import 'package:fitness_workout_app_1/core/settings/local_profile.dart';
 import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
 import 'package:fitness_workout_app_1/view/bmi/home_page_bmi.dart';
@@ -35,6 +36,7 @@ void main() {
   setUp(() async {
     await GetStorage().erase();
     Get.reset();
+    registerAppDependencies();
   });
 
   testWidgets('greets the stored profile name', (tester) async {

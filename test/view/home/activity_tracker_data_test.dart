@@ -1,3 +1,4 @@
+import 'package:fitness_workout_app_1/app/composition/app_dependencies.dart';
 import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
 import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
 import 'package:fitness_workout_app_1/view/home/activity_tracker_view.dart';
@@ -40,6 +41,7 @@ void main() {
 
   setUp(() async {
     Get.reset();
+    registerAppDependencies();
     WorkoutScheduleStore.resetForTest();
     await GetStorage().erase();
     DailyTargetStore.resetForTest();

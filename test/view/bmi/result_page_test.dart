@@ -1,3 +1,4 @@
+import 'package:fitness_workout_app_1/app/composition/app_dependencies.dart';
 import 'package:fitness_workout_app_1/core/controller/bmi_controller.dart';
 import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
 import 'package:fitness_workout_app_1/view/bmi/result_page.dart';
@@ -14,6 +15,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
+    registerAppDependencies();
     final controller = Get.put(BMIController());
     controller.weight.value = 70;
     controller.height.value = 175.0;
@@ -29,6 +31,7 @@ void main() {
       ),
     );
     await tester.pump();
+    await tester.pump(const Duration(milliseconds: 10));
 
     expect(tester.takeException(), isNull);
     expect(find.text('22.9%'), findsOneWidget);

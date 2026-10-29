@@ -22,9 +22,7 @@ class _IntervalSelectionState extends State<IntervalSelection> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final newEntryController = Get.isRegistered<NewEntryController>()
-        ? Get.find<NewEntryController>()
-        : Get.put(NewEntryController());
+    final newEntryController = Get.find<NewEntryController>();
     return Padding(
       padding: EdgeInsets.only(top: 1.height),
       child: Row(

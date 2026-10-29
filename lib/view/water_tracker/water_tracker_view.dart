@@ -10,9 +10,7 @@ class WaterTrackerView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final WaterController controller = Get.isRegistered<WaterController>()
-        ? Get.find<WaterController>()
-        : Get.put(WaterController());
+    final WaterController controller = Get.find<WaterController>();
 
     return Scaffold(
       backgroundColor: AppColor.backgroundColor,

@@ -29,9 +29,7 @@ class HomeView extends StatefulWidget {
 }
 
 class HomeViewState extends State<HomeView> with WidgetsBindingObserver {
-  final WaterController waterController = Get.isRegistered<WaterController>()
-      ? Get.find<WaterController>()
-      : Get.put(WaterController());
+  final WaterController waterController = Get.find<WaterController>();
   final TextEditingController textController = TextEditingController();
   late DashboardStats _stats;
 

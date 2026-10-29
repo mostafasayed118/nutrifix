@@ -17,9 +17,7 @@ class ResultPage extends StatelessWidget {
     final double screenWidth = MediaQuery.of(context).size.width;
     final double screenHeight = MediaQuery.of(context).size.height;
     final l10n = AppLocalizations.of(context);
-    final bmiController = Get.isRegistered<BMIController>()
-        ? Get.find<BMIController>()
-        : Get.put(BMIController());
+    final bmiController = Get.find<BMIController>();
     return SafeArea(
       child: Scaffold(
         appBar: AppBar(

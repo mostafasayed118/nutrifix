@@ -1,3 +1,4 @@
+import 'package:fitness_workout_app_1/app/composition/app_dependencies.dart';
 import 'package:fitness_workout_app_1/core/controller/medicine_controller.dart';
 import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
 import 'package:fitness_workout_app_1/view/reminder/new_entry/new_entry_page.dart';
@@ -17,6 +18,7 @@ void main() {
 
     SharedPreferences.setMockInitialValues({});
     Get.reset();
+    registerAppDependencies();
     Get.put(MedicineController());
 
     await tester.pumpWidget(

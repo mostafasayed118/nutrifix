@@ -1,13 +1,16 @@
 import 'package:get/get.dart';
 
 import '../../core/cache/cache_helper.dart';
+import '../../core/controller/bmi_controller.dart';
 import '../../core/controller/medicine_controller.dart';
+import '../../core/controller/water_controller.dart';
 import '../../core/data/repositories/authentication_repository.dart';
 import '../../core/data/repositories/user_profile_repository.dart';
 import '../../core/settings/locale_controller.dart';
 import '../../core/settings/theme_controller.dart';
 import '../../river_meal/new/viewmodels/meal_plan_viewmodel.dart';
 import '../../river_workout/viewmodels/workout_plan_viewmodel.dart';
+import '../../view/reminder/new_entry/new_entry_controller.dart';
 
 /// Registers every application-level dependency exactly once.
 ///
@@ -16,6 +19,12 @@ import '../../river_workout/viewmodels/workout_plan_viewmodel.dart';
 void registerAppDependencies() {
   if (!Get.isRegistered<CacheHelper>()) {
     Get.put(CacheHelper());
+  }
+  if (!Get.isRegistered<BMIController>()) {
+    Get.put(BMIController());
+  }
+  if (!Get.isRegistered<WaterController>()) {
+    Get.put(WaterController());
   }
   if (!Get.isRegistered<MedicineController>()) {
     Get.put(MedicineController());
@@ -41,6 +50,14 @@ void registerAppDependencies() {
   if (!Get.isRegistered<MealPlanViewModel>()) {
     Get.lazyPut<MealPlanViewModel>(
       () => MealPlanViewModel(),
+      fenix: true,
+    );
+  }
+  // `NewEntryPage.dispose` deletes this controller, so it has to be
+  // re-creatable for the next visit to the reminder form.
+  if (!Get.isRegistered<NewEntryController>()) {
+    Get.lazyPut<NewEntryController>(
+      () => NewEntryController(),
       fenix: true,
     );
   }

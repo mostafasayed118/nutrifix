@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:fitness_workout_app_1/app/composition/app_dependencies.dart';
 import 'package:fitness_workout_app_1/core/utils/app_colors.dart';
 import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
 import 'package:fitness_workout_app_1/view/water_tracker/water_tracker_view.dart';
@@ -36,6 +37,7 @@ const double largeTextBold = 18.66;
 const double largeTextFloor = 3.0;
 
 void main() {
+  setUp(registerAppDependencies);
   tearDown(() => AppColor.isDark = false);
 
   testWidgets('the water tracker CTA label is WCAG large text', (tester) async {

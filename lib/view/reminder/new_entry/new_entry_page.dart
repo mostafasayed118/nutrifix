@@ -55,9 +55,7 @@ class _NewEntryPageState extends State<NewEntryPage> {
     nameController = TextEditingController();
     dosageController = TextEditingController();
     flutterLocalNotificationsPlugin = FlutterLocalNotificationsPlugin();
-    _newEntryController = Get.isRegistered<NewEntryController>()
-        ? Get.find<NewEntryController>()
-        : Get.put(NewEntryController());
+    _newEntryController = Get.find<NewEntryController>();
     _scaffoldKey = GlobalKey<ScaffoldState>();
     initializeErrorListen();
   }

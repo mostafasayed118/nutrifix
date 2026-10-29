@@ -11,9 +11,7 @@ import '../viewmodels/meal_plan_viewmodel.dart';
 
 // Page to display saved meal plans
 class SavedRequestsMealPage extends StatelessWidget {
-  final MealPlanViewModel viewModelMeal = Get.isRegistered<MealPlanViewModel>()
-      ? Get.find<MealPlanViewModel>()
-      : Get.put(MealPlanViewModel());
+  final MealPlanViewModel viewModelMeal = Get.find<MealPlanViewModel>();
 
   SavedRequestsMealPage({super.key});
 

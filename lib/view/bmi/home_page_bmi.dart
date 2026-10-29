@@ -19,9 +19,7 @@ class HomePageBmi extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bmiConroller = Get.isRegistered<BMIController>()
-        ? Get.find<BMIController>()
-        : Get.put(BMIController());
+    final bmiConroller = Get.find<BMIController>();
     final l10n = AppLocalizations.of(context);
     final double screenWidth = MediaQuery.of(context).size.width;
     final profileName =
