@@ -43,9 +43,6 @@ class _ProfileViewState extends State<ProfileView> {
     super.initState();
     _profile = LocalProfile.read();
     _hydrateRemoteProfile();
-    if (!Get.isRegistered<ThemeController>()) {
-      Get.put(ThemeController());
-    }
   }
 
   /// Pulls the stored profile from the account so a new device or a fresh
@@ -53,7 +50,8 @@ class _ProfileViewState extends State<ProfileView> {
   /// is still usable offline.
   Future<void> _hydrateRemoteProfile() async {
     try {
-      final hydrated = await UserProfileRepository().hydrateLocalProfile();
+      final hydrated =
+          await Get.find<UserProfileRepository>().hydrateLocalProfile();
       if (!mounted || !hydrated) {
         return;
       }
@@ -63,15 +61,27 @@ class _ProfileViewState extends State<ProfileView> {
     }
   }
 
-  List accountArr = [
+  /// Opens the profile form in edit mode and refreshes the cached values it
+  /// may have written. Both the "Personal Data" row and the Edit button use it
+  /// so editing never falls into the onboarding flow.
+  Future<void> _openProfileEditor() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute<bool>(
+        builder: (context) =>
+            const CompleteProfileView(mode: CompleteProfileMode.edit),
+      ),
+    );
+    if (!mounted) return;
+    setState(() => _profile = LocalProfile.read());
+  }
+
+  late final List accountArr = [
     {
       "image": AppAssets.profileIcon,
       "label": (AppLocalizations l10n) => l10n.personalData,
       "tag": "1",
-      "onTap": (BuildContext context) => Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => const CompleteProfileView()),
-          ),
+      "onTap": (BuildContext context) => _openProfileEditor(),
     },
     {
       "image": "assets/icons/Icon_Achievement.png",
@@ -355,16 +365,7 @@ class _ProfileViewState extends State<ProfileView> {
                     child: NormalButton(
                       textColor: AppColor.primaryText,
                       text: l10n.profileEditButton,
-                      onPressed: () async {
-                        await Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => const CompleteProfileView(),
-                          ),
-                        );
-                        if (!mounted) return;
-                        setState(() => _profile = LocalProfile.read());
-                      },
+                      onPressed: _openProfileEditor,
                       backgroundColor: AppColor.white,
                       widthSize: 80,
                       heightSize: 25,
@@ -667,10 +668,6 @@ class _ProfileViewState extends State<ProfileView> {
     );
   }
 
-  static AuthenticationRepository _authRepository() {
-    if (!Get.isRegistered<AuthenticationRepository>()) {
-      Get.put(AuthenticationRepository());
-    }
-    return Get.find<AuthenticationRepository>();
-  }
+  static AuthenticationRepository _authRepository() =>
+      Get.find<AuthenticationRepository>();
 }

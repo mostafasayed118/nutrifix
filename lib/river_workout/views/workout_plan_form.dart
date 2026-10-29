@@ -22,9 +22,7 @@ class WorkoutPlanForm extends StatefulWidget {
 
 class _WorkoutPlanFormState extends State<WorkoutPlanForm> {
   late final WorkoutPlanViewModel workoutPlanViewModel =
-      Get.isRegistered<WorkoutPlanViewModel>()
-          ? Get.find<WorkoutPlanViewModel>()
-          : Get.put(WorkoutPlanViewModel());
+      Get.find<WorkoutPlanViewModel>();
 
   final _formKey = GlobalKey<FormState>();
   final Map<String, TextEditingController> _controllers = {

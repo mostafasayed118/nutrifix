@@ -3,11 +3,9 @@ import 'dart:ui' show PlatformDispatcher;
 
 import 'package:firebase_core/firebase_core.dart';
 import 'package:fitness_workout_app_1/app/composition/account_data_registration.dart';
+import 'package:fitness_workout_app_1/app/composition/app_dependencies.dart';
 import 'package:fitness_workout_app_1/core/cache/cache_helper.dart';
-import 'package:fitness_workout_app_1/core/controller/medicine_controller.dart';
-import 'package:fitness_workout_app_1/core/data/repositories/authentication_repository.dart';
 import 'package:fitness_workout_app_1/core/services/app_check_service.dart';
-import 'package:fitness_workout_app_1/core/data/repositories/user_profile_repository.dart';
 import 'package:fitness_workout_app_1/core/settings/ai_model_store.dart';
 import 'package:fitness_workout_app_1/core/settings/locale_controller.dart';
 import 'package:fitness_workout_app_1/core/settings/theme_controller.dart';
@@ -65,11 +63,7 @@ Future<void> main() async {
     // is logged and leaves requests unattested instead of blocking startup.
     await _safeInit('AppCheckService', AppCheckService.activate);
 
-    Get.put(MedicineController());
-    Get.put(AuthenticationRepository());
-    Get.put(UserProfileRepository());
-    Get.put(LocaleController());
-    Get.put(ThemeController());
+    registerAppDependencies();
     await _safeInit('LocaleController', LocaleController.to.init);
     await _safeInit('ThemeController', ThemeController.to.init);
     try {
@@ -109,12 +103,7 @@ class _MyAppState extends State<MyApp> {
 
   @override
   void initState() {
-    if (!Get.isRegistered<LocaleController>()) {
-      Get.put(LocaleController());
-    }
-    if (!Get.isRegistered<ThemeController>()) {
-      Get.put(ThemeController());
-    }
+    registerAppDependencies();
     super.initState();
   }
 

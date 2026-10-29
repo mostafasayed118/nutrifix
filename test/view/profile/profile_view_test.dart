@@ -1,8 +1,9 @@
+import 'package:fitness_workout_app_1/app/composition/app_dependencies.dart';
 import 'package:fitness_workout_app_1/core/auth/local_auth.dart';
 import 'package:fitness_workout_app_1/core/data/repositories/user_profile_repository.dart';
-import 'package:fitness_workout_app_1/core/settings/locale_controller.dart';
 import 'package:fitness_workout_app_1/core/utils/app_assets.dart';
 import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
+import 'package:fitness_workout_app_1/view/login_and_register/complete_profile_view.dart';
 import 'package:fitness_workout_app_1/view/main_tab/main_tab_view.dart';
 import 'package:fitness_workout_app_1/view/profile/privacy_policy_view.dart';
 import 'package:fitness_workout_app_1/view/profile/profile_view.dart';
@@ -22,7 +23,7 @@ void main() {
     await GetStorage().erase();
     LocalAuth.enabled = true;
     Get.reset();
-    Get.put(LocaleController());
+    registerAppDependencies();
   });
 
   tearDown(() async {
@@ -106,6 +107,28 @@ void main() {
 
     expect(find.text('—'), findsOneWidget);
     expect(find.text('23 Years'), findsNothing);
+  });
+
+  testWidgets('the personal data row opens the profile editor in edit mode', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(buildProfile());
+    await tester.pump();
+
+    await tester.ensureVisible(find.text('Personal Data'));
+    await tester.pump();
+    await tester.tap(find.text('Personal Data'));
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    final editor = tester.widget<CompleteProfileView>(
+      find.byType(CompleteProfileView),
+    );
+    expect(editor.mode, CompleteProfileMode.edit);
   });
 
   testWidgets('back control pops instead of pushing a new main tab', (

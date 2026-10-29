@@ -1,4 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:fitness_workout_app_1/app/composition/app_dependencies.dart';
 import 'package:fitness_workout_app_1/core/auth/local_auth.dart';
 import 'package:fitness_workout_app_1/core/data/repositories/authentication_repository.dart';
 import 'package:fitness_workout_app_1/forget_password/password_forget_page_one.dart';
@@ -48,6 +49,7 @@ void main() {
   setUp(() {
     PasswordForgetEmailPage.repositoryFactory = null;
     Get.reset();
+    registerAppDependencies();
     LocalAuth.enabled = false;
   });
 

@@ -2,6 +2,7 @@
 // (almost) untested.
 import 'dart:io';
 
+import 'package:fitness_workout_app_1/app/composition/app_dependencies.dart';
 import 'package:fitness_workout_app_1/core/settings/local_profile.dart';
 import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
 import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
@@ -53,6 +54,7 @@ void main() {
 
   setUp(() async {
     Get.reset();
+    registerAppDependencies();
     await GetStorage().erase();
   });
 

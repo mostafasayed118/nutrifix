@@ -85,9 +85,6 @@ class _PasswordForgetEmailPageState extends State<PasswordForgetEmailPage> {
     if (override != null) {
       return override();
     }
-    if (!Get.isRegistered<AuthenticationRepository>()) {
-      Get.put(AuthenticationRepository());
-    }
     return Get.find<AuthenticationRepository>();
   }
 

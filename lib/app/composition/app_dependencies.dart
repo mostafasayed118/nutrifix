@@ -1,0 +1,47 @@
+import 'package:get/get.dart';
+
+import '../../core/cache/cache_helper.dart';
+import '../../core/controller/medicine_controller.dart';
+import '../../core/data/repositories/authentication_repository.dart';
+import '../../core/data/repositories/user_profile_repository.dart';
+import '../../core/settings/locale_controller.dart';
+import '../../core/settings/theme_controller.dart';
+import '../../river_meal/new/viewmodels/meal_plan_viewmodel.dart';
+import '../../river_workout/viewmodels/workout_plan_viewmodel.dart';
+
+/// Registers every application-level dependency exactly once.
+///
+/// Idempotent: `main()` calls it after Firebase starts and `MyApp` calls it
+/// again so widget tests that pump the app get the same container.
+void registerAppDependencies() {
+  if (!Get.isRegistered<CacheHelper>()) {
+    Get.put(CacheHelper());
+  }
+  if (!Get.isRegistered<MedicineController>()) {
+    Get.put(MedicineController());
+  }
+  if (!Get.isRegistered<AuthenticationRepository>()) {
+    Get.put(AuthenticationRepository());
+  }
+  if (!Get.isRegistered<UserProfileRepository>()) {
+    Get.put(UserProfileRepository());
+  }
+  if (!Get.isRegistered<LocaleController>()) {
+    Get.put(LocaleController());
+  }
+  if (!Get.isRegistered<ThemeController>()) {
+    Get.put(ThemeController());
+  }
+  if (!Get.isRegistered<WorkoutPlanViewModel>()) {
+    Get.lazyPut<WorkoutPlanViewModel>(
+      () => WorkoutPlanViewModel(),
+      fenix: true,
+    );
+  }
+  if (!Get.isRegistered<MealPlanViewModel>()) {
+    Get.lazyPut<MealPlanViewModel>(
+      () => MealPlanViewModel(),
+      fenix: true,
+    );
+  }
+}

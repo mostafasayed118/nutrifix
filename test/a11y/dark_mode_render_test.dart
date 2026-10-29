@@ -1,4 +1,4 @@
-import 'package:fitness_workout_app_1/core/settings/locale_controller.dart';
+import 'package:fitness_workout_app_1/app/composition/app_dependencies.dart';
 import 'package:fitness_workout_app_1/core/settings/theme_controller.dart';
 import 'package:fitness_workout_app_1/core/utils/app_colors.dart';
 import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
@@ -13,6 +13,7 @@ void main() {
     ThemeController.resetForTest();
     AppColor.isDark = false;
     Get.reset();
+    registerAppDependencies();
   });
 
   tearDown(() {
@@ -60,8 +61,7 @@ void main() {
   });
 
   testWidgets('the profile dark mode switch flips the palette', (tester) async {
-    Get.put(LocaleController());
-    final theme = Get.put(ThemeController());
+    final theme = Get.find<ThemeController>();
 
     await tester.pumpWidget(
       const GetMaterialApp(

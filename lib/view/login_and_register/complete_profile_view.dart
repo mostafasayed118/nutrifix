@@ -13,8 +13,15 @@ import 'package:get/get.dart';
 import '../../widget/normal_button.dart';
 import '../../widget/round_textfield.dart';
 
+enum CompleteProfileMode { onboarding, edit }
+
 class CompleteProfileView extends StatefulWidget {
-  const CompleteProfileView({super.key});
+  const CompleteProfileView({
+    super.key,
+    this.mode = CompleteProfileMode.onboarding,
+  });
+
+  final CompleteProfileMode mode;
 
   @override
   State<CompleteProfileView> createState() => _CompleteProfileViewState();
@@ -256,7 +263,9 @@ class _CompleteProfileViewState extends State<CompleteProfileView> {
                         SizedBox(height: media.width * 0.07),
                         NormalButton(
                           textColor: AppColor.onPrimary,
-                          text: AppStrings.next,
+                          text: widget.mode == CompleteProfileMode.edit
+                              ? AppStrings.done
+                              : AppStrings.next,
                           onPressed: () async {
                             if (!(completeFormKey.currentState?.validate() ??
                                 false)) {
@@ -265,6 +274,10 @@ class _CompleteProfileViewState extends State<CompleteProfileView> {
                             try {
                               await addUserExtraInfo();
                               if (!context.mounted) return;
+                              if (widget.mode == CompleteProfileMode.edit) {
+                                Navigator.pop(context, true);
+                                return;
+                              }
                               Navigator.pushReplacement(
                                 context,
                                 MaterialPageRoute(
@@ -331,10 +344,6 @@ class _CompleteProfileViewState extends State<CompleteProfileView> {
     );
   }
 
-  UserProfileRepository _profileRepository() {
-    if (!Get.isRegistered<UserProfileRepository>()) {
-      Get.put(UserProfileRepository());
-    }
-    return Get.find<UserProfileRepository>();
-  }
+  UserProfileRepository _profileRepository() =>
+      Get.find<UserProfileRepository>();
 }

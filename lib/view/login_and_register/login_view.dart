@@ -304,10 +304,6 @@ class _LoginViewState extends State<LoginView> {
     );
   }
 
-  AuthenticationRepository _authRepository() {
-    if (!Get.isRegistered<AuthenticationRepository>()) {
-      Get.put(AuthenticationRepository());
-    }
-    return Get.find<AuthenticationRepository>();
-  }
+  AuthenticationRepository _authRepository() =>
+      Get.find<AuthenticationRepository>();
 }

@@ -340,17 +340,9 @@ class RegisterViewState extends State<RegisterView> {
     );
   }
 
-  AuthenticationRepository _authRepository() {
-    if (!Get.isRegistered<AuthenticationRepository>()) {
-      Get.put(AuthenticationRepository());
-    }
-    return Get.find<AuthenticationRepository>();
-  }
+  AuthenticationRepository _authRepository() =>
+      Get.find<AuthenticationRepository>();
 
-  UserProfileRepository _profileRepository() {
-    if (!Get.isRegistered<UserProfileRepository>()) {
-      Get.put(UserProfileRepository());
-    }
-    return Get.find<UserProfileRepository>();
-  }
+  UserProfileRepository _profileRepository() =>
+      Get.find<UserProfileRepository>();
 }

@@ -1,3 +1,4 @@
+import 'package:fitness_workout_app_1/app/composition/app_dependencies.dart';
 import 'package:fitness_workout_app_1/core/cache/cache_helper.dart';
 import 'package:fitness_workout_app_1/main.dart';
 import 'package:fitness_workout_app_1/view/on_boarding/splash_view.dart';
@@ -13,6 +14,8 @@ void main() {
     Get.put(CacheHelper());
     await Get.find<CacheHelper>().init();
   });
+
+  setUp(registerAppDependencies);
 
   testWidgets('app boots and shows splash', (tester) async {
     await tester.pumpWidget(const MyApp());
