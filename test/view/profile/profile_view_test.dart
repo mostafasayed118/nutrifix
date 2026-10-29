@@ -1,34 +1,89 @@
+import 'dart:io';
+
+import 'package:fitness_workout_app_1/app/composition/account_data_registration.dart';
 import 'package:fitness_workout_app_1/app/composition/app_dependencies.dart';
 import 'package:fitness_workout_app_1/core/auth/local_auth.dart';
+import 'package:fitness_workout_app_1/core/data/repositories/authentication_repository.dart';
 import 'package:fitness_workout_app_1/core/data/repositories/user_profile_repository.dart';
+import 'package:fitness_workout_app_1/core/settings/account_data_scope.dart';
+import 'package:fitness_workout_app_1/core/settings/ai_consent.dart';
+import 'package:fitness_workout_app_1/core/settings/local_profile.dart';
+import 'package:fitness_workout_app_1/core/settings/user_data_reset.dart';
 import 'package:fitness_workout_app_1/core/utils/app_assets.dart';
 import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
+import 'package:fitness_workout_app_1/notification/local_notification_service.dart';
 import 'package:fitness_workout_app_1/view/login_and_register/complete_profile_view.dart';
+import 'package:fitness_workout_app_1/view/login_and_register/login_view.dart';
 import 'package:fitness_workout_app_1/view/main_tab/main_tab_view.dart';
 import 'package:fitness_workout_app_1/view/profile/privacy_policy_view.dart';
 import 'package:fitness_workout_app_1/view/profile/profile_view.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../support/temp_storage.dart';
 
+const MethodChannel _pathProviderChannel = MethodChannel(
+  'plugins.flutter.io/path_provider',
+);
+
+/// A repository whose sign-out never succeeds, like an unreachable backend.
+class _FailingSignOutRepository extends AuthenticationRepository {
+  @override
+  Future<void> signOut() async {
+    throw StateError('offline');
+  }
+}
+
 void main() {
+  late Directory documents;
+
   setUpAll(() async {
     await initIsolatedGetStorage('profile_view');
+    documents = Directory(
+      '${Directory.systemTemp.path}${Platform.pathSeparator}'
+      'nutrifix_profile_view_docs',
+    );
+    if (documents.existsSync()) {
+      documents.deleteSync(recursive: true);
+    }
+    documents.createSync(recursive: true);
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+      _pathProviderChannel,
+      (call) async => documents.path,
+    );
+  });
+
+  tearDownAll(() {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(_pathProviderChannel, null);
+    if (documents.existsSync()) {
+      documents.deleteSync(recursive: true);
+    }
   });
 
   setUp(() async {
     await GetStorage().erase();
     LocalAuth.enabled = true;
     Get.reset();
+    AccountDataRegistry.resetForTest();
     registerAppDependencies();
+    registerAccountDataScopes();
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    UserDataReset.cancelNotifications = () async {};
   });
 
   tearDown(() async {
     UserProfileRepository.resetDocumentReader();
     LocalAuth.enabled = false;
+    UserDataReset.cancelNotifications = LocalNotificationService.cancelAll;
+    UserDataReset.resetConsentCache = AiConsent.resetCache;
+    AiConsent.resetCache();
+    AccountDataRegistry.resetForTest();
     await GetStorage().erase();
   });
 
@@ -157,5 +212,74 @@ void main() {
     expect(find.byType(MainTabView), findsNothing);
     expect(find.text('Profile'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a failed sign out keeps the session and the local data', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    var wipeStarted = false;
+    UserDataReset.cancelNotifications = () async {
+      wipeStarted = true;
+    };
+    await GetStorage().write(LocalProfile.storageKey, <String, dynamic>{
+      'fullName': 'Keep Me',
+    });
+    Get.delete<AuthenticationRepository>();
+    Get.put<AuthenticationRepository>(_FailingSignOutRepository());
+
+    await tester.pumpWidget(buildProfile());
+    await tester.pump();
+
+    await tester.ensureVisible(find.text('Log Out'));
+    await tester.pump();
+    await tester.tap(find.text('Log Out'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(wipeStarted, isFalse);
+    expect(GetStorage().read(LocalProfile.storageKey), isNotNull);
+    expect(find.byType(LoginView), findsNothing);
+    expect(
+      find.text('Could not clear your data. Please try again.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a failed wipe still leaves the app after the session ends', (
+    tester,
+  ) async {
+    // Wide enough for the login form: the test font is much wider than the
+    // bundled ones, and this case only cares that the screen is reached.
+    tester.view.physicalSize = const Size(1000, 1200);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    UserDataReset.cancelNotifications = () async {
+      throw PlatformException(code: 'unavailable');
+    };
+
+    await tester.pumpWidget(buildProfile());
+    await tester.pump();
+
+    await tester.ensureVisible(find.text('Log Out'));
+    await tester.pump();
+    // Signing out and wiping the data touch the real storage files and the
+    // documents directory, so the real event loop has to run the handler.
+    await tester.runAsync(() async {
+      await tester.tap(find.text('Log Out'));
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+    });
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+
+    expect(find.byType(LoginView), findsOneWidget);
+    expect(
+      find.text('Could not clear your data. Please try again.'),
+      findsOneWidget,
+    );
   });
 }

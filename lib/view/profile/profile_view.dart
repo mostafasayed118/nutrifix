@@ -134,15 +134,9 @@ class _ProfileViewState extends State<ProfileView> {
       "tag": "8",
       "onTap": (BuildContext context) async {
         final l10n = AppLocalizations.of(context);
-        try {
-          await UserDataReset.clear();
-        } catch (error) {
-          AppLogger.error('ProfileView.clearUserData', error);
-          if (context.mounted) {
-            showSnackBar(context, l10n.profileCouldNotResetData, AppColor.red);
-          }
-          return;
-        }
+        // The session goes first: if sign-out fails the user is still signed
+        // in, and wiping the device would delete this account's data from a
+        // device that keeps the account live.
         try {
           await _authRepository().signOut();
         } catch (error) {
@@ -151,6 +145,16 @@ class _ProfileViewState extends State<ProfileView> {
             showSnackBar(context, l10n.profileCouldNotResetData, AppColor.red);
           }
           return;
+        }
+        try {
+          await UserDataReset.clear();
+        } catch (error) {
+          // The session is already terminated, so the user must leave this
+          // screen even when the wipe only reported partial failures.
+          AppLogger.error('ProfileView.clearUserData', error);
+          if (context.mounted) {
+            showSnackBar(context, l10n.profileCouldNotResetData, AppColor.red);
+          }
         }
         Get.offAll(() => const LoginView());
       },
