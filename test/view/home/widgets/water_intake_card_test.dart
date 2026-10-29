@@ -1,0 +1,114 @@
+import 'package:fitness_workout_app_1/core/controller/water_controller.dart';
+import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
+import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
+import 'package:fitness_workout_app_1/view/home/widgets/water_intake_card.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
+
+import '../../../support/temp_storage.dart';
+
+void main() {
+  setUpAll(() async {
+    await initIsolatedGetStorage('water_intake_card');
+  });
+
+  setUp(() async {
+    await GetStorage().erase();
+    Get.reset();
+  });
+
+  tearDown(() async {
+    Get.reset();
+    await GetStorage().erase();
+  });
+
+  late TextEditingController textController;
+
+  Future<WaterController> pumpCard(WidgetTester tester) async {
+    tester.view.physicalSize = const Size(800, 1200);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    final waterController = Get.put(WaterController());
+    textController = TextEditingController();
+    addTearDown(textController.dispose);
+
+    await tester.pumpWidget(
+      GetMaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: const [Locale('en'), Locale('ar')],
+        home: Scaffold(
+          body: Row(
+            children: [
+              Expanded(
+                child: WaterIntakeCard(
+                  waterController: waterController,
+                  textController: textController,
+                  width: 800,
+                ),
+              ),
+              const SizedBox(width: 40),
+              const Expanded(child: SizedBox()),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    return waterController;
+  }
+
+  // The add button shows a Get snackbar for two seconds; let its timer fire so
+  // the test does not end with a pending timer.
+  Future<void> drainSnackbar(WidgetTester tester) async {
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pump();
+  }
+
+  testWidgets('adds the entered millilitres and clears the field', (
+    tester,
+  ) async {
+    final waterController = await pumpCard(tester);
+
+    await tester.enterText(find.byType(TextField), '250');
+    await tester.tap(find.byTooltip(AppStrings.addWaterIntake));
+    await tester.pump();
+
+    expect(tester.takeException(), isNull);
+    expect(waterController.totalMl, 250);
+    expect(textController.text, isEmpty);
+
+    await drainSnackbar(tester);
+  });
+
+  testWidgets('zero input adds the glass default', (tester) async {
+    final waterController = await pumpCard(tester);
+
+    await tester.enterText(find.byType(TextField), '0');
+    await tester.tap(find.byTooltip(AppStrings.addWaterIntake));
+    await tester.pump();
+
+    expect(tester.takeException(), isNull);
+    expect(waterController.totalMl, WaterController.glassMl);
+    expect(textController.text, isEmpty);
+
+    await drainSnackbar(tester);
+  });
+
+  testWidgets('unparsable input adds the glass default', (tester) async {
+    final waterController = await pumpCard(tester);
+
+    await tester.enterText(find.byType(TextField), 'abc');
+    await tester.tap(find.byTooltip(AppStrings.addWaterIntake));
+    await tester.pump();
+
+    expect(tester.takeException(), isNull);
+    expect(waterController.totalMl, WaterController.glassMl);
+    expect(textController.text, isEmpty);
+
+    await drainSnackbar(tester);
+  });
+}

@@ -1,6 +1,3 @@
-import 'dart:math' as math;
-
-import 'package:dotted_dashed_line/dotted_dashed_line.dart';
 import 'package:fitness_workout_app_1/core/controller/bmi_controller.dart';
 import 'package:fitness_workout_app_1/core/controller/water_controller.dart';
 import 'package:fitness_workout_app_1/core/utils/app_assets.dart';
@@ -11,12 +8,12 @@ import 'package:fitness_workout_app_1/view/bmi/home_page_bmi.dart';
 import 'package:fitness_workout_app_1/view/home/activity_tracker_view.dart';
 import 'package:fitness_workout_app_1/view/home/dashboard_stats.dart';
 import 'package:fitness_workout_app_1/view/home/finished_workout_view.dart';
-import 'package:fitness_workout_app_1/view/water_tracker/water_tracker_view.dart';
+import 'package:fitness_workout_app_1/view/home/widgets/water_intake_card.dart';
+import 'package:fitness_workout_app_1/view/home/widgets/workout_progress_card.dart';
 import 'package:fitness_workout_app_1/widget/normal_button.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:simple_animation_progress_bar/simple_animation_progress_bar.dart';
 import 'package:simple_circular_progress_bar/simple_circular_progress_bar.dart';
 
 import '../../widget/workout_row.dart';
@@ -38,7 +35,6 @@ class HomeViewState extends State<HomeView> with WidgetsBindingObserver {
   final TextEditingController textController = TextEditingController();
   late DashboardStats _stats;
 
-  List<int> showingTooltipOnSpots = [];
   WorkoutTrend _trend = const WorkoutTrend(
     labels: <String>[],
     values: <int>[],
@@ -148,6 +144,13 @@ class HomeViewState extends State<HomeView> with WidgetsBindingObserver {
 
   String _weekLabel(DateTime start) => '${start.day}/${start.month}';
 
+  void _onRangeChanged(bool monthly) {
+    setState(() {
+      _monthly = monthly;
+      _rebuildTrend();
+    });
+  }
+
   Future<void> _refreshStats() async {
     final stats = await DashboardStats.loadAsync();
     if (!mounted) {
@@ -179,34 +182,6 @@ class HomeViewState extends State<HomeView> with WidgetsBindingObserver {
     final l10n = AppLocalizations.of(context);
     final stats = _stats;
     final lastWorkoutArr = this.lastWorkoutArr();
-    final trendSpots = <FlSpot>[
-      for (var i = 0; i < _trend.values.length; i++)
-        FlSpot(i.toDouble(), _trend.values[i].toDouble()),
-    ];
-    final trendMaxY = math.max(4.0, _trend.maxValue * 1.25);
-    final progressBarsData = [
-      LineChartBarData(
-        spots: trendSpots,
-        isCurved: true,
-        barWidth: 4,
-        isStrokeCapRound: true,
-        dotData: const FlDotData(show: false),
-        belowBarData: BarAreaData(
-          show: true,
-          gradient: LinearGradient(
-            colors: [
-              AppColor.primaryColor1.withValues(alpha: 0.4),
-              AppColor.primaryColor2.withValues(alpha: 0.1),
-            ],
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-          ),
-        ),
-        color: AppColor.primaryColor4.withValues(alpha: 0.4),
-      ),
-    ];
-
-    final tooltipsOnBar = progressBarsData[0];
 
     return Scaffold(
       resizeToAvoidBottomInset: false,
@@ -493,236 +468,10 @@ class HomeViewState extends State<HomeView> with WidgetsBindingObserver {
                 Row(
                   children: [
                     Expanded(
-                      child: Container(
-                        height: media.width * 1.01,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 20,
-                          vertical: 15,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColor.white,
-                          borderRadius: BorderRadius.circular(25),
-                          boxShadow: [
-                            BoxShadow(color: AppColor.shadow, blurRadius: 2),
-                          ],
-                        ),
-                        child: Row(
-                          children: [
-                            SimpleAnimationProgressBar(
-                              height: media.width * 0.84,
-                              width: media.width * 0.07,
-                              backgroundColor: AppColor.lightGray,
-                              foregroundColor: AppColor.primaryColor1,
-                              ratio: 0.5,
-                              direction: Axis.vertical,
-                              curve: Curves.fastLinearToSlowEaseIn,
-                              duration: const Duration(seconds: 5),
-                              borderRadius: BorderRadius.circular(15),
-                              gradientColor: LinearGradient(
-                                colors: AppColor.primaryG4,
-                                begin: Alignment.bottomCenter,
-                                end: Alignment.topCenter,
-                              ),
-                            ),
-                            const SizedBox(width: 11),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  GestureDetector(
-                                    onTap: () => Get.to(
-                                      () => const WaterTrackerView(),
-                                    ),
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          AppStrings.waterIntake,
-                                          style: TextStyle(
-                                            color: AppColor.black,
-                                            fontSize: 13,
-                                            fontWeight: FontWeight.w700,
-                                            fontFamily:
-                                                AppStrings.fontFamilyHind,
-                                          ),
-                                        ),
-                                        Obx(
-                                          () => Text(
-                                            waterController.litersText,
-                                            style: TextStyle(
-                                              color: AppColor.primaryText,
-                                              fontSize: 14,
-                                              fontWeight: FontWeight.w700,
-                                              fontFamily:
-                                                  AppStrings.fontFamilyPoppins,
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  const SizedBox(height: 10),
-                                  Text(
-                                    AppStrings.realTimeUpdates,
-                                    style: TextStyle(
-                                      color: AppColor.gray,
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w700,
-                                      fontFamily: AppStrings.fontFamilyPoppins,
-                                    ),
-                                  ),
-                                  Obx(() {
-                                    final waterTimeline = <Map<String, String>>[
-                                      {
-                                        'title': l10n.water,
-                                        'subtitle':
-                                            '${waterController.totalMl} ml',
-                                      },
-                                      {
-                                        'title': AppStrings.todayTarget,
-                                        'subtitle':
-                                            '${WaterController.dailyGoalMl} ml',
-                                      },
-                                    ];
-                                    return Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children:
-                                          waterTimeline.map((waterObject) {
-                                        final isLast =
-                                            waterObject == waterTimeline.last;
-                                        return Row(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Column(
-                                              mainAxisAlignment:
-                                                  MainAxisAlignment.start,
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.center,
-                                              children: [
-                                                Container(
-                                                  margin: const EdgeInsets
-                                                      .symmetric(
-                                                    vertical: 4,
-                                                  ),
-                                                  width: 10,
-                                                  height: 7,
-                                                  decoration: BoxDecoration(
-                                                    color: AppColor
-                                                        .primaryColor1
-                                                        .withValues(alpha: 0.5),
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                      5,
-                                                    ),
-                                                  ),
-                                                ),
-                                                if (!isLast)
-                                                  DottedDashedLine(
-                                                    height: media.width * 0.078,
-                                                    width: 0,
-                                                    axis: Axis.vertical,
-                                                    dashColor: AppColor
-                                                        .primaryColor1
-                                                        .withValues(
-                                                      alpha: 0.5,
-                                                    ),
-                                                  ),
-                                              ],
-                                            ),
-                                            const SizedBox(width: 10),
-                                            Column(
-                                              mainAxisAlignment:
-                                                  MainAxisAlignment.start,
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
-                                              children: [
-                                                Text(
-                                                  waterObject['title']
-                                                      .toString(),
-                                                  style: TextStyle(
-                                                    color: AppColor.gray,
-                                                    fontSize: 10,
-                                                    fontWeight: FontWeight.w600,
-                                                    fontFamily: AppStrings
-                                                        .fontFamilyHind,
-                                                  ),
-                                                ),
-                                                Text(
-                                                  waterObject['subtitle']
-                                                      .toString(),
-                                                  style: TextStyle(
-                                                    color: AppColor.primaryText,
-                                                    fontSize: 12,
-                                                    fontWeight: FontWeight.w700,
-                                                    fontFamily: AppStrings
-                                                        .fontFamilyHind,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ],
-                                        );
-                                      }).toList(),
-                                    );
-                                  }),
-                                  SizedBox(height: media.width * 0.001),
-                                  TextField(
-                                    controller: textController,
-                                    cursorColor: AppColor.primaryBorder,
-                                    decoration: InputDecoration(
-                                      hintText: AppStrings.addMlHint,
-                                      hintStyle: TextStyle(
-                                        color: AppColor.primaryText,
-                                        fontSize: 10,
-                                        fontWeight: FontWeight.w700,
-                                        fontFamily: AppStrings.fontFamilyHind,
-                                      ),
-                                      suffixIcon: IconButton(
-                                        icon: Image.asset(
-                                          AppAssets.homeAddWaterIcon,
-                                        ),
-                                        color: AppColor.primaryText,
-                                        padding: const EdgeInsets.all(0),
-                                        onPressed: () {
-                                          final parsed = int.tryParse(
-                                            textController.text.trim(),
-                                          );
-                                          final ml =
-                                              parsed == null || parsed <= 0
-                                                  ? WaterController.glassMl
-                                                  : parsed;
-                                          waterController.addMilliliters(ml);
-                                          textController.clear();
-                                          Get.snackbar(
-                                            AppStrings.waterIntake,
-                                            waterController.litersText,
-                                            duration:
-                                                const Duration(seconds: 2),
-                                          );
-                                        },
-                                        tooltip: AppStrings.addWaterIntake,
-                                      ),
-                                      border: InputBorder.none,
-                                      focusedBorder: InputBorder.none,
-                                      enabledBorder: InputBorder.none,
-                                      errorBorder: InputBorder.none,
-                                      disabledBorder: InputBorder.none,
-                                    ),
-                                    style: TextStyle(
-                                      color: AppColor.primaryText,
-                                      fontSize: 10.3,
-                                      fontWeight: FontWeight.w700,
-                                      fontFamily: AppStrings.fontFamilyHind,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
+                      child: WaterIntakeCard(
+                        waterController: waterController,
+                        textController: textController,
+                        width: media.width,
                       ),
                     ),
                     SizedBox(width: media.width * 0.05),
@@ -876,186 +625,11 @@ class HomeViewState extends State<HomeView> with WidgetsBindingObserver {
                   ],
                 ),
                 SizedBox(height: media.width * 0.1),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      AppStrings.workoutProgress,
-                      style: TextStyle(
-                        color: AppColor.black,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w600,
-                        fontFamily: AppStrings.fontFamilyPoppins,
-                      ),
-                    ),
-                    Container(
-                      height: 30,
-                      padding: const EdgeInsets.symmetric(horizontal: 8),
-                      decoration: BoxDecoration(
-                        color: AppColor.white.withValues(alpha: 0.3),
-                        borderRadius: BorderRadius.circular(15),
-                        border: Border.all(
-                          color: AppColor.primaryColor1,
-                          width: 2,
-                        ),
-                      ),
-                      child: DropdownButtonHideUnderline(
-                        child: DropdownButton(
-                          value:
-                              _monthly ? AppStrings.monthly : AppStrings.weekly,
-                          items: [AppStrings.weekly, AppStrings.monthly]
-                              .map(
-                                (name) => DropdownMenuItem(
-                                  value: name,
-                                  child: Text(
-                                    name,
-                                    style: TextStyle(
-                                      color: AppColor.primaryColor4,
-                                      fontSize: 14,
-                                      fontFamily: AppStrings.fontFamilyHind,
-                                      fontWeight: FontWeight.w500,
-                                    ),
-                                  ),
-                                ),
-                              )
-                              .toList(),
-                          onChanged: (value) {
-                            setState(() {
-                              _monthly = value == AppStrings.monthly;
-                              showingTooltipOnSpots.clear();
-                              _rebuildTrend();
-                            });
-                          },
-                          icon: Icon(
-                            Icons.expand_more,
-                            color: AppColor.primaryText,
-                          ),
-                          hint: Text(
-                            AppStrings.weekly,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              color: AppColor.primaryText,
-                              fontSize: 14,
-                              fontWeight: FontWeight.w500,
-                              fontFamily: AppStrings.fontFamilyHind,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                SizedBox(height: media.width * 0.05),
-                Container(
-                  padding: const EdgeInsets.only(left: 15),
-                  height: media.width * 0.5,
-                  width: double.maxFinite,
-                  child: LineChart(
-                    LineChartData(
-                      showingTooltipIndicators: showingTooltipOnSpots.map((
-                        index,
-                      ) {
-                        if (index >= tooltipsOnBar.spots.length) {
-                          return const ShowingTooltipIndicators([]);
-                        }
-                        return ShowingTooltipIndicators([
-                          LineBarSpot(
-                            tooltipsOnBar,
-                            progressBarsData.indexOf(tooltipsOnBar),
-                            tooltipsOnBar.spots[index],
-                          ),
-                        ]);
-                      }).toList(),
-                      lineTouchData: LineTouchData(
-                        enabled: true,
-                        handleBuiltInTouches: false,
-                        touchCallback:
-                            (FlTouchEvent event, LineTouchResponse? response) {
-                          if (response == null ||
-                              response.lineBarSpots == null) {
-                            return;
-                          }
-                          if (event is FlTapUpEvent) {
-                            final spotIndex =
-                                response.lineBarSpots!.first.spotIndex;
-                            showingTooltipOnSpots.clear();
-                            setState(() {
-                              showingTooltipOnSpots.add(spotIndex);
-                            });
-                          }
-                        },
-                        mouseCursorResolver:
-                            (FlTouchEvent event, LineTouchResponse? response) {
-                          if (response == null ||
-                              response.lineBarSpots == null) {
-                            return SystemMouseCursors.basic;
-                          }
-                          return SystemMouseCursors.click;
-                        },
-                        getTouchedSpotIndicator:
-                            (LineChartBarData barData, List<int> spotIndexes) {
-                          return spotIndexes.map((index) {
-                            return TouchedSpotIndicatorData(
-                              const FlLine(color: Colors.transparent),
-                              FlDotData(
-                                show: true,
-                                getDotPainter:
-                                    (spot, percent, barData, index) =>
-                                        FlDotCirclePainter(
-                                  radius: 3,
-                                  color: AppColor.onPrimary,
-                                  strokeWidth: 3,
-                                  strokeColor: AppColor.primaryColor1,
-                                ),
-                              ),
-                            );
-                          }).toList();
-                        },
-                        touchTooltipData: LineTouchTooltipData(
-                          getTooltipColor: (_) => AppColor.primaryColor1,
-                          tooltipRoundedRadius: 20,
-                          getTooltipItems: (List<LineBarSpot> lineBarsSpot) {
-                            return lineBarsSpot.map((lineBarSpot) {
-                              return LineTooltipItem(
-                                l10n.homeMinsAgo(lineBarSpot.x.toInt()),
-                                TextStyle(
-                                  color: AppColor.onPrimary,
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              );
-                            }).toList();
-                          },
-                        ),
-                      ),
-                      lineBarsData: progressBarsData,
-                      minY: 0,
-                      maxY: trendMaxY,
-                      titlesData: FlTitlesData(
-                        show: true,
-                        leftTitles: const AxisTitles(),
-                        topTitles: const AxisTitles(),
-                        bottomTitles: AxisTitles(sideTitles: bottomTitles),
-                        rightTitles: AxisTitles(sideTitles: rightTitles),
-                      ),
-                      gridData: FlGridData(
-                        show: true,
-                        drawHorizontalLine: true,
-                        horizontalInterval: 25,
-                        drawVerticalLine: false,
-                        getDrawingHorizontalLine: (value) {
-                          return FlLine(
-                            color: AppColor.gray.withValues(alpha: 0.15),
-                            strokeWidth: 2,
-                          );
-                        },
-                      ),
-                      borderData: FlBorderData(
-                        show: true,
-                        border: Border.all(color: Colors.transparent),
-                      ),
-                    ),
-                  ),
+                WorkoutProgressCard(
+                  monthly: _monthly,
+                  trend: _trend,
+                  onRangeChanged: _onRangeChanged,
+                  width: media.width,
                 ),
                 SizedBox(height: media.width * 0.05),
                 Row(
@@ -1130,66 +704,5 @@ class HomeViewState extends State<HomeView> with WidgetsBindingObserver {
           throw Error();
       }
     });
-  }
-
-  SideTitles get rightTitles => SideTitles(
-        getTitlesWidget: rightTitleWidgets,
-        showTitles: true,
-        interval: 20,
-        reservedSize: 40,
-      );
-  Widget rightTitleWidgets(double value, TitleMeta meta) {
-    String text;
-    switch (value.toInt()) {
-      case 0:
-        text = '0%';
-        break;
-      case 20:
-        text = '20%';
-        break;
-      case 40:
-        text = '40%';
-        break;
-      case 60:
-        text = '60%';
-        break;
-      case 80:
-        text = '80%';
-        break;
-      case 100:
-        text = '100%';
-        break;
-      default:
-        return Container();
-    }
-
-    return Text(
-      text,
-      style: TextStyle(color: AppColor.gray, fontSize: 12),
-      textAlign: TextAlign.center,
-    );
-  }
-
-  SideTitles get bottomTitles => SideTitles(
-        showTitles: true,
-        reservedSize: 32,
-        interval: 1,
-        getTitlesWidget: bottomTitleWidgets,
-      );
-
-  Widget bottomTitleWidgets(double value, TitleMeta meta) {
-    var style = TextStyle(
-      color: AppColor.gray,
-      fontSize: 12,
-      fontWeight: FontWeight.w500,
-      fontFamily: AppStrings.fontFamilyHind,
-    );
-    final index = value.toInt();
-    final labels = _trend.labels;
-    final text = index >= 0 && index < labels.length
-        ? Text(labels[index], style: style)
-        : const Text('');
-
-    return SideTitleWidget(axisSide: meta.axisSide, space: 10, child: text);
   }
 }
