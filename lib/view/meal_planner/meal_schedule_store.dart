@@ -16,6 +16,10 @@ class MealScheduleStore {
   static Future<void>? _loading;
   static int _nextId = 1;
 
+  /// Bumped by [clear] so a load that started before a logout cannot commit
+  /// the previous account's rows into the emptied store.
+  static int _generation = 0;
+
   static List<MealScheduleEntry> get entries =>
       List<MealScheduleEntry>.unmodifiable(_entries);
 
@@ -29,8 +33,12 @@ class MealScheduleStore {
   }
 
   static Future<void> _doLoad() async {
+    final generation = _generation;
     try {
       await GetStorage.init();
+      if (generation != _generation) {
+        return;
+      }
       final stored = GetStorage().read(storageKey);
       if (stored is List) {
         final parsed = <MealScheduleEntry>[];
@@ -54,8 +62,10 @@ class MealScheduleStore {
     } catch (error) {
       AppLogger.error('MealScheduleStore.load', error);
     } finally {
-      _loading = null;
-      _refreshNextId();
+      if (generation == _generation) {
+        _loading = null;
+        _refreshNextId();
+      }
     }
   }
 
@@ -74,6 +84,11 @@ class MealScheduleStore {
         ..clear()
         ..addAll(snapshot);
       _nextId = previousNextId;
+      // `write` already put the failed payload in the container map.
+      GetStorage().writeInMemory(
+        storageKey,
+        snapshot.map((entry) => entry.toJson()).toList(),
+      );
       rethrow;
     }
   }
@@ -94,6 +109,11 @@ class MealScheduleStore {
         ..clear()
         ..addAll(snapshot);
       _nextId = previousNextId;
+      // `write` already put the failed payload in the container map.
+      GetStorage().writeInMemory(
+        storageKey,
+        snapshot.map((entry) => entry.toJson()).toList(),
+      );
       rethrow;
     }
   }
@@ -110,6 +130,11 @@ class MealScheduleStore {
         ..clear()
         ..addAll(snapshot);
       _nextId = previousNextId;
+      // `write` already put the failed payload in the container map.
+      GetStorage().writeInMemory(
+        storageKey,
+        snapshot.map((entry) => entry.toJson()).toList(),
+      );
       rethrow;
     }
   }
@@ -144,8 +169,10 @@ class MealScheduleStore {
   }
 
   static void clear() {
+    _generation++;
     _entries.clear();
     _loaded = false;
+    _loading = null;
     _nextId = 1;
   }
 

@@ -19,9 +19,9 @@ bool _registered = false;
 /// Declares every feature that owns account-scoped data.
 ///
 /// This is the composition root: it is the one place allowed to know both
-/// `core` and the feature folders. Startup calls it again on hot restart, and
-/// tests reset the registry between cases, so it re-registers whenever the
-/// registry is empty.
+/// `core` and the feature folders. `main()` calls it before the first frame and
+/// `MyApp.initState` calls it again on hot restart, while tests reset the
+/// registry between cases, so it re-registers whenever the registry is empty.
 void registerAccountDataScopes() {
   if (_registered && AccountDataRegistry.scopes.isNotEmpty) {
     return;
@@ -34,7 +34,10 @@ void registerAccountDataScopes() {
     ),
     AccountDataScope(
       name: 'medicines',
-      storageKeys: const <String>{MedicineController.storageKey},
+      // Medicines live in `SharedPreferences`, not in `GetStorage`;
+      // `UserDataReset` removes that key explicitly, so only the in-memory copy
+      // is cleared here.
+      storageKeys: const <String>{},
       clearMemory: () async {
         if (Get.isRegistered<MedicineController>()) {
           Get.find<MedicineController>().medicines.clear();

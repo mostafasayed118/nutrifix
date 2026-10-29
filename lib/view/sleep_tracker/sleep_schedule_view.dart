@@ -7,6 +7,7 @@ import 'package:fitness_workout_app_1/widget/normal_button.dart';
 import 'package:flutter/material.dart';
 import 'package:simple_animation_progress_bar/simple_animation_progress_bar.dart';
 
+import '../../core/helper/show_snack_bar.dart';
 import '../../core/utils/app_colors.dart';
 import '../../notification/local_notification_service.dart';
 import '../../widget/week_date_strip.dart';
@@ -62,7 +63,19 @@ class _SleepScheduleViewState extends State<SleepScheduleView> {
 
   Future<void> _toggleAlarm(SleepAlarm alarm, bool enabled) async {
     final updated = alarm.copyWith(enabled: enabled);
-    await SleepAlarmStore.update(updated);
+    try {
+      await SleepAlarmStore.update(updated);
+    } catch (_) {
+      if (!mounted) {
+        return;
+      }
+      showSnackBar(
+        context,
+        AppLocalizations.of(context).sleepCouldNotUpdateAlarm,
+        AppColor.red,
+      );
+      return;
+    }
     if (!mounted) {
       return;
     }
@@ -74,20 +87,25 @@ class _SleepScheduleViewState extends State<SleepScheduleView> {
         await SleepAlarmScheduler.cancel(updated);
       }
     } catch (error) {
-      await SleepAlarmStore.update(alarm);
+      try {
+        await SleepAlarmStore.update(alarm);
+      } catch (rollbackError) {
+        AppLogger.error(
+          '_SleepScheduleViewState._toggleAlarm rollback',
+          rollbackError,
+        );
+      }
       if (!mounted) {
         return;
       }
       setState(() => _alarms = SleepAlarmStore.alarms);
       final l10n = AppLocalizations.of(context);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            error is LocalTimeZoneUnavailableException
-                ? l10n.notificationTimeZoneUnavailable
-                : l10n.sleepCouldNotUpdateAlarm,
-          ),
-        ),
+      showSnackBar(
+        context,
+        error is LocalTimeZoneUnavailableException
+            ? l10n.notificationTimeZoneUnavailable
+            : l10n.sleepCouldNotUpdateAlarm,
+        AppColor.red,
       );
     }
   }
@@ -100,16 +118,26 @@ class _SleepScheduleViewState extends State<SleepScheduleView> {
       if (!mounted) {
         return;
       }
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            AppLocalizations.of(context).sleepCouldNotUpdateAlarm,
-          ),
-        ),
+      showSnackBar(
+        context,
+        AppLocalizations.of(context).sleepCouldNotUpdateAlarm,
+        AppColor.red,
       );
       return;
     }
-    await SleepAlarmStore.remove(alarm.id);
+    try {
+      await SleepAlarmStore.remove(alarm.id);
+    } catch (_) {
+      if (!mounted) {
+        return;
+      }
+      showSnackBar(
+        context,
+        AppLocalizations.of(context).sleepCouldNotUpdateAlarm,
+        AppColor.red,
+      );
+      return;
+    }
     if (!mounted) {
       return;
     }

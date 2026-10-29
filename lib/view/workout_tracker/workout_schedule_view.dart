@@ -4,6 +4,7 @@ import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
 import '../../common/common.dart';
+import '../../core/helper/show_snack_bar.dart';
 import '../../core/utils/app_colors.dart';
 import '../../widget/normal_button.dart';
 import '../../widget/week_date_strip.dart';
@@ -65,7 +66,20 @@ class _WorkoutScheduleViewState extends State<WorkoutScheduleView> {
     WorkoutScheduleEntry entry,
     BuildContext dialogContext,
   ) async {
-    await WorkoutScheduleStore.update(entry.copyWith(done: true));
+    try {
+      await WorkoutScheduleStore.update(entry.copyWith(done: true));
+    } catch (_) {
+      // Keep the dialog open so the user can retry or close it themselves.
+      if (!mounted) {
+        return;
+      }
+      showSnackBar(
+        context,
+        AppLocalizations.of(context).errorMessage,
+        AppColor.red,
+      );
+      return;
+    }
     if (dialogContext.mounted) {
       Navigator.pop(dialogContext);
     }
@@ -78,7 +92,19 @@ class _WorkoutScheduleViewState extends State<WorkoutScheduleView> {
     WorkoutScheduleEntry entry,
     BuildContext dialogContext,
   ) async {
-    await WorkoutScheduleStore.remove(entry.id);
+    try {
+      await WorkoutScheduleStore.remove(entry.id);
+    } catch (_) {
+      if (!mounted) {
+        return;
+      }
+      showSnackBar(
+        context,
+        AppLocalizations.of(context).errorMessage,
+        AppColor.red,
+      );
+      return;
+    }
     if (dialogContext.mounted) {
       Navigator.pop(dialogContext);
     }

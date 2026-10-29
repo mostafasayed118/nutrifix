@@ -5,7 +5,9 @@ import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
 import 'package:fitness_workout_app_1/widget/normal_button.dart';
 import 'package:flutter/material.dart';
 
+import '../../core/helper/show_snack_bar.dart';
 import '../../core/utils/app_colors.dart';
+import '../../core/utils/app_logger.dart';
 import '../../widget/icon_title_next_row.dart';
 import '../main_tab/select_view.dart';
 import 'models/sleep_alarm.dart';
@@ -65,37 +67,66 @@ class _SleepAddAlarmViewState extends State<SleepAddAlarmView> {
       return;
     }
     setState(() => _saving = true);
-    await SleepAlarmStore.load();
-    final alarm = SleepAlarm(
-      id: SleepAlarmStore.nextId,
-      bedHour: _bedtime.hour,
-      bedMinute: _bedtime.minute,
-      wakeHour: _wakeTime.hour,
-      wakeMinute: _wakeTime.minute,
-      days: _days.toList()..sort(),
-    );
     try {
-      await SleepAlarmScheduler.schedule(alarm);
-    } catch (error) {
-      if (!mounted) {
+      await SleepAlarmStore.load();
+      final alarm = SleepAlarm(
+        id: SleepAlarmStore.nextId,
+        bedHour: _bedtime.hour,
+        bedMinute: _bedtime.minute,
+        wakeHour: _wakeTime.hour,
+        wakeMinute: _wakeTime.minute,
+        days: _days.toList()..sort(),
+      );
+      try {
+        await SleepAlarmScheduler.schedule(alarm);
+      } catch (error) {
+        if (!mounted) {
+          return;
+        }
+        final l10n = AppLocalizations.of(context);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              error is LocalTimeZoneUnavailableException
+                  ? l10n.notificationTimeZoneUnavailable
+                  : l10n.sleepCouldNotScheduleAlarm,
+            ),
+          ),
+        );
         return;
       }
-      setState(() => _saving = false);
-      final l10n = AppLocalizations.of(context);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            error is LocalTimeZoneUnavailableException
-                ? l10n.notificationTimeZoneUnavailable
-                : l10n.sleepCouldNotScheduleAlarm,
-          ),
-        ),
-      );
-      return;
-    }
-    await SleepAlarmStore.add(alarm);
-    if (mounted) {
-      Navigator.pop(context);
+      try {
+        await SleepAlarmStore.add(alarm);
+      } catch (error) {
+        AppLogger.error('_SleepAddAlarmViewState._save', error);
+        // With no stored alarm nothing would ever cancel the OS alarms that
+        // were just scheduled, so drop them before reporting the failure.
+        try {
+          await SleepAlarmScheduler.cancel(alarm);
+        } catch (cancelError) {
+          AppLogger.error(
+            '_SleepAddAlarmViewState._save cancel',
+            cancelError,
+          );
+        }
+        if (!mounted) {
+          return;
+        }
+        showSnackBar(
+          context,
+          AppLocalizations.of(context).sleepCouldNotUpdateAlarm,
+          AppColor.red,
+        );
+        return;
+      }
+      if (mounted) {
+        Navigator.pop(context);
+      }
+    } finally {
+      _saving = false;
+      if (mounted) {
+        setState(() {});
+      }
     }
   }
 

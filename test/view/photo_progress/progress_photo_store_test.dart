@@ -85,8 +85,17 @@ void main() {
       await ProgressPhotoStore.add(_photo(1, label: 'Front'));
 
       ProgressPhotoStore.writeOverride = (key, value) async {
+        // Mirrors `GetStorage.write`: the container map is filled before the
+        // flush can fail.
+        GetStorage().writeInMemory(key, value);
         throw StateError('write failed');
       };
+
+      void expectSeededStorage() {
+        final stored = GetStorage().read<List>(ProgressPhotoStore.storageKey);
+        expect(stored, hasLength(1));
+        expect((stored!.single as Map)['label'], 'Front');
+      }
 
       await expectLater(
         ProgressPhotoStore.add(_photo(2)),
@@ -94,6 +103,7 @@ void main() {
       );
       expect(ProgressPhotoStore.photos.map((photo) => photo.id), <int>[1]);
       expect(ProgressPhotoStore.nextId, 2);
+      expectSeededStorage();
 
       await expectLater(
         ProgressPhotoStore.remove(1),
@@ -101,6 +111,7 @@ void main() {
       );
       expect(ProgressPhotoStore.photos.single.label, 'Front');
       expect(ProgressPhotoStore.nextId, 2);
+      expectSeededStorage();
     });
 
     test('photos is unmodifiable', () async {

@@ -68,8 +68,17 @@ void main() {
       await MealScheduleStore.add(_entry(1, date: DateTime(2026, 10, 21)));
 
       MealScheduleStore.writeOverride = (key, value) async {
+        // Mirrors `GetStorage.write`: the container map is filled before the
+        // flush can fail.
+        GetStorage().writeInMemory(key, value);
         throw StateError('write failed');
       };
+
+      void expectSeededStorage() {
+        final stored = GetStorage().read<List>(MealScheduleStore.storageKey);
+        expect(stored, hasLength(1));
+        expect((stored!.single as Map)['foodName'], 'Oatmeal');
+      }
 
       await expectLater(
         MealScheduleStore.add(_entry(2, date: DateTime(2026, 10, 21))),
@@ -77,6 +86,7 @@ void main() {
       );
       expect(MealScheduleStore.entries.map((entry) => entry.id), <int>[1]);
       expect(MealScheduleStore.nextId, 2);
+      expectSeededStorage();
 
       await expectLater(
         MealScheduleStore.update(
@@ -86,6 +96,7 @@ void main() {
       );
       expect(MealScheduleStore.entries.single.done, isFalse);
       expect(MealScheduleStore.nextId, 2);
+      expectSeededStorage();
 
       await expectLater(
         MealScheduleStore.remove(1),
@@ -93,6 +104,7 @@ void main() {
       );
       expect(MealScheduleStore.entries.map((entry) => entry.id), <int>[1]);
       expect(MealScheduleStore.nextId, 2);
+      expectSeededStorage();
     });
 
     test('a corrupt stored item is skipped without blocking valid entries',

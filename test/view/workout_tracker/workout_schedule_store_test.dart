@@ -88,8 +88,17 @@ void main() {
       await WorkoutScheduleStore.add(_entry(1, date: DateTime(2026, 10, 21)));
 
       WorkoutScheduleStore.writeOverride = (key, value) async {
+        // Mirrors `GetStorage.write`: the container map is filled before the
+        // flush can fail.
+        GetStorage().writeInMemory(key, value);
         throw StateError('write failed');
       };
+
+      void expectSeededStorage() {
+        final stored = GetStorage().read<List>(WorkoutScheduleStore.storageKey);
+        expect(stored, hasLength(1));
+        expect((stored!.single as Map)['title'], 'Workout');
+      }
 
       await expectLater(
         WorkoutScheduleStore.add(_entry(2, date: DateTime(2026, 10, 21))),
@@ -97,6 +106,7 @@ void main() {
       );
       expect(WorkoutScheduleStore.entries.map((entry) => entry.id), <int>[1]);
       expect(WorkoutScheduleStore.nextId, 2);
+      expectSeededStorage();
 
       await expectLater(
         WorkoutScheduleStore.update(
@@ -106,6 +116,7 @@ void main() {
       );
       expect(WorkoutScheduleStore.entries.single.title, 'Workout');
       expect(WorkoutScheduleStore.nextId, 2);
+      expectSeededStorage();
 
       await expectLater(
         WorkoutScheduleStore.remove(1),
@@ -113,6 +124,7 @@ void main() {
       );
       expect(WorkoutScheduleStore.entries.map((entry) => entry.id), <int>[1]);
       expect(WorkoutScheduleStore.nextId, 2);
+      expectSeededStorage();
     });
 
     test('add before load persists the entry', () async {

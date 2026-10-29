@@ -55,6 +55,16 @@ class UserDataReset {
 
     final box = GetStorage();
     for (final scope in scopes) {
+      // The keys go first: resetting memory while the old rows are still
+      // readable lets a live observer reload the previous account's data.
+      for (final key in scope.storageKeys) {
+        try {
+          await box.remove(key);
+        } catch (error) {
+          AppLogger.error('UserDataReset.remove $key', error);
+          failures.add(key);
+        }
+      }
       final clearMemory = scope.clearMemory;
       if (clearMemory != null) {
         try {
@@ -62,14 +72,6 @@ class UserDataReset {
         } catch (error) {
           AppLogger.error('UserDataReset.clearMemory ${scope.name}', error);
           failures.add(scope.name);
-        }
-      }
-      for (final key in scope.storageKeys) {
-        try {
-          await box.remove(key);
-        } catch (error) {
-          AppLogger.error('UserDataReset.remove $key', error);
-          failures.add(key);
         }
       }
     }

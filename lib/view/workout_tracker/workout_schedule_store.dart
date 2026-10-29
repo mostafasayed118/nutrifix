@@ -17,6 +17,10 @@ class WorkoutScheduleStore {
   static int _nextId = 1;
   static int _revision = 0;
 
+  /// Bumped by [clear] so a load that started before a logout cannot commit
+  /// the previous account's rows into the emptied store.
+  static int _generation = 0;
+
   static List<WorkoutScheduleEntry> get entries =>
       List<WorkoutScheduleEntry>.unmodifiable(_entries);
 
@@ -32,8 +36,12 @@ class WorkoutScheduleStore {
   }
 
   static Future<void> _doLoad() async {
+    final generation = _generation;
     try {
       await GetStorage.init();
+      if (generation != _generation) {
+        return;
+      }
       final stored = GetStorage().read(storageKey);
       if (stored is List) {
         final parsed = <WorkoutScheduleEntry>[];
@@ -57,9 +65,11 @@ class WorkoutScheduleStore {
     } catch (error) {
       AppLogger.error('WorkoutScheduleStore.load', error);
     } finally {
-      _loading = null;
-      _refreshNextId();
-      _revision++;
+      if (generation == _generation) {
+        _loading = null;
+        _refreshNextId();
+        _revision++;
+      }
     }
   }
 
@@ -80,6 +90,11 @@ class WorkoutScheduleStore {
         ..addAll(snapshot);
       _nextId = previousNextId;
       _revision++;
+      // `write` already put the failed payload in the container map.
+      GetStorage().writeInMemory(
+        storageKey,
+        snapshot.map((entry) => entry.toJson()).toList(),
+      );
       rethrow;
     }
   }
@@ -102,6 +117,11 @@ class WorkoutScheduleStore {
         ..addAll(snapshot);
       _nextId = previousNextId;
       _revision++;
+      // `write` already put the failed payload in the container map.
+      GetStorage().writeInMemory(
+        storageKey,
+        snapshot.map((entry) => entry.toJson()).toList(),
+      );
       rethrow;
     }
   }
@@ -120,6 +140,11 @@ class WorkoutScheduleStore {
         ..addAll(snapshot);
       _nextId = previousNextId;
       _revision++;
+      // `write` already put the failed payload in the container map.
+      GetStorage().writeInMemory(
+        storageKey,
+        snapshot.map((entry) => entry.toJson()).toList(),
+      );
       rethrow;
     }
   }
@@ -145,8 +170,10 @@ class WorkoutScheduleStore {
   }
 
   static void clear() {
+    _generation++;
     _entries.clear();
     _loaded = false;
+    _loading = null;
     _nextId = 1;
     _revision++;
   }

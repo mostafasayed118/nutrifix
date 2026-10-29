@@ -4,6 +4,7 @@ import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:readmore/readmore.dart';
 
+import '../../core/helper/show_snack_bar.dart';
 import '../../core/utils/app_colors.dart';
 import '../../widget/normal_button.dart';
 import '../../widget/step_detail_row.dart';
@@ -74,7 +75,19 @@ class _ExercisesStepDetailsState extends State<ExercisesStepDetails> {
       );
       return;
     }
-    await WorkoutScheduleStore.update(entry.copyWith(done: true));
+    try {
+      await WorkoutScheduleStore.update(entry.copyWith(done: true));
+    } catch (_) {
+      if (!mounted) {
+        return;
+      }
+      showSnackBar(
+        context,
+        AppLocalizations.of(context).errorMessage,
+        AppColor.red,
+      );
+      return;
+    }
     if (!mounted) {
       return;
     }

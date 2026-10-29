@@ -166,8 +166,17 @@ void main() {
       );
 
       SleepAlarmStore.writeOverride = (key, value) async {
+        // Mirrors `GetStorage.write`: the container map is filled before the
+        // flush can fail.
+        GetStorage().writeInMemory(key, value);
         throw StateError('write failed');
       };
+
+      void expectSeededStorage() {
+        final stored = GetStorage().read<List>(SleepAlarmStore.storageKey);
+        expect(stored, hasLength(1));
+        expect((stored!.single as Map)['bedHour'], 22);
+      }
 
       await expectLater(
         SleepAlarmStore.add(
@@ -183,6 +192,7 @@ void main() {
       );
       expect(SleepAlarmStore.alarms.map((alarm) => alarm.id), <int>[1]);
       expect(SleepAlarmStore.nextId, 2);
+      expectSeededStorage();
 
       await expectLater(
         SleepAlarmStore.update(
@@ -199,6 +209,7 @@ void main() {
       );
       expect(SleepAlarmStore.alarms.single.enabled, isTrue);
       expect(SleepAlarmStore.nextId, 2);
+      expectSeededStorage();
 
       await expectLater(
         SleepAlarmStore.remove(1),
@@ -206,6 +217,7 @@ void main() {
       );
       expect(SleepAlarmStore.alarms.map((alarm) => alarm.id), <int>[1]);
       expect(SleepAlarmStore.nextId, 2);
+      expectSeededStorage();
     });
   });
 }

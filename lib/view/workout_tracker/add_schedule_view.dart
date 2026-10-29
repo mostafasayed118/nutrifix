@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../common/common.dart';
+import '../../core/helper/show_snack_bar.dart';
 import '../../core/utils/app_colors.dart';
 import '../../widget/icon_title_next_row.dart';
 import '../../widget/normal_button.dart';
@@ -25,6 +26,10 @@ class _AddScheduleViewState extends State<AddScheduleView> {
   late DateTime _selectedDate;
   late TimeOfDay _selectedTime;
   final TextEditingController _titleController = TextEditingController();
+
+  /// `nextId` is read outside the store, so a second tap during the first
+  /// save would read the same id before the store advances it.
+  bool _saving = false;
 
   @override
   void initState() {
@@ -73,6 +78,9 @@ class _AddScheduleViewState extends State<AddScheduleView> {
   }
 
   Future<void> _save() async {
+    if (_saving) {
+      return;
+    }
     final title = _titleController.text.trim();
     if (title.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -82,18 +90,32 @@ class _AddScheduleViewState extends State<AddScheduleView> {
       );
       return;
     }
-    await WorkoutScheduleStore.load();
-    await WorkoutScheduleStore.add(
-      WorkoutScheduleEntry(
-        id: WorkoutScheduleStore.nextId,
-        date: _selectedDate,
-        hour: _selectedTime.hour,
-        minute: _selectedTime.minute,
-        title: title,
-      ),
-    );
-    if (mounted) {
-      Get.back();
+    _saving = true;
+    try {
+      await WorkoutScheduleStore.load();
+      await WorkoutScheduleStore.add(
+        WorkoutScheduleEntry(
+          id: WorkoutScheduleStore.nextId,
+          date: _selectedDate,
+          hour: _selectedTime.hour,
+          minute: _selectedTime.minute,
+          title: title,
+        ),
+      );
+      if (mounted) {
+        Get.back();
+      }
+    } catch (_) {
+      if (!mounted) {
+        return;
+      }
+      showSnackBar(
+        context,
+        AppLocalizations.of(context).errorMessage,
+        AppColor.red,
+      );
+    } finally {
+      _saving = false;
     }
   }
 

@@ -54,6 +54,10 @@ class WorkoutPlanViewModel extends GetxController {
 
   final workoutPlanStorage = GetStorage();
 
+  /// Bumped by [clearAccountState] so a request that started before a logout
+  /// cannot write its reply into the next account.
+  int _accountEpoch = 0;
+
   WorkoutPlanViewModel({RiverAiService? aiService})
       : _aiService = aiService ?? RiverAiService();
 
@@ -69,22 +73,32 @@ class WorkoutPlanViewModel extends GetxController {
     isLoading.value = true;
     errorMessage.value = '';
     workoutPlan.value = null;
+    final epoch = _accountEpoch;
     try {
       final responseText = await _aiService.generateText(
         buildWorkoutPlanPrompt(inputs, languageCode: _activeLanguageCode()),
       );
+      if (epoch != _accountEpoch) {
+        return;
+      }
       workoutPlan.value = WorkoutPlan.fromApiResponse(responseText);
     } catch (e) {
+      if (epoch != _accountEpoch) {
+        return;
+      }
       AppLogger.error('WorkoutPlanViewModel.generateWorkoutPlan', e);
       workoutPlan.value = null;
       errorMessage.value = AppStrings.aiWorkoutGenerateFailed;
     } finally {
-      isLoading.value = false;
+      if (epoch == _accountEpoch) {
+        isLoading.value = false;
+      }
     }
   }
 
   /// Drops the generated plan so a new account never sees the old one.
   void clearAccountState() {
+    _accountEpoch++;
     workoutPlan.value = null;
     errorMessage.value = '';
     isLoading.value = false;

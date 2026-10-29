@@ -53,6 +53,10 @@ class MealPlanViewModel extends GetxController {
 
   final RiverAiService _aiService;
 
+  /// Bumped by [clearAccountState] so a request that started before a logout
+  /// cannot write its reply into the next account.
+  int _accountEpoch = 0;
+
   MealPlanViewModel({RiverAiService? aiService})
       : _aiService = aiService ?? RiverAiService();
 
@@ -68,22 +72,32 @@ class MealPlanViewModel extends GetxController {
     isLoading.value = true;
     errorMessage.value = '';
     mealPlans.value = null;
+    final epoch = _accountEpoch;
     try {
       final responseText = await _aiService.generateText(
         buildMealPlanPrompt(inputs, languageCode: _activeLanguageCode()),
       );
+      if (epoch != _accountEpoch) {
+        return;
+      }
       mealPlans.value = MealPlan.fromApiResponse(responseText);
     } catch (e) {
+      if (epoch != _accountEpoch) {
+        return;
+      }
       AppLogger.error('MealPlanViewModel.generateMealPlan', e);
       mealPlans.value = null;
       errorMessage.value = AppStrings.aiMealGenerateFailed;
     } finally {
-      isLoading.value = false;
+      if (epoch == _accountEpoch) {
+        isLoading.value = false;
+      }
     }
   }
 
   /// Drops the generated plan so a new account never sees the old one.
   void clearAccountState() {
+    _accountEpoch++;
     mealPlans.value = null;
     errorMessage.value = '';
     isLoading.value = false;

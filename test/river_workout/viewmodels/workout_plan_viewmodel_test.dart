@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:fitness_workout_app_1/core/services/river_ai_service.dart';
 import 'package:fitness_workout_app_1/core/settings/locale_controller.dart';
 import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
 import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
@@ -10,6 +13,24 @@ import 'package:get_storage/get_storage.dart';
 
 import '../../support/fake_river.dart';
 import '../../support/temp_storage.dart';
+
+/// A [RiverAiService] whose reply is completed by the test, so the view-model
+/// can be logged out while the request is still in flight.
+class _PendingRiverAiService extends RiverAiService {
+  _PendingRiverAiService(this.reply) : super(apiKey: 'test-key');
+
+  final Completer<String> reply;
+
+  @override
+  Future<String> generateText(
+    String prompt, {
+    String? model,
+    int maxTokens = 16384,
+    String? reasoningEffort,
+  }) {
+    return reply.future;
+  }
+}
 
 Future<void> _pumpHost(WidgetTester tester) async {
   await tester.pumpWidget(
@@ -159,6 +180,23 @@ void main() {
     expect(viewModel.isLoading.value, isFalse);
     expect(viewModel.errorMessage.value, AppStrings.aiWorkoutGenerateFailed);
     expect(viewModel.workoutPlan.value, isNull);
+  });
+
+  test('a reply that lands after a logout is discarded', () async {
+    final reply = Completer<String>();
+    final viewModel = WorkoutPlanViewModel(
+      aiService: _PendingRiverAiService(reply),
+    );
+
+    final pending =
+        viewModel.generateWorkoutPlan(<String, String>{'Age': '30'});
+    viewModel.clearAccountState();
+    reply.complete('Title: Hidden plan\nDescription: Must not appear.');
+
+    await pending;
+
+    expect(viewModel.workoutPlan.value, isNull);
+    expect(viewModel.errorMessage.value, isEmpty);
   });
 
   testWidgets('saveWorkoutPlan stores the same plan only once', (tester) async {

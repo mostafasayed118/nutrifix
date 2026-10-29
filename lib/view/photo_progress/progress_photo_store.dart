@@ -16,6 +16,10 @@ class ProgressPhotoStore {
   static Future<void>? _loading;
   static int _nextId = 1;
 
+  /// Bumped by [clear] so a load that started before a logout cannot commit
+  /// the previous account's rows into the emptied store.
+  static int _generation = 0;
+
   static List<ProgressPhoto> get photos =>
       List<ProgressPhoto>.unmodifiable(_photos);
 
@@ -29,8 +33,12 @@ class ProgressPhotoStore {
   }
 
   static Future<void> _doLoad() async {
+    final generation = _generation;
     try {
       await GetStorage.init();
+      if (generation != _generation) {
+        return;
+      }
       final stored = GetStorage().read(storageKey);
       if (stored is List) {
         final parsed = <ProgressPhoto>[];
@@ -54,8 +62,10 @@ class ProgressPhotoStore {
     } catch (error) {
       AppLogger.error('ProgressPhotoStore.load', error);
     } finally {
-      _loading = null;
-      _refreshNextId();
+      if (generation == _generation) {
+        _loading = null;
+        _refreshNextId();
+      }
     }
   }
 
@@ -74,6 +84,11 @@ class ProgressPhotoStore {
         ..clear()
         ..addAll(snapshot);
       _nextId = previousNextId;
+      // `write` already put the failed payload in the container map.
+      GetStorage().writeInMemory(
+        storageKey,
+        snapshot.map((photo) => photo.toJson()).toList(),
+      );
       rethrow;
     }
   }
@@ -90,13 +105,20 @@ class ProgressPhotoStore {
         ..clear()
         ..addAll(snapshot);
       _nextId = previousNextId;
+      // `write` already put the failed payload in the container map.
+      GetStorage().writeInMemory(
+        storageKey,
+        snapshot.map((photo) => photo.toJson()).toList(),
+      );
       rethrow;
     }
   }
 
   static void clear() {
+    _generation++;
     _photos.clear();
     _loaded = false;
+    _loading = null;
     _nextId = 1;
   }
 

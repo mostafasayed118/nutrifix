@@ -25,6 +25,10 @@ class NutritionControllerNew extends GetxController {
   final ImagePicker _picker = ImagePicker();
   final GetStorage _storage = GetStorage();
 
+  /// Bumped by [clearAccountState] so work that started before a logout cannot
+  /// write its result into the next account.
+  int _accountEpoch = 0;
+
   @override
   void onInit() {
     super.onInit();
@@ -77,12 +81,19 @@ class NutritionControllerNew extends GetxController {
   Future<void> _getNutritionValues(XFile file) async {
     if (isLoading.value) return;
     isLoading.value = true;
+    final epoch = _accountEpoch;
     NutritionModelNew? parsed;
     try {
       final result = await NutritionAiService().getNutritionValues(file);
+      if (epoch != _accountEpoch) {
+        return;
+      }
       parsed = NutritionModelNew.fromMap(result);
       nutritionData.value = parsed;
     } catch (e) {
+      if (epoch != _accountEpoch) {
+        return;
+      }
       AppLogger.error('NutritionController.getNutritionValues', e);
     } finally {
       isLoading.value = false;
@@ -109,9 +120,13 @@ class NutritionControllerNew extends GetxController {
       _showSuccess(AppStrings.aiCaloriesRequestSaved);
       return true;
     }
+    final epoch = _accountEpoch;
     final original = savedRequests.toList();
     savedRequests.add(current);
     if (!await _persistSavedRequests()) {
+      if (epoch != _accountEpoch) {
+        return false;
+      }
       savedRequests.assignAll(original);
       _storage.writeInMemory(
         requestsStorageKey,
@@ -129,9 +144,13 @@ class NutritionControllerNew extends GetxController {
     if (index < 0 || index >= savedRequests.length) {
       return false;
     }
+    final epoch = _accountEpoch;
     final original = savedRequests.toList();
     savedRequests.removeAt(index);
     if (!await _persistSavedRequests()) {
+      if (epoch != _accountEpoch) {
+        return false;
+      }
       savedRequests.assignAll(original);
       _storage.writeInMemory(
         requestsStorageKey,
@@ -146,6 +165,7 @@ class NutritionControllerNew extends GetxController {
 
   /// Drops the in-memory account state after its storage was removed.
   void clearAccountState() {
+    _accountEpoch++;
     savedRequests.clear();
     nutritionData.value = NutritionModelNew();
   }

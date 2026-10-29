@@ -16,6 +16,10 @@ class SleepAlarmStore {
   static Future<void>? _loading;
   static int _nextId = 1;
 
+  /// Bumped by [clear] so a load that started before a logout cannot commit
+  /// the previous account's rows into the emptied store.
+  static int _generation = 0;
+
   static List<SleepAlarm> get alarms => List<SleepAlarm>.unmodifiable(_alarms);
 
   static int get nextId => _nextId;
@@ -28,8 +32,12 @@ class SleepAlarmStore {
   }
 
   static Future<void> _doLoad() async {
+    final generation = _generation;
     try {
       await GetStorage.init();
+      if (generation != _generation) {
+        return;
+      }
       final stored = GetStorage().read(storageKey);
       if (stored is List) {
         final parsed = <SleepAlarm>[];
@@ -51,8 +59,10 @@ class SleepAlarmStore {
     } catch (error) {
       AppLogger.error('SleepAlarmStore.load', error);
     } finally {
-      _loading = null;
-      _refreshNextId();
+      if (generation == _generation) {
+        _loading = null;
+        _refreshNextId();
+      }
     }
   }
 
@@ -71,6 +81,11 @@ class SleepAlarmStore {
         ..clear()
         ..addAll(snapshot);
       _nextId = previousNextId;
+      // `write` already put the failed payload in the container map.
+      GetStorage().writeInMemory(
+        storageKey,
+        snapshot.map((alarm) => alarm.toJson()).toList(),
+      );
       rethrow;
     }
   }
@@ -91,6 +106,11 @@ class SleepAlarmStore {
         ..clear()
         ..addAll(snapshot);
       _nextId = previousNextId;
+      // `write` already put the failed payload in the container map.
+      GetStorage().writeInMemory(
+        storageKey,
+        snapshot.map((alarm) => alarm.toJson()).toList(),
+      );
       rethrow;
     }
   }
@@ -107,13 +127,20 @@ class SleepAlarmStore {
         ..clear()
         ..addAll(snapshot);
       _nextId = previousNextId;
+      // `write` already put the failed payload in the container map.
+      GetStorage().writeInMemory(
+        storageKey,
+        snapshot.map((alarm) => alarm.toJson()).toList(),
+      );
       rethrow;
     }
   }
 
   static void clear() {
+    _generation++;
     _alarms.clear();
     _loaded = false;
+    _loading = null;
     _nextId = 1;
   }
 

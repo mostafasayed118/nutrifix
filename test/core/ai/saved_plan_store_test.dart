@@ -8,7 +8,11 @@ const _key = 'savedPlans';
 
 SavedPlanStore _failingStore() => SavedPlanStore(
       storageKey: _key,
+      // Mirrors `GetStorage.write`: the container map is filled before the
+      // flush can fail, so the bad payload is readable unless the store
+      // restores the previous one.
       write: (key, value) async {
+        GetStorage().writeInMemory(key, value);
         throw Exception('disk full');
       },
     );

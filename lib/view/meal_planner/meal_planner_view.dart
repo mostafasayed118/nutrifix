@@ -4,6 +4,7 @@ import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
 import 'package:fitness_workout_app_1/widget/generate_plans.dart';
 import 'package:flutter/material.dart';
 
+import '../../core/helper/show_snack_bar.dart';
 import '../../core/utils/app_colors.dart';
 import '../../river_meal/new/views/home_page_meal.dart';
 import '../../widget/find_eat_cell.dart';
@@ -87,7 +88,19 @@ class _MealPlannerViewState extends State<MealPlannerView> {
   }
 
   Future<void> _toggleDone(MealScheduleEntry entry) async {
-    await MealScheduleStore.update(entry.copyWith(done: !entry.done));
+    try {
+      await MealScheduleStore.update(entry.copyWith(done: !entry.done));
+    } catch (_) {
+      if (!mounted) {
+        return;
+      }
+      showSnackBar(
+        context,
+        AppLocalizations.of(context).errorMessage,
+        AppColor.red,
+      );
+      return;
+    }
     if (!mounted) {
       return;
     }
@@ -95,7 +108,19 @@ class _MealPlannerViewState extends State<MealPlannerView> {
   }
 
   Future<void> _deleteEntry(MealScheduleEntry entry) async {
-    await MealScheduleStore.remove(entry.id);
+    try {
+      await MealScheduleStore.remove(entry.id);
+    } catch (_) {
+      if (!mounted) {
+        return;
+      }
+      showSnackBar(
+        context,
+        AppLocalizations.of(context).errorMessage,
+        AppColor.red,
+      );
+      return;
+    }
     if (!mounted) {
       return;
     }

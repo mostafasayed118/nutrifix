@@ -5,6 +5,7 @@ import 'package:fitness_workout_app_1/widget/normal_button.dart';
 import 'package:flutter/material.dart';
 import 'package:readmore/readmore.dart';
 
+import '../../core/helper/show_snack_bar.dart';
 import '../../core/utils/app_colors.dart';
 import '../main_tab/select_view.dart';
 import 'meal_schedule_store.dart';
@@ -26,6 +27,10 @@ class FoodInfoDetailsView extends StatefulWidget {
 
 class _FoodInfoDetailsViewState extends State<FoodInfoDetailsView> {
   bool _isFavorite = false;
+
+  /// `nextId` is read outside the store, so a second submit while the first is
+  /// in flight would read the same id.
+  bool _saving = false;
 
   String? _field(String key) {
     final value = widget.dObj[key]?.toString().trim();
@@ -61,6 +66,9 @@ class _FoodInfoDetailsViewState extends State<FoodInfoDetailsView> {
   }
 
   Future<void> _addToSchedule() async {
+    if (_saving) {
+      return;
+    }
     final selectedMeal = await showModalBottomSheet<String>(
       context: context,
       backgroundColor: AppColor.white,
@@ -115,31 +123,45 @@ class _FoodInfoDetailsViewState extends State<FoodInfoDetailsView> {
       return;
     }
 
-    await MealScheduleStore.load();
-    if (!mounted) {
-      return;
-    }
-    final now = DateTime.now();
-    await MealScheduleStore.add(
-      MealScheduleEntry(
-        id: MealScheduleStore.nextId,
-        date: DateTime(now.year, now.month, now.day),
-        mealType: selectedMeal,
-        foodName: widget.dObj["name"]?.toString() ?? '',
-        calories: _caloriesValue,
-      ),
-    );
-    if (!mounted) {
-      return;
-    }
-    final l10n = AppLocalizations.of(context);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          l10n.foodInfoAddedToMeal(mealTypeLabel(l10n, selectedMeal)),
+    _saving = true;
+    try {
+      await MealScheduleStore.load();
+      if (!mounted) {
+        return;
+      }
+      final now = DateTime.now();
+      await MealScheduleStore.add(
+        MealScheduleEntry(
+          id: MealScheduleStore.nextId,
+          date: DateTime(now.year, now.month, now.day),
+          mealType: selectedMeal,
+          foodName: widget.dObj["name"]?.toString() ?? '',
+          calories: _caloriesValue,
         ),
-      ),
-    );
+      );
+      if (!mounted) {
+        return;
+      }
+      final l10n = AppLocalizations.of(context);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            l10n.foodInfoAddedToMeal(mealTypeLabel(l10n, selectedMeal)),
+          ),
+        ),
+      );
+    } catch (_) {
+      if (!mounted) {
+        return;
+      }
+      showSnackBar(
+        context,
+        AppLocalizations.of(context).errorMessage,
+        AppColor.red,
+      );
+    } finally {
+      _saving = false;
+    }
   }
 
   @override
