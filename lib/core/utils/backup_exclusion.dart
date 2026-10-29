@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
+import 'app_logger.dart';
+
 /// Marks user-generated files as excluded from iCloud/iTunes backup on iOS.
 ///
 /// Android already disables app backups in `AndroidManifest.xml`, so this is a
@@ -12,17 +14,30 @@ class BackupExclusion {
     'com.nutrifix.app/backup',
   );
 
-  static Future<void> exclude(String path) async {
+  /// Excludes [path] from backup and applies complete file protection.
+  ///
+  /// Returns `true` only when the platform confirms it protected the path, so
+  /// callers can fail closed instead of silently storing unprotected data.
+  static Future<bool> exclude(String path) async {
     if (kIsWeb || defaultTargetPlatform != TargetPlatform.iOS) {
-      return;
+      return true;
     }
     try {
-      await _channel.invokeMethod<bool>(
+      final protected = await _channel.invokeMethod<bool>(
         'excludeFromBackup',
         <String, String>{'path': path},
       );
+      if (protected == true) {
+        return true;
+      }
+      AppLogger.error(
+        'BackupExclusion.exclude',
+        StateError('The platform did not protect the path.'),
+      );
+      return false;
     } catch (error) {
-      debugPrint('BackupExclusion: could not exclude $path: $error');
+      AppLogger.error('BackupExclusion.exclude', error);
+      return false;
     }
   }
 }

@@ -44,7 +44,12 @@ class ProgressPhotoService {
         '${directory.path}${Platform.pathSeparator}progress',
       );
       await progressDirectory.create(recursive: true);
-      await BackupExclusion.exclude(progressDirectory.path);
+      final protected = await BackupExclusion.exclude(progressDirectory.path);
+      if (!protected) {
+        throw const ProgressPhotoException(
+          'Could not protect that photo on this device. Please try again.',
+        );
+      }
       final path = '${progressDirectory.path}'
           '${Platform.pathSeparator}'
           'photo_${DateTime.now().millisecondsSinceEpoch}.jpg';
@@ -57,6 +62,8 @@ class ProgressPhotoService {
       );
       await ProgressPhotoStore.add(photo);
       return photo;
+    } on ProgressPhotoException {
+      rethrow;
     } catch (_) {
       throw const ProgressPhotoException(
         'Could not save that photo. Please try again.',

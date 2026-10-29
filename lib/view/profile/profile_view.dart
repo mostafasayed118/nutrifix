@@ -57,7 +57,7 @@ class _ProfileViewState extends State<ProfileView> {
       }
       setState(() => _profile = LocalProfile.read());
     } catch (error) {
-      debugPrint('ProfileView: could not hydrate remote profile: $error');
+      AppLogger.error('ProfileView.hydrateRemoteProfile', error);
     }
   }
 

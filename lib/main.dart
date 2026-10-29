@@ -12,6 +12,7 @@ import 'package:fitness_workout_app_1/core/settings/theme_controller.dart';
 import 'package:fitness_workout_app_1/core/utils/app_colors.dart';
 import 'package:fitness_workout_app_1/core/utils/app_logger.dart';
 import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
+import 'package:fitness_workout_app_1/core/utils/sensitive_storage.dart';
 import 'package:fitness_workout_app_1/core/utils/system_ui_style.dart';
 import 'package:fitness_workout_app_1/firebase_options.dart';
 import 'package:fitness_workout_app_1/river_calories/new/bindings/app_binding.dart';
@@ -51,6 +52,13 @@ Future<void> main() async {
     registerAccountDataScopes();
     await _safeInit('AiModelStore', AiModelStore.init);
     await _safeInit('CacheHelper', () => Get.find<CacheHelper>().init());
+    // The GetStorage file exists by now: protect it, the SharedPreferences
+    // plist and the progress photos from backup and from locked-device reads.
+    await _safeInit('SensitiveStorage', () async {
+      if (!await SensitiveStorage.harden()) {
+        throw StateError('Could not protect local health data on this device.');
+      }
+    });
     await _safeInit('LocalNotificationService', LocalNotificationService.init);
     await _safeInit(
       'Firebase',
