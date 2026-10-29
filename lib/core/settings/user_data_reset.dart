@@ -53,6 +53,22 @@ class UserDataReset {
       failures.add('ai consent');
     }
 
+    // Medicines live in SharedPreferences, not GetStorage, so their key is not
+    // part of a scope. Remove it before any scope clears memory, for the same
+    // reason the loop below removes keys before `clearMemory`.
+    try {
+      final preferences = await SharedPreferences.getInstance();
+      // `remove` reports false for a missing key; only an existing key that
+      // refuses to go is a real failure.
+      if (preferences.containsKey(MedicineController.storageKey) &&
+          !await preferences.remove(MedicineController.storageKey)) {
+        failures.add(MedicineController.storageKey);
+      }
+    } catch (error) {
+      AppLogger.error('UserDataReset.remove medicines', error);
+      failures.add(MedicineController.storageKey);
+    }
+
     final box = GetStorage();
     for (final scope in scopes) {
       // The keys go first: resetting memory while the old rows are still
@@ -86,19 +102,6 @@ class UserDataReset {
           failures.add(key);
         }
       }
-    }
-
-    try {
-      final preferences = await SharedPreferences.getInstance();
-      // `remove` reports false for a missing key; only an existing key that
-      // refuses to go is a real failure.
-      if (preferences.containsKey(MedicineController.storageKey) &&
-          !await preferences.remove(MedicineController.storageKey)) {
-        failures.add(MedicineController.storageKey);
-      }
-    } catch (error) {
-      AppLogger.error('UserDataReset.remove medicines', error);
-      failures.add(MedicineController.storageKey);
     }
 
     if (!await _deleteProgressPhotos()) {
