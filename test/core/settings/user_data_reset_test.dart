@@ -219,8 +219,7 @@ void main() {
     expect(nutrition.savedRequests, isEmpty);
   });
 
-  test('clear fails loudly when no account data scope is registered',
-      () async {
+  test('clear fails loudly when no account data scope is registered', () async {
     AccountDataRegistry.resetForTest();
     final box = GetStorage();
     await box.write(LocalProfile.storageKey, <String, dynamic>{

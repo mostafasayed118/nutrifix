@@ -216,6 +216,30 @@ class LocalAuth {
       throw LocalAuthException('Could not save the account on this device.');
     }
   }
+
+  /// Removes a locally created account and its session.
+  ///
+  /// Used to roll back a registration whose profile write failed. The session is
+  /// always cleared, even when the stored account cannot be rewritten.
+  static Future<void> deleteAccount(String email) async {
+    final key = email.trim().toLowerCase();
+    try {
+      final users = _users();
+      final removed = users.remove(key) != null;
+      if (removed && !await _saveUsers(users)) {
+        throw LocalAuthException(
+          'Could not remove the account on this device.',
+        );
+      }
+    } catch (error) {
+      AppLogger.error('LocalAuth.deleteAccount', error);
+      rethrow;
+    } finally {
+      if (currentEmail?.trim().toLowerCase() == key) {
+        await clearSession();
+      }
+    }
+  }
 }
 
 class LocalAuthException implements Exception {

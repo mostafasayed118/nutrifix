@@ -1,0 +1,181 @@
+import 'package:fitness_workout_app_1/app/composition/app_dependencies.dart';
+import 'package:fitness_workout_app_1/core/services/river_ai_service.dart';
+import 'package:fitness_workout_app_1/core/settings/ai_consent.dart';
+import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
+import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
+import 'package:fitness_workout_app_1/l10n/app_localizations_en.dart';
+import 'package:fitness_workout_app_1/river_workout/viewmodels/workout_plan_viewmodel.dart';
+import 'package:fitness_workout_app_1/river_workout/views/saved_requests_page_workout.dart';
+import 'package:fitness_workout_app_1/river_workout/views/workout_plan_form.dart';
+import 'package:fitness_workout_app_1/river_workout/views/workout_plan_result.dart';
+import 'package:fitness_workout_app_1/river_workout/widgets/custom_input_field_workout.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
+
+import '../support/temp_storage.dart';
+
+const String _aiResponse =
+    'Title: Full body starter\nDescription: 3 sets of squats.';
+const String _planTitle = 'Full body starter';
+const String _planDescription = '3 sets of squats.';
+
+/// Answers the generation call without touching the network.
+class _FakeRiverAiService extends RiverAiService {
+  _FakeRiverAiService(this.response);
+
+  final String response;
+  int calls = 0;
+
+  @override
+  Future<String> generateText(
+    String prompt, {
+    String? model,
+    int maxTokens = 16384,
+    String? reasoningEffort,
+  }) async {
+    calls++;
+    return response;
+  }
+}
+
+Widget _host(Widget home) {
+  return GetMaterialApp(
+    locale: const Locale('en'),
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: const [Locale('en'), Locale('ar')],
+    home: home,
+  );
+}
+
+/// The nine inputs `WorkoutPlanForm` validates, in the order it builds them.
+const List<String> _inputValues = <String>[
+  '30', // Age
+  '180', // Height
+  '75', // Weight
+  'Build muscle', // Goal
+  'Intermediate', // Fitness Level
+  '4', // Days
+  '1', // Hours
+  'None', // Health Condition
+  'Full body', // Routine
+];
+
+Future<void> _fillEveryInput(WidgetTester tester) async {
+  final fields = find.byType(CustomInputFieldWorkout);
+  expect(fields, findsNWidgets(_inputValues.length));
+  for (var index = 0; index < _inputValues.length; index++) {
+    await tester.enterText(
+      find.descendant(
+          of: fields.at(index), matching: find.byType(TextFormField)),
+      _inputValues[index],
+    );
+  }
+  await tester.pump();
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  final l10n = AppLocalizationsEn();
+
+  setUpAll(() async {
+    await initIsolatedGetStorage('workout_ai_flow');
+  });
+
+  setUp(() async {
+    await GetStorage().erase();
+    AiConsent.resetCache();
+    WorkoutPlanViewModel.writeOverride = null;
+    Get.reset();
+  });
+
+  tearDown(() {
+    WorkoutPlanViewModel.writeOverride = null;
+  });
+
+  testWidgets(
+      'form submit renders the result, saving persists the plan and the saved '
+      'page renders it from storage', (tester) async {
+    tester.view.physicalSize = const Size(900, 1800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    // Consent is pre-accepted, so the form must not open the consent dialog.
+    await GetStorage().write(AiConsent.storageKey, true);
+    AiConsent.resetCache();
+
+    final service = _FakeRiverAiService(_aiResponse);
+    final viewModel = WorkoutPlanViewModel(aiService: service);
+    // Registered before the app wiring so the root must not overwrite it.
+    Get.put<WorkoutPlanViewModel>(viewModel);
+    registerAppDependencies();
+    expect(Get.find<WorkoutPlanViewModel>(), same(viewModel));
+
+    await tester.pumpWidget(_host(const WorkoutPlanForm()));
+    await tester.pump();
+    expect(find.byType(WorkoutPlanForm), findsOneWidget);
+
+    await _fillEveryInput(tester);
+
+    final generateButton =
+        find.widgetWithText(MaterialButton, l10n.aiWorkoutGenerateButton);
+    expect(generateButton, findsOneWidget);
+    await tester.tap(generateButton);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(service.calls, 1);
+    expect(find.byType(WorkoutPlanResult), findsOneWidget);
+    expect(find.text(_planTitle), findsOneWidget);
+
+    // The generated plan landed on the injected view-model the form used.
+    expect(viewModel.workoutPlan.value?.title, _planTitle);
+    expect(viewModel.getSavedWorkoutPlans(), isEmpty);
+
+    final saveButton = find.widgetWithText(MaterialButton, l10n.save);
+    expect(saveButton, findsOneWidget);
+    await tester.tap(saveButton);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    final saved = viewModel.getSavedWorkoutPlans();
+    expect(saved, hasLength(1));
+    expect(saved.single.title, _planTitle);
+    expect(saved.single.description, _planDescription);
+
+    final stored = GetStorage().read(WorkoutPlanViewModel.storageKey);
+    expect(stored, isNotNull);
+    expect(stored, isA<List<dynamic>>());
+    final storedEntries = stored as List<dynamic>;
+    expect(storedEntries, hasLength(1));
+    expect(storedEntries.single, containsPair('title', _planTitle));
+    expect(storedEntries.single, containsPair('description', _planDescription));
+
+    // Drain the save SnackBar timer so the test ends with no pending timer.
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pump(const Duration(milliseconds: 500));
+
+    // Drop the whole flow, then read the plan through a brand-new view-model so
+    // the saved page can only render what storage actually holds.
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+    Get.delete<WorkoutPlanViewModel>(force: true);
+    Get.put<WorkoutPlanViewModel>(
+      WorkoutPlanViewModel(aiService: _FakeRiverAiService(_aiResponse)),
+    );
+    final reloaded = Get.find<WorkoutPlanViewModel>();
+    expect(reloaded.workoutPlan.value, isNull);
+    expect(reloaded.getSavedWorkoutPlans(), hasLength(1));
+
+    await tester.pumpWidget(_host(SavedRequestsWorkoutPage()));
+    await tester.pump();
+
+    expect(find.byType(SavedRequestsWorkoutPage), findsOneWidget);
+    expect(find.byType(ListTile), findsOneWidget);
+    expect(find.text(_planTitle), findsOneWidget);
+    expect(find.text(AppStrings.aiWorkoutGeneratedSubtitle), findsOneWidget);
+  });
+}

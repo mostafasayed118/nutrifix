@@ -133,11 +133,13 @@ void main() {
       final date = DateTime(2026, 10, 21);
 
       await WorkoutScheduleStore.add(_entry(1, date: date, hour: 15));
-      await WorkoutScheduleStore.add(_entry(2, date: date, hour: 9, minute: 30));
+      await WorkoutScheduleStore.add(
+          _entry(2, date: date, hour: 9, minute: 30));
       await WorkoutScheduleStore.add(
         _entry(3, date: date.add(const Duration(days: 1)), hour: 8),
       );
-      await WorkoutScheduleStore.add(_entry(4, date: date, hour: 9, minute: 15));
+      await WorkoutScheduleStore.add(
+          _entry(4, date: date, hour: 9, minute: 15));
 
       expect(
         WorkoutScheduleStore.byDate(date).map((entry) => entry.id),

@@ -114,6 +114,11 @@ class AuthenticationRepository extends GetxController {
   /// account was created, so registration does not leave a half-created user.
   Future<void> deleteCurrentUser() async {
     if (LocalAuth.enabled) {
+      final email = LocalAuth.currentEmail;
+      if (email == null) {
+        return;
+      }
+      await LocalAuth.deleteAccount(email);
       return;
     }
     try {

@@ -215,4 +215,47 @@ void main() {
       );
     });
   });
+
+  group('LocalAuth.deleteAccount', () {
+    late bool initialLocalAuthEnabled;
+
+    setUp(() {
+      initialLocalAuthEnabled = LocalAuth.enabled;
+      LocalAuth.enabled = true;
+    });
+
+    tearDown(() {
+      LocalAuth.enabled = initialLocalAuthEnabled;
+    });
+
+    test('removes the account and clears a matching session', () async {
+      const email = 'rollback@example.com';
+      await LocalAuth.register(email, 'Secret123');
+      await LocalAuth.setSession(email);
+      expect(LocalAuth.hasSession, isTrue);
+
+      await LocalAuth.deleteAccount(' Rollback@Example.com ');
+
+      expect(LocalAuth.hasSession, isFalse);
+      expect(LocalAuth.currentEmail, isNull);
+      expect(LocalAuth.validate(email, 'Secret123'), isFalse);
+
+      // The entry is really gone, so the address can be registered again.
+      await LocalAuth.register(email, 'Secret123');
+      expect(LocalAuth.validate(email, 'Secret123'), isTrue);
+    });
+
+    test('leaves another account and its session alone', () async {
+      await LocalAuth.register('kept@example.com', 'Secret123');
+      await LocalAuth.register('removed@example.com', 'Secret123');
+      await LocalAuth.setSession('kept@example.com');
+
+      await LocalAuth.deleteAccount('removed@example.com');
+
+      expect(LocalAuth.currentEmail, 'kept@example.com');
+      expect(LocalAuth.hasSession, isTrue);
+      expect(LocalAuth.validate('kept@example.com', 'Secret123'), isTrue);
+      expect(LocalAuth.validate('removed@example.com', 'Secret123'), isFalse);
+    });
+  });
 }
