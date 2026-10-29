@@ -4,6 +4,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';
 
+/// Fixed reference day. Tests must never read the wall clock, and
+/// 2026-10-29 is the civil day Egypt switches daylight saving off, so a
+/// 24-hour `Duration` step from its midnight lands back on the same date.
+final DateTime _today = DateTime(2026, 10, 29);
+
+const int _pastDays = 2;
+const int _futureDays = 2;
+
+/// The window the strip has to render, built one civil day at a time.
+List<DateTime> get _window => <DateTime>[
+      for (var offset = -_pastDays; offset <= _futureDays; offset++)
+        DateTime(_today.year, _today.month, _today.day + offset),
+    ];
+
 Widget _host(Widget child, {Locale locale = const Locale('en')}) {
   return MaterialApp(
     locale: locale,
@@ -13,125 +27,137 @@ Widget _host(Widget child, {Locale locale = const Locale('en')}) {
   );
 }
 
-void main() {
-  final today = DateUtils.dateOnly(DateTime.now());
-  final tomorrow = today.add(const Duration(days: 1));
+Widget _strip({
+  DateTime? selected,
+  ValueChanged<DateTime>? onDateSelected,
+  Locale locale = const Locale('en'),
+}) {
+  return _host(
+    WeekDateStrip(
+      today: _today,
+      selectedDate: selected ?? _today,
+      onDateSelected: onDateSelected ?? (_) {},
+      pastDays: _pastDays,
+      futureDays: _futureDays,
+    ),
+    locale: locale,
+  );
+}
 
-  testWidgets('renders the window with the weekday label of the selection',
+ValueKey<String> _cellKey(DateTime date) =>
+    ValueKey<String>('week-day-${date.year}-${date.month}-${date.day}');
+
+void main() {
+  testWidgets('renders one cell per consecutive civil day with its weekday',
       (tester) async {
-    await tester.pumpWidget(
-      _host(
-        WeekDateStrip(
-          selectedDate: today,
-          onDateSelected: (_) {},
-          pastDays: 2,
-          futureDays: 2,
-        ),
-      ),
-    );
+    await tester.pumpWidget(_strip());
     await tester.pump();
 
     expect(tester.takeException(), isNull);
-    expect(find.text(DateFormat.E('en').format(today)), findsOneWidget);
-    expect(find.text('${today.day}'), findsOneWidget);
-    expect(find.text('${tomorrow.day}'), findsOneWidget);
-  });
+    final window = _window;
+    expect(window, hasLength(5));
 
-  testWidgets('reports the tapped day', (tester) async {
-    DateTime? tapped;
-    await tester.pumpWidget(
-      _host(
-        WeekDateStrip(
-          selectedDate: today,
-          onDateSelected: (date) => tapped = date,
-          pastDays: 2,
-          futureDays: 2,
-        ),
-      ),
-    );
-    await tester.pump();
-
-    // Index 0 is today-2, so index 3 is tomorrow.
-    await tester.tap(find.byType(InkWell).at(3));
-    await tester.pump();
-
-    expect(tapped, isNotNull);
-    expect(DateUtils.isSameDay(tapped, tomorrow), isTrue);
+    for (final date in window) {
+      expect(
+        find.text(DateFormat.E('en').format(date)),
+        findsOneWidget,
+        reason: 'weekday label of $date',
+      );
+      expect(
+        find.text('${date.day}'),
+        findsOneWidget,
+        reason: 'day number of $date',
+      );
+    }
   });
 
   testWidgets('marks every day as a button labelled with the full date',
       (tester) async {
-    await tester.pumpWidget(
-      _host(
-        WeekDateStrip(
-          selectedDate: today,
-          onDateSelected: (_) {},
-          pastDays: 2,
-          futureDays: 2,
-        ),
-      ),
-    );
+    await tester.pumpWidget(_strip());
     await tester.pump();
 
-    Semantics cellFor(DateTime date) => tester.widget<Semantics>(
-          find.byKey(
-            ValueKey<String>(
-              'week-day-${date.year}-${date.month}-${date.day}',
-            ),
-          ),
-        );
+    final cells = tester
+        .widgetList<Semantics>(find.byType(Semantics))
+        .where((widget) {
+      final key = widget.key;
+      return key is ValueKey<String> && key.value.startsWith('week-day-');
+    }).toList();
 
-    final tomorrowCell = cellFor(tomorrow);
-    expect(tomorrowCell.properties.button, isTrue);
-    expect(tomorrowCell.properties.selected, isFalse);
+    expect(cells, hasLength(_window.length));
     expect(
-      tomorrowCell.properties.label,
-      DateFormat.yMMMMd('en').format(tomorrow),
+      cells.map((widget) => widget.key).toSet(),
+      hasLength(_window.length),
+      reason: 'every rendered day needs its own semantics key',
     );
 
-    final todayCell = cellFor(today);
-    expect(todayCell.properties.selected, isTrue);
+    Semantics cellFor(DateTime date) => tester.widget<Semantics>(
+          find.byKey(_cellKey(date)),
+        );
+
+    for (final date in _window) {
+      final cell = cellFor(date);
+      expect(cell.properties.button, isTrue, reason: 'button of $date');
+      expect(
+        cell.properties.label,
+        DateFormat.yMMMMd('en').format(date),
+        reason: 'full date label of $date',
+      );
+      expect(
+        cell.properties.selected,
+        date == _today,
+        reason: 'selection of $date',
+      );
+    }
+  });
+
+  testWidgets('reports exactly the tapped civil day', (tester) async {
+    DateTime? tapped;
+    await tester.pumpWidget(_strip(onDateSelected: (date) => tapped = date));
+    await tester.pump();
+
+    // Index 0 is today-2, so index 3 is tomorrow: the day after the
+    // daylight-saving switch, not 23:00 of the reference day.
+    await tester.tap(find.byType(InkWell).at(3));
+    await tester.pump();
+
+    expect(tapped, DateTime(2026, 10, 30));
+    expect(tapped?.hour, 0);
+    expect(tapped?.minute, 0);
   });
 
   testWidgets('renders under the Arabic locale with localized labels',
       (tester) async {
-    await tester.pumpWidget(
-      _host(
-        WeekDateStrip(
-          selectedDate: today,
-          onDateSelected: (_) {},
-          pastDays: 2,
-          futureDays: 2,
-        ),
-        locale: const Locale('ar'),
-      ),
-    );
+    await tester.pumpWidget(_strip(locale: const Locale('ar')));
     await tester.pump();
 
     expect(tester.takeException(), isNull);
-    expect(find.text(DateFormat.E('ar').format(today)), findsOneWidget);
+    for (final date in _window) {
+      expect(
+        find.text(DateFormat.E('ar').format(date)),
+        findsOneWidget,
+        reason: 'Arabic weekday label of $date',
+      );
+    }
   });
 
-  testWidgets('accepts a selection that changes from the parent',
+  testWidgets('moves the selected cell when the parent changes the selection',
       (tester) async {
-    Future<void> pumpWith(DateTime selected) async {
-      await tester.pumpWidget(
-        _host(
-          WeekDateStrip(
-            selectedDate: selected,
-            onDateSelected: (_) {},
-            pastDays: 2,
-            futureDays: 2,
-          ),
-        ),
-      );
-      await tester.pump();
-    }
+    await tester.pumpWidget(_strip());
+    await tester.pump();
 
-    await pumpWith(today);
-    await pumpWith(today.subtract(const Duration(days: 2)));
+    Semantics cellFor(DateTime date) => tester.widget<Semantics>(
+          find.byKey(_cellKey(date)),
+        );
+
+    expect(cellFor(_today).properties.selected, isTrue);
+
+    final nextDay = DateTime(_today.year, _today.month, _today.day + 1);
+    await tester.pumpWidget(_strip(selected: nextDay));
+    await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 
     expect(tester.takeException(), isNull);
+    expect(cellFor(nextDay).properties.selected, isTrue);
+    expect(cellFor(_today).properties.selected, isFalse);
   });
 }

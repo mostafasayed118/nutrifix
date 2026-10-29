@@ -48,7 +48,7 @@ class _WorkoutScheduleViewState extends State<WorkoutScheduleView> {
   }
 
   String _timeLabel(WorkoutScheduleEntry entry) {
-    return getTime(entry.hour * 60, formatStr: "h:mm a");
+    return getTime(entry.hour * 60 + entry.minute, formatStr: "h:mm a");
   }
 
   String _dayLabel(WorkoutScheduleEntry entry) {

@@ -48,8 +48,10 @@ class _AddScheduleViewState extends State<AddScheduleView> {
     super.dispose();
   }
 
-  String get _timeLabel =>
-      getTime(_selectedTime.hour * 60, formatStr: "h:mm a");
+  String get _timeLabel => getTime(
+        _selectedTime.hour * 60 + _selectedTime.minute,
+        formatStr: "h:mm a",
+      );
 
   Future<void> _pickDate() async {
     final picked = await showDatePicker(

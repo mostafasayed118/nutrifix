@@ -16,6 +16,7 @@ class WeekDateStrip extends StatefulWidget {
     this.pastDays = 140,
     this.futureDays = 60,
     this.height = 78,
+    this.today,
   });
 
   final DateTime selectedDate;
@@ -23,6 +24,10 @@ class WeekDateStrip extends StatefulWidget {
   final int pastDays;
   final int futureDays;
   final double height;
+
+  /// Reference day of the window. Defaults to the wall clock; tests pin it so
+  /// they never depend on the machine date.
+  final DateTime? today;
 
   @override
   State<WeekDateStrip> createState() => _WeekDateStripState();
@@ -39,8 +44,10 @@ class _WeekDateStripState extends State<WeekDateStrip> {
   @override
   void initState() {
     super.initState();
-    final today = DateUtils.dateOnly(DateTime.now());
-    _firstDay = today.subtract(Duration(days: widget.pastDays));
+    final today = DateUtils.dateOnly(widget.today ?? DateTime.now());
+    // Civil days, not 24-hour steps: a daylight-saving day is not 24 hours,
+    // so `subtract(Duration(days:))` would shift the window by an hour.
+    _firstDay = DateTime(today.year, today.month, today.day - widget.pastDays);
     _dayCount = widget.pastDays + widget.futureDays + 1;
     _controller = ScrollController(
       initialScrollOffset: _offsetFor(_indexOf(widget.selectedDate)),
@@ -68,7 +75,13 @@ class _WeekDateStripState extends State<WeekDateStrip> {
   }
 
   int _indexOf(DateTime date) {
-    final index = DateUtils.dateOnly(date).difference(_firstDay).inDays;
+    // UTC date-only values keep the difference exact; local midnights can be
+    // 23 or 25 elapsed hours apart around a daylight-saving switch.
+    final index = DateTime.utc(date.year, date.month, date.day)
+        .difference(
+          DateTime.utc(_firstDay.year, _firstDay.month, _firstDay.day),
+        )
+        .inDays;
     return index.clamp(0, _dayCount - 1);
   }
 
@@ -92,7 +105,8 @@ class _WeekDateStripState extends State<WeekDateStrip> {
         padding: const EdgeInsets.symmetric(horizontal: 12),
         itemCount: _dayCount,
         itemBuilder: (context, index) {
-          final date = _firstDay.add(Duration(days: index));
+          final date = DateTime(_firstDay.year, _firstDay.month,
+              _firstDay.day + index);
           final selected = index == selectedIndex;
           final ink = selected ? AppColor.onPrimary : AppColor.black;
           return Padding(

@@ -63,7 +63,10 @@ WorkoutTrend buildWorkoutTrend({
   final reference = now ?? DateTime.now();
   final today = DateTime(reference.year, reference.month, reference.day);
   final totalDays = bucketCount * daysPerBucket;
-  final firstDay = today.subtract(Duration(days: totalDays - 1));
+  // Civil days, not 24-hour steps: a daylight-saving day is 23 or 25 hours,
+  // so `subtract(Duration(days:))` would slide the window by an hour and
+  // repeat a bucket start.
+  final firstDay = DateTime(today.year, today.month, today.day - totalDays + 1);
   final firstIndex = _dayIndex(firstDay);
 
   final scheduled = List<int>.filled(bucketCount, 0);
@@ -85,7 +88,11 @@ WorkoutTrend buildWorkoutTrend({
 
   final bucketStarts = List<DateTime>.generate(
     bucketCount,
-    (index) => firstDay.add(Duration(days: index * daysPerBucket)),
+    (index) => DateTime(
+      firstDay.year,
+      firstDay.month,
+      firstDay.day + index * daysPerBucket,
+    ),
   );
 
   return WorkoutTrend(

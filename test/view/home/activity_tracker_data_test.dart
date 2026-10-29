@@ -108,6 +108,38 @@ void main() {
       expect(trend.bucketStarts.first, DateTime(2026, 9, 24));
       expect(trend.bucketStarts.last, DateTime(2026, 10, 15));
     });
+
+    test('keeps every bucket start on a distinct civil day across the DST end',
+        () {
+      // Egypt turns daylight saving off at 2026-10-30 00:00, so 2026-10-29 is
+      // 25 hours long. A seven-day window that ends after the switch must
+      // still start one bucket per civil day instead of repeating a date.
+      final trend = buildWorkoutTrend(
+        bucketCount: 7,
+        daysPerBucket: 1,
+        labelBuilder: (day) => '${day.day}/${day.month}',
+        now: DateTime(2026, 10, 30, 12),
+      );
+
+      final expected = <DateTime>[
+        for (var day = 24; day <= 30; day++) DateTime(2026, 10, day),
+      ];
+
+      expect(trend.bucketStarts, expected);
+      expect(
+        trend.bucketStarts
+            .map((day) => '${day.year}-${day.month}-${day.day}')
+            .toSet()
+            .length,
+        trend.bucketStarts.length,
+      );
+      expect(
+        trend.bucketStarts.every((day) => day.hour == 0 && day.minute == 0),
+        isTrue,
+      );
+      expect(trend.labels.first, '24/10');
+      expect(trend.labels.last, '30/10');
+    });
   });
 
   group('daily target store', () {

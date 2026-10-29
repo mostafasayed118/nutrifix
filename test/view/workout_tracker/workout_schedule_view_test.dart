@@ -87,4 +87,36 @@ void main() {
     expect(WorkoutScheduleStore.entries.single.done, isTrue);
     expect(find.byIcon(Icons.check_circle), findsOneWidget);
   });
+
+  testWidgets('shows the saved minute of a scheduled entry', (tester) async {
+    tester.view.physicalSize = const Size(800, 1200);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    Get.reset();
+    await tester.runAsync(WorkoutScheduleStore.load);
+    await WorkoutScheduleStore.add(
+      WorkoutScheduleEntry(
+        id: 1,
+        date: DateTime.now(),
+        hour: 9,
+        minute: 30,
+        title: 'Morning Stretch',
+      ),
+    );
+
+    await tester.pumpWidget(
+      const GetMaterialApp(
+        locale: Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: [Locale('en'), Locale('ar')],
+        home: WorkoutScheduleView(),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Morning Stretch, 9:30 AM'), findsOneWidget);
+  });
 }
