@@ -22,15 +22,18 @@ void main() {
       );
     });
 
-    test('ignores the daylight-saving offset of the two instants', () {
-      // In Egypt 2026-10-29 is 25 hours long, so these two midnights are
-      // 25 elapsed hours apart while still being consecutive civil days.
+    test('compares civil days, not elapsed hours', () {
+      // Tomorrow at midnight is only 12 hours from today at noon, so a
+      // 24-hour `inDays` check would still call them the same day.
       expect(
-        isSameCivilDay(DateTime(2026, 10, 29, 23), DateTime(2026, 10, 29, 1)),
+        isSameCivilDay(DateTime(2026, 10, 30), DateTime(2026, 10, 29, 12)),
+        isFalse,
+      );
+      // The 2026-10-29 rollback day is 25 hours long but still one civil day.
+      expect(
+        isSameCivilDay(DateTime(2026, 10, 29), DateTime(2026, 10, 29, 23, 59)),
         isTrue,
       );
-      expect(isSameCivilDay(DateTime(2026, 10, 30), DateTime(2026, 10, 29)),
-          isFalse);
     });
   });
 
@@ -73,26 +76,6 @@ void main() {
 
       expect(isTomorrowRelativeTo(afterMidnight, endOfRollbackDay), isTrue);
       expect(isSameCivilDay(afterMidnight, endOfRollbackDay), isFalse);
-      expect(
-        isYesterdayRelativeTo(DateTime(2026, 10, 29), afterMidnight),
-        isTrue,
-      );
-      expect(
-        isYesterdayRelativeTo(DateTime(2026, 10, 30), afterMidnight),
-        isFalse,
-      );
-    });
-  });
-
-  group('isYesterdayRelativeTo', () {
-    test('classifies the day before the reference date', () {
-      final reference = DateTime(2026, 10, 29, 23, 59);
-
-      expect(isYesterdayRelativeTo(DateTime(2026, 10, 28), reference), isTrue);
-      expect(isYesterdayRelativeTo(DateTime(2026, 10, 28, 23, 59), reference),
-          isTrue);
-      expect(isYesterdayRelativeTo(DateTime(2026, 10, 29), reference), isFalse);
-      expect(isYesterdayRelativeTo(DateTime(2026, 10, 27), reference), isFalse);
     });
   });
 

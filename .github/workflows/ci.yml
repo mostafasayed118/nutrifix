@@ -26,6 +26,8 @@ jobs:
       - run: dart format --output=none --set-exit-if-changed lib test tools/check_coverage.dart
       - run: flutter analyze --fatal-infos
       - run: flutter test --coverage
+        env:
+          TZ: Africa/Cairo
       - run: dart run tools/check_coverage.dart 58.0
       - run: node --test tools/river-proxy/worker.test.mjs
       - name: Verify the Android build still compiles

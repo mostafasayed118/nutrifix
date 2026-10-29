@@ -105,8 +105,8 @@ class _WeekDateStripState extends State<WeekDateStrip> {
         padding: const EdgeInsets.symmetric(horizontal: 12),
         itemCount: _dayCount,
         itemBuilder: (context, index) {
-          final date = DateTime(_firstDay.year, _firstDay.month,
-              _firstDay.day + index);
+          final date =
+              DateTime(_firstDay.year, _firstDay.month, _firstDay.day + index);
           final selected = index == selectedIndex;
           final ink = selected ? AppColor.onPrimary : AppColor.black;
           return Padding(

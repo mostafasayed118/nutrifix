@@ -17,6 +17,7 @@ import 'package:fitness_workout_app_1/view/photo_progress/progress_photo_store.d
 import 'package:fitness_workout_app_1/view/sleep_tracker/sleep_alarm_store.dart';
 import 'package:fitness_workout_app_1/view/workout_tracker/workout_schedule_store.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
@@ -26,6 +27,10 @@ import '../../support/temp_storage.dart';
 
 const MethodChannel _pathProviderChannel = MethodChannel(
   'plugins.flutter.io/path_provider',
+);
+
+const NotificationResponse _tap = NotificationResponse(
+  notificationResponseType: NotificationResponseType.selectedNotification,
 );
 
 void main() {
@@ -65,6 +70,7 @@ void main() {
     AccountDataRegistry.resetForTest();
     registerAccountDataScopes();
     UserDataReset.cancelNotifications = () async {};
+    LocalNotificationService.clearHistory();
     SharedPreferences.setMockInitialValues(<String, Object>{
       MedicineController.storageKey: <String>['{}'],
     });
@@ -217,6 +223,91 @@ void main() {
     expect(box.read(MealPlanViewModel.storageKey), isNull);
     expect(box.read(NutritionControllerNew.requestsStorageKey), isNull);
     expect(nutrition.savedRequests, isEmpty);
+  });
+
+  test('clear drops the notification history of the previous account',
+      () async {
+    LocalNotificationService.onTap(_tap);
+    LocalNotificationService.onTap(_tap);
+    expect(LocalNotificationService.history.value, hasLength(2));
+
+    await UserDataReset.clear();
+
+    expect(LocalNotificationService.history.value, isEmpty);
+  });
+
+  group('pending wipe', () {
+    test('a successful clear leaves no marker behind', () async {
+      final box = GetStorage();
+      await box.write(LocalProfile.storageKey, <String, dynamic>{
+        'fullName': 'Nour',
+      });
+
+      await UserDataReset.clear();
+
+      expect(box.read(UserDataReset.pendingWipeKey), isNull);
+    });
+
+    test('a failed clear leaves the marker set', () async {
+      UserDataReset.cancelNotifications = () async {
+        throw PlatformException(code: 'unavailable');
+      };
+      final box = GetStorage();
+      await box.write(LocalProfile.storageKey, <String, dynamic>{
+        'fullName': 'Nour',
+      });
+
+      await expectLater(
+        UserDataReset.clear(),
+        throwsA(isA<UserDataResetException>()),
+      );
+
+      expect(box.read(UserDataReset.pendingWipeKey), isTrue);
+    });
+
+    test('resumePendingWipe retries the failed wipe and drops the marker',
+        () async {
+      final box = GetStorage();
+      UserDataReset.cancelNotifications = () async {
+        throw PlatformException(code: 'unavailable');
+      };
+      await box.write(LocalProfile.storageKey, <String, dynamic>{
+        'fullName': 'Nour',
+      });
+      await expectLater(
+        UserDataReset.clear(),
+        throwsA(isA<UserDataResetException>()),
+      );
+      expect(box.read(UserDataReset.pendingWipeKey), isTrue);
+
+      // The signed-out session may have written data after the failure.
+      await box.write(LocalProfile.storageKey, <String, dynamic>{
+        'fullName': 'Nour',
+      });
+      UserDataReset.cancelNotifications = () async {};
+
+      await UserDataReset.resumePendingWipe();
+
+      expect(box.read(LocalProfile.storageKey), isNull);
+      expect(box.read(UserDataReset.pendingWipeKey), isNull);
+    });
+
+    test('resumePendingWipe without a marker changes nothing', () async {
+      final box = GetStorage();
+      await box.write(LocalProfile.storageKey, <String, dynamic>{
+        'fullName': 'Nour',
+      });
+      var cancelCalls = 0;
+      UserDataReset.cancelNotifications = () async {
+        cancelCalls++;
+      };
+
+      await UserDataReset.resumePendingWipe();
+
+      expect(cancelCalls, 0);
+      expect(box.read(LocalProfile.storageKey), isNotNull);
+      expect(box.read(UserDataReset.pendingWipeKey), isNull);
+    });
   });
 
   test('clear fails loudly when no account data scope is registered', () async {

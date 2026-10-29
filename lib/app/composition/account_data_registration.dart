@@ -5,6 +5,7 @@ import '../../core/controller/water_controller.dart';
 import '../../core/settings/account_data_scope.dart';
 import '../../core/settings/ai_consent.dart';
 import '../../core/settings/local_profile.dart';
+import '../../notification/local_notification_service.dart';
 import '../../river_calories/new/controllers/nutrition_controller.dart';
 import '../../river_meal/new/viewmodels/meal_plan_viewmodel.dart';
 import '../../river_workout/viewmodels/workout_plan_viewmodel.dart';
@@ -118,6 +119,11 @@ void registerAccountDataScopes() {
           Get.find<WaterController>().waterIntake.value = 0;
         }
       },
+    ),
+    AccountDataScope(
+      name: 'notifications',
+      storageKeys: const <String>{},
+      clearMemory: () async => LocalNotificationService.clearHistory(),
     ),
   ]);
 

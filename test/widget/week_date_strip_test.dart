@@ -76,9 +76,8 @@ void main() {
     await tester.pumpWidget(_strip());
     await tester.pump();
 
-    final cells = tester
-        .widgetList<Semantics>(find.byType(Semantics))
-        .where((widget) {
+    final cells =
+        tester.widgetList<Semantics>(find.byType(Semantics)).where((widget) {
       final key = widget.key;
       return key is ValueKey<String> && key.value.startsWith('week-day-');
     }).toList();

@@ -37,10 +37,6 @@ bool isSameCivilDay(DateTime a, DateTime b) =>
 bool isTomorrowRelativeTo(DateTime day, DateTime now) =>
     isSameCivilDay(day, DateTime(now.year, now.month, now.day + 1));
 
-/// True when [day] is the civil day right before [now]'s civil day.
-bool isYesterdayRelativeTo(DateTime day, DateTime now) =>
-    isSameCivilDay(day, DateTime(now.year, now.month, now.day - 1));
-
 extension DateHelpers on DateTime {
   bool get isToday => isSameCivilDay(this, DateTime.now());
 

@@ -9,6 +9,7 @@ import 'package:fitness_workout_app_1/core/services/app_check_service.dart';
 import 'package:fitness_workout_app_1/core/settings/ai_model_store.dart';
 import 'package:fitness_workout_app_1/core/settings/locale_controller.dart';
 import 'package:fitness_workout_app_1/core/settings/theme_controller.dart';
+import 'package:fitness_workout_app_1/core/settings/user_data_reset.dart';
 import 'package:fitness_workout_app_1/core/utils/app_colors.dart';
 import 'package:fitness_workout_app_1/core/utils/app_logger.dart';
 import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
@@ -60,6 +61,12 @@ Future<void> main() async {
       }
     });
     await _safeInit('LocalNotificationService', LocalNotificationService.init);
+    // A wipe interrupted by the previous logout must finish before any screen
+    // reads the account stores.
+    await _safeInit(
+      'UserDataReset.resumePendingWipe',
+      UserDataReset.resumePendingWipe,
+    );
     await _safeInit(
       'Firebase',
       () => Firebase.initializeApp(

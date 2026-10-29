@@ -64,8 +64,8 @@ WorkoutTrend buildWorkoutTrend({
   final today = DateTime(reference.year, reference.month, reference.day);
   final totalDays = bucketCount * daysPerBucket;
   // Civil days, not 24-hour steps: a daylight-saving day is 23 or 25 hours,
-  // so `subtract(Duration(days:))` would slide the window by an hour and
-  // repeat a bucket start.
+  // so `subtract(Duration(days:))` would slide the window by an hour and drift
+  // the bucket starts off midnight (01:00) across the 25-hour day.
   final firstDay = DateTime(today.year, today.month, today.day - totalDays + 1);
   final firstIndex = _dayIndex(firstDay);
 

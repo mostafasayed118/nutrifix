@@ -19,12 +19,15 @@ void main() {
     tearDown(LocalNotificationService.clearHistory);
 
     test('records a tap with the time it was received', () {
-      expect(LocalNotificationService.history.value, isEmpty);
+      final before = DateTime.now();
 
       LocalNotificationService.onTap(_tap);
 
       expect(LocalNotificationService.history.value, hasLength(1));
-      expect(LocalNotificationService.history.value.first, isA<DateTime>());
+      expect(
+        LocalNotificationService.history.value.first.isBefore(before),
+        isFalse,
+      );
     });
 
     test('keeps the newest tap first', () async {

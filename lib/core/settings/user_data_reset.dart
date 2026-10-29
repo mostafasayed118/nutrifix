@@ -20,6 +20,13 @@ import 'ai_consent.dart';
 class UserDataReset {
   UserDataReset._();
 
+  /// `GetStorage` key recording that a wipe started and may not have finished.
+  ///
+  /// Device-level on purpose: it must survive the wipe it describes, so it is
+  /// never declared inside an account scope and never removed by the scope
+  /// loop below.
+  static const String pendingWipeKey = 'pendingAccountWipe';
+
   /// Test seam: cancels every notification the previous user scheduled.
   @visibleForTesting
   static Future<void> Function() cancelNotifications =
@@ -38,6 +45,16 @@ class UserDataReset {
     }
 
     final failures = <String>[];
+    final box = GetStorage();
+
+    // Record the intent before the first destructive step: a wipe that dies
+    // half-way must be retried on the next launch. Failing to record it only
+    // costs that retry, so it must not block the wipe itself.
+    try {
+      await box.write(pendingWipeKey, true);
+    } catch (error) {
+      AppLogger.error('UserDataReset.recordPendingWipe', error);
+    }
 
     try {
       await cancelNotifications();
@@ -69,7 +86,6 @@ class UserDataReset {
       failures.add(MedicineController.storageKey);
     }
 
-    final box = GetStorage();
     for (final scope in scopes) {
       // The keys go first: resetting memory while the old rows are still
       // readable lets a live observer reload the previous account's data.
@@ -110,6 +126,36 @@ class UserDataReset {
 
     if (failures.isNotEmpty) {
       throw UserDataResetException(failures);
+    }
+
+    // The wipe completed, so the marker must not trigger it again next launch.
+    try {
+      await box.remove(pendingWipeKey);
+    } catch (error) {
+      AppLogger.error('UserDataReset.removePendingWipe', error);
+    }
+  }
+
+  /// Retries a wipe that failed on a previous logout. Best-effort: a failure
+  /// leaves the marker set, so the next launch tries again.
+  static Future<void> resumePendingWipe() async {
+    final box = GetStorage();
+    final bool pending;
+    try {
+      pending = box.read(pendingWipeKey) == true;
+    } catch (error) {
+      AppLogger.error('UserDataReset.readPendingWipe', error);
+      return;
+    }
+    if (!pending) {
+      return;
+    }
+
+    try {
+      await clear();
+    } catch (error) {
+      // `clear` already logged the individual failures; the marker stays set.
+      AppLogger.error('UserDataReset.resumePendingWipe', error);
     }
   }
 
