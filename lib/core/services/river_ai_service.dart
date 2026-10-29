@@ -3,43 +3,43 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:dio/dio.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../settings/ai_model_store.dart';
 
+/// Returns the credential for the next River request, or `null` when the
+/// current user cannot produce one.
+typedef RiverAuthTokenProvider = Future<String?> Function();
+
 class RiverAiService {
-  static const String _envApiKey = String.fromEnvironment('RIVER_API_KEY');
-
-  static const String _envProxyToken =
-      String.fromEnvironment('RIVER_PROXY_TOKEN');
-
   static const String _envBaseUrl =
       String.fromEnvironment('RIVER_API_BASE_URL');
 
-  static const String _defaultBaseUrl =
-      'https://api.river.ai/v1/chat/completions';
-
   static const int _maxImageBytes = 500000;
 
-  final String _apiKey;
-  final String _proxyToken;
+  static const Set<String> _loopbackHosts = {
+    'localhost',
+    '127.0.0.1',
+    '10.0.2.2',
+  };
+
+  /// River's own endpoint. The app only ever holds a Firebase ID token, so a
+  /// build pointing here would hand that token to a third party.
+  static const String _riverHost = 'api.river.ai';
+  static const String _riverSuffix = '.river.ai';
+
   final String _baseUrl;
-  final bool _allowDirectKey;
+  final RiverAuthTokenProvider _tokenProvider;
   final Dio _dio;
 
   RiverAiService({
     Dio? dio,
-    String? apiKey,
-    String? proxyToken,
+    RiverAuthTokenProvider? tokenProvider,
     String? baseUrl,
-    bool allowDirectKey = !kReleaseMode,
-  })  : _apiKey = apiKey ?? _envApiKey,
-        _proxyToken = proxyToken ?? _envProxyToken,
-        _baseUrl = baseUrl != null && baseUrl.isNotEmpty
-            ? baseUrl
-            : (_envBaseUrl.isNotEmpty ? _envBaseUrl : _defaultBaseUrl),
-        _allowDirectKey = allowDirectKey,
+  })  : _baseUrl = baseUrl ?? _envBaseUrl,
+        _tokenProvider = tokenProvider ?? _firebaseIdToken,
         _dio = dio ?? _buildDio();
 
   static Dio _buildDio() => Dio(
@@ -52,6 +52,15 @@ class RiverAiService {
           },
         ),
       );
+
+  /// The signed-in user's Firebase ID token; `null` when unavailable.
+  static Future<String?> _firebaseIdToken() async {
+    try {
+      return await FirebaseAuth.instance.currentUser?.getIdToken();
+    } catch (_) {
+      return null;
+    }
+  }
 
   Future<String> generateText(
     String prompt, {
@@ -76,10 +85,7 @@ class RiverAiService {
     int maxTokens = 4096,
     String? reasoningEffort,
   }) async {
-    final image = await _prepareImage(
-      await file.readAsBytes(),
-      file.mimeType ?? 'image/jpeg',
-    );
+    final image = await _prepareImage(await file.readAsBytes());
     final dataUrl = 'data:${image.$2};base64,${base64Encode(image.$1)}';
     return _chat({
       'model': model ?? AiModelStore.selected.id,
@@ -101,34 +107,16 @@ class RiverAiService {
   }
 
   Future<String> _chat(Map<String, dynamic> payload) async {
-    if (_proxyToken.isNotEmpty && _baseUrl == _defaultBaseUrl) {
-      throw Exception(
-        'RIVER_PROXY_TOKEN is set but RIVER_API_BASE_URL still points at the '
-        'public River endpoint. Refusing to send the proxy token upstream; '
-        'set RIVER_API_BASE_URL to your proxy.',
-      );
-    }
-    if (_proxyToken.isEmpty && _apiKey.isNotEmpty && !_allowDirectKey) {
-      throw Exception(
-        'Direct RIVER_API_KEY use is disabled in release builds. Configure '
-        'RIVER_API_BASE_URL + RIVER_PROXY_TOKEN, or pass allowDirectKey: true '
-        'for local builds.',
-      );
-    }
-    if (_apiKey.isEmpty && _baseUrl == _defaultBaseUrl) {
-      throw Exception(
-        'River API key not configured. Set RIVER_API_KEY or point '
-        'RIVER_API_BASE_URL at a proxy.',
-      );
+    final baseUrl = _resolveBaseUrl();
+    final token = await _tokenProvider();
+    if (token == null || token.isEmpty) {
+      throw Exception('Sign in to use AI features.');
     }
     try {
-      final authToken = _proxyToken.isNotEmpty ? _proxyToken : _apiKey;
       final response = await _dio.post<dynamic>(
-        _baseUrl,
+        baseUrl,
         data: payload,
-        options: authToken.isEmpty
-            ? null
-            : Options(headers: {'Authorization': 'Bearer $authToken'}),
+        options: Options(headers: {'Authorization': 'Bearer $token'}),
       );
       final body = response.data;
       if (body is! Map) {
@@ -174,56 +162,91 @@ class RiverAiService {
       }
       return content;
     } on DioException catch (e) {
-      final reason = e.response?.statusCode?.toString() ?? e.type.name;
+      final code = e.response?.statusCode?.toString() ?? e.type.name;
+      throw Exception('River request failed ($code): ${_failureReason(e)}');
+    }
+  }
+
+  /// Validates the configured endpoint; throws before any network call.
+  String _resolveBaseUrl() {
+    final url = _baseUrl.trim();
+    if (url.isEmpty) {
       throw Exception(
-        'River request failed ($reason): '
-        '${_errorDetail(e.response?.data, e.message)}',
+        'RIVER_API_BASE_URL is not configured. Build with '
+        '--dart-define=RIVER_API_BASE_URL=<your proxy URL>.',
       );
     }
-  }
-
-  static String _errorDetail(Object? data, String? fallback) {
-    if (data is Map) {
-      final error = data['error'];
-      if (error is Map) {
-        final message = error['message'];
-        if (message is String && message.isNotEmpty) {
-          return _truncate(message);
-        }
-      } else if (error is String && error.isNotEmpty) {
-        return _truncate(error);
-      }
-      if (data.isNotEmpty) {
-        return _truncate(data.toString());
-      }
-    } else if (data is String && data.isNotEmpty) {
-      return _truncate(data);
+    final uri = Uri.tryParse(url);
+    if (uri == null || !uri.hasScheme) {
+      throw Exception('RIVER_API_BASE_URL must be an absolute URL.');
     }
-    return _truncate(fallback ?? 'unknown error');
-  }
-
-  static String _truncate(String value) {
-    const maxLength = 200;
-    return value.length <= maxLength
-        ? value
-        : '${value.substring(0, maxLength)}…';
-  }
-
-  Future<(Uint8List, String)> _prepareImage(
-    Uint8List raw,
-    String originalMime,
-  ) async {
-    if (raw.lengthInBytes <= _maxImageBytes) {
-      return (raw, originalMime);
+    if (uri.scheme == 'https') {
+      // A trailing dot is a valid FQDN root and resolves to the same host.
+      final host = uri.host.toLowerCase().replaceFirst(RegExp(r'\.+$'), '');
+      if (host == _riverHost || host.endsWith(_riverSuffix)) {
+        throw Exception(
+          'RIVER_API_BASE_URL must point at your own proxy, not River '
+          'directly: the app sends a Firebase ID token and it must never '
+          'reach a third-party host.',
+        );
+      }
+      return url;
     }
-    final codec = await ui.instantiateImageCodec(raw);
-    final ui.FrameInfo frame;
+    if (uri.scheme == 'http' &&
+        kDebugMode &&
+        _loopbackHosts.contains(uri.host)) {
+      return url;
+    }
+    throw Exception(
+      'RIVER_API_BASE_URL must use https. Plain http is allowed in debug '
+      'builds only for localhost, 127.0.0.1 and 10.0.2.2.',
+    );
+  }
+
+  /// Maps a transport failure to a fixed reason; never echoes the body.
+  static String _failureReason(DioException error) {
+    final status = error.response?.statusCode;
+    if (status != null) {
+      if (status == 401 || status == 403) {
+        return 'authentication failed';
+      }
+      if (status == 404) {
+        return 'service unavailable';
+      }
+      if (status == 429) {
+        return 'too many requests';
+      }
+      if (status >= 500) {
+        return 'upstream service error';
+      }
+      return 'invalid request';
+    }
+    if (error.type == DioExceptionType.connectionTimeout ||
+        error.type == DioExceptionType.sendTimeout ||
+        error.type == DioExceptionType.receiveTimeout) {
+      return 'request timed out';
+    }
+    if (error.type == DioExceptionType.badResponse) {
+      return 'upstream service error';
+    }
+    return 'network error';
+  }
+
+  /// Decodes and re-encodes every image so EXIF metadata never leaves the
+  /// device, even for small files.
+  Future<(Uint8List, String)> _prepareImage(Uint8List raw) async {
+    final ui.Image image;
     try {
-      frame = await codec.getNextFrame();
-    } finally {
-      codec.dispose();
+      final codec = await ui.instantiateImageCodec(raw);
+      try {
+        final frame = await codec.getNextFrame();
+        image = frame.image;
+      } finally {
+        codec.dispose();
+      }
+    } on Exception {
+      throw Exception('Could not read that image.');
     }
-    final image = frame.image;
     try {
       const target = 768.0;
       final largest = math.max(image.width, image.height).toDouble();
@@ -267,7 +290,7 @@ class RiverAiService {
       if (data == null) {
         throw Exception('Failed to process image for River request.');
       }
-      return data.buffer.asUint8List();
+      return data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
     } finally {
       resized.dispose();
     }

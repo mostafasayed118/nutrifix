@@ -35,6 +35,17 @@ ResponseBody _body(String body, int statusCode) {
   );
 }
 
+/// An https endpoint that satisfies the [RiverAiService] scheme guard.
+const String testRiverBaseUrl = 'https://proxy.example/v1/chat/completions';
+
+RiverAiService _testService(Dio dio) {
+  return RiverAiService(
+    dio: dio,
+    tokenProvider: () async => 'test-token',
+    baseUrl: testRiverBaseUrl,
+  );
+}
+
 /// A [RiverAiService] that answers every request with [content], paired with
 /// the adapter so tests can inspect the request that was sent.
 (RiverAiService, FakeRiverAdapter) riverRecording(String content) {
@@ -51,7 +62,7 @@ ResponseBody _body(String body, int statusCode) {
     ),
   );
   final dio = Dio()..httpClientAdapter = adapter;
-  return (RiverAiService(dio: dio, apiKey: 'test-key'), adapter);
+  return (_testService(dio), adapter);
 }
 
 /// A [RiverAiService] that answers every request with [content].
@@ -76,5 +87,5 @@ RiverAiService riverWithNoChoices() {
     ..httpClientAdapter = FakeRiverAdapter(
       (_) async => _body(jsonEncode({'choices': <Object>[]}), 200),
     );
-  return RiverAiService(dio: dio, apiKey: 'test-key');
+  return _testService(dio);
 }

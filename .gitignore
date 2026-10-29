@@ -48,6 +48,8 @@ app.*.map.json
 # Environment and secrets
 .env
 .env.*
+.dev.vars
+.dev.vars.*
 !.env.example
 dart_defines*.json
 

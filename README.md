@@ -73,48 +73,39 @@ Measured WCAG 2.2 contrast floors, pinned by the tests in `test/a11y/`:
 Create a local `dart_defines.json` in the repo root (it is gitignored):
 
 ```json
-{"RIVER_API_KEY": "your_river_api_key_here"}
+{"RIVER_API_BASE_URL": "https://your-worker-host/v1/chat/completions"}
 ```
 
 Optionally add `DEMO_AUTH_EMAIL` and `DEMO_AUTH_PASSWORD` to the same file to get a built-in demo account. It is only honoured in debug builds (`LocalAuth.hasDemoAccount` checks `kDebugMode`), so it cannot be used to enter a release build.
-
-For the proxy setup (key stays on the server) use instead:
-
-```json
-{"RIVER_API_BASE_URL": "https://your-worker-host/v1/chat/completions", "RIVER_PROXY_TOKEN": "your_worker_client_token"}
-```
 
 Values are passed at build time (never hardcode them). Firebase is configured through `firebase_options.dart` (`google-services.json` is gitignored).
 
 ## River AI setup
 
-The app supports two modes. Pick one.
+The app has one supported mode: the backend proxy. No provider key is compiled into
+the app.
 
-### 1. Direct key (development)
-
-- Put your River API key in `dart_defines.json` as `RIVER_API_KEY`.
-- Run the app with:
-
-```bash
-flutter run --dart-define-from-file=dart_defines.json
-```
-
-Alternatively pass it inline with `flutter run --dart-define=RIVER_API_KEY=rv_...`.
-
-The key is compiled into the binary, so it can be extracted from a release APK. Use this mode for local development only.
-
-### 2. Backend proxy (shippable)
-
-- Deploy the Worker in `tools/river-proxy/` — it holds the key server-side and adds the `Authorization` header itself.
-- Set the `PROXY_TOKEN` secret on the Worker, then point the app at it with `RIVER_API_BASE_URL` + `RIVER_PROXY_TOKEN` instead of `RIVER_API_KEY`:
+- Deploy the Worker in `tools/river-proxy/` — it holds the River key server-side and
+  adds the upstream `Authorization` header itself.
+- Point the app at it:
 
 ```bash
 flutter run \
-  --dart-define=RIVER_API_BASE_URL=https://your-worker-host/v1/chat/completions \
-  --dart-define=RIVER_PROXY_TOKEN=your_worker_client_token
+  --dart-define=RIVER_API_BASE_URL=https://your-worker-host/v1/chat/completions
 ```
 
-With a proxy base URL and no key, the app sends the worker token instead of the River key, so the River key never reaches the device. The Worker rejects any request whose bearer token does not match `PROXY_TOKEN`. See `tools/river-proxy/README.md` for the deploy steps (`wrangler secret put RIVER_API_KEY`, `wrangler secret put PROXY_TOKEN`, `wrangler deploy`).
+- The app sends the signed-in user's **Firebase ID token** as its bearer token.
+  The Worker verifies that token against Google's securetoken JWKS (project,
+  audience, issuer, expiry and subject), then rate-limits per Firebase UID
+  (20/min) and per IP (60/min). AI features therefore require a signed-in user.
+- The Worker allowlists the model IDs, accepts user-only messages, and rebuilds
+  the upstream payload from validated fields, so the proxy is not a
+  general-purpose relay. See `tools/river-proxy/README.md` for the deploy steps
+  (`wrangler secret put RIVER_API_KEY`, `wrangler deploy`).
+
+The River provider key and the old shared client token are no longer read by the
+client. `RIVER_API_BASE_URL` must use HTTPS (plain HTTP is accepted only for
+loopback hosts in debug builds).
 
 The AI model is selectable in-app on the workout plan, meal plan, and calorie scanner screens. Available models: DeepSeek V4.1 Flash (default), DeepSeek V4.1 Flash 1017, GLM 5.3 Flash, and Nemotron 3.5 Super VL.
 
@@ -149,7 +140,12 @@ APK alternative, one artifact per ABI:
 flutter build apk --release --split-per-abi --dart-define-from-file=dart_defines.json
 ```
 
-Release builds fail closed when a direct `RIVER_API_KEY` is supplied: the app refuses AI calls unless a proxy is configured (`RIVER_API_BASE_URL` + `RIVER_PROXY_TOKEN`, see `tools/river-proxy/`). The direct-key path is available to local builds only, via `RiverAiService(allowDirectKey: true)`; a key embedded in a release binary can be extracted and billed.
+Release builds require a proxy URL: build with
+`--dart-define=RIVER_API_BASE_URL=https://your-worker-host/v1/chat/completions`
+(or include it in `dart_defines.json`). Without it, AI calls fail closed with a
+configuration error before any network request. There is no direct-key path and
+no provider key in the binary; the Worker authenticates each user with a
+Firebase ID token (see `tools/river-proxy/`).
 
 Verified build proof (Flutter 3.47.5, Android SDK 37, 2026-10-22):
 
@@ -160,7 +156,7 @@ Verified build proof (Flutter 3.47.5, Android SDK 37, 2026-10-22):
 | Package id (both) | `com.nutrifix.app`, label `NutriFix`, minSdk 24, targetSdk/compileSdk 36 |
 | Release signature | APK Signature Scheme v2, certificate SHA-256 `b87bf1c6…bdcbd5` — different from the debug key `b99523da…f59703` (the upload keystore is really in use) |
 
-Release APKs are built without `--dart-define-from-file` in this verification, so they contain no River key; AI calls fail closed until a proxy or key is supplied.
+Release APKs are built without `--dart-define-from-file` in that verification, so they contain no River endpoint or credential; AI calls fail closed until a proxy URL is supplied at build time.
 
 ## Backend protection
 
@@ -170,7 +166,14 @@ Release APKs are built without `--dart-define-from-file` in this verification, s
 2. For debug builds, copy the debug token printed in the logs and add it under App Check → Apps → Manage debug tokens.
 3. Firebase Console → App Check → **Firestore** and **Authentication** → Enforce.
 
-**Worker rate limiting** is bound in `tools/river-proxy/wrangler.toml` (`RATE_LIMITER`, 20 requests / 60 s per client IP). Deploy with `npx wrangler deploy`; when the binding is absent (local dev), the Worker skips limiting. Responses over the limit are JSON `429` with `Retry-After: 60`. Firestore itself has no per-project rate-limit setting — ownership rules plus App Check enforcement are the abuse controls.
+**Worker rate limiting** is bound in `tools/river-proxy/wrangler.toml`
+(`USER_RATE_LIMITER`, 20 requests / 60 s per Firebase UID; `IP_RATE_LIMITER`,
+60 requests / 60 s per client IP). The IP limit runs before token verification so
+junk tokens cannot drive JWKS traffic. Deploy with `npx wrangler deploy`; when a
+binding is absent (local dev), the Worker skips that limiter. Responses over the
+limit are JSON `429` with `Retry-After: 60`. Firestore itself has no per-project
+rate-limit setting — ownership rules plus App Check enforcement are the abuse
+controls.
 
 ## iOS release
 
@@ -183,7 +186,7 @@ Release APKs are built without `--dart-define-from-file` in this verification, s
 ## Status & notes
 
 - Recovery: deps pinned, `lints` migrated, `dart_defines.json` / keystore / `google-services.json` gitignored, River keys kept out of source, Gradle/AGP/Kotlin upgraded. `lib/firebase_options.dart` stays committed because FlutterFire needs it and it contains client identifiers only; restrict those keys to the Android package/SHA and iOS bundle ID in Google Cloud.
-- ⚠️ Known debt (see `RECOVERY_PLAN.md`, which is a historical snapshot — its Status column was never maintained): the vendored `dev_lib/` and the Provider/RxDart state layer are gone and `flutter analyze` is clean. Screen state is GetX; a few static stores persist schedules/photos/medicines locally. What is left is deployment-side — iOS signing, App Check / email-verification enforcement, and rate limiting / attestation on the River proxy (the shared-token guard plus body/token caps are in place, see `tools/river-proxy/README.md`).
+- ⚠️ Known debt (see `RECOVERY_PLAN.md`, which is a historical snapshot — its Status column was never maintained): the vendored `dev_lib/` and the Provider/RxDart state layer are gone and `flutter analyze` is clean. Screen state is GetX; a few static stores persist schedules/photos/medicines locally. What is left is deployment-side — iOS signing, App Check / email-verification enforcement, and edge attestation for the River proxy (Firebase ID-token verification, per-UID/per-IP limits, model allowlist and payload caps are in place, see `tools/river-proxy/README.md`).
 - `intl` resolves to `^0.20.3` (the version `flutter_localizations` requires) with no `dependency_overrides`. The schedule screens use the local `WeekDateStrip` widget instead of `calendar_agenda`, which was the only package pinning `intl` back.
 
 ## CI
@@ -204,7 +207,7 @@ The repository lives at `https://github.com/mostafasayed118/nutrifix` (private) 
 - The profile is written to Firestore at `users/{uid}` / `usersExtraInfo/{uid}` and, in offline mode, persisted through `LocalProfile` (`lib/core/settings/local_profile.dart`), which merges instead of overwriting so editing cannot erase earlier answers. The UI currently reads the local profile; the Firestore copy is a write-only backup until a read-back screen is added.
 - Notifications use `inexactAllowWhileIdle`; Android may delay a reminder under Doze. Exact delivery needs `SCHEDULE_EXACT_ALARM` plus a Play Store justification.
 - Static visuals: step counter and heart rate render `--` because no sensor/health source is wired up; the workout chart series are fixed sample data.
-- Remaining deployment work: iOS `DEVELOPMENT_TEAM` signing, App Check plus `email_verified` enforcement in Firebase, and rate limiting / attestation on the River proxy (the shared-token guard, body cap and upstream timeout are in place).
+- Remaining deployment work: iOS `DEVELOPMENT_TEAM` signing, App Check plus `email_verified` enforcement in Firebase, and edge attestation on the River proxy (Firebase ID-token verification, per-UID/per-IP limits, model allowlist, body/image caps and upstream timeout are in place).
 - Firebase project `nutrifix-8650f`: Android app `com.nutrifix.app` and iOS app `com.nutrifix.app` are registered, Email/Password is enabled, and the default Firestore database is Native/Standard in `eur3` on the free tier. `google-services.json`, `GoogleService-Info.plist`, and `lib/firebase_options.dart` all point at it. The Gradle `google-services` plugin is intentionally **not** applied: Firebase is initialised from `firebase_options.dart`, so a fresh clone (and CI) builds without the gitignored `google-services.json`. Add the plugin back — plus a CI secret holding the file — only if you introduce native modules such as Messaging or Analytics.
 - Toolchain deprecation warnings on `flutter build`: Gradle 8.14.0 (Flutter wants >= 9.1.0), AGP 8.11.1 (>= 9.0.1), Kotlin 2.2.20 (>= 2.3.20). Builds pass today; plan the upgrade before the next Flutter major.
 

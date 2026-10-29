@@ -17,7 +17,7 @@ import '../../support/temp_storage.dart';
 /// A [RiverAiService] whose reply is completed by the test, so the view-model
 /// can be logged out while the request is still in flight.
 class _PendingRiverAiService extends RiverAiService {
-  _PendingRiverAiService(this.reply) : super(apiKey: 'test-key');
+  _PendingRiverAiService(this.reply);
 
   final Completer<String> reply;
 

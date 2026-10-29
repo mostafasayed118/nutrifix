@@ -1,21 +1,117 @@
 import assert from 'node:assert/strict';
+import { createSign, generateKeyPairSync } from 'node:crypto';
 import test from 'node:test';
 
-import worker from './worker.js';
+import worker, {
+  handleRequest,
+  validateChatRequest,
+  verifyFirebaseIdToken,
+} from './worker.js';
+
+const PROJECT_ID = 'nutrifix-test';
+const NOW = 1_800_000_000_000;
+const NOW_SECONDS = Math.floor(NOW / 1000);
+const DEFAULT_MODEL = 'deepseek-ai/DeepSeek-V4.1-Flash';
+const JWKS_URL =
+  'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
+
+const { privateKey, publicKey } = generateKeyPairSync('rsa', {
+  modulusLength: 2048,
+});
+const KID = 'test-kid';
+const JWKS = {
+  keys: [
+    {
+      ...publicKey.export({ format: 'jwk' }),
+      kid: KID,
+      alg: 'RS256',
+      use: 'sig',
+    },
+  ],
+};
+
+const b64url = (value) => Buffer.from(value).toString('base64url');
+
+function claims(overrides = {}) {
+  return {
+    iss: `https://securetoken.google.com/${PROJECT_ID}`,
+    aud: PROJECT_ID,
+    sub: 'firebase-uid-1',
+    iat: NOW_SECONDS - 30,
+    exp: NOW_SECONDS + 3600,
+    ...overrides,
+  };
+}
+
+function signToken(
+  payload,
+  { header = {}, key = privateKey, kid = KID } = {},
+) {
+  const encodedHeader = b64url(
+    JSON.stringify({ alg: 'RS256', kid, typ: 'JWT', ...header }),
+  );
+  const encodedPayload = b64url(JSON.stringify(payload));
+  const signature = createSign('RSA-SHA256')
+    .update(`${encodedHeader}.${encodedPayload}`)
+    .sign(key);
+  return `${encodedHeader}.${encodedPayload}.${b64url(signature)}`;
+}
+
+const VALID_TOKEN = signToken(claims());
 
 const env = (overrides = {}) => ({
-  PROXY_TOKEN: 'client-token',
+  FIREBASE_PROJECT_ID: PROJECT_ID,
   RIVER_API_KEY: 'server-key',
   ...overrides,
 });
 
-const post = (token) =>
-  new Request('https://worker.example/v1/chat/completions', {
+const verifyToken = (token, projectId) =>
+  verifyFirebaseIdToken(token, projectId, { jwks: JWKS, now: NOW });
+
+const deps = (overrides = {}) => ({ verifyToken, ...overrides });
+
+function chatBody(overrides = {}) {
+  return {
+    model: DEFAULT_MODEL,
+    messages: [{ role: 'user', content: 'hello' }],
+    ...overrides,
+  };
+}
+
+function post(body = chatBody(), options = {}) {
+  const { token = VALID_TOKEN, ip = '203.0.113.7', headers = {} } = options;
+  const allHeaders = { ...headers };
+  if (token !== null) {
+    allHeaders.Authorization = `Bearer ${token}`;
+  }
+  if (ip !== null) {
+    allHeaders['CF-Connecting-IP'] = ip;
+  }
+  return new Request('https://worker.example/v1/chat/completions', {
     method: 'POST',
-    headers:
-      token === undefined ? {} : { Authorization: `Bearer ${token}` },
-    body: JSON.stringify({ model: 'm', messages: [] }),
+    headers: allHeaders,
+    body: typeof body === 'string' ? body : JSON.stringify(body),
   });
+}
+
+function okUpstream(calls) {
+  return async (url, init) => {
+    calls.push({ url, init });
+    return new Response('{"ok":true}', {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  };
+}
+
+function send(body, envOverrides = {}, depsOverrides = {}) {
+  const calls = [];
+  return handleRequest(
+    post(body),
+    env(envOverrides),
+    deps({ fetchImpl: okUpstream(calls), ...depsOverrides }),
+  ).then((response) => ({ response, calls }));
+}
 
 test('rejects anything that is not a POST', async () => {
   const response = await worker.fetch(
@@ -51,45 +147,247 @@ test('answers the CORS preflight with 204 and the allowed headers',
     );
   });
 
-const postFrom = (ip, token = 'client-token') =>
-  new Request('https://worker.example/v1/chat/completions', {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${token}`,
-      'CF-Connecting-IP': ip,
-    },
-    body: JSON.stringify({ model: 'm', messages: [] }),
-  });
+test('fails closed when FIREBASE_PROJECT_ID is not configured', async () => {
+  const response = await worker.fetch(
+    post(),
+    env({ FIREBASE_PROJECT_ID: undefined }),
+  );
 
-test('returns a JSON 429 when the rate limiter rejects the caller',
+  assert.equal(response.status, 500);
+  assert.match(await response.text(), /FIREBASE_PROJECT_ID is not set/);
+});
+
+test('fails closed when RIVER_API_KEY is not configured', async () => {
+  const { response, calls } = await send(
+    chatBody(),
+    { RIVER_API_KEY: undefined },
+  );
+
+  assert.equal(response.status, 500);
+  assert.match(await response.text(), /RIVER_API_KEY is not set/);
+  assert.equal(calls.length, 0);
+});
+
+test('rejects a request without a bearer token', async () => {
+  const response = await handleRequest(
+    post(chatBody(), { token: null }),
+    env(),
+    deps(),
+  );
+
+  assert.equal(response.status, 401);
+  assert.equal(response.headers.get('Access-Control-Allow-Origin'), '*');
+  assert.match(await response.text(), /Unauthorized/);
+});
+
+test('rejects a token that is not a JWT', async () => {
+  const response = await handleRequest(
+    post(chatBody(), { token: 'not-a-jwt' }),
+    env(),
+    deps(),
+  );
+
+  assert.equal(response.status, 401);
+});
+
+test('rejects an expired token', async () => {
+  const expired = signToken(claims({ exp: NOW_SECONDS - 3600 }));
+  const response = await handleRequest(
+    post(chatBody(), { token: expired }),
+    env(),
+    deps(),
+  );
+
+  assert.equal(response.status, 401);
+});
+
+test('rejects a token minted for another audience', async () => {
+  const foreign = signToken(claims({ aud: 'someone-else' }));
+  const response = await handleRequest(
+    post(chatBody(), { token: foreign }),
+    env(),
+    deps(),
+  );
+
+  assert.equal(response.status, 401);
+});
+
+test('rejects a token minted by another issuer', async () => {
+  const foreign = signToken(
+    claims({ iss: 'https://securetoken.google.com/someone-else' }),
+  );
+  const response = await handleRequest(
+    post(chatBody(), { token: foreign }),
+    env(),
+    deps(),
+  );
+
+  assert.equal(response.status, 401);
+});
+
+test('rejects an unsigned (alg none) token', async () => {
+  const header = b64url(JSON.stringify({ alg: 'none', typ: 'JWT' }));
+  const payload = b64url(JSON.stringify(claims()));
+  const unsigned = `${header}.${payload}.`;
+
+  const response = await handleRequest(
+    post(chatBody(), { token: unsigned }),
+    env(),
+    deps(),
+  );
+
+  assert.equal(response.status, 401);
+});
+
+test('rejects a token signed with a different key', async () => {
+  const attacker = generateKeyPairSync('rsa', { modulusLength: 2048 });
+  const forged = signToken(claims(), { key: attacker.privateKey });
+
+  const response = await handleRequest(
+    post(chatBody(), { token: forged }),
+    env(),
+    deps(),
+  );
+
+  assert.equal(response.status, 401);
+});
+
+test('accepts a valid RS256 token and forwards with the server key',
   async () => {
-    const keys = [];
-    const limiter = {
-      limit: async ({ key }) => {
-        keys.push(key);
-        return { success: false };
-      },
-    };
+    const { response, calls } = await send(chatBody());
 
-    const response = await worker.fetch(
-      postFrom('203.0.113.7'),
-      env({ RATE_LIMITER: limiter }),
-    );
-
-    assert.equal(response.status, 429);
-    assert.equal(response.headers.get('Retry-After'), '60');
-    assert.equal(response.headers.get('Access-Control-Allow-Origin'), '*');
-    assert.match(await response.text(), /Too many requests/);
-    assert.deepEqual(keys, ['river:203.0.113.7']);
+    assert.equal(response.status, 200);
+    assert.equal(calls.length, 1);
+    assert.equal(calls[0].url, 'https://api.river.ai/v1/chat/completions');
+    assert.equal(calls[0].init.method, 'POST');
+    assert.equal(calls[0].init.headers.Authorization, 'Bearer server-key');
+    assert.equal(await response.text(), '{"ok":true}');
   });
 
-test('passes the caller through when the rate limiter allows it',
-  async (t) => {
-    t.mock.method(globalThis, 'fetch', async () =>
-      new Response('{"ok":true}', {
+test('the verifier returns the payload of a valid token', async () => {
+  const payload = await verifyFirebaseIdToken(VALID_TOKEN, PROJECT_ID, {
+    jwks: JWKS,
+    now: NOW,
+  });
+
+  assert.equal(payload.sub, 'firebase-uid-1');
+});
+
+test('the verifier rejects missing or oversized subjects', async () => {
+  for (const sub of [undefined, '', 'a'.repeat(129)]) {
+    const token = signToken(claims({ sub }));
+    const payload = await verifyFirebaseIdToken(token, PROJECT_ID, {
+      jwks: JWKS,
+      now: NOW,
+    });
+    assert.equal(payload, null);
+  }
+});
+
+test('the verifier rejects a tampered payload', async () => {
+  const [header, , signature] = VALID_TOKEN.split('.');
+  const tampered = `${header}.${b64url(
+    JSON.stringify(claims({ sub: 'someone-else' })),
+  )}.${signature}`;
+
+  const payload = await verifyFirebaseIdToken(tampered, PROJECT_ID, {
+    jwks: JWKS,
+    now: NOW,
+  });
+
+  assert.equal(payload, null);
+});
+
+test('the verifier rejects a token issued in the future', async () => {
+  const token = signToken(claims({ iat: NOW_SECONDS + 120 }));
+  const payload = await verifyFirebaseIdToken(token, PROJECT_ID, {
+    jwks: JWKS,
+    now: NOW,
+  });
+
+  assert.equal(payload, null);
+});
+
+test('the verifier rejects an unknown key id when the JWKS is injected',
+  async () => {
+    const token = signToken(claims(), { kid: 'unknown-kid' });
+    const payload = await verifyFirebaseIdToken(token, PROJECT_ID, {
+      jwks: JWKS,
+      now: NOW,
+    });
+
+    assert.equal(payload, null);
+  });
+
+test('refetches the JWKS once on an unknown key id and then caches it',
+  async () => {
+    // A query suffix gives this test a fresh module instance (and cache).
+    const { verifyFirebaseIdToken: verifyFresh } = await import(
+      './worker.js?jwks-refetch'
+    );
+    const rotated = generateKeyPairSync('rsa', { modulusLength: 2048 });
+    const rotatedKey = {
+      ...rotated.publicKey.export({ format: 'jwk' }),
+      kid: 'rotated-kid',
+      alg: 'RS256',
+      use: 'sig',
+    };
+    const calls = [];
+    const fetchImpl = async (url) => {
+      calls.push(url);
+      const keys = calls.length === 1 ? JWKS.keys : [rotatedKey];
+      return new Response(JSON.stringify({ keys }), {
         status: 200,
         headers: { 'Content-Type': 'application/json' },
-      }));
+      });
+    };
+    const token = signToken(claims(), {
+      key: rotated.privateKey,
+      kid: 'rotated-kid',
+    });
+
+    const first = await verifyFresh(token, PROJECT_ID, { now: NOW, fetchImpl });
+    assert.equal(first.sub, 'firebase-uid-1');
+    assert.equal(calls.length, 2);
+    assert.equal(calls[0], JWKS_URL);
+
+    const second = await verifyFresh(token, PROJECT_ID, { now: NOW, fetchImpl });
+    assert.equal(second.sub, 'firebase-uid-1');
+    assert.equal(calls.length, 2);
+  });
+
+test('rate limits per IP with the documented key', async () => {
+  const keys = [];
+  const limiter = {
+    limit: async ({ key }) => {
+      keys.push(key);
+      return { success: true };
+    },
+  };
+
+  const { response } = await send(chatBody(), { IP_RATE_LIMITER: limiter });
+
+  assert.equal(response.status, 200);
+  assert.deepEqual(keys, ['river:ip:203.0.113.7']);
+});
+
+test('rate limits per user id with the documented key', async () => {
+  const keys = [];
+  const limiter = {
+    limit: async ({ key }) => {
+      keys.push(key);
+      return { success: true };
+    },
+  };
+
+  const { response } = await send(chatBody(), { USER_RATE_LIMITER: limiter });
+
+  assert.equal(response.status, 200);
+  assert.deepEqual(keys, ['river:user:firebase-uid-1']);
+});
+
+test('falls back to the unknown IP bucket when no IP header is present',
+  async () => {
     const keys = [];
     const limiter = {
       limit: async ({ key }) => {
@@ -98,98 +396,294 @@ test('passes the caller through when the rate limiter allows it',
       },
     };
 
-    const response = await worker.fetch(
-      postFrom('203.0.113.7'),
-      env({ RATE_LIMITER: limiter }),
+    const response = await handleRequest(
+      post(chatBody(), { ip: null }),
+      env({ IP_RATE_LIMITER: limiter }),
+      deps({ fetchImpl: okUpstream([]) }),
     );
 
     assert.equal(response.status, 200);
-    assert.deepEqual(keys, ['river:203.0.113.7']);
+    assert.deepEqual(keys, ['river:ip:unknown']);
   });
 
-test('fails closed when PROXY_TOKEN is not configured', async () => {
-  const response = await worker.fetch(
-    post('client-token'),
-    env({ PROXY_TOKEN: undefined }),
+test('returns 429 with Retry-After when the IP limiter rejects', async () => {
+  const limiter = { limit: async () => ({ success: false }) };
+  const { response, calls } = await send(chatBody(), {
+    IP_RATE_LIMITER: limiter,
+  });
+
+  assert.equal(response.status, 429);
+  assert.equal(response.headers.get('Retry-After'), '60');
+  assert.equal(response.headers.get('Access-Control-Allow-Origin'), '*');
+  assert.match(await response.text(), /Too many requests/);
+  assert.equal(calls.length, 0);
+});
+
+test('returns 429 with Retry-After when the user limiter rejects', async () => {
+  const keys = [];
+  const limiter = {
+    limit: async ({ key }) => {
+      keys.push(key);
+      return { success: false };
+    },
+  };
+  const { response, calls } = await send(chatBody(), {
+    USER_RATE_LIMITER: limiter,
+  });
+
+  assert.equal(response.status, 429);
+  assert.equal(response.headers.get('Retry-After'), '60');
+  assert.deepEqual(keys, ['river:user:firebase-uid-1']);
+  assert.equal(calls.length, 0);
+});
+
+test('rejects a model that is not allowlisted', async () => {
+  const { response, calls } = await send(chatBody({ model: 'evil/model' }));
+
+  assert.equal(response.status, 400);
+  assert.match(await response.text(), /model/);
+  assert.equal(calls.length, 0);
+});
+
+test('honours an ALLOWED_MODELS override', async () => {
+  const overridden = await send(
+    chatBody({ model: 'custom/model' }),
+    { ALLOWED_MODELS: 'custom/model' },
+  );
+  assert.equal(overridden.response.status, 200);
+
+  const defaultModel = await send(
+    chatBody({ model: DEFAULT_MODEL }),
+    { ALLOWED_MODELS: 'custom/model' },
+  );
+  assert.equal(defaultModel.response.status, 400);
+});
+
+test('rejects an empty messages array', async () => {
+  const { response } = await send(chatBody({ messages: [] }));
+
+  assert.equal(response.status, 400);
+  assert.match(await response.text(), /messages/);
+});
+
+test('rejects more than eight messages', async () => {
+  const messages = Array.from({ length: 9 }, () => ({
+    role: 'user',
+    content: 'hi',
+  }));
+  const { response } = await send(chatBody({ messages }));
+
+  assert.equal(response.status, 400);
+});
+
+test('rejects a non-user role', async () => {
+  const { response } = await send(
+    chatBody({
+      messages: [
+        { role: 'system', content: 'you are helpful' },
+        { role: 'user', content: 'hi' },
+      ],
+    }),
   );
 
-  assert.equal(response.status, 500);
-  assert.match(await response.text(), /PROXY_TOKEN is not set/);
+  assert.equal(response.status, 400);
+  assert.match(await response.text(), /user messages/);
 });
 
-test('rejects a request without a client token', async () => {
-  const response = await worker.fetch(post(), env());
-
-  assert.equal(response.status, 401);
-});
-
-test('rejects a wrong client token', async () => {
-  const response = await worker.fetch(post('not-the-token'), env());
-
-  assert.equal(response.status, 401);
-});
-
-test('fails closed when RIVER_API_KEY is not configured', async () => {
-  const response = await worker.fetch(
-    post('client-token'),
-    env({ RIVER_API_KEY: undefined }),
+test('rejects messages with extra fields', async () => {
+  const { response } = await send(
+    chatBody({ messages: [{ role: 'user', content: 'hi', name: 'x' }] }),
   );
 
-  assert.equal(response.status, 500);
-  assert.match(await response.text(), /RIVER_API_KEY is not set/);
+  assert.equal(response.status, 400);
 });
 
-test('forwards the body with the server key and returns the upstream reply',
-  async (t) => {
-    const calls = [];
-    t.mock.method(globalThis, 'fetch', async (url, init) => {
-      calls.push({ url, init });
-      return new Response('{"ok":true}', {
-        status: 200,
-        headers: { 'Content-Type': 'application/json' },
-      });
-    });
+test('rejects an unknown content part type', async () => {
+  const { response } = await send(
+    chatBody({
+      messages: [{ role: 'user', content: [{ type: 'audio', url: 'x' }] }],
+    }),
+  );
 
-    const response = await worker.fetch(post('client-token'), env());
+  assert.equal(response.status, 400);
+});
+
+test('rejects text over the character cap', async () => {
+  const { response } = await send(
+    chatBody({
+      messages: [{ role: 'user', content: 'a'.repeat(100_001) }],
+    }),
+  );
+
+  assert.equal(response.status, 400);
+  assert.match(await response.text(), /100000/);
+});
+
+test('rejects a plain http image url', async () => {
+  const { response } = await send(
+    chatBody({
+      messages: [
+        {
+          role: 'user',
+          content: [
+            {
+              type: 'image_url',
+              image_url: { url: 'http://example.com/meal.png' },
+            },
+          ],
+        },
+      ],
+    }),
+  );
+
+  assert.equal(response.status, 400);
+  assert.match(await response.text(), /data URL/);
+});
+
+test('rejects unknown top-level fields', async () => {
+  const { response, calls } = await send(
+    chatBody({ stream: true, temperature: 2 }),
+  );
+
+  assert.equal(response.status, 400);
+  assert.match(await response.text(), /unsupported field/);
+  assert.equal(calls.length, 0);
+});
+
+test('bounds max_tokens to 1..16384 and defaults to 4096', async () => {
+  for (const max_tokens of [0, -1, 16_385, 1.5, '100']) {
+    const { response } = await send(chatBody({ max_tokens }));
+    assert.equal(response.status, 400, `max_tokens ${max_tokens}`);
+  }
+
+  const { response: atLimit, calls } = await send(
+    chatBody({ max_tokens: 16_384 }),
+  );
+  assert.equal(atLimit.status, 200);
+  assert.equal(JSON.parse(calls[0].init.body).max_tokens, 16_384);
+
+  const { response: byDefault, calls: defaultCalls } = await send(chatBody());
+  assert.equal(byDefault.status, 200);
+  assert.equal(JSON.parse(defaultCalls[0].init.body).max_tokens, 4096);
+});
+
+test('rejects an unsupported reasoning_effort', async () => {
+  const { response } = await send(chatBody({ reasoning_effort: 'max' }));
+
+  assert.equal(response.status, 400);
+  assert.match(await response.text(), /reasoning_effort/);
+});
+
+test('forwards a rebuilt body, not the original bytes', async () => {
+  const original =
+    ' { "model" : "deepseek-ai/DeepSeek-V4.1-Flash", "messages" : [ { "role" : "user", "content" : "hi" } ], "max_tokens" : 128 } ';
+  const { response, calls } = await send(original);
+
+  assert.equal(response.status, 200);
+  assert.equal(calls.length, 1);
+  assert.notEqual(calls[0].init.body, original);
+
+  const forwarded = JSON.parse(calls[0].init.body);
+  assert.deepEqual(Object.keys(forwarded).sort(), [
+    'max_tokens',
+    'messages',
+    'model',
+  ]);
+  assert.deepEqual(forwarded, {
+    model: DEFAULT_MODEL,
+    messages: [{ role: 'user', content: 'hi' }],
+    max_tokens: 128,
+  });
+});
+
+test('normalizes image parts and carries reasoning_effort through',
+  async () => {
+    const url = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUg==';
+    const { response, calls } = await send(
+      chatBody({
+        reasoning_effort: 'high',
+        messages: [
+          {
+            role: 'user',
+            content: [
+              { type: 'text', text: 'what is this meal?' },
+              { type: 'image_url', image_url: { url } },
+            ],
+          },
+        ],
+      }),
+    );
 
     assert.equal(response.status, 200);
-    assert.equal(calls.length, 1);
-    assert.equal(calls[0].url, 'https://api.river.ai/v1/chat/completions');
-    assert.equal(calls[0].init.method, 'POST');
-    assert.equal(calls[0].init.headers.Authorization, 'Bearer server-key');
-    assert.equal(
-      calls[0].init.body,
-      JSON.stringify({ model: 'm', messages: [] }),
-    );
-    assert.equal(await response.text(), '{"ok":true}');
+    const forwarded = JSON.parse(calls[0].init.body);
+    assert.deepEqual(Object.keys(forwarded).sort(), [
+      'max_tokens',
+      'messages',
+      'model',
+      'reasoning_effort',
+    ]);
+    assert.equal(forwarded.reasoning_effort, 'high');
+    assert.deepEqual(forwarded.messages[0].content, [
+      { type: 'text', text: 'what is this meal?' },
+      { type: 'image_url', image_url: { url } },
+    ]);
   });
 
-test('honours RIVER_BASE_URL when it is set', async (t) => {
-  const calls = [];
-  t.mock.method(globalThis, 'fetch', async (url) => {
-    calls.push(url);
-    return new Response('{}', {
-      status: 200,
-      headers: { 'Content-Type': 'application/json' },
-    });
-  });
-
-  await worker.fetch(
-    post('client-token'),
-    env({ RIVER_BASE_URL: 'https://upstream.example/v1/chat/completions' }),
+test('rejects image parts with extra fields', async () => {
+  const { response } = await send(
+    chatBody({
+      messages: [
+        {
+          role: 'user',
+          content: [
+            {
+              type: 'image_url',
+              image_url: {
+                url: 'data:image/png;base64,iVBORw0KGgo=',
+                detail: 'high',
+              },
+            },
+          ],
+        },
+      ],
+    }),
   );
 
-  assert.equal(calls[0], 'https://upstream.example/v1/chat/completions');
+  assert.equal(response.status, 400);
 });
 
-test('returns a JSON 504 when the upstream request times out', async (t) => {
-  t.mock.method(globalThis, 'fetch', async () => {
-    throw Object.assign(new Error('The operation was aborted due to timeout'), {
-      name: 'TimeoutError',
-    });
-  });
+test('validateChatRequest returns the rebuilt payload', () => {
+  const result = validateChatRequest(
+    {
+      model: DEFAULT_MODEL,
+      messages: [{ role: 'user', content: 'hi' }],
+      max_tokens: 10,
+    },
+    [DEFAULT_MODEL],
+  );
 
-  const response = await worker.fetch(post('client-token'), env());
+  assert.equal(result.ok, true);
+  assert.deepEqual(result.payload, {
+    model: DEFAULT_MODEL,
+    messages: [{ role: 'user', content: 'hi' }],
+    max_tokens: 10,
+  });
+  assert.equal(typeof result.payload.reasoning_effort, 'undefined');
+});
+
+test('returns a JSON 504 when the upstream request times out', async () => {
+  const response = await handleRequest(
+    post(),
+    env(),
+    deps({
+      fetchImpl: async () => {
+        throw Object.assign(
+          new Error('The operation was aborted due to timeout'),
+          { name: 'TimeoutError' },
+        );
+      },
+    }),
+  );
 
   assert.equal(response.status, 504);
   assert.match(
@@ -201,12 +695,16 @@ test('returns a JSON 504 when the upstream request times out', async (t) => {
   assert.equal(typeof payload.error.message, 'string');
 });
 
-test('returns a JSON 502 when the upstream request fails', async (t) => {
-  t.mock.method(globalThis, 'fetch', async () => {
-    throw new TypeError('fetch failed');
-  });
-
-  const response = await worker.fetch(post('client-token'), env());
+test('returns a JSON 502 when the upstream request fails', async () => {
+  const response = await handleRequest(
+    post(),
+    env(),
+    deps({
+      fetchImpl: async () => {
+        throw new TypeError('fetch failed');
+      },
+    }),
+  );
 
   assert.equal(response.status, 502);
   assert.match(
@@ -218,11 +716,39 @@ test('returns a JSON 502 when the upstream request fails', async (t) => {
   assert.equal(typeof payload.error.message, 'string');
 });
 
-test('stops reading a chunked body once it passes the limit', async (t) => {
-  const fetchMock = t.mock.method(globalThis, 'fetch', async () =>
-    new Response('{}', { status: 200 }),
+test('rejects a non-https RIVER_BASE_URL', async () => {
+  const calls = [];
+  const response = await handleRequest(
+    post(),
+    env({ RIVER_BASE_URL: 'http://upstream.example/v1/chat/completions' }),
+    deps({ fetchImpl: okUpstream(calls) }),
   );
 
+  assert.equal(response.status, 500);
+  assert.match(await response.text(), /https/);
+  assert.equal(calls.length, 0);
+});
+
+test('honours a RIVER_BASE_URL override for the upstream fetch', async () => {
+  const upstream = 'https://upstream.example/v1/chat/completions';
+  const { response, calls } = await send(chatBody(), {
+    RIVER_BASE_URL: upstream,
+  });
+
+  assert.equal(response.status, 200);
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].url, upstream);
+});
+
+test('rejects a declared Content-Length over the body limit', async () => {
+  const { response, calls } = await send('a'.repeat(1_000_001));
+
+  assert.equal(response.status, 413);
+  assert.equal(calls.length, 0);
+});
+
+test('stops reading a streamed body once it passes the limit', async () => {
+  const calls = [];
   const chunk = new Uint8Array(200_000).fill(97);
   let pulls = 0;
   const body = new ReadableStream({
@@ -236,149 +762,57 @@ test('stops reading a chunked body once it passes the limit', async (t) => {
     },
   });
 
-  const response = await worker.fetch(
+  const response = await handleRequest(
     new Request('https://worker.example/v1/chat/completions', {
       method: 'POST',
-      headers: { Authorization: 'Bearer client-token' },
+      headers: {
+        Authorization: `Bearer ${VALID_TOKEN}`,
+        'CF-Connecting-IP': '203.0.113.7',
+      },
       body,
       duplex: 'half',
     }),
     env(),
+    deps({ fetchImpl: okUpstream(calls) }),
   );
 
   assert.equal(response.status, 413);
   assert.ok(pulls < 10, `read the whole body (${pulls} chunks)`);
-  assert.equal(fetchMock.mock.calls.length, 0);
+  assert.equal(calls.length, 0);
 });
 
-test('rejects a declared Content-Length over the body limit', async (t) => {
-  const fetchMock = t.mock.method(globalThis, 'fetch', async () =>
-    new Response('{}', { status: 200 }),
-  );
-
-  const response = await worker.fetch(
-    new Request('https://worker.example/v1/chat/completions', {
-      method: 'POST',
-      headers: { Authorization: 'Bearer client-token' },
-      body: 'a'.repeat(1_000_001),
-    }),
-    env(),
-  );
-
-  assert.equal(response.status, 413);
-  assert.equal(fetchMock.mock.calls.length, 0);
-});
-
-test('rejects a streamed body that exceeds the limit without a length header',
-  async (t) => {
-    const fetchMock = t.mock.method(globalThis, 'fetch', async () =>
-      new Response('{}', { status: 200 }),
-    );
-
-    // 600k chars of a 2-byte UTF-8 character = 1.2 MB with no Content-Length.
-    const chunk = new TextEncoder().encode('é'.repeat(600_000));
-    const body = new ReadableStream({
-      start(controller) {
-        controller.enqueue(chunk);
-        controller.close();
-      },
-    });
-
-    const response = await worker.fetch(
-      new Request('https://worker.example/v1/chat/completions', {
-        method: 'POST',
-        headers: { Authorization: 'Bearer client-token' },
-        body,
-        duplex: 'half',
-      }),
-      env(),
-    );
-
-    assert.equal(response.status, 413);
-    assert.equal(fetchMock.mock.calls.length, 0);
-  });
-
-test('rejects a body that is not valid JSON', async (t) => {
-  const fetchMock = t.mock.method(globalThis, 'fetch', async () =>
-    new Response('{}', { status: 200 }),
-  );
-
-  const response = await worker.fetch(
-    new Request('https://worker.example/v1/chat/completions', {
-      method: 'POST',
-      headers: { Authorization: 'Bearer client-token' },
-      body: '{"model": "m",',
-    }),
-    env(),
-  );
+test('rejects a body that is not valid JSON', async () => {
+  const { response, calls } = await send('{"model": "m",');
 
   assert.equal(response.status, 400);
   assert.match(await response.text(), /valid JSON/);
-  assert.equal(fetchMock.mock.calls.length, 0);
+  assert.equal(calls.length, 0);
 });
 
-test('rejects max_tokens above the allowed ceiling', async (t) => {
-  const fetchMock = t.mock.method(globalThis, 'fetch', async () =>
-    new Response('{}', { status: 200 }),
-  );
-
-  const response = await worker.fetch(
-    new Request('https://worker.example/v1/chat/completions', {
-      method: 'POST',
-      headers: { Authorization: 'Bearer client-token' },
-      body: JSON.stringify({
-        model: 'm',
-        messages: [],
-        max_tokens: 32769,
-      }),
-    }),
-    env(),
-  );
+test('rejects a JSON array body', async () => {
+  const { response } = await send([chatBody()]);
 
   assert.equal(response.status, 400);
-  assert.match(await response.text(), /max_tokens/);
-  assert.equal(fetchMock.mock.calls.length, 0);
+  assert.match(await response.text(), /JSON object/);
 });
 
-test('rejects a non-https RIVER_BASE_URL', async (t) => {
-  const fetchMock = t.mock.method(globalThis, 'fetch', async () =>
-    new Response('{}', { status: 200 }),
+test('puts CORS headers on JSON errors', async () => {
+  const { response: unauthorized } = await send(
+    chatBody(),
+    {},
+    { verifyToken: async () => null },
+  );
+  assert.equal(unauthorized.status, 401);
+  assert.equal(
+    unauthorized.headers.get('Access-Control-Allow-Origin'),
+    '*',
+  );
+  assert.match(
+    unauthorized.headers.get('Content-Type') || '',
+    /application\/json/,
   );
 
-  const response = await worker.fetch(
-    post('client-token'),
-    env({ RIVER_BASE_URL: 'http://upstream.example/v1/chat/completions' }),
-  );
-
-  assert.equal(response.status, 500);
-  assert.match(await response.text(), /https/);
-  assert.equal(fetchMock.mock.calls.length, 0);
+  const { response: invalid } = await send(chatBody({ model: 'evil/model' }));
+  assert.equal(invalid.status, 400);
+  assert.equal(invalid.headers.get('Access-Control-Allow-Origin'), '*');
 });
-
-test('forwards the exact original body byte-for-byte on a normal request',
-  async (t) => {
-    const calls = [];
-    t.mock.method(globalThis, 'fetch', async (url, init) => {
-      calls.push({ url, init });
-      return new Response('{"ok":true}', {
-        status: 200,
-        headers: { 'Content-Type': 'application/json' },
-      });
-    });
-
-    const originalBody = ' { "model" : "m", "messages" : [], "max_tokens" : 128 } ';
-    const response = await worker.fetch(
-      new Request('https://worker.example/v1/chat/completions', {
-        method: 'POST',
-        headers: { Authorization: 'Bearer client-token' },
-        body: originalBody,
-      }),
-      env(),
-    );
-
-    assert.equal(response.status, 200);
-    assert.equal(calls.length, 1);
-    assert.equal(calls[0].init.body, originalBody);
-    assert.ok(calls[0].init.signal instanceof AbortSignal);
-    assert.equal(await response.text(), '{"ok":true}');
-  });
