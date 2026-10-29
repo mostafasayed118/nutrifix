@@ -2,7 +2,6 @@ import 'dart:math' as math;
 
 import 'package:fitness_workout_app_1/core/utils/app_colors.dart';
 import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
-import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
 import 'package:fitness_workout_app_1/view/home/workout_trend.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
@@ -30,12 +29,10 @@ class _WorkoutProgressCardState extends State<WorkoutProgressCard> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final trendSpots = <FlSpot>[
       for (var i = 0; i < widget.trend.values.length; i++)
         FlSpot(i.toDouble(), widget.trend.values[i].toDouble()),
     ];
-    final trendMaxY = math.max(4.0, widget.trend.maxValue * 1.25);
     final progressBarsData = [
       LineChartBarData(
         spots: trendSpots,
@@ -200,9 +197,17 @@ class _WorkoutProgressCardState extends State<WorkoutProgressCard> {
                   getTooltipColor: (_) => AppColor.primaryColor1,
                   tooltipRoundedRadius: 20,
                   getTooltipItems: (List<LineBarSpot> lineBarsSpot) {
+                    final labels = widget.trend.labels;
+                    final values = widget.trend.values;
                     return lineBarsSpot.map((lineBarSpot) {
+                      final index = lineBarSpot.spotIndex;
+                      if (index < 0 ||
+                          index >= labels.length ||
+                          index >= values.length) {
+                        return null;
+                      }
                       return LineTooltipItem(
-                        l10n.homeMinsAgo(lineBarSpot.x.toInt()),
+                        '${labels[index]}: ${values[index]}',
                         TextStyle(
                           color: AppColor.onPrimary,
                           fontSize: 10,
@@ -215,7 +220,7 @@ class _WorkoutProgressCardState extends State<WorkoutProgressCard> {
               ),
               lineBarsData: progressBarsData,
               minY: 0,
-              maxY: trendMaxY,
+              maxY: _axisMaxY,
               titlesData: FlTitlesData(
                 show: true,
                 leftTitles: const AxisTitles(),
@@ -226,7 +231,7 @@ class _WorkoutProgressCardState extends State<WorkoutProgressCard> {
               gridData: FlGridData(
                 show: true,
                 drawHorizontalLine: true,
-                horizontalInterval: 25,
+                horizontalInterval: _tickInterval,
                 drawVerticalLine: false,
                 getDrawingHorizontalLine: (value) {
                   return FlLine(
@@ -246,39 +251,48 @@ class _WorkoutProgressCardState extends State<WorkoutProgressCard> {
     );
   }
 
+  /// Top of the count axis: whole workouts, with headroom so the peak is not
+  /// glued to the top edge.
+  double get _axisMaxY => math.max(4.0, widget.trend.maxValue * 1.25);
+
+  /// Distance between two right-axis ticks.
+  ///
+  /// The axis carries workout counts, so the step is always a whole number:
+  /// a maximum of 1-5 still gets several labels instead of one tick every 20.
+  double get _tickInterval {
+    final rough = _axisMaxY / 4;
+    if (_axisMaxY <= 5) {
+      return 1;
+    }
+    if (rough <= 2) {
+      return 2;
+    }
+    if (rough <= 5) {
+      return 5;
+    }
+    if (rough <= 10) {
+      return 10;
+    }
+    if (rough <= 25) {
+      return 25;
+    }
+    return (rough / 25).ceilToDouble() * 25;
+  }
+
   SideTitles get rightTitles => SideTitles(
         getTitlesWidget: rightTitleWidgets,
         showTitles: true,
-        interval: 20,
+        interval: _tickInterval,
         reservedSize: 40,
       );
+
   Widget rightTitleWidgets(double value, TitleMeta meta) {
-    String text;
-    switch (value.toInt()) {
-      case 0:
-        text = '0%';
-        break;
-      case 20:
-        text = '20%';
-        break;
-      case 40:
-        text = '40%';
-        break;
-      case 60:
-        text = '60%';
-        break;
-      case 80:
-        text = '80%';
-        break;
-      case 100:
-        text = '100%';
-        break;
-      default:
-        return Container();
+    if (value != value.roundToDouble()) {
+      return const SizedBox.shrink();
     }
 
     return Text(
-      text,
+      value.toInt().toString(),
       style: TextStyle(color: AppColor.gray, fontSize: 12),
       textAlign: TextAlign.center,
     );

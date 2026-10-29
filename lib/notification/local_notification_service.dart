@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:fitness_workout_app_1/core/utils/app_logger.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest.dart' as tz;
@@ -11,6 +12,9 @@ class LocalTimeZoneUnavailableException implements Exception {
 }
 
 class LocalNotificationService {
+  /// How many received taps [history] keeps.
+  static const int historyLimit = 20;
+
   static FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
       FlutterLocalNotificationsPlugin();
   static StreamController<NotificationResponse> streamController =
@@ -18,13 +22,31 @@ class LocalNotificationService {
   static bool permissionGranted = true;
   static bool timeZoneFallback = false;
 
+  /// Received notification taps, newest first, capped at [historyLimit].
+  ///
+  /// [streamController] is a broadcast stream with no replay, so a screen that
+  /// mounts after a tap happened (or is reopened) would never see it. The
+  /// history lives here instead of in a widget so it outlives the screen.
+  static final ValueNotifier<List<DateTime>> history =
+      ValueNotifier<List<DateTime>>(const <DateTime>[]);
+
   static onTap(NotificationResponse notificationResponse) {
+    final next = <DateTime>[DateTime.now(), ...history.value];
+    history.value = List<DateTime>.unmodifiable(
+      next.length > historyLimit ? next.sublist(0, historyLimit) : next,
+    );
     streamController.add(notificationResponse);
   }
 
-  /// Runs in a separate background isolate, so the in-memory [streamController]
-  /// can never reach the UI isolate. Intentionally a no-op until background
-  /// taps are persisted and replayed when the app resumes.
+  /// Drops every entry in [history].
+  static void clearHistory() {
+    history.value = const <DateTime>[];
+  }
+
+  /// Runs in a separate background isolate, so neither the in-memory
+  /// [streamController] nor [history] can reach the UI isolate. Intentionally a
+  /// no-op until background taps are persisted and replayed when the app
+  /// resumes.
   @pragma('vm:entry-point')
   static void onBackgroundTap(NotificationResponse response) {}
 

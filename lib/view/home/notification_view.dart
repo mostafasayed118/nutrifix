@@ -1,61 +1,20 @@
-import 'dart:async';
-
 import 'package:fitness_workout_app_1/core/utils/app_assets.dart';
 import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
 import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
 import 'package:fitness_workout_app_1/notification/local_notification_service.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 import '../../core/utils/app_colors.dart';
 import '../../widget/notification_row.dart';
 import '../main_tab/select_view.dart';
 
-class NotificationView extends StatefulWidget {
+class NotificationView extends StatelessWidget {
   const NotificationView({super.key});
-
-  @override
-  State<NotificationView> createState() => _NotificationViewState();
-}
-
-class _NotificationViewState extends State<NotificationView> {
-  static const int _maxNotifications = 20;
-
-  StreamSubscription<NotificationResponse>? _subscription;
-  final List<DateTime> _receivedAt = <DateTime>[];
-
-  void listenToNotificationStream() {
-    _subscription = LocalNotificationService.streamController.stream.listen((
-      _,
-    ) {
-      if (!mounted) {
-        return;
-      }
-      setState(() {
-        _receivedAt.insert(0, DateTime.now());
-        if (_receivedAt.length > _maxNotifications) {
-          _receivedAt.removeRange(_maxNotifications, _receivedAt.length);
-        }
-      });
-    });
-  }
 
   String _receivedLabel(BuildContext context, DateTime time) {
     final material = MaterialLocalizations.of(context);
     final clock = material.formatTimeOfDay(TimeOfDay.fromDateTime(time));
     return '${material.formatShortDate(time)} $clock';
-  }
-
-  @override
-  void initState() {
-    super.initState();
-    listenToNotificationStream();
-  }
-
-  @override
-  void dispose() {
-    _subscription?.cancel();
-    super.dispose();
   }
 
   @override
@@ -124,8 +83,11 @@ class _NotificationViewState extends State<NotificationView> {
           ),
         ],
       ),
-      body: _receivedAt.isEmpty
-          ? Center(
+      body: ValueListenableBuilder<List<DateTime>>(
+        valueListenable: LocalNotificationService.history,
+        builder: (context, receivedAt, _) {
+          if (receivedAt.isEmpty) {
+            return Center(
               child: Padding(
                 padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.1),
                 child: Column(
@@ -149,26 +111,30 @@ class _NotificationViewState extends State<NotificationView> {
                   ],
                 ),
               ),
-            )
-          : ListView.separated(
-              padding: EdgeInsets.symmetric(
-                vertical: screenHeight * 0.02,
-                horizontal: screenWidth * 0.05,
-              ),
-              itemBuilder: (context, index) {
-                return NotificationRow(
-                  nObj: {
-                    "image": AppAssets.notificationActiveIcon,
-                    "title": l10n.notifications,
-                    "time": _receivedLabel(context, _receivedAt[index]),
-                  },
-                );
-              },
-              separatorBuilder: (context, index) {
-                return Divider(color: AppColor.divider, height: 1);
-              },
-              itemCount: _receivedAt.length,
+            );
+          }
+
+          return ListView.separated(
+            padding: EdgeInsets.symmetric(
+              vertical: screenHeight * 0.02,
+              horizontal: screenWidth * 0.05,
             ),
+            itemBuilder: (context, index) {
+              return NotificationRow(
+                nObj: {
+                  "image": AppAssets.notificationActiveIcon,
+                  "title": l10n.notifications,
+                  "time": _receivedLabel(context, receivedAt[index]),
+                },
+              );
+            },
+            separatorBuilder: (context, index) {
+              return Divider(color: AppColor.divider, height: 1);
+            },
+            itemCount: receivedAt.length,
+          );
+        },
+      ),
     );
   }
 }

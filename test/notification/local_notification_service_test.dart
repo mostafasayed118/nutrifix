@@ -1,12 +1,73 @@
 import 'package:fitness_workout_app_1/notification/local_notification_service.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
+
+const _tap = NotificationResponse(
+  notificationResponseType: NotificationResponseType.selectedNotification,
+);
 
 void main() {
   setUpAll(() {
     tzdata.initializeTimeZones();
     tz.setLocalLocation(tz.getLocation('UTC'));
+  });
+
+  group('LocalNotificationService.history', () {
+    setUp(LocalNotificationService.clearHistory);
+    tearDown(LocalNotificationService.clearHistory);
+
+    test('records a tap with the time it was received', () {
+      expect(LocalNotificationService.history.value, isEmpty);
+
+      LocalNotificationService.onTap(_tap);
+
+      expect(LocalNotificationService.history.value, hasLength(1));
+      expect(LocalNotificationService.history.value.first, isA<DateTime>());
+    });
+
+    test('keeps the newest tap first', () async {
+      LocalNotificationService.onTap(_tap);
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+      LocalNotificationService.onTap(_tap);
+
+      final history = LocalNotificationService.history.value;
+      expect(history, hasLength(2));
+      expect(history.first.isAfter(history.last), isTrue);
+    });
+
+    test('caps the history at 20 entries', () {
+      for (var i = 0; i < 21; i++) {
+        LocalNotificationService.onTap(_tap);
+      }
+
+      expect(
+        LocalNotificationService.history.value,
+        hasLength(LocalNotificationService.historyLimit),
+      );
+      expect(LocalNotificationService.historyLimit, 20);
+    });
+
+    test('clearHistory empties the history', () {
+      LocalNotificationService.onTap(_tap);
+
+      LocalNotificationService.clearHistory();
+
+      expect(LocalNotificationService.history.value, isEmpty);
+    });
+
+    test('still forwards the tap to the stream', () async {
+      final received = <NotificationResponse>[];
+      final subscription =
+          LocalNotificationService.streamController.stream.listen(received.add);
+      addTearDown(subscription.cancel);
+
+      LocalNotificationService.onTap(_tap);
+      await Future<void>.delayed(Duration.zero);
+
+      expect(received, hasLength(1));
+    });
   });
 
   group('LocalNotificationService.nextOccurrence', () {

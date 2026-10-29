@@ -3,6 +3,7 @@ import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
 import 'package:fitness_workout_app_1/view/home/widgets/workout_progress_card.dart';
 import 'package:fitness_workout_app_1/view/home/workout_trend.dart';
 import 'package:fl_chart/fl_chart.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -90,4 +91,89 @@ void main() {
     expect(find.text('1/10'), findsOneWidget);
     expect(find.text('Monday'), findsNothing);
   });
+
+  testWidgets('right axis labels workout counts, not percentages',
+      (tester) async {
+    await pumpCard(tester);
+
+    final labels = chartTexts(tester);
+
+    expect(labels.where((text) => text.contains('%')), isEmpty);
+    // Weekly max is 3, so the count axis has to reach it with whole ticks.
+    expect(labels, containsAll(<String>['0', '1', '2', '3']));
+  });
+
+  testWidgets('right axis keeps readable ticks when the maximum is 1',
+      (tester) async {
+    tester.view.physicalSize = const Size(800, 1200);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        locale: Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: [Locale('en'), Locale('ar')],
+        home: Scaffold(
+          body: WorkoutProgressCard(
+            monthly: false,
+            trend: WorkoutTrend(
+              labels: <String>['Monday', 'Tuesday'],
+              values: <int>[1, 0],
+              bucketStarts: <DateTime>[],
+              usesCompletion: false,
+            ),
+            onRangeChanged: _ignoreRange,
+            width: 800,
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    final labels = chartTexts(tester);
+
+    expect(labels, contains('0'));
+    expect(labels, contains('1'));
+  });
+
+  testWidgets('tooltip names the bucket and its count', (tester) async {
+    await pumpCard(tester);
+
+    var data = tester.widget<LineChart>(find.byType(LineChart)).data;
+    final bar = data.lineBarsData.single;
+    // Drive the chart the same way a tap does: the touch callback turns the
+    // tapped spot into the tooltip the painter then draws.
+    data.lineTouchData.touchCallback!(
+      FlTapUpEvent(TapUpDetails(kind: PointerDeviceKind.touch)),
+      LineTouchResponse(<TouchLineBarSpot>[
+        TouchLineBarSpot(bar, 0, bar.spots.first, 0),
+      ]),
+    );
+    await tester.pump();
+
+    data = tester.widget<LineChart>(find.byType(LineChart)).data;
+    expect(data.showingTooltipIndicators, hasLength(1));
+    final items = data.lineTouchData.touchTooltipData.getTooltipItems(
+      data.showingTooltipIndicators.single.showingSpots,
+    );
+
+    expect(items.single?.text, 'Monday: 1');
+  });
+}
+
+void _ignoreRange(bool _) {}
+
+/// Every text the chart itself draws, axis titles included.
+List<String> chartTexts(WidgetTester tester) {
+  return tester
+      .widgetList<Text>(
+        find.descendant(
+          of: find.byType(LineChart),
+          matching: find.byType(Text),
+        ),
+      )
+      .map((text) => text.data ?? '')
+      .toList();
 }
