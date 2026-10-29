@@ -1,3 +1,4 @@
+import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
 import 'package:fitness_workout_app_1/river_workout/models/workout_plan_model.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -52,7 +53,7 @@ void main() {
 
     expect(plan, isNotNull);
     expect(plan!.title, 'One');
-    expect(plan.subtitle, 'S1');
+    expect(plan.subtitle, AppStrings.aiWorkoutGeneratedSubtitle);
     expect(plan.description, 'D1');
     expect(WorkoutPlan.fromStoredMap('not a map'), isNull);
     expect(

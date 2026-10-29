@@ -1,5 +1,6 @@
 import 'package:fitness_workout_app_1/core/settings/locale_controller.dart';
 import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
+import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
 import 'package:fitness_workout_app_1/river_meal/new/models/meal_plan_model.dart';
 import 'package:fitness_workout_app_1/river_meal/new/viewmodels/meal_plan_viewmodel.dart';
 import 'package:flutter/material.dart';
@@ -216,7 +217,7 @@ void main() {
 
     expect(saved, hasLength(2));
     expect(saved.first.title, 'One');
-    expect(saved.last.subtitle, 'S2');
+    expect(saved.last.subtitle, AppStrings.aiMealGeneratedSubtitle);
     expect(saved.last.description, 'D2');
   });
 
@@ -251,5 +252,30 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(viewModel.getSavedMealPlans(), isEmpty);
+  });
+
+  testWidgets(
+      'a plan saved in English shows the Arabic subtitle after a locale change',
+      (tester) async {
+    await _pumpHost(tester);
+    final english = await AppLocalizations.delegate.load(const Locale('en'));
+    final arabic = await AppLocalizations.delegate.load(const Locale('ar'));
+    addTearDown(() => AppStrings.attach(english));
+    final viewModel = MealPlanViewModel(aiService: riverReturning('x'));
+
+    AppStrings.attach(english);
+    viewModel.mealPlans.value = MealPlan(
+      title: 'Cut',
+      subtitle: AppStrings.aiMealGeneratedSubtitle,
+      description: 'Day 1',
+    );
+    expect(await viewModel.saveMealPlan(), isTrue);
+    await tester.pumpAndSettle();
+
+    AppStrings.attach(arabic);
+    final saved = viewModel.getSavedMealPlans().single;
+
+    expect(saved.subtitle, arabic.aiMealGeneratedSubtitle);
+    expect(saved.subtitle, isNot(english.aiMealGeneratedSubtitle));
   });
 }

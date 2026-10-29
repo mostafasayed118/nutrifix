@@ -1,10 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 
+import '../../../core/ai/ai_plan_messenger.dart';
+import '../../../core/ai/saved_plan_store.dart';
 import '../../../core/services/river_ai_service.dart';
 import '../../../core/settings/locale_controller.dart';
-import '../../../core/utils/app_colors.dart';
 import '../../../core/utils/app_logger.dart';
 import '../../../core/utils/app_strings.dart';
 import '../models/meal_plan_model.dart';
@@ -55,6 +56,13 @@ class MealPlanViewModel extends GetxController {
   MealPlanViewModel({RiverAiService? aiService})
       : _aiService = aiService ?? RiverAiService();
 
+  /// Reads [writeOverride] per call so the seam set in a test still applies.
+  SavedPlanStore get _savedPlans => SavedPlanStore(
+        storageKey: MealPlanViewModel.storageKey,
+        storage: mealPlanStorage,
+        write: writeOverride,
+      );
+
   Future<void> generateMealPlan(Map<String, String> inputs) async {
     if (isLoading.value) return;
     isLoading.value = true;
@@ -93,111 +101,49 @@ class MealPlanViewModel extends GetxController {
     if (plan == null) {
       return false;
     }
-    final plans = _storedPlans();
-    final alreadySaved = plans.any(
-      (item) =>
-          item is Map &&
-          item['title'] == plan.title &&
-          item['description'] == plan.description,
-    );
-    if (alreadySaved) {
-      _showSuccess(AppStrings.aiMealSavedSuccess);
+    final savedPlans = _savedPlans;
+    if (savedPlans.contains(
+      title: plan.title,
+      description: plan.description,
+    )) {
+      showPlanSavedSnackBar(AppStrings.aiMealSavedSuccess);
       return true;
     }
-    final original = List<dynamic>.of(plans);
-    plans.add({
-      'title': plan.title,
-      'subtitle': plan.subtitle,
-      'description': plan.description,
-    });
     try {
-      await _writePlans(plans);
+      await savedPlans.save(
+        title: plan.title,
+        description: plan.description,
+      );
     } catch (error) {
       AppLogger.error('MealPlanViewModel.saveMealPlan', error);
-      mealPlanStorage.writeInMemory(storageKey, original);
-      _showFailure(AppStrings.aiSaveFailed);
+      showPlanFailureSnackBar(AppStrings.aiSaveFailed);
       return false;
     }
-    _showSuccess(AppStrings.aiMealSavedSuccess);
+    showPlanSavedSnackBar(AppStrings.aiMealSavedSuccess);
     return true;
   }
 
   Future<bool> deleteMealPlan(int index) async {
-    final plans = _storedPlans();
-    if (index < 0 || index >= plans.length) {
+    final savedPlans = _savedPlans;
+    if (index < 0 || index >= savedPlans.read().length) {
       return false;
     }
-    final original = List<dynamic>.of(plans);
-    plans.removeAt(index);
     try {
-      await _writePlans(plans);
+      await savedPlans.deleteAt(index);
     } catch (error) {
       AppLogger.error('MealPlanViewModel.deleteMealPlan', error);
-      mealPlanStorage.writeInMemory(storageKey, original);
-      _showFailure(AppStrings.aiDeleteFailed);
+      showPlanFailureSnackBar(AppStrings.aiDeleteFailed);
       return false;
     }
-    _showSuccess(AppStrings.aiMealDeletedSuccess);
+    showPlanSavedSnackBar(AppStrings.aiMealDeletedSuccess);
     return true;
   }
 
-  void _showSuccess(String message) {
-    Get.snackbar(
-      AppStrings.commonSuccess,
-      message,
-      snackPosition: SnackPosition.BOTTOM,
-      duration: const Duration(seconds: 2),
-      backgroundColor: AppColor.primarySurface,
-      colorText: AppColor.onPrimary,
-      borderRadius: 10,
-      margin: const EdgeInsets.all(10),
-      isDismissible: true,
-      shouldIconPulse: true,
-      dismissDirection: DismissDirection.horizontal,
-      icon: Icon(Icons.check, color: AppColor.onPrimary),
-    );
-  }
-
-  void _showFailure(String message) {
-    Get.snackbar(
-      AppStrings.commonError,
-      message,
-      snackPosition: SnackPosition.BOTTOM,
-      duration: const Duration(seconds: 3),
-      backgroundColor: AppColor.red,
-      colorText: AppColor.onPrimary,
-      borderRadius: 10,
-      margin: const EdgeInsets.all(10),
-      isDismissible: true,
-      shouldIconPulse: true,
-      dismissDirection: DismissDirection.horizontal,
-      icon: Icon(Icons.error, color: AppColor.onPrimary),
-    );
-  }
-
   List<MealPlan> getSavedMealPlans() {
-    return _storedPlans()
+    return _savedPlans
+        .read()
         .map(MealPlan.fromStoredMap)
         .whereType<MealPlan>()
         .toList();
-  }
-
-  Future<void> _writePlans(List<dynamic> plans) {
-    final override = writeOverride;
-    if (override != null) {
-      return override(storageKey, plans);
-    }
-    return mealPlanStorage.write(storageKey, plans);
-  }
-
-  List<dynamic> _storedPlans() {
-    try {
-      return List<dynamic>.of(
-        mealPlanStorage.read<List>(storageKey) ?? const [],
-      );
-    } catch (error) {
-      AppLogger.error('MealPlanViewModel.storage', error);
-      return <dynamic>[];
-    }
   }
 }
