@@ -36,11 +36,6 @@ void main() {
     await initIsolatedGetStorage('local_auth');
   });
 
-  tearDownAll(() {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(_pathProviderChannel, null);
-  });
-
   setUp(() async {
     await GetStorage().erase();
   });

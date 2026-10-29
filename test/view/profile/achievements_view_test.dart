@@ -36,11 +36,6 @@ void main() {
     await initIsolatedGetStorage('achievements_view');
   });
 
-  tearDownAll(() {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(_pathProviderChannel, null);
-  });
-
   setUp(() async {
     await GetStorage().erase();
     Get.reset();

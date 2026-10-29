@@ -47,11 +47,6 @@ void main() {
     await initIsolatedGetStorage('uncovered_screens');
   });
 
-  tearDownAll(() {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(_pathProviderChannel, null);
-  });
-
   setUp(() async {
     Get.reset();
     registerAppDependencies();

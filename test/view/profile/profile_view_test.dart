@@ -59,8 +59,6 @@ void main() {
   });
 
   tearDownAll(() {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(_pathProviderChannel, null);
     if (documents.existsSync()) {
       documents.deleteSync(recursive: true);
     }
