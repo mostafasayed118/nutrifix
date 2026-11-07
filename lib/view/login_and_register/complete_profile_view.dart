@@ -4,6 +4,7 @@ import 'package:fitness_workout_app_1/core/settings/local_profile.dart';
 import 'package:fitness_workout_app_1/core/utils/app_assets.dart';
 import 'package:fitness_workout_app_1/core/utils/app_colors.dart';
 import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
+import 'package:fitness_workout_app_1/core/utils/responsive.dart';
 import 'package:fitness_workout_app_1/core/utils/validators/validators.dart';
 import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
 import 'package:fitness_workout_app_1/view/login_and_register/what_your_goal_view.dart';
@@ -74,8 +75,9 @@ class _CompleteProfileViewState extends State<CompleteProfileView> {
           : null,
       body: SingleChildScrollView(
         child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(15),
+          child: CenteredContent(
+            child: Padding(
+              padding: const EdgeInsets.all(15),
             child: Column(
               children: [
                 Text(
@@ -306,6 +308,7 @@ class _CompleteProfileViewState extends State<CompleteProfileView> {
               ],
             ),
           ),
+        ),
         ),
       ),
     );

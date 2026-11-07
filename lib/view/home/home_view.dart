@@ -3,6 +3,7 @@ import 'package:fitness_workout_app_1/core/controller/water_controller.dart';
 import 'package:fitness_workout_app_1/core/utils/app_assets.dart';
 import 'package:fitness_workout_app_1/core/utils/app_colors.dart';
 import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
+import 'package:fitness_workout_app_1/core/utils/responsive.dart';
 import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
 import 'package:fitness_workout_app_1/view/bmi/home_page_bmi.dart';
 import 'package:fitness_workout_app_1/view/home/activity_tracker_view.dart';
@@ -177,6 +178,10 @@ class HomeViewState extends State<HomeView> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     var media = MediaQuery.of(context).size;
+    final contentWidth = Responsive.of(context).contentMaxWidth.isFinite &&
+            media.width > Responsive.of(context).contentMaxWidth
+        ? Responsive.of(context).contentMaxWidth
+        : media.width;
     final l10n = AppLocalizations.of(context);
     final stats = _stats;
     final lastWorkoutArr = this.lastWorkoutArr();
@@ -185,8 +190,9 @@ class HomeViewState extends State<HomeView> with WidgetsBindingObserver {
       resizeToAvoidBottomInset: false,
       body: SingleChildScrollView(
         child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 25),
+          child: CenteredContent(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 25),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -233,19 +239,19 @@ class HomeViewState extends State<HomeView> with WidgetsBindingObserver {
                     ),
                   ],
                 ),
-                SizedBox(height: media.width * 0.05),
+                SizedBox(height: contentWidth * 0.05),
                 Container(
-                  height: media.width * 0.4,
+                  height: (contentWidth * 0.4).clamp(200.0, 320.0),
                   decoration: BoxDecoration(
                     color: AppColor.primaryColor4,
-                    borderRadius: BorderRadius.circular(media.width * 0.075),
+                    borderRadius: BorderRadius.circular(contentWidth * 0.075),
                   ),
                   child: Stack(
                     alignment: Alignment.center,
                     children: [
                       Image.asset(
                         AppAssets.homeImageBackgroundDots,
-                        height: media.width * 0.4,
+                        height: (contentWidth * 0.4).clamp(200.0, 320.0),
                         width: double.maxFinite,
                         fit: BoxFit.fitHeight,
                       ),
@@ -281,7 +287,7 @@ class HomeViewState extends State<HomeView> with WidgetsBindingObserver {
                                       fontFamily: AppStrings.fontFamilyHind,
                                     ),
                                   ),
-                                  SizedBox(height: media.width * 0.05),
+                                  SizedBox(height: contentWidth * 0.05),
                                   SizedBox(
                                     width: 120,
                                     height: 35,
@@ -347,7 +353,7 @@ class HomeViewState extends State<HomeView> with WidgetsBindingObserver {
                     ],
                   ),
                 ),
-                SizedBox(height: media.width * 0.05),
+                SizedBox(height: contentWidth * 0.05),
                 Container(
                   padding: const EdgeInsets.symmetric(
                     vertical: 15,
@@ -394,7 +400,7 @@ class HomeViewState extends State<HomeView> with WidgetsBindingObserver {
                     ],
                   ),
                 ),
-                SizedBox(height: media.width * 0.05),
+                SizedBox(height: contentWidth * 0.05),
                 Text(
                   AppStrings.activityStatus,
                   style: TextStyle(
@@ -404,11 +410,11 @@ class HomeViewState extends State<HomeView> with WidgetsBindingObserver {
                     fontFamily: AppStrings.fontFamilyHind,
                   ),
                 ),
-                SizedBox(height: media.width * 0.02),
+                SizedBox(height: contentWidth * 0.02),
                 ClipRRect(
                   borderRadius: BorderRadius.circular(25),
                   child: Container(
-                    height: media.width * 0.4,
+                    height: (contentWidth * 0.4).clamp(200.0, 320.0),
                     width: double.maxFinite,
                     decoration: BoxDecoration(
                       color: AppColor.primaryColor4.withValues(alpha: 0.2),
@@ -462,17 +468,17 @@ class HomeViewState extends State<HomeView> with WidgetsBindingObserver {
                     ),
                   ),
                 ),
-                SizedBox(height: media.width * 0.07),
+                SizedBox(height: contentWidth * 0.07),
                 Row(
                   children: [
                     Expanded(
                       child: WaterIntakeCard(
                         waterController: waterController,
                         textController: textController,
-                        width: media.width,
+                        width: contentWidth,
                       ),
                     ),
-                    SizedBox(width: media.width * 0.05),
+                    SizedBox(width: contentWidth * 0.05),
                     Expanded(
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.start,
@@ -484,7 +490,7 @@ class HomeViewState extends State<HomeView> with WidgetsBindingObserver {
                               horizontal: 20,
                             ),
                             width: double.maxFinite,
-                            height: media.width * 0.47,
+                            height: (contentWidth * 0.47).clamp(200.0, 320.0),
                             decoration: BoxDecoration(
                               color: AppColor.white,
                               borderRadius: BorderRadius.circular(25),
@@ -523,14 +529,14 @@ class HomeViewState extends State<HomeView> with WidgetsBindingObserver {
                               ],
                             ),
                           ),
-                          SizedBox(height: media.width * 0.05),
+                          SizedBox(height: contentWidth * 0.05),
                           Container(
                             padding: const EdgeInsets.symmetric(
                               vertical: 25,
                               horizontal: 20,
                             ),
                             width: double.maxFinite,
-                            height: media.width * 0.45,
+                            height: (contentWidth * 0.45).clamp(200.0, 320.0),
                             decoration: BoxDecoration(
                               color: AppColor.white,
                               borderRadius: BorderRadius.circular(25),
@@ -564,21 +570,21 @@ class HomeViewState extends State<HomeView> with WidgetsBindingObserver {
                                 Container(
                                   alignment: Alignment.center,
                                   child: SizedBox(
-                                    width: media.width * 0.2,
-                                    height: media.width * 0.2,
+                                    width: (contentWidth * 0.2).clamp(40.0, 90.0),
+                                    height: (contentWidth * 0.2).clamp(40.0, 90.0),
                                     child: Stack(
                                       alignment: Alignment.center,
                                       children: [
                                         Container(
-                                          width: media.width * 0.15,
-                                          height: media.width * 0.15,
+                                          width: (contentWidth * 0.15).clamp(30.0, 70.0),
+                                          height: (contentWidth * 0.15).clamp(30.0, 70.0),
                                           alignment: Alignment.center,
                                           decoration: BoxDecoration(
                                             gradient: LinearGradient(
                                               colors: AppColor.primaryG1,
                                             ),
                                             borderRadius: BorderRadius.circular(
-                                              media.width * 0.075,
+                                              contentWidth * 0.075,
                                             ),
                                           ),
                                           child: FittedBox(
@@ -622,14 +628,14 @@ class HomeViewState extends State<HomeView> with WidgetsBindingObserver {
                     ),
                   ],
                 ),
-                SizedBox(height: media.width * 0.1),
+                SizedBox(height: contentWidth * 0.1),
                 WorkoutProgressCard(
                   monthly: _monthly,
                   trend: _trend,
                   onRangeChanged: _onRangeChanged,
-                  width: media.width,
+                  width: contentWidth,
                 ),
-                SizedBox(height: media.width * 0.05),
+                SizedBox(height: contentWidth * 0.05),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -644,7 +650,7 @@ class HomeViewState extends State<HomeView> with WidgetsBindingObserver {
                     ),
                   ],
                 ),
-                SizedBox(height: media.width * 0.05),
+                SizedBox(height: contentWidth * 0.05),
                 ListView.builder(
                   padding: EdgeInsets.zero,
                   physics: const NeverScrollableScrollPhysics(),
@@ -665,8 +671,9 @@ class HomeViewState extends State<HomeView> with WidgetsBindingObserver {
                     );
                   },
                 ),
-                SizedBox(height: media.width * 0.1),
+                SizedBox(height: contentWidth * 0.1),
               ],
+            ),
             ),
           ),
         ),

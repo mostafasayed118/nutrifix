@@ -6,6 +6,7 @@ import 'package:fitness_workout_app_1/core/utils/app_assets.dart';
 import 'package:fitness_workout_app_1/core/utils/app_colors.dart';
 import 'package:fitness_workout_app_1/core/utils/app_logger.dart';
 import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
+import 'package:fitness_workout_app_1/core/utils/responsive.dart';
 import 'package:fitness_workout_app_1/core/utils/validators/validators.dart';
 import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
 import 'package:fitness_workout_app_1/view/login_and_register/complete_profile_view.dart';
@@ -64,8 +65,9 @@ class RegisterViewState extends State<RegisterView> {
           key: registerFormKey,
           child: SingleChildScrollView(
             child: SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: CenteredContent(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
@@ -316,6 +318,7 @@ class RegisterViewState extends State<RegisterView> {
                     SizedBox(height: media.width * 0.04),
                   ],
                 ),
+              ),
               ),
             ),
           ),

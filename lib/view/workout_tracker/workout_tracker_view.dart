@@ -1,5 +1,6 @@
 import 'package:fitness_workout_app_1/core/utils/app_assets.dart';
 import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
+import 'package:fitness_workout_app_1/core/utils/responsive.dart';
 import 'package:fitness_workout_app_1/river_workout/views/home_page_workout.dart';
 import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
 import 'package:fitness_workout_app_1/view/workout_tracker/workout_schedule_view.dart';
@@ -177,6 +178,10 @@ class _WorkoutTrackerViewState extends State<WorkoutTrackerView> {
   @override
   Widget build(BuildContext context) {
     var media = MediaQuery.of(context).size;
+    final contentWidth = Responsive.of(context).contentMaxWidth.isFinite &&
+            media.width > Responsive.of(context).contentMaxWidth
+        ? Responsive.of(context).contentMaxWidth
+        : media.width;
     final l10n = AppLocalizations.of(context);
     final upcoming = _upcoming;
     final scheduled = _allSorted;
@@ -262,10 +267,10 @@ class _WorkoutTrackerViewState extends State<WorkoutTrackerView> {
                 elevation: 0,
                 leadingWidth: 0,
                 leading: const SizedBox(),
-                expandedHeight: media.width * 0.5,
+                expandedHeight: (contentWidth * 0.5).clamp(200.0, 320.0),
                 flexibleSpace: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 20),
-                  height: media.width * 0.5,
+                  height: (contentWidth * 0.5).clamp(200.0, 320.0),
                   width: double.maxFinite,
                   child: LineChart(
                     LineChartData(
@@ -314,9 +319,10 @@ class _WorkoutTrackerViewState extends State<WorkoutTrackerView> {
           child: Scaffold(
             backgroundColor: Colors.transparent,
             body: SingleChildScrollView(
-              child: Column(
-                children: [
-                  const SizedBox(height: 10),
+              child: CenteredContent(
+                child: Column(
+                  children: [
+                    const SizedBox(height: 10),
                   Container(
                     width: 50,
                     height: 4,
@@ -325,7 +331,7 @@ class _WorkoutTrackerViewState extends State<WorkoutTrackerView> {
                       borderRadius: BorderRadius.circular(3),
                     ),
                   ),
-                  SizedBox(height: media.width * 0.05),
+                  SizedBox(height: contentWidth * 0.05),
                   Container(
                     padding: const EdgeInsets.symmetric(
                       vertical: 15,
@@ -374,7 +380,7 @@ class _WorkoutTrackerViewState extends State<WorkoutTrackerView> {
                       ],
                     ),
                   ),
-                  SizedBox(height: media.width * 0.05),
+                  SizedBox(height: contentWidth * 0.05),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
@@ -404,7 +410,7 @@ class _WorkoutTrackerViewState extends State<WorkoutTrackerView> {
                           );
                         },
                       ),
-                    SizedBox(height: media.width * 0.05),
+                    SizedBox(height: contentWidth * 0.05),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
@@ -442,7 +448,7 @@ class _WorkoutTrackerViewState extends State<WorkoutTrackerView> {
                       },
                     ),
                   ],
-                  SizedBox(height: media.width * 0.02),
+                  SizedBox(height: contentWidth * 0.02),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
@@ -471,8 +477,9 @@ class _WorkoutTrackerViewState extends State<WorkoutTrackerView> {
                       );
                     },
                   ),
-                  SizedBox(height: media.width * 0.1),
+                  SizedBox(height: contentWidth * 0.1),
                 ],
+              ),
               ),
             ),
           ),

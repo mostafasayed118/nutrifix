@@ -69,7 +69,8 @@ class CenteredContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cap = maxWidth ?? Responsive.of(context).contentMaxWidth;
-    return Center(
+    return Align(
+      alignment: Alignment.topCenter,
       child: cap.isFinite
           ? ConstrainedBox(
               constraints: BoxConstraints(maxWidth: cap),

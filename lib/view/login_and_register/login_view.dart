@@ -5,6 +5,7 @@ import 'package:fitness_workout_app_1/core/helper/show_snack_bar.dart';
 import 'package:fitness_workout_app_1/core/utils/app_assets.dart';
 import 'package:fitness_workout_app_1/core/utils/app_colors.dart';
 import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
+import 'package:fitness_workout_app_1/core/utils/responsive.dart';
 import 'package:fitness_workout_app_1/forget_password/password_forget_page_one.dart';
 import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
 import 'package:fitness_workout_app_1/view/login_and_register/register_view.dart';
@@ -53,9 +54,10 @@ class _LoginViewState extends State<LoginView> {
         body: SingleChildScrollView(
           child: SafeArea(
             bottom: false,
-            child: Container(
-              height: media.height - MediaQuery.paddingOf(context).vertical,
-              padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: CenteredContent(
+              child: Container(
+                height: media.height - MediaQuery.paddingOf(context).vertical,
+                padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Form(
                 key: loginFormKey,
                 child: Column(
@@ -289,6 +291,7 @@ class _LoginViewState extends State<LoginView> {
                     SizedBox(height: media.width * 0.04),
                   ],
                 ),
+              ),
               ),
             ),
           ),

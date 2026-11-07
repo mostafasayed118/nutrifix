@@ -8,6 +8,7 @@ import 'package:fitness_workout_app_1/core/settings/user_data_reset.dart';
 import 'package:fitness_workout_app_1/core/utils/app_assets.dart';
 import 'package:fitness_workout_app_1/core/utils/app_logger.dart';
 import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
+import 'package:fitness_workout_app_1/core/utils/responsive.dart';
 import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
 import 'package:fitness_workout_app_1/notification/local_notification_service.dart';
 import 'package:fitness_workout_app_1/view/home/activity_tracker_view.dart';
@@ -321,8 +322,9 @@ class _ProfileViewState extends State<ProfileView> {
         ],
       ),
       body: SingleChildScrollView(
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 25, horizontal: 25),
+        child: CenteredContent(
+          child: Container(
+            padding: const EdgeInsets.symmetric(vertical: 25, horizontal: 25),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -667,6 +669,7 @@ class _ProfileViewState extends State<ProfileView> {
               ),
             ],
           ),
+        ),
         ),
       ),
     );
