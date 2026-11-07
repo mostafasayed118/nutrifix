@@ -1,5 +1,6 @@
 ﻿import 'package:dotted_dashed_line/dotted_dashed_line.dart';
 import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
+import 'package:fitness_workout_app_1/core/utils/responsive.dart';
 import 'package:flutter/material.dart';
 
 import '../core/utils/app_colors.dart';
@@ -11,7 +12,7 @@ class StepDetailRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bool isSmallScreen = MediaQuery.of(context).size.width < 600;
+    final bool isSmallScreen = Responsive.of(context).isCompact;
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,

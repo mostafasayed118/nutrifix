@@ -1,6 +1,7 @@
 import 'package:fitness_workout_app_1/core/utils/app_assets.dart';
 import 'package:fitness_workout_app_1/core/utils/app_logger.dart';
 import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
+import 'package:fitness_workout_app_1/core/utils/responsive.dart';
 import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
 import 'package:fitness_workout_app_1/view/sleep_tracker/learn_more.dart';
 import 'package:fitness_workout_app_1/widget/normal_button.dart';
@@ -145,7 +146,7 @@ class _SleepScheduleViewState extends State<SleepScheduleView> {
   }
 
   Widget _alarmCard(SleepAlarm alarm, AppLocalizations l10n) {
-    final bool isSmallScreen = MediaQuery.of(context).size.width < 600;
+    final bool isSmallScreen = Responsive.of(context).isCompact;
 
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 2),

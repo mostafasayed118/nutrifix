@@ -1,5 +1,6 @@
 ﻿import 'package:fitness_workout_app_1/core/utils/app_assets.dart';
 import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
+import 'package:fitness_workout_app_1/core/utils/responsive.dart';
 import 'package:flutter/material.dart';
 
 import '../core/utils/app_colors.dart';
@@ -18,7 +19,7 @@ class SettingRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bool isSmallScreen = MediaQuery.of(context).size.width < 600;
+    final bool isSmallScreen = Responsive.of(context).isCompact;
 
     return Semantics(
       button: true,
@@ -27,23 +28,23 @@ class SettingRow extends StatelessWidget {
         child: InkWell(
           onTap: onPressed,
           child: SizedBox(
-            height: isSmallScreen ? 50 : 48,
+            height: isSmallScreen ? 48 : 50,
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Image.asset(
                   icon,
-                  height: isSmallScreen ? 30 : 15,
-                  width: isSmallScreen ? 30 : 15,
+                  height: isSmallScreen ? 15 : 30,
+                  width: isSmallScreen ? 15 : 30,
                   fit: BoxFit.contain,
                 ),
-                SizedBox(width: isSmallScreen ? 20 : 15),
+                SizedBox(width: isSmallScreen ? 15 : 20),
                 Expanded(
                   child: Text(
                     title,
                     style: TextStyle(
                       color: AppColor.black,
-                      fontSize: isSmallScreen ? 16 : 12,
+                      fontSize: isSmallScreen ? 12 : 16,
                       fontFamily: AppStrings.fontFamilyHind,
                       fontWeight: FontWeight.w500,
                     ),
@@ -51,8 +52,8 @@ class SettingRow extends StatelessWidget {
                 ),
                 Image.asset(
                   AppAssets.rightArrowNormalIcon,
-                  height: isSmallScreen ? 36 : 18,
-                  width: isSmallScreen ? 36 : 18,
+                  height: isSmallScreen ? 18 : 36,
+                  width: isSmallScreen ? 18 : 36,
                   fit: BoxFit.contain,
                 ),
               ],

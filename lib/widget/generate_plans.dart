@@ -1,4 +1,5 @@
 import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
+import 'package:fitness_workout_app_1/core/utils/responsive.dart';
 import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
@@ -20,7 +21,7 @@ class PlanGeneratorWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final bool isSmallScreen = MediaQuery.of(context).size.width < 600;
+    final bool isSmallScreen = Responsive.of(context).isCompact;
     final double smallScreenFontSize = isSmallScreen ? 14 : 16;
     final double smallScreenSecondaryFontSize = isSmallScreen ? 12 : 13;
     final double smallScreenButtonWidth = isSmallScreen ? 100 : 110;

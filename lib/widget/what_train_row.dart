@@ -1,4 +1,5 @@
 import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
+import 'package:fitness_workout_app_1/core/utils/responsive.dart';
 import 'package:fitness_workout_app_1/view/workout_tracker/workout_detail_view.dart';
 import 'package:flutter/material.dart';
 
@@ -11,10 +12,10 @@ class WhatTrainRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bool isSmallScreen = MediaQuery.of(context).size.width < 600;
+    final bool isSmallScreen = Responsive.of(context).isCompact;
     final double smallScreenFontSize = isSmallScreen ? 12 : 15;
     final double smallScreenSecondaryFontSize = isSmallScreen ? 11 : 13;
-    final double smallScreenButtonWidth = isSmallScreen ? 90 : 90;
+    final double smallScreenButtonWidth = isSmallScreen ? 90 : 110;
     final double smallScreenButtonHeight = isSmallScreen ? 25 : 35;
     final double smallScreenImageSize = isSmallScreen ? 70 : 90;
 
