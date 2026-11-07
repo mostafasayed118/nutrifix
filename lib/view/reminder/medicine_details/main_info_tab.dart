@@ -1,7 +1,6 @@
 import 'package:fitness_workout_app_1/core/utils/app_colors.dart';
 import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
 import 'package:flutter/material.dart';
-import 'package:sizer/sizer.dart';
 import 'package:fitness_workout_app_1/core/utils/responsive.dart';
 
 class MainInfoTab extends StatelessWidget {
@@ -15,8 +14,8 @@ class MainInfoTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: 40.width,
-      height: 10.height,
+      width: (MediaQuery.of(context).size.width * 0.4),
+      height: (MediaQuery.of(context).size.height * 0.1),
       child: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -27,17 +26,17 @@ class MainInfoTab extends StatelessWidget {
                     color: AppColor.gray,
                     fontWeight: FontWeight.w500,
                     fontFamily: AppStrings.fontFamilyHind,
-                    fontSize: 12.sp,
+                    fontSize: Responsive.of(context).resolveFontSize(12),
                   ),
             ),
-            SizedBox(height: 0.3.height),
+            SizedBox(height: (MediaQuery.of(context).size.height * 0.003)),
             Text(
               fieldInfo,
               style: Theme.of(context).textTheme.headlineSmall!.copyWith(
                     color: AppColor.black,
                     fontWeight: FontWeight.w700,
                     fontFamily: AppStrings.fontFamilyHind,
-                    fontSize: 14.sp,
+                    fontSize: Responsive.of(context).resolveFontSize(14),
                   ),
             ),
           ],

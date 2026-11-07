@@ -20,7 +20,6 @@ import 'package:fitness_workout_app_1/widget/panel_title.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:get/get.dart';
-import 'package:sizer/sizer.dart';
 import 'package:fitness_workout_app_1/core/utils/responsive.dart';
 import 'package:timezone/timezone.dart' as tz;
 
@@ -133,7 +132,7 @@ class _NewEntryPageState extends State<NewEntryPage> {
       body: SingleChildScrollView(
         physics: const BouncingScrollPhysics(),
         child: Padding(
-          padding: EdgeInsets.all(2.height),
+          padding: EdgeInsets.all((MediaQuery.of(context).size.height * 0.02)),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -160,7 +159,7 @@ class _NewEntryPageState extends State<NewEntryPage> {
                       color: AppColor.primaryText,
                       fontFamily: AppStrings.fontFamilyHind,
                       fontWeight: FontWeight.w600,
-                      fontSize: 10.sp,
+                      fontSize: Responsive.of(context).resolveFontSize(10),
                     ),
               ),
               PanelTitle(
@@ -187,16 +186,16 @@ class _NewEntryPageState extends State<NewEntryPage> {
                       color: AppColor.primaryText,
                       fontFamily: AppStrings.fontFamilyHind,
                       fontWeight: FontWeight.w600,
-                      fontSize: 10.sp,
+                      fontSize: Responsive.of(context).resolveFontSize(10),
                     ),
               ),
-              SizedBox(height: 1.height),
+              SizedBox(height: (MediaQuery.of(context).size.height * 0.01)),
               PanelTitle(
                 title: l10n.reminderMedicineTypeTitle,
                 isRequired: false,
               ),
               Padding(
-                padding: EdgeInsets.only(top: 1.height),
+                padding: EdgeInsets.only(top: (MediaQuery.of(context).size.height * 0.01)),
                 child: Obx(
                   () {
                     final selected =
@@ -249,16 +248,16 @@ class _NewEntryPageState extends State<NewEntryPage> {
                     title: l10n.reminderStartingTimeTitle,
                     isRequired: true,
                   ),
-                  SizedBox(width: 2.width),
+                  SizedBox(width: (MediaQuery.of(context).size.width * 0.02)),
                   const SelectTime(),
                 ],
               ),
-              SizedBox(height: 9.height),
+              SizedBox(height: (MediaQuery.of(context).size.height * 0.09)),
               Padding(
-                padding: EdgeInsets.only(left: 8.width, right: 8.width),
+                padding: EdgeInsets.only(left: (MediaQuery.of(context).size.width * 0.08), right: (MediaQuery.of(context).size.width * 0.08)),
                 child: SizedBox(
-                  width: 80.height,
-                  height: 6.height,
+                  width: (MediaQuery.of(context).size.height * 0.8),
+                  height: (MediaQuery.of(context).size.height * 0.06),
                   child: Container(
                     decoration: BoxDecoration(
                       color: AppColor.white,
@@ -282,7 +281,7 @@ class _NewEntryPageState extends State<NewEntryPage> {
                                     color: AppColor.primaryText,
                                     fontFamily: AppStrings.fontFamilyHind,
                                     fontWeight: FontWeight.w700,
-                                    fontSize: 18.sp,
+                                    fontSize: Responsive.of(context).resolveFontSize(18),
                                   ),
                         ),
                       ),

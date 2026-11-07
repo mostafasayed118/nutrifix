@@ -1,7 +1,6 @@
 import 'package:fitness_workout_app_1/core/utils/app_colors.dart';
 import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
 import 'package:flutter/material.dart';
-import 'package:sizer/sizer.dart';
 import 'package:fitness_workout_app_1/core/utils/responsive.dart';
 
 class PanelTitle extends StatelessWidget {
@@ -11,7 +10,7 @@ class PanelTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.only(top: 2.height),
+      padding: EdgeInsets.only(top: (MediaQuery.of(context).size.height * 0.02)),
       child: Text.rich(
         TextSpan(
           children: <TextSpan>[
@@ -21,7 +20,7 @@ class PanelTitle extends StatelessWidget {
                     color: AppColor.black,
                     fontFamily: AppStrings.fontFamilyHind,
                     fontWeight: FontWeight.w700,
-                    fontSize: 13.sp,
+                    fontSize: Responsive.of(context).resolveFontSize(13),
                   ),
             ),
             TextSpan(
@@ -30,7 +29,7 @@ class PanelTitle extends StatelessWidget {
                     color: AppColor.red,
                     fontFamily: AppStrings.fontFamilyHind,
                     fontWeight: FontWeight.w700,
-                    fontSize: 13.sp,
+                    fontSize: Responsive.of(context).resolveFontSize(13),
                   ),
             ),
           ],

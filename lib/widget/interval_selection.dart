@@ -4,7 +4,6 @@ import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
 import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:sizer/sizer.dart';
 import 'package:fitness_workout_app_1/core/utils/responsive.dart';
 
 import '../view/reminder/new_entry/new_entry_controller.dart';
@@ -24,7 +23,7 @@ class _IntervalSelectionState extends State<IntervalSelection> {
     final l10n = AppLocalizations.of(context);
     final newEntryController = Get.find<NewEntryController>();
     return Padding(
-      padding: EdgeInsets.only(top: 1.height),
+      padding: EdgeInsets.only(top: (MediaQuery.of(context).size.height * 0.01)),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
@@ -34,20 +33,20 @@ class _IntervalSelectionState extends State<IntervalSelection> {
                   color: kTextColor,
                   fontFamily: AppStrings.fontFamilyHind,
                   fontWeight: FontWeight.w600,
-                  fontSize: 12.sp,
+                  fontSize: Responsive.of(context).resolveFontSize(12),
                 ),
           ),
           DropdownButton(
             iconEnabledColor: AppColor.primaryText,
             dropdownColor: AppColor.white,
-            itemHeight: 8.height,
+            itemHeight: (MediaQuery.of(context).size.height * 0.08),
             hint: _selected == 0
                 ? Text(
                     l10n.reminderIntervalHint,
                     style: Theme.of(context).textTheme.bodySmall!.copyWith(
                           fontFamily: AppStrings.fontFamilyHind,
                           fontWeight: FontWeight.w500,
-                          fontSize: 11.sp,
+                          fontSize: Responsive.of(context).resolveFontSize(11),
                           color: AppColor.primaryColor4,
                         ),
                   )
@@ -63,7 +62,7 @@ class _IntervalSelectionState extends State<IntervalSelection> {
                         color: AppColor.primaryText,
                         fontFamily: AppStrings.fontFamilyHind,
                         fontWeight: FontWeight.w700,
-                        fontSize: 12.sp,
+                        fontSize: Responsive.of(context).resolveFontSize(12),
                       ),
                 ),
               );
@@ -83,7 +82,7 @@ class _IntervalSelectionState extends State<IntervalSelection> {
                   color: kTextColor,
                   fontFamily: AppStrings.fontFamilyHind,
                   fontWeight: FontWeight.w700,
-                  fontSize: 12.sp,
+                  fontSize: Responsive.of(context).resolveFontSize(12),
                 ),
           ),
         ],

@@ -12,7 +12,6 @@ import 'package:fitness_workout_app_1/view/reminder/medicine_details/extended_se
 import 'package:fitness_workout_app_1/view/reminder/medicine_details/main_section.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:sizer/sizer.dart';
 import 'package:fitness_workout_app_1/core/utils/responsive.dart';
 
 class MedicineDetails extends StatefulWidget {
@@ -92,15 +91,15 @@ class _MedicineDetailsState extends State<MedicineDetails> {
         ],
       ),
       body: Padding(
-        padding: EdgeInsets.all(2.height),
+        padding: EdgeInsets.all((MediaQuery.of(context).size.height * 0.02)),
         child: Column(
           children: [
             MainSection(medicine: widget.medicine),
             ExtendedSection(medicine: widget.medicine),
             const Spacer(),
             SizedBox(
-              width: 100.width,
-              height: 7.height,
+              width: (MediaQuery.of(context).size.width * 1.0),
+              height: (MediaQuery.of(context).size.height * 0.07),
               child: TextButton(
                 style: TextButton.styleFrom(
                   backgroundColor: AppColor.red.withValues(alpha: 0.7),
@@ -115,14 +114,14 @@ class _MedicineDetailsState extends State<MedicineDetails> {
                   AppStrings.delete,
                   style: Theme.of(context).textTheme.titleMedium!.copyWith(
                         color: AppColor.onPrimary,
-                        fontSize: 15.sp,
+                        fontSize: Responsive.of(context).resolveFontSize(15),
                         fontWeight: FontWeight.w700,
                         fontFamily: AppStrings.fontFamilyPoppins,
                       ),
                 ),
               ),
             ),
-            SizedBox(height: 2.height),
+            SizedBox(height: (MediaQuery.of(context).size.height * 0.02)),
           ],
         ),
       ),
@@ -142,7 +141,7 @@ class _MedicineDetailsState extends State<MedicineDetails> {
               bottomRight: Radius.circular(20.0),
             ),
           ),
-          contentPadding: EdgeInsets.only(top: 1.height),
+          contentPadding: EdgeInsets.only(top: (MediaQuery.of(context).size.height * 0.01)),
           title: Text(
             AppStrings.deleteThisReminder,
             textAlign: TextAlign.center,
@@ -158,7 +157,7 @@ class _MedicineDetailsState extends State<MedicineDetails> {
                 style: Theme.of(context).textTheme.bodySmall!.copyWith(
                       fontWeight: FontWeight.w500,
                       fontFamily: AppStrings.fontFamilyHind,
-                      fontSize: 12.sp,
+                      fontSize: Responsive.of(context).resolveFontSize(12),
                     ),
               ),
             ),
@@ -194,7 +193,7 @@ class _MedicineDetailsState extends State<MedicineDetails> {
                       color: kSecondaryColor,
                       fontWeight: FontWeight.w500,
                       fontFamily: AppStrings.fontFamilyHind,
-                      fontSize: 12.sp,
+                      fontSize: Responsive.of(context).resolveFontSize(12),
                     ),
               ),
             ),

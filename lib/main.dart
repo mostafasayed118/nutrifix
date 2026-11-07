@@ -32,7 +32,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:get/get.dart';
-import 'package:sizer/sizer.dart';
 
 /// Portrait lock is compact-only; medium/expanded and web keep landscape.
 List<DeviceOrientation> orientationsFor({
@@ -161,38 +160,36 @@ class _MyAppState extends State<MyApp> {
         SystemChrome.setPreferredOrientations(current);
       });
     }
-    return Sizer(
-      builder: (context, orientation, deviceType) => Obx(
-        () => GetMaterialApp(
-          title: AppStrings.nutrifix,
-          onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
-          debugShowCheckedModeBanner: false,
-          builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
-            value: appSystemUiOverlayStyle(Theme.of(context).brightness),
-            child: child ?? const SizedBox.shrink(),
-          ),
-          locale: LocaleController.to.locale.value,
-          supportedLocales: const [Locale('en'), Locale('ar')],
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          fallbackLocale: const Locale('en'),
-          routes: {
-            'splash': (context) => const SplashScreen(),
-            'onBoarding': (context) => const OnBoardingView(),
-            'started': (context) => const StartedView(),
-            'home': (context) => const HomeView(),
-            'newEntry': (context) => const NewEntryPage(),
-            'success': (context) => const SuccessScreen(),
-            'homeReminder': (context) => const HomePageReminder(),
-          },
-          initialRoute: 'splash',
-          theme: _lightTheme(),
-          darkTheme: _darkTheme(),
-          themeMode: ThemeController.to.isDark.value
-              ? ThemeMode.dark
-              : ThemeMode.light,
-          home: const SplashScreen(),
-          initialBinding: AppBindingNew(),
+    return Obx(
+      () => GetMaterialApp(
+        title: AppStrings.nutrifix,
+        onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
+        debugShowCheckedModeBanner: false,
+        builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+          value: appSystemUiOverlayStyle(Theme.of(context).brightness),
+          child: child ?? const SizedBox.shrink(),
         ),
+        locale: LocaleController.to.locale.value,
+        supportedLocales: const [Locale('en'), Locale('ar')],
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        fallbackLocale: const Locale('en'),
+        routes: {
+          'splash': (context) => const SplashScreen(),
+          'onBoarding': (context) => const OnBoardingView(),
+          'started': (context) => const StartedView(),
+          'home': (context) => const HomeView(),
+          'newEntry': (context) => const NewEntryPage(),
+          'success': (context) => const SuccessScreen(),
+          'homeReminder': (context) => const HomePageReminder(),
+        },
+        initialRoute: 'splash',
+        theme: _lightTheme(),
+        darkTheme: _darkTheme(),
+        themeMode: ThemeController.to.isDark.value
+            ? ThemeMode.dark
+            : ThemeMode.light,
+        home: const SplashScreen(),
+        initialBinding: AppBindingNew(),
       ),
     );
   }

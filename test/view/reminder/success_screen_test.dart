@@ -6,7 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:sizer/sizer.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -21,13 +20,11 @@ void main() {
     Get.put(MedicineController());
 
     await tester.pumpWidget(
-      Sizer(
-        builder: (context, orientation, deviceType) => const GetMaterialApp(
-          locale: Locale('en'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: [Locale('en'), Locale('ar')],
-          home: SuccessScreen(),
-        ),
+      const GetMaterialApp(
+        locale: Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: [Locale('en'), Locale('ar')],
+        home: SuccessScreen(),
       ),
     );
     await tester.pump();

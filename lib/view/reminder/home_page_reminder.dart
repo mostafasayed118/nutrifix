@@ -7,7 +7,6 @@ import 'package:fitness_workout_app_1/view/reminder/new_entry/new_entry_page.dar
 import 'package:fitness_workout_app_1/widget/bottom_container.dart';
 import 'package:fitness_workout_app_1/widget/top_container.dart';
 import 'package:flutter/material.dart';
-import 'package:sizer/sizer.dart';
 import 'package:fitness_workout_app_1/core/utils/responsive.dart';
 
 class HomePageReminder extends StatelessWidget {
@@ -78,11 +77,11 @@ class HomePageReminder extends StatelessWidget {
         ],
       ),
       body: Padding(
-        padding: EdgeInsets.all(2.height),
+        padding: EdgeInsets.all((MediaQuery.of(context).size.height * 0.02)),
         child: Column(
           children: [
             const TopContainer(),
-            SizedBox(height: 2.height),
+            SizedBox(height: (MediaQuery.of(context).size.height * 0.02)),
             //the widget take space as per need
             const Flexible(child: BottomContainer()),
           ],
@@ -97,8 +96,8 @@ class HomePageReminder extends StatelessWidget {
           );
         },
         child: SizedBox(
-          width: 20.width,
-          height: 9.height,
+          width: (MediaQuery.of(context).size.width * 0.2),
+          height: (MediaQuery.of(context).size.height * 0.09),
           child: Card(
             color: AppColor.primarySurface,
             shape: StadiumBorder(
@@ -109,7 +108,7 @@ class HomePageReminder extends StatelessWidget {
               ),
             ),
             child: Icon(Icons.add_outlined,
-                color: AppColor.onPrimary, size: 30.sp),
+                color: AppColor.onPrimary, size: Responsive.of(context).resolveFontSize(30)),
           ),
         ),
       ),

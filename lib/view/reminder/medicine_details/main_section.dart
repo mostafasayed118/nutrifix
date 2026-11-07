@@ -6,21 +6,20 @@ import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
 import 'package:fitness_workout_app_1/view/reminder/medicine_details/main_info_tab.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:fitness_workout_app_1/core/utils/responsive.dart';
 
 import '../../../core/utils/app_assets.dart';
 
 class MainSection extends StatelessWidget {
   const MainSection({super.key, this.medicine});
   final Medicine? medicine;
-  Hero makeIcon(double size) {
+  Hero makeIcon(BuildContext context, double size) {
     if (medicine!.medicineType == 'Bottle') {
       return Hero(
         tag: medicine!.medicineName! + medicine!.medicineType!,
         child: SvgPicture.asset(
           AppAssets.bottleIcon,
           color: AppColor.primaryText,
-          height: 7.height,
+          height: (MediaQuery.of(context).size.height * 0.07),
         ),
       );
     } else if (medicine!.medicineType == 'Pill') {
@@ -29,7 +28,7 @@ class MainSection extends StatelessWidget {
         child: SvgPicture.asset(
           AppAssets.pillIcon,
           color: AppColor.primaryColor4,
-          height: 7.height,
+          height: (MediaQuery.of(context).size.height * 0.07),
         ),
       );
     } else if (medicine!.medicineType == 'Syringe') {
@@ -38,7 +37,7 @@ class MainSection extends StatelessWidget {
         child: SvgPicture.asset(
           AppAssets.syringeIcon,
           color: AppColor.primaryText,
-          height: 7.height,
+          height: (MediaQuery.of(context).size.height * 0.07),
         ),
       );
     } else if (medicine!.medicineType == 'Tablet') {
@@ -47,7 +46,7 @@ class MainSection extends StatelessWidget {
         child: SvgPicture.asset(
           AppAssets.tabletIcon,
           color: AppColor.primaryColor4,
-          height: 7.height,
+          height: (MediaQuery.of(context).size.height * 0.07),
         ),
       );
     }
@@ -64,8 +63,8 @@ class MainSection extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceAround,
       children: [
-        makeIcon(7.height),
-        SizedBox(width: 2.width),
+        makeIcon(context, (MediaQuery.of(context).size.height * 0.07)),
+        SizedBox(width: (MediaQuery.of(context).size.width * 0.02)),
         Column(
           children: [
             Hero(

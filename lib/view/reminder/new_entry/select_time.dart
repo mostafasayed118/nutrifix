@@ -5,7 +5,6 @@ import 'package:fitness_workout_app_1/view/reminder/new_entry/new_entry_controll
 import 'package:fitness_workout_app_1/widget/convert_time.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:sizer/sizer.dart';
 import 'package:fitness_workout_app_1/core/utils/responsive.dart';
 
 class SelectTime extends StatefulWidget {
@@ -47,12 +46,12 @@ class _SelectTimeState extends State<SelectTime> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return SizedBox(
-      height: 7.height,
-      width: 50.width,
+      height: (MediaQuery.of(context).size.height * 0.07),
+      width: (MediaQuery.of(context).size.width * 0.5),
       child: Padding(
-        padding: EdgeInsets.only(top: 2.height),
+        padding: EdgeInsets.only(top: (MediaQuery.of(context).size.height * 0.02)),
         child: Container(
-          width: 40.width,
+          width: (MediaQuery.of(context).size.width * 0.4),
           decoration: BoxDecoration(
             color: AppColor.white,
             boxShadow: [
@@ -77,7 +76,7 @@ class _SelectTimeState extends State<SelectTime> {
                       color: AppColor.primaryColor4,
                       fontFamily: AppStrings.fontFamilyHind,
                       fontWeight: FontWeight.w700,
-                      fontSize: 13.sp,
+                      fontSize: Responsive.of(context).resolveFontSize(13),
                     ),
               ),
             ),

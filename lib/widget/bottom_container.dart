@@ -4,7 +4,6 @@ import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
 import 'package:fitness_workout_app_1/widget/medicine_card.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:sizer/sizer.dart';
 import 'package:fitness_workout_app_1/core/utils/responsive.dart';
 
 class BottomContainer extends StatelessWidget {
@@ -24,7 +23,7 @@ class BottomContainer extends StatelessWidget {
               AppStrings.noMedicine,
               style: TextStyle(
                 color: AppColor.primaryColor4,
-                fontSize: 25.sp,
+                fontSize: Responsive.of(context).resolveFontSize(25),
                 fontWeight: FontWeight.w700,
                 fontFamily: AppStrings.fontFamilyPoppins,
               ),
@@ -32,7 +31,7 @@ class BottomContainer extends StatelessWidget {
           );
         } else {
           return GridView.builder(
-            padding: EdgeInsets.only(top: 1.height),
+            padding: EdgeInsets.only(top: (MediaQuery.of(context).size.height * 0.01)),
             gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: 2,
             ),

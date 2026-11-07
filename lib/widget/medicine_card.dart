@@ -8,7 +8,6 @@ import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
 import 'package:fitness_workout_app_1/view/reminder/medicine_details/medicine_details.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:sizer/sizer.dart';
 import 'package:fitness_workout_app_1/core/utils/responsive.dart';
 
 class MedicineCard extends StatelessWidget {
@@ -16,7 +15,7 @@ class MedicineCard extends StatelessWidget {
   final Medicine medicine;
   //for getting the current details of the saved items
 
-  Hero makeIcon(double size) {
+  Hero makeIcon(BuildContext context, double size) {
     //here is the bug, the capital word of the first letter
 
     if (medicine.medicineType == AppStrings.bottle) {
@@ -25,7 +24,7 @@ class MedicineCard extends StatelessWidget {
         child: SvgPicture.asset(
           AppAssets.bottleIcon,
           color: AppColor.primaryText,
-          height: 7.height,
+          height: (MediaQuery.of(context).size.height * 0.07),
         ),
       );
     } else if (medicine.medicineType == AppStrings.pills) {
@@ -34,7 +33,7 @@ class MedicineCard extends StatelessWidget {
         child: SvgPicture.asset(
           AppAssets.pillIcon,
           color: AppColor.primaryColor4,
-          height: 7.height,
+          height: (MediaQuery.of(context).size.height * 0.07),
         ),
       );
     } else if (medicine.medicineType == AppStrings.syringe) {
@@ -43,7 +42,7 @@ class MedicineCard extends StatelessWidget {
         child: SvgPicture.asset(
           AppAssets.syringeIcon,
           color: AppColor.primaryText,
-          height: 7.height,
+          height: (MediaQuery.of(context).size.height * 0.07),
         ),
       );
     } else if (medicine.medicineType == AppStrings.tablet) {
@@ -52,7 +51,7 @@ class MedicineCard extends StatelessWidget {
         child: SvgPicture.asset(
           AppAssets.tabletIcon,
           color: AppColor.primaryColor4,
-          height: 7.height,
+          height: (MediaQuery.of(context).size.height * 0.07),
         ),
       );
     }
@@ -95,15 +94,15 @@ class MedicineCard extends StatelessWidget {
       },
       child: Container(
         padding: EdgeInsets.only(
-          left: 2.width,
-          right: 2.width,
-          top: 1.height,
-          bottom: 2.height,
+          left: (MediaQuery.of(context).size.width * 0.02),
+          right: (MediaQuery.of(context).size.width * 0.02),
+          top: (MediaQuery.of(context).size.height * 0.01),
+          bottom: (MediaQuery.of(context).size.height * 0.02),
         ),
-        margin: EdgeInsets.all(1.height),
+        margin: EdgeInsets.all((MediaQuery.of(context).size.height * 0.01)),
         decoration: BoxDecoration(
           color: AppColor.white,
-          borderRadius: BorderRadius.circular(2.height),
+          borderRadius: BorderRadius.circular((MediaQuery.of(context).size.height * 0.02)),
           boxShadow: [BoxShadow(blurRadius: 2, color: AppColor.primaryColor1)],
         ),
         child: Column(
@@ -113,7 +112,7 @@ class MedicineCard extends StatelessWidget {
             const Spacer(),
             //call the function here icon type
             //later we will the icon issue
-            makeIcon(7.height),
+            makeIcon(context, (MediaQuery.of(context).size.height * 0.07)),
             const Spacer(),
             //hero tag animation, later
             Hero(
@@ -126,11 +125,11 @@ class MedicineCard extends StatelessWidget {
                       fontWeight: FontWeight.w700,
                       fontFamily: AppStrings.fontFamilyPoppins,
                       color: AppColor.black,
-                      fontSize: 15.sp,
+                      fontSize: Responsive.of(context).resolveFontSize(15),
                     ),
               ),
             ),
-            SizedBox(height: 0.3.height),
+            SizedBox(height: (MediaQuery.of(context).size.height * 0.003)),
             //time interval data with condition, later
             Text(
               medicine.interval == 1
@@ -142,7 +141,7 @@ class MedicineCard extends StatelessWidget {
                     fontWeight: FontWeight.w500,
                     fontFamily: AppStrings.fontFamilyPoppins,
                     color: AppColor.black.withValues(alpha: 0.7),
-                    fontSize: 10.sp,
+                    fontSize: Responsive.of(context).resolveFontSize(10),
                   ),
             ),
           ],

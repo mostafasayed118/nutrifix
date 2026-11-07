@@ -5,7 +5,6 @@ import 'package:fitness_workout_app_1/view/reminder/new_entry/new_entry_controll
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
-import 'package:sizer/sizer.dart';
 import 'package:fitness_workout_app_1/core/utils/responsive.dart';
 
 class MedicineTypeColumn extends StatelessWidget {
@@ -33,10 +32,10 @@ class MedicineTypeColumn extends StatelessWidget {
       child: Column(
         children: [
           Container(
-            width: 20.width,
+            width: (MediaQuery.of(context).size.width * 0.2),
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(2.height),
+              borderRadius: BorderRadius.circular((MediaQuery.of(context).size.height * 0.02)),
               color: isSelected ? AppColor.primarySurface : AppColor.white,
               boxShadow: [
                 BoxShadow(
@@ -49,10 +48,10 @@ class MedicineTypeColumn extends StatelessWidget {
             ),
             child: Center(
               child: Padding(
-                padding: EdgeInsets.only(top: 1.height, bottom: 1.height),
+                padding: EdgeInsets.only(top: (MediaQuery.of(context).size.height * 0.01), bottom: (MediaQuery.of(context).size.height * 0.01)),
                 child: SvgPicture.asset(
                   iconPath,
-                  height: 7.height,
+                  height: (MediaQuery.of(context).size.height * 0.07),
                   colorFilter: ColorFilter.mode(
                     isSelected ? AppColor.onPrimary : AppColor.primaryText,
                     BlendMode.srcIn,
@@ -62,10 +61,10 @@ class MedicineTypeColumn extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: EdgeInsets.only(top: 1.height),
+            padding: EdgeInsets.only(top: (MediaQuery.of(context).size.height * 0.01)),
             child: Container(
-              width: 20.width,
-              height: 4.height,
+              width: (MediaQuery.of(context).size.width * 0.2),
+              height: (MediaQuery.of(context).size.height * 0.04),
               decoration: BoxDecoration(
                 color:
                     isSelected ? AppColor.primarySurface : Colors.transparent,
@@ -80,7 +79,7 @@ class MedicineTypeColumn extends StatelessWidget {
                             : AppColor.primaryText,
                         fontFamily: AppStrings.fontFamilyHind,
                         fontWeight: FontWeight.w600,
-                        fontSize: 12.sp,
+                        fontSize: Responsive.of(context).resolveFontSize(12),
                       ),
                 ),
               ),

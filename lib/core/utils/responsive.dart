@@ -1,5 +1,4 @@
 import 'package:flutter/widgets.dart';
-import 'package:sizer/sizer.dart';
 
 /// Width classes (Material-3 style, see spec §3.1):
 /// compact `< 600`, medium `600–1023`, expanded `>= 1024`.
@@ -96,12 +95,4 @@ class ResponsivePadding extends StatelessWidget {
       child: child,
     );
   }
-}
-
-// Legacy shim — migrate call-sites to [Responsive], removed in Task 7.
-@Deprecated('Use Responsive instead')
-extension ResponsiveExtension on num {
-  double get height => this * Device.height / 100;
-  @Deprecated('Use Responsive instead')
-  double get width => this * Device.width / 100;
 }
