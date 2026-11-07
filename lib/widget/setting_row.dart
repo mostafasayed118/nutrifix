@@ -42,6 +42,8 @@ class SettingRow extends StatelessWidget {
                 Expanded(
                   child: Text(
                     title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: AppColor.black,
                       fontSize: isSmallScreen ? 12 : 16,

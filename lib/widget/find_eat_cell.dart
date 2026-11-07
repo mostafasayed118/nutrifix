@@ -24,11 +24,11 @@ class FindEatCell extends StatelessWidget {
         color: isEvent
             ? AppColor.primaryColor4.withValues(alpha: 0.3)
             : AppColor.primaryColor7.withValues(alpha: 0.3),
-        borderRadius: const BorderRadius.only(
-          topLeft: Radius.circular(25),
-          topRight: Radius.circular(75),
-          bottomLeft: Radius.circular(25),
-          bottomRight: Radius.circular(25),
+        borderRadius: const BorderRadiusDirectional.only(
+          topStart: Radius.circular(25),
+          topEnd: Radius.circular(75),
+          bottomStart: Radius.circular(25),
+          bottomEnd: Radius.circular(25),
         ),
       ),
       child: Column(

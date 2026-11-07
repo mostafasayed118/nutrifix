@@ -62,6 +62,8 @@ class IconTitleNextRow extends StatelessWidget {
               width: isSmallScreen ? 80 : 120,
               child: Text(
                 time,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.right,
                 style: TextStyle(
                   color: AppColor.gray,

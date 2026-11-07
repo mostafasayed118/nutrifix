@@ -30,32 +30,27 @@ class ExercisesSetSection extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 8),
-        MediaQuery(
-          data: MediaQuery.of(
-            context,
-          ).copyWith(textScaler: const TextScaler.linear(1.0)),
-          child: ListView.builder(
-            padding: EdgeInsets.zero,
-            physics: const NeverScrollableScrollPhysics(),
-            shrinkWrap: true,
-            itemCount: exercisesArr.length,
-            itemBuilder: (context, index) {
-              var eObj = exercisesArr[index] as Map? ?? {};
-              return ExercisesRow(
-                eObj: eObj,
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) {
-                        return onPressed(eObj);
-                      },
-                    ),
-                  );
-                },
-              );
-            },
-          ),
+        ListView.builder(
+          padding: EdgeInsets.zero,
+          physics: const NeverScrollableScrollPhysics(),
+          shrinkWrap: true,
+          itemCount: exercisesArr.length,
+          itemBuilder: (context, index) {
+            var eObj = exercisesArr[index] as Map? ?? {};
+            return ExercisesRow(
+              eObj: eObj,
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) {
+                      return onPressed(eObj);
+                    },
+                  ),
+                );
+              },
+            );
+          },
         ),
       ],
     );
