@@ -6,6 +6,7 @@ import 'package:fitness_workout_app_1/view/home/home_view.dart';
 import 'package:fitness_workout_app_1/view/photo_progress/photo_progress_view.dart';
 import 'package:fitness_workout_app_1/view/reminder/home_page_reminder.dart';
 import 'package:fitness_workout_app_1/widget/normal_button.dart';
+import 'package:fitness_workout_app_1/core/utils/responsive.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/utils/app_colors.dart';
@@ -20,6 +21,9 @@ class SelectView extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     var media = MediaQuery.of(context).size;
+    final buttonWidth = Responsive.of(context).isCompact
+        ? media.width * 0.8
+        : (media.width * 0.8 > 320 ? 320.0 : media.width * 0.8);
 
     return Scaffold(
       appBar: AppBar(
@@ -69,7 +73,7 @@ class SelectView extends StatelessWidget {
                 );
               },
               backgroundColor: AppColor.white,
-              widthSize: media.width * 0.8,
+              widthSize: buttonWidth,
               heightSize: media.height * 0.07,
               borderColor: AppColor.primaryText,
               fontSize: 20,
@@ -87,7 +91,7 @@ class SelectView extends StatelessWidget {
                 );
               },
               backgroundColor: AppColor.white,
-              widthSize: media.width * 0.8,
+              widthSize: buttonWidth,
               heightSize: media.height * 0.07,
               borderColor: AppColor.primaryText,
               fontSize: 20,
@@ -105,7 +109,7 @@ class SelectView extends StatelessWidget {
                 );
               },
               backgroundColor: AppColor.white,
-              widthSize: media.width * 0.8,
+              widthSize: buttonWidth,
               heightSize: media.height * 0.07,
               borderColor: AppColor.primaryText,
               fontSize: 20,
@@ -123,7 +127,7 @@ class SelectView extends StatelessWidget {
                 );
               },
               backgroundColor: AppColor.white,
-              widthSize: media.width * 0.8,
+              widthSize: buttonWidth,
               heightSize: media.height * 0.07,
               borderColor: AppColor.primaryText,
               fontSize: 20,
@@ -141,7 +145,7 @@ class SelectView extends StatelessWidget {
                 );
               },
               backgroundColor: AppColor.white,
-              widthSize: media.width * 0.8,
+              widthSize: buttonWidth,
               heightSize: media.height * 0.07,
               borderColor: AppColor.primaryText,
               fontSize: 20,
@@ -154,12 +158,12 @@ class SelectView extends StatelessWidget {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (context) => HomeViewNew(),
+                    builder: (context) => const HomeViewNew(),
                   ),
                 );
               },
               backgroundColor: AppColor.white,
-              widthSize: media.width * 0.8,
+              widthSize: buttonWidth,
               heightSize: media.height * 0.07,
               borderColor: AppColor.primaryText,
               fontSize: 20,
@@ -179,7 +183,7 @@ class SelectView extends StatelessWidget {
                 );
               },
               backgroundColor: AppColor.white,
-              widthSize: media.width * 0.8,
+              widthSize: buttonWidth,
               heightSize: media.height * 0.07,
               borderColor: AppColor.primaryText,
               fontSize: 20,

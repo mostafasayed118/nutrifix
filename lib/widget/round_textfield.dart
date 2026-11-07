@@ -38,7 +38,7 @@ class RoundTextfield extends StatelessWidget {
     final double screenHeight = MediaQuery.of(context).size.height;
 
     return Container(
-      height: screenHeight * 0.07,
+      constraints: const BoxConstraints(minHeight: 56),
       margin: margin,
       decoration: BoxDecoration(
         color: AppColor.gray.withValues(alpha: 0.05),

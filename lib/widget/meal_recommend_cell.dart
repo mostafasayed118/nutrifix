@@ -17,11 +17,9 @@ class MealRecommendCell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    var media = MediaQuery.of(context).size;
     bool isEvent = index % 2 == 0;
     return Container(
       margin: const EdgeInsets.all(5),
-      width: media.width * 0.5,
       decoration: BoxDecoration(
         color: isEvent
             ? AppColor.primaryColor4.withValues(alpha: 0.3)
@@ -32,11 +30,18 @@ class MealRecommendCell extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Image.asset(
-            fObj["image"].toString(),
-            width: media.width * 0.3,
-            height: media.width * 0.25,
-            fit: BoxFit.contain,
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final imageSize = constraints.hasBoundedWidth
+                  ? constraints.maxWidth * 0.6
+                  : 120.0;
+              return Image.asset(
+                fObj["image"].toString(),
+                width: imageSize,
+                height: imageSize * 0.85,
+                fit: BoxFit.contain,
+              );
+            },
           ),
           const SizedBox(height: 10),
           Padding(
@@ -66,17 +71,16 @@ class MealRecommendCell extends StatelessWidget {
           const SizedBox(height: 15),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 15),
-            child: SizedBox(
-              width: 90,
-              height: 35,
+            child: Align(
+              alignment: Alignment.center,
               child: NormalButton(
                 textColor: AppColor.onPrimary,
                 text: AppStrings.view,
                 onPressed: onPressed,
                 backgroundColor:
                     isEvent ? AppColor.primaryColor4 : AppColor.primarySurface,
-                widthSize: 98,
-                heightSize: 30,
+                widthSize: 110,
+                heightSize: 36,
                 borderColor:
                     isEvent ? AppColor.primaryColor4 : AppColor.primarySurface,
                 fontSize: 13,

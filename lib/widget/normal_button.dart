@@ -32,10 +32,6 @@ class NormalButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final mediaQuery = MediaQuery.of(context);
-    // ignore: deprecated_member_use
-    final buttonFontSize = mediaQuery.textScaleFactor * fontSize;
-
     return Container(
       decoration: BoxDecoration(
         color: backgroundColor,
@@ -53,19 +49,24 @@ class NormalButton extends StatelessWidget {
         onPressed: onPressed,
         minWidth: widthSize,
         elevation: 1,
-        child: SizedBox(
-          width: widthSize,
-          height: heightSize,
-          child: Center(
-            child: Text(
-              text,
-              style: TextStyle(
-                color: textColor,
-                fontSize: buttonFontSize,
-                fontWeight: fontWeight ?? FontWeight.w700,
-                fontFamily: AppStrings.fontFamilyHind,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minWidth: widthSize,
+            minHeight: heightSize,
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            child: Center(
+              child: Text(
+                text,
+                style: TextStyle(
+                  color: textColor,
+                  fontSize: fontSize,
+                  fontWeight: fontWeight ?? FontWeight.w700,
+                  fontFamily: AppStrings.fontFamilyHind,
+                ),
+                textAlign: textAlign,
               ),
-              textAlign: textAlign,
             ),
           ),
         ),

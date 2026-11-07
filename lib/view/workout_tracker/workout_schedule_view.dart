@@ -394,14 +394,12 @@ class _WorkoutScheduleViewState extends State<WorkoutScheduleView> {
           Expanded(
             child: dayEntries.isEmpty
                 ? _buildEmptyState(l10n)
-                : SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: SizedBox(
-                      width: media.width * 1.5,
-                      child: ListView.separated(
+                : SizedBox(
+                    width: media.width,
+                    child: ListView.separated(
                         shrinkWrap: true,
                         itemBuilder: (context, index) {
-                          var availWidth = (media.width * 1.2) - (80 + 40);
+                          var availWidth = (media.width - (80 + 40)).clamp(80.0, media.width);
                           var slotArr = dayEntries.where((entry) {
                             return entry.hour == index;
                           }).toList();
@@ -498,7 +496,6 @@ class _WorkoutScheduleViewState extends State<WorkoutScheduleView> {
                         itemCount: 24,
                       ),
                     ),
-                  ),
           ),
         ],
       ),
