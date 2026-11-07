@@ -15,6 +15,7 @@ import 'package:fitness_workout_app_1/core/utils/app_logger.dart';
 import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
 import 'package:fitness_workout_app_1/core/utils/sensitive_storage.dart';
 import 'package:fitness_workout_app_1/core/utils/system_ui_style.dart';
+import 'package:fitness_workout_app_1/core/utils/responsive.dart';
 import 'package:fitness_workout_app_1/firebase_options.dart';
 import 'package:fitness_workout_app_1/river_calories/new/bindings/app_binding.dart';
 import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
@@ -26,11 +27,28 @@ import 'package:fitness_workout_app_1/view/on_boarding/started_view.dart';
 import 'package:fitness_workout_app_1/view/reminder/home_page_reminder.dart';
 import 'package:fitness_workout_app_1/view/reminder/new_entry/new_entry_page.dart';
 import 'package:fitness_workout_app_1/view/reminder/success_screen/success_screen.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:get/get.dart';
 import 'package:sizer/sizer.dart';
+
+/// Portrait lock is compact-only; medium/expanded and web keep landscape.
+List<DeviceOrientation> orientationsFor({
+  required bool isWeb,
+  required SizeClass sizeClass,
+}) {
+  if (!isWeb && sizeClass == SizeClass.compact) {
+    return [DeviceOrientation.portraitUp, DeviceOrientation.portraitDown];
+  }
+  return [
+    DeviceOrientation.portraitUp,
+    DeviceOrientation.portraitDown,
+    DeviceOrientation.landscapeLeft,
+    DeviceOrientation.landscapeRight,
+  ];
+}
 
 Future<void> main() async {
   await runZonedGuarded<Future<void>>(() async {
@@ -76,9 +94,13 @@ Future<void> main() async {
       UserDataReset.resumePendingWipe,
     );
 
-    // Must run after Firebase.initializeApp and before backend calls. A failure
-    // is logged and leaves requests unattested instead of blocking startup.
-    await _safeInit('AppCheckService', AppCheckService.activate);
+    // Must run after Firebase.initializeApp and before backend calls. It is
+    // started here but deliberately not awaited: attestation can take up to
+    // five seconds for activation plus five for a token, and the dashboard is
+    // local, so the native splash must not wait for it. The attempt is
+    // memoised, so a backend call that needs attestation can await
+    // `AppCheckService.activate()` instead of starting a second attempt.
+    unawaited(_safeInit('AppCheckService', AppCheckService.activate));
 
     registerAppDependencies();
     await _safeInit('LocaleController', LocaleController.to.init);
@@ -90,10 +112,6 @@ Future<void> main() async {
     } catch (error) {
       AppLogger.error('main.localizations', error);
     }
-    SystemChrome.setPreferredOrientations([
-      DeviceOrientation.portraitUp,
-      DeviceOrientation.portraitDown,
-    ]);
     runApp(const MyApp());
   }, (error, stack) {
     AppLogger.error('main.uncaughtZoneError', error);
@@ -116,6 +134,8 @@ class MyApp extends StatefulWidget {
 }
 
 class _MyAppState extends State<MyApp> {
+  static List<DeviceOrientation>? _lastOrientations;
+
   // This widget is the root of your application.
 
   @override
@@ -127,6 +147,20 @@ class _MyAppState extends State<MyApp> {
 
   @override
   Widget build(BuildContext context) {
+    final current = orientationsFor(
+      isWeb: kIsWeb,
+      sizeClass: Responsive.of(context).sizeClass,
+    );
+    final last = _lastOrientations;
+    final changed = last == null ||
+        last.length != current.length ||
+        !last.asMap().entries.every((e) => e.value == current[e.key]);
+    if (changed) {
+      _lastOrientations = current;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        SystemChrome.setPreferredOrientations(current);
+      });
+    }
     return Sizer(
       builder: (context, orientation, deviceType) => Obx(
         () => GetMaterialApp(
