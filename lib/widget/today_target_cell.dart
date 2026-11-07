@@ -20,7 +20,9 @@ class TodayTargetCell extends StatelessWidget {
     final bool isSmallScreen = Responsive.of(context).isCompact;
 
     return Container(
-      height: isSmallScreen ? 70 : 120,
+      constraints: BoxConstraints(
+        minHeight: isSmallScreen ? 120 : 70,
+      ),
       padding: const EdgeInsets.all(6),
       decoration: BoxDecoration(
         color: AppColor.white,
@@ -30,8 +32,8 @@ class TodayTargetCell extends StatelessWidget {
         children: [
           Image.asset(
             icon,
-            width: isSmallScreen ? 40 : 80,
-            height: isSmallScreen ? 40 : 80,
+            width: isSmallScreen ? 80 : 40,
+            height: isSmallScreen ? 80 : 40,
             fit: BoxFit.contain,
           ),
           const SizedBox(width: 8),
@@ -45,16 +47,18 @@ class TodayTargetCell extends StatelessWidget {
                   style: TextStyle(
                     color: AppColor.primaryColor4,
                     fontWeight: FontWeight.w600,
-                    fontSize: isSmallScreen ? 16 : 20,
+                    fontSize: isSmallScreen ? 20 : 16,
                     fontFamily: AppStrings.fontFamilyHind,
                   ),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: AppColor.black,
-                    fontSize: isSmallScreen ? 12 : 16,
+                    fontSize: isSmallScreen ? 16 : 12,
                     fontWeight: FontWeight.w500,
                     fontFamily: AppStrings.fontFamilyHind,
                   ),

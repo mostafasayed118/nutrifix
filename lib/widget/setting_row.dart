@@ -28,17 +28,17 @@ class SettingRow extends StatelessWidget {
         child: InkWell(
           onTap: onPressed,
           child: SizedBox(
-            height: isSmallScreen ? 48 : 50,
+            height: isSmallScreen ? 50 : 48,
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Image.asset(
                   icon,
-                  height: isSmallScreen ? 15 : 30,
-                  width: isSmallScreen ? 15 : 30,
+                  height: isSmallScreen ? 30 : 15,
+                  width: isSmallScreen ? 30 : 15,
                   fit: BoxFit.contain,
                 ),
-                SizedBox(width: isSmallScreen ? 15 : 20),
+                SizedBox(width: isSmallScreen ? 20 : 15),
                 Expanded(
                   child: Text(
                     title,
@@ -46,7 +46,7 @@ class SettingRow extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: AppColor.black,
-                      fontSize: isSmallScreen ? 12 : 16,
+                      fontSize: isSmallScreen ? 16 : 12,
                       fontFamily: AppStrings.fontFamilyHind,
                       fontWeight: FontWeight.w500,
                     ),
@@ -54,8 +54,8 @@ class SettingRow extends StatelessWidget {
                 ),
                 Image.asset(
                   AppAssets.rightArrowNormalIcon,
-                  height: isSmallScreen ? 18 : 36,
-                  width: isSmallScreen ? 18 : 36,
+                  height: isSmallScreen ? 36 : 18,
+                  width: isSmallScreen ? 36 : 18,
                   fit: BoxFit.contain,
                 ),
               ],

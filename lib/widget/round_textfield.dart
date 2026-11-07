@@ -1,6 +1,7 @@
 ﻿// ignore_for_file: public_member_api_docs, sort_constructors_first
 import 'package:fitness_workout_app_1/core/utils/app_colors.dart';
 import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
+import 'package:fitness_workout_app_1/core/utils/responsive.dart';
 import 'package:flutter/material.dart';
 
 class RoundTextfield extends StatelessWidget {
@@ -42,7 +43,9 @@ class RoundTextfield extends StatelessWidget {
       margin: margin,
       decoration: BoxDecoration(
         color: AppColor.gray.withValues(alpha: 0.05),
-        borderRadius: BorderRadius.circular(screenWidth * 0.04),
+        borderRadius: BorderRadius.circular(
+          (screenWidth * 0.04).clamp(8.0, 20.0),
+        ),
       ),
       child: TextFormField(
         maxLength: maxLength,
@@ -58,7 +61,7 @@ class RoundTextfield extends StatelessWidget {
             fontFamily: AppStrings.fontFamilyHind,
             fontWeight: FontWeight.w700,
             color: AppColor.primaryColor4,
-            fontSize: screenWidth * 0.035,
+            fontSize: Responsive.of(context).resolveFontSize(14),
           ),
           contentPadding: EdgeInsets.symmetric(
             horizontal: screenWidth * 0.05,
@@ -86,7 +89,7 @@ class RoundTextfield extends StatelessWidget {
           ),
           helperStyle: TextStyle(
             color: AppColor.gray,
-            fontSize: screenWidth * 0.015,
+            fontSize: Responsive.of(context).resolveFontSize(11),
             fontWeight: FontWeight.w500,
             fontFamily: AppStrings.fontFamilyHind,
           ),

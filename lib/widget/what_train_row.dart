@@ -57,29 +57,25 @@ class WhatTrainRow extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 15),
-                  SizedBox(
-                    width: smallScreenButtonWidth,
-                    height: smallScreenButtonHeight,
-                    child: NormalButton(
-                      textColor: AppColor.primaryText,
-                      text: AppStrings.viewMore,
-                      onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) {
-                              return WorkoutDetailView(dObj: wObj);
-                            },
-                          ),
-                        );
-                      },
-                      backgroundColor: AppColor.white,
-                      widthSize: smallScreenButtonWidth,
-                      heightSize: smallScreenButtonHeight,
-                      borderColor: AppColor.primaryText,
-                      fontSize: smallScreenSecondaryFontSize,
-                      fontWeight: FontWeight.w500,
-                    ),
+                  NormalButton(
+                    textColor: AppColor.primaryText,
+                    text: AppStrings.viewMore,
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) {
+                            return WorkoutDetailView(dObj: wObj);
+                          },
+                        ),
+                      );
+                    },
+                    backgroundColor: AppColor.white,
+                    widthSize: smallScreenButtonWidth,
+                    heightSize: smallScreenButtonHeight,
+                    borderColor: AppColor.primaryText,
+                    fontSize: smallScreenSecondaryFontSize,
+                    fontWeight: FontWeight.w500,
                   ),
                 ],
               ),

@@ -16,9 +16,9 @@ void main() {
     });
 
     testWidgets('RTL Arabic at 360x800 @1.5 has no overflow', (t) async {
-      t.binding.window.physicalSizeTestValue = const Size(360, 800);
-      t.binding.window.devicePixelRatioTestValue = 1.0;
-      addTearDown(t.binding.window.clearAllTestValues);
+      t.view.physicalSize = const Size(360, 800);
+      t.view.devicePixelRatio = 1.0;
+      addTearDown(t.view.reset);
       await t.pumpWidget(
         const MaterialApp(
           home: Directionality(

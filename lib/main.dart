@@ -93,13 +93,9 @@ Future<void> main() async {
       UserDataReset.resumePendingWipe,
     );
 
-    // Must run after Firebase.initializeApp and before backend calls. It is
-    // started here but deliberately not awaited: attestation can take up to
-    // five seconds for activation plus five for a token, and the dashboard is
-    // local, so the native splash must not wait for it. The attempt is
-    // memoised, so a backend call that needs attestation can await
-    // `AppCheckService.activate()` instead of starting a second attempt.
-    unawaited(_safeInit('AppCheckService', AppCheckService.activate));
+    // Must run after Firebase.initializeApp and before backend calls.
+    // Awaited: attestation gates backend calls, so it must finish first.
+    await _safeInit('AppCheckService', AppCheckService.activate);
 
     registerAppDependencies();
     await _safeInit('LocaleController', LocaleController.to.init);
@@ -146,29 +142,33 @@ class _MyAppState extends State<MyApp> {
 
   @override
   Widget build(BuildContext context) {
-    final current = orientationsFor(
-      isWeb: kIsWeb,
-      sizeClass: Responsive.of(context).sizeClass,
-    );
-    final last = _lastOrientations;
-    final changed = last == null ||
-        last.length != current.length ||
-        !last.asMap().entries.every((e) => e.value == current[e.key]);
-    if (changed) {
-      _lastOrientations = current;
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        SystemChrome.setPreferredOrientations(current);
-      });
-    }
     return Obx(
       () => GetMaterialApp(
         title: AppStrings.nutrifix,
         onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
         debugShowCheckedModeBanner: false,
-        builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
-          value: appSystemUiOverlayStyle(Theme.of(context).brightness),
-          child: child ?? const SizedBox.shrink(),
-        ),
+        builder: (context, child) {
+          // MediaQuery exists only under MaterialApp — apply orientations here,
+          // not in _MyAppState.build (no MediaQuery ancestor, throws in debug).
+          final current = orientationsFor(
+            isWeb: kIsWeb,
+            sizeClass: Responsive.of(context).sizeClass,
+          );
+          final last = _lastOrientations;
+          final changed = last == null ||
+              last.length != current.length ||
+              !last.asMap().entries.every((e) => e.value == current[e.key]);
+          if (changed) {
+            _lastOrientations = current;
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              SystemChrome.setPreferredOrientations(current);
+            });
+          }
+          return AnnotatedRegion<SystemUiOverlayStyle>(
+            value: appSystemUiOverlayStyle(Theme.of(context).brightness),
+            child: child ?? const SizedBox.shrink(),
+          );
+        },
         locale: LocaleController.to.locale.value,
         supportedLocales: const [Locale('en'), Locale('ar')],
         localizationsDelegates: AppLocalizations.localizationsDelegates,

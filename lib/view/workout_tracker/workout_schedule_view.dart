@@ -399,7 +399,7 @@ class _WorkoutScheduleViewState extends State<WorkoutScheduleView> {
                     child: ListView.separated(
                         shrinkWrap: true,
                         itemBuilder: (context, index) {
-                          var availWidth = (media.width - (80 + 40)).clamp(80.0, media.width);
+                          var availWidth = (media.width - (80 + 40)).clamp(80.0, 520.0);
                           var slotArr = dayEntries.where((entry) {
                             return entry.hour == index;
                           }).toList();

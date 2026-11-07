@@ -58,11 +58,13 @@ class SelectView extends StatelessWidget {
           ),
         ),
       ),
-      body: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
+      body: SingleChildScrollView(
+        child: CenteredContent(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
             NormalButton(
               textColor: AppColor.primaryText,
               text: AppStrings.home,
@@ -158,7 +160,7 @@ class SelectView extends StatelessWidget {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (context) => const HomeViewNew(),
+                    builder: (context) => HomeViewNew(),
                   ),
                 );
               },
@@ -189,6 +191,8 @@ class SelectView extends StatelessWidget {
               fontSize: 20,
             ),
           ],
+            ),
+          ),
         ),
       ),
     );

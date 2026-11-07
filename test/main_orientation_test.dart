@@ -1,5 +1,6 @@
 import 'package:fitness_workout_app_1/core/utils/responsive.dart';
 import 'package:fitness_workout_app_1/main.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -31,6 +32,30 @@ void main() {
         orientationsFor(isWeb: true, sizeClass: SizeClass.compact),
         contains(DeviceOrientation.landscapeLeft),
       );
+    });
+  });
+
+  group('builder orientation wiring (C1)', () {
+    testWidgets('Responsive.of works inside MaterialApp.builder (no crash above)',
+        (tester) async {
+      tester.view.physicalSize = const Size(360, 800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(
+          builder: (context, child) {
+            // Mirrors lib/main.dart builder: must not throw.
+            final current = orientationsFor(
+              isWeb: false,
+              sizeClass: Responsive.of(context).sizeClass,
+            );
+            expect(current, [DeviceOrientation.portraitUp, DeviceOrientation.portraitDown]);
+            return child ?? const SizedBox.shrink();
+          },
+          home: const SizedBox(),
+        ),
+      );
+      expect(tester.takeException(), isNull);
     });
   });
 }

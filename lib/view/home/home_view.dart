@@ -199,27 +199,31 @@ class HomeViewState extends State<HomeView> with WidgetsBindingObserver {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          "${AppStrings.welcomeBack},",
-                          style: TextStyle(
-                            color: AppColor.gray,
-                            fontSize: 12,
-                            fontFamily: AppStrings.fontFamilyHind,
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            "${AppStrings.welcomeBack},",
+                            style: TextStyle(
+                              color: AppColor.gray,
+                              fontSize: 12,
+                              fontFamily: AppStrings.fontFamilyHind,
+                            ),
                           ),
-                        ),
-                        Text(
-                          stats.displayName,
-                          style: TextStyle(
-                            color: AppColor.black,
-                            fontSize: 25,
-                            fontWeight: FontWeight.w700,
-                            fontFamily: AppStrings.fontFamilyHind,
+                          Text(
+                            stats.displayName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: AppColor.black,
+                              fontSize: 25,
+                              fontWeight: FontWeight.w700,
+                              fontFamily: AppStrings.fontFamilyHind,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                     IconButton(
                       onPressed: () {

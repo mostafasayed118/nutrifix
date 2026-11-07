@@ -244,9 +244,11 @@ class _NewEntryPageState extends State<NewEntryPage> {
               const IntervalSelection(),
               Row(
                 children: [
-                  PanelTitle(
-                    title: l10n.reminderStartingTimeTitle,
-                    isRequired: true,
+                  Expanded(
+                    child: PanelTitle(
+                      title: l10n.reminderStartingTimeTitle,
+                      isRequired: true,
+                    ),
                   ),
                   SizedBox(width: (MediaQuery.of(context).size.width * 0.02)),
                   const SelectTime(),
@@ -256,8 +258,8 @@ class _NewEntryPageState extends State<NewEntryPage> {
               Padding(
                 padding: EdgeInsets.only(left: (MediaQuery.of(context).size.width * 0.08), right: (MediaQuery.of(context).size.width * 0.08)),
                 child: SizedBox(
-                  width: (MediaQuery.of(context).size.height * 0.8),
-                  height: (MediaQuery.of(context).size.height * 0.06),
+                  width: (MediaQuery.of(context).size.width * 0.8),
+                  height: 48,
                   child: Container(
                     decoration: BoxDecoration(
                       color: AppColor.white,
