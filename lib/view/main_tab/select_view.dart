@@ -1,11 +1,10 @@
-﻿import 'package:fitness_workout_app_1/core/utils/app_assets.dart';
+import 'package:fitness_workout_app_1/core/utils/app_assets.dart';
 import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
 import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
 import 'package:fitness_workout_app_1/river_calories/new/views/home_view.dart';
 import 'package:fitness_workout_app_1/view/home/home_view.dart';
 import 'package:fitness_workout_app_1/view/photo_progress/photo_progress_view.dart';
 import 'package:fitness_workout_app_1/view/reminder/home_page_reminder.dart';
-import 'package:fitness_workout_app_1/widget/normal_button.dart';
 import 'package:fitness_workout_app_1/core/utils/responsive.dart';
 import 'package:flutter/material.dart';
 
@@ -20,10 +19,53 @@ class SelectView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    var media = MediaQuery.of(context).size;
-    final buttonWidth = Responsive.of(context).isCompact
-        ? media.width * 0.8
-        : (media.width * 0.8 > 320 ? 320.0 : media.width * 0.8);
+    final responsive = Responsive.of(context);
+    final columns = responsive.isCompact ? 1 : (responsive.isMedium ? 2 : 3);
+
+    final features = <_Feature>[
+      _Feature(
+        icon: Icons.space_dashboard,
+        title: l10n.home,
+        description: l10n.selectViewHomeDesc,
+        page: (_) => const HomeView(),
+      ),
+      _Feature(
+        icon: Icons.fitness_center,
+        title: l10n.workoutTracker,
+        description: l10n.selectViewWorkoutDesc,
+        page: (_) => const WorkoutTrackerView(),
+      ),
+      _Feature(
+        icon: Icons.restaurant_menu,
+        title: l10n.mealPlanner,
+        description: l10n.selectViewMealDesc,
+        page: (_) => const MealPlannerView(),
+      ),
+      _Feature(
+        icon: Icons.bedtime,
+        title: l10n.sleepTracker,
+        description: l10n.selectViewSleepDesc,
+        page: (_) => const SleepTrackerView(),
+      ),
+      _Feature(
+        icon: Icons.insights,
+        title: l10n.progressTracker,
+        description: l10n.selectViewProgressDesc,
+        page: (_) => const PhotoProgressView(),
+      ),
+      _Feature(
+        icon: Icons.local_fire_department,
+        title: l10n.caloriesEstimation,
+        description: l10n.selectViewCaloriesDesc,
+        page: (_) => HomeViewNew(),
+      ),
+      _Feature(
+        icon: Icons.notifications_active,
+        title: l10n.reminder,
+        description: l10n.selectViewReminderDesc,
+        page: (_) => const HomePageReminder(),
+      ),
+    ];
 
     return Scaffold(
       appBar: AppBar(
@@ -49,7 +91,7 @@ class SelectView extends StatelessWidget {
           ),
         ),
         title: Text(
-          l10n.commonSelectPage, // this will be changed
+          l10n.selectViewExploreTitle,
           style: TextStyle(
             color: AppColor.black,
             fontSize: 20,
@@ -61,136 +103,126 @@ class SelectView extends StatelessWidget {
       body: SingleChildScrollView(
         child: CenteredContent(
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-            NormalButton(
-              textColor: AppColor.primaryText,
-              text: AppStrings.home,
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => const HomeView()),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+            child: GridView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: features.length,
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: columns,
+                crossAxisSpacing: 12,
+                mainAxisSpacing: 12,
+                mainAxisExtent: responsive.isCompact ? 150 : 156,
+              ),
+              itemBuilder: (context, index) {
+                final feature = features[index];
+                return _FeatureCard(
+                  feature: feature,
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: feature.page),
+                    );
+                  },
                 );
               },
-              backgroundColor: AppColor.white,
-              widthSize: buttonWidth,
-              heightSize: media.height * 0.07,
-              borderColor: AppColor.primaryText,
-              fontSize: 20,
             ),
-            const SizedBox(height: 15),
-            NormalButton(
-              textColor: AppColor.primaryText,
-              text: AppStrings.workoutTracker,
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => const WorkoutTrackerView(),
-                  ),
-                );
-              },
-              backgroundColor: AppColor.white,
-              widthSize: buttonWidth,
-              heightSize: media.height * 0.07,
-              borderColor: AppColor.primaryText,
-              fontSize: 20,
-            ),
-            const SizedBox(height: 15),
-            NormalButton(
-              textColor: AppColor.primaryText,
-              text: AppStrings.mealPlanner,
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => const MealPlannerView(),
-                  ),
-                );
-              },
-              backgroundColor: AppColor.white,
-              widthSize: buttonWidth,
-              heightSize: media.height * 0.07,
-              borderColor: AppColor.primaryText,
-              fontSize: 20,
-            ),
-            const SizedBox(height: 15),
-            NormalButton(
-              textColor: AppColor.primaryText,
-              text: AppStrings.sleepTracker,
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => const SleepTrackerView(),
-                  ),
-                );
-              },
-              backgroundColor: AppColor.white,
-              widthSize: buttonWidth,
-              heightSize: media.height * 0.07,
-              borderColor: AppColor.primaryText,
-              fontSize: 20,
-            ),
-            const SizedBox(height: 15),
-            NormalButton(
-              textColor: AppColor.primaryText,
-              text: AppStrings.progressTracker,
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => const PhotoProgressView(),
-                  ),
-                );
-              },
-              backgroundColor: AppColor.white,
-              widthSize: buttonWidth,
-              heightSize: media.height * 0.07,
-              borderColor: AppColor.primaryText,
-              fontSize: 20,
-            ),
-            const SizedBox(height: 15),
-            NormalButton(
-              textColor: AppColor.primaryText,
-              text: AppStrings.caloriesEstimation,
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => HomeViewNew(),
-                  ),
-                );
-              },
-              backgroundColor: AppColor.white,
-              widthSize: buttonWidth,
-              heightSize: media.height * 0.07,
-              borderColor: AppColor.primaryText,
-              fontSize: 20,
-            ),
-            const SizedBox(height: 15),
+          ),
+        ),
+      ),
+    );
+  }
+}
 
-            //HomePageReminder
-            NormalButton(
-              textColor: AppColor.primaryText,
-              text: AppStrings.reminder,
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => const HomePageReminder(),
+class _Feature {
+  const _Feature({
+    required this.icon,
+    required this.title,
+    required this.description,
+    required this.page,
+  });
+
+  final IconData icon;
+  final String title;
+  final String description;
+  final WidgetBuilder page;
+}
+
+class _FeatureCard extends StatelessWidget {
+  const _FeatureCard({required this.feature, required this.onTap});
+
+  final _Feature feature;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColor.white,
+      borderRadius: BorderRadius.circular(16),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: AppColor.divider),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Row(
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: AppColor.backgroundColor,
+                    borderRadius: BorderRadius.circular(12),
                   ),
-                );
-              },
-              backgroundColor: AppColor.white,
-              widthSize: buttonWidth,
-              heightSize: media.height * 0.07,
-              borderColor: AppColor.primaryText,
-              fontSize: 20,
-            ),
-          ],
+                  child: Icon(
+                    feature.icon,
+                    color: AppColor.primaryText,
+                    size: 24,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        feature.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: AppColor.black,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                          fontFamily: AppStrings.fontFamilyPoppins,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        feature.description,
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: AppColor.gray,
+                          fontSize: 12,
+                          fontFamily: AppStrings.fontFamilyHind,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 4),
+                Icon(
+                  Icons.arrow_forward_ios,
+                  size: 14,
+                  color: AppColor.primaryText,
+                ),
+              ],
             ),
           ),
         ),

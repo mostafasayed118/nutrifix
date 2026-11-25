@@ -1882,4 +1882,37 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get darkMode => 'Dark Mode';
+
+  @override
+  String get selectViewExploreTitle => 'Explore';
+
+  @override
+  String get cameraNavChooseFeatureTitle => 'Choose a Feature';
+
+  @override
+  String get selectViewHomeDesc =>
+      'Your daily activity summary and metabolic overview';
+
+  @override
+  String get selectViewWorkoutDesc =>
+      'Personalized training plans and exercise logging';
+
+  @override
+  String get selectViewMealDesc =>
+      'Custom nutrition targets and dietary schedule';
+
+  @override
+  String get selectViewSleepDesc => 'Rest analysis and recovery metrics';
+
+  @override
+  String get selectViewProgressDesc =>
+      'Biometric benchmarks and milestone graphs';
+
+  @override
+  String get selectViewCaloriesDesc =>
+      'Precision energy intake and expenditure calculation';
+
+  @override
+  String get selectViewReminderDesc =>
+      'Scheduled alerts for meals, water and workouts';
 }

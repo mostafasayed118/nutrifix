@@ -1,0 +1,82 @@
+import 'package:fitness_workout_app_1/core/utils/app_colors.dart';
+import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
+import 'package:fitness_workout_app_1/view/calorie_estimation/cam_nav.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+Future<void> _pumpAt(
+  WidgetTester tester, {
+  required Size size,
+  required Locale locale,
+}) async {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    MaterialApp(
+      locale: locale,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: const <Locale>[Locale('en'), Locale('ar')],
+      home: const CameraNavView(),
+    ),
+  );
+  await tester.pump();
+}
+
+void main() {
+  setUp(() => AppColor.isDark = false);
+  tearDown(() => AppColor.isDark = false);
+
+  testWidgets('renders the Choose a Feature title and both buttons',
+      (tester) async {
+    await _pumpAt(
+      tester,
+      size: const Size(390, 844),
+      locale: const Locale('en'),
+    );
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Choose a Feature'), findsOneWidget);
+    expect(find.text('Select Page'), findsNothing);
+    expect(find.text('Progress Tracker'), findsOneWidget);
+    expect(find.text('Calories Estimation'), findsOneWidget);
+  });
+
+  for (final entry in <MapEntry<String, Size>>[
+    const MapEntry<String, Size>('compact', Size(390, 844)),
+    const MapEntry<String, Size>('expanded', Size(1280, 800)),
+  ]) {
+    for (final dark in <bool>[false, true]) {
+      testWidgets(
+          'renders without overflow at ${entry.key} '
+          '${dark ? 'dark' : 'light'}', (tester) async {
+        AppColor.isDark = dark;
+        await _pumpAt(
+          tester,
+          size: entry.value,
+          locale: const Locale('en'),
+        );
+
+        expect(tester.takeException(), isNull);
+        expect(find.text('Choose a Feature'), findsOneWidget);
+        expect(find.text('Progress Tracker'), findsOneWidget);
+        expect(find.text('Calories Estimation'), findsOneWidget);
+      });
+    }
+  }
+
+  testWidgets('Arabic locale renders the localized title', (tester) async {
+    await _pumpAt(
+      tester,
+      size: const Size(390, 844),
+      locale: const Locale('ar'),
+    );
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('اختر ميزة'), findsOneWidget);
+    expect(
+      Directionality.of(tester.element(find.byType(CameraNavView))),
+      TextDirection.rtl,
+    );
+  });
+}

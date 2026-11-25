@@ -3553,6 +3553,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Dark Mode'**
   String get darkMode;
+
+  /// No description provided for @selectViewExploreTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore'**
+  String get selectViewExploreTitle;
+
+  /// No description provided for @cameraNavChooseFeatureTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a Feature'**
+  String get cameraNavChooseFeatureTitle;
+
+  /// No description provided for @selectViewHomeDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Your daily activity summary and metabolic overview'**
+  String get selectViewHomeDesc;
+
+  /// No description provided for @selectViewWorkoutDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Personalized training plans and exercise logging'**
+  String get selectViewWorkoutDesc;
+
+  /// No description provided for @selectViewMealDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom nutrition targets and dietary schedule'**
+  String get selectViewMealDesc;
+
+  /// No description provided for @selectViewSleepDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Rest analysis and recovery metrics'**
+  String get selectViewSleepDesc;
+
+  /// No description provided for @selectViewProgressDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Biometric benchmarks and milestone graphs'**
+  String get selectViewProgressDesc;
+
+  /// No description provided for @selectViewCaloriesDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Precision energy intake and expenditure calculation'**
+  String get selectViewCaloriesDesc;
+
+  /// No description provided for @selectViewReminderDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled alerts for meals, water and workouts'**
+  String get selectViewReminderDesc;
 }
 
 class _AppLocalizationsDelegate

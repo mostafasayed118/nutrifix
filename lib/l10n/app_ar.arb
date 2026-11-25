@@ -861,5 +861,14 @@
       }
     }
   },
-  "darkMode": "الوضع الليلي"
+  "darkMode": "الوضع الليلي",
+  "selectViewExploreTitle": "استكشف",
+  "cameraNavChooseFeatureTitle": "اختر ميزة",
+  "selectViewHomeDesc": "ملخص نشاطك اليومي ونظرة عامة على أيضك",
+  "selectViewWorkoutDesc": "خطط تدريب مخصصة وتسجيل التمارين",
+  "selectViewMealDesc": "أهداف تغذية مخصصة وجدول غذائي",
+  "selectViewSleepDesc": "تحليل الراحة ومؤشرات التعافي",
+  "selectViewProgressDesc": "معايير حيوية ورسوم بيانية لمحطات التقدم",
+  "selectViewCaloriesDesc": "حساب دقيق للطاقة المكتسبة والمستهلكة",
+  "selectViewReminderDesc": "تنبيهات مجدولة للوجبات والماء والتمارين"
 }

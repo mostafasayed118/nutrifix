@@ -41,7 +41,7 @@ class CameraNavView extends StatelessWidget {
           ),
         ),
         title: Text(
-          l10n.commonSelectPage, // this will be changed
+          l10n.cameraNavChooseFeatureTitle,
           style: TextStyle(
             color: AppColor.black,
             fontSize: 20,

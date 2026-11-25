@@ -1864,4 +1864,33 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get darkMode => 'الوضع الليلي';
+
+  @override
+  String get selectViewExploreTitle => 'استكشف';
+
+  @override
+  String get cameraNavChooseFeatureTitle => 'اختر ميزة';
+
+  @override
+  String get selectViewHomeDesc => 'ملخص نشاطك اليومي ونظرة عامة على أيضك';
+
+  @override
+  String get selectViewWorkoutDesc => 'خطط تدريب مخصصة وتسجيل التمارين';
+
+  @override
+  String get selectViewMealDesc => 'أهداف تغذية مخصصة وجدول غذائي';
+
+  @override
+  String get selectViewSleepDesc => 'تحليل الراحة ومؤشرات التعافي';
+
+  @override
+  String get selectViewProgressDesc =>
+      'معايير حيوية ورسوم بيانية لمحطات التقدم';
+
+  @override
+  String get selectViewCaloriesDesc => 'حساب دقيق للطاقة المكتسبة والمستهلكة';
+
+  @override
+  String get selectViewReminderDesc =>
+      'تنبيهات مجدولة للوجبات والماء والتمارين';
 }
