@@ -323,99 +323,69 @@ class _WorkoutTrackerViewState extends State<WorkoutTrackerView> {
                 child: Column(
                   children: [
                     const SizedBox(height: 10),
-                  Container(
-                    width: 50,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: AppColor.gray.withValues(alpha: 0.3),
-                      borderRadius: BorderRadius.circular(3),
-                    ),
-                  ),
-                  SizedBox(height: contentWidth * 0.05),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 15,
-                      horizontal: 15,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColor.primaryColor4.withValues(alpha: 0.3),
-                      borderRadius: BorderRadius.circular(15),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          AppStrings.dailyWorkout,
-                          style: TextStyle(
-                            color: AppColor.black,
-                            fontSize: 15,
-                            fontWeight: FontWeight.w600,
-                            fontFamily: AppStrings.fontFamilyHind,
-                          ),
-                        ),
-                        SizedBox(
-                          width: 75,
-                          height: 30,
-                          child: NormalButton(
-                            textColor: AppColor.primaryText,
-                            text: AppStrings.check,
-                            onPressed: () async {
-                              await Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) =>
-                                      const WorkoutScheduleView(),
-                                ),
-                              );
-                              await _loadEntries();
-                            },
-                            backgroundColor: AppColor.white,
-                            widthSize: 72,
-                            heightSize: 32,
-                            borderColor: AppColor.primaryText,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  SizedBox(height: contentWidth * 0.05),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        AppStrings.upcomingWorkout,
-                        style: TextStyle(
-                          color: AppColor.black,
-                          fontSize: 18,
-                          fontWeight: FontWeight.w700,
-                          fontFamily: AppStrings.fontFamilyPoppins,
-                        ),
+                    Container(
+                      width: 50,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: AppColor.gray.withValues(alpha: 0.3),
+                        borderRadius: BorderRadius.circular(3),
                       ),
-                    ],
-                  ),
-                  if (scheduled.isEmpty)
-                    _buildEmptyState(l10n)
-                  else ...[
-                    if (upcoming.isNotEmpty)
-                      ListView.builder(
-                        padding: EdgeInsets.zero,
-                        physics: const NeverScrollableScrollPhysics(),
-                        shrinkWrap: true,
-                        itemCount: upcoming.length,
-                        itemBuilder: (context, index) {
-                          return UpcomingWorkoutRow(
-                            wObj: _upcomingRow(upcoming[index]),
-                          );
-                        },
+                    ),
+                    SizedBox(height: contentWidth * 0.05),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 15,
+                        horizontal: 15,
                       ),
+                      decoration: BoxDecoration(
+                        color: AppColor.primaryColor4.withValues(alpha: 0.3),
+                        borderRadius: BorderRadius.circular(15),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            AppStrings.dailyWorkout,
+                            style: TextStyle(
+                              color: AppColor.black,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w600,
+                              fontFamily: AppStrings.fontFamilyHind,
+                            ),
+                          ),
+                          SizedBox(
+                            width: 75,
+                            height: 30,
+                            child: NormalButton(
+                              textColor: AppColor.primaryText,
+                              text: AppStrings.check,
+                              onPressed: () async {
+                                await Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) =>
+                                        const WorkoutScheduleView(),
+                                  ),
+                                );
+                                await _loadEntries();
+                              },
+                              backgroundColor: AppColor.white,
+                              widthSize: 72,
+                              heightSize: 32,
+                              borderColor: AppColor.primaryText,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                     SizedBox(height: contentWidth * 0.05),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          AppStrings.whatDoYouWant,
+                          AppStrings.upcomingWorkout,
                           style: TextStyle(
                             color: AppColor.black,
                             fontSize: 18,
@@ -425,61 +395,91 @@ class _WorkoutTrackerViewState extends State<WorkoutTrackerView> {
                         ),
                       ],
                     ),
-                    ListView.builder(
-                      padding: EdgeInsets.zero,
-                      physics: const NeverScrollableScrollPhysics(),
-                      shrinkWrap: true,
-                      itemCount: scheduled.length,
-                      itemBuilder: (context, index) {
-                        final wObj = _detailRow(scheduled[index]);
-                        return InkWell(
-                          onTap: () async {
-                            await Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) =>
-                                    WorkoutDetailView(dObj: wObj),
-                              ),
+                    if (scheduled.isEmpty)
+                      _buildEmptyState(l10n)
+                    else ...[
+                      if (upcoming.isNotEmpty)
+                        ListView.builder(
+                          padding: EdgeInsets.zero,
+                          physics: const NeverScrollableScrollPhysics(),
+                          shrinkWrap: true,
+                          itemCount: upcoming.length,
+                          itemBuilder: (context, index) {
+                            return UpcomingWorkoutRow(
+                              wObj: _upcomingRow(upcoming[index]),
                             );
-                            await _loadEntries();
                           },
-                          child: WhatTrainRow(wObj: wObj),
+                        ),
+                      SizedBox(height: contentWidth * 0.05),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            AppStrings.whatDoYouWant,
+                            style: TextStyle(
+                              color: AppColor.black,
+                              fontSize: 18,
+                              fontWeight: FontWeight.w700,
+                              fontFamily: AppStrings.fontFamilyPoppins,
+                            ),
+                          ),
+                        ],
+                      ),
+                      ListView.builder(
+                        padding: EdgeInsets.zero,
+                        physics: const NeverScrollableScrollPhysics(),
+                        shrinkWrap: true,
+                        itemCount: scheduled.length,
+                        itemBuilder: (context, index) {
+                          final wObj = _detailRow(scheduled[index]);
+                          return InkWell(
+                            onTap: () async {
+                              await Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) =>
+                                      WorkoutDetailView(dObj: wObj),
+                                ),
+                              );
+                              await _loadEntries();
+                            },
+                            child: WhatTrainRow(wObj: wObj),
+                          );
+                        },
+                      ),
+                    ],
+                    SizedBox(height: contentWidth * 0.02),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          l10n.workoutPlanGenerator,
+                          style: TextStyle(
+                            color: AppColor.black,
+                            fontSize: 18,
+                            fontWeight: FontWeight.w700,
+                            fontFamily: AppStrings.fontFamilyPoppins,
+                          ),
+                        ),
+                      ],
+                    ),
+                    PlanGeneratorWidget(
+                      titleText: l10n.workoutPlanGenerator,
+                      subTitleText: l10n.workoutCustomizedPlans,
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) {
+                              return const HomePageWorkout();
+                            },
+                          ),
                         );
                       },
                     ),
+                    SizedBox(height: contentWidth * 0.1),
                   ],
-                  SizedBox(height: contentWidth * 0.02),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        l10n.workoutPlanGenerator,
-                        style: TextStyle(
-                          color: AppColor.black,
-                          fontSize: 18,
-                          fontWeight: FontWeight.w700,
-                          fontFamily: AppStrings.fontFamilyPoppins,
-                        ),
-                      ),
-                    ],
-                  ),
-                  PlanGeneratorWidget(
-                    titleText: l10n.workoutPlanGenerator,
-                    subTitleText: l10n.workoutCustomizedPlans,
-                    onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) {
-                            return const HomePageWorkout();
-                          },
-                        ),
-                      );
-                    },
-                  ),
-                  SizedBox(height: contentWidth * 0.1),
-                ],
-              ),
+                ),
               ),
             ),
           ),
