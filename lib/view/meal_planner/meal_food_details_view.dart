@@ -10,6 +10,23 @@ import '../../widget/popular_meal_row.dart';
 import '../main_tab/select_view.dart';
 import 'food_info_details_view.dart';
 
+/// The ingredient/step strings in the ARB are one pancake recipe sample with
+/// no per-food association. Only the two pancake entries carry them.
+Map<String, String> _pancakeRecipeFields(AppLocalizations l10n) => {
+      'ingredientName1': l10n.foodInfoIngredientFlour,
+      'ingredientAmount1': l10n.foodInfoAmountGrams,
+      'ingredientName2': l10n.foodInfoIngredientSugar,
+      'ingredientAmount2': l10n.foodInfoAmountTablespoon,
+      'ingredientName3': l10n.foodInfoIngredientBakingSoda,
+      'ingredientAmount3': l10n.foodInfoAmountTeaspoon,
+      'ingredientName4': l10n.foodInfoIngredientEggs,
+      'ingredientAmount4': l10n.foodInfoAmountItems,
+      'step1': l10n.foodInfoStepPrepare,
+      'step2': l10n.foodInfoStepMixDry,
+      'step3': l10n.foodInfoStepMixEggsMilk,
+      'step4': l10n.foodInfoStepCombine,
+    };
+
 class MealFoodDetailsView extends StatefulWidget {
   final Map eObj;
   const MealFoodDetailsView({super.key, required this.eObj});
@@ -52,6 +69,7 @@ class _MealFoodDetailsViewState extends State<MealFoodDetailsView> {
         "size": l10n.mealFoodSizeMedium,
         "time": l10n.mealFoodTimeMinutes(30),
         "kcal": l10n.mealFoodKcal(230),
+        ..._pancakeRecipeFields(l10n),
       },
       {
         "name": l10n.mealFoodNameSalmonNigiri,
@@ -73,6 +91,7 @@ class _MealFoodDetailsViewState extends State<MealFoodDetailsView> {
         "size": l10n.mealFoodSizeEasy,
         "time": l10n.mealFoodTimeMinutes(30),
         "kcal": l10n.mealFoodKcal(180),
+        ..._pancakeRecipeFields(l10n),
       },
       {
         "name": l10n.mealFoodNameCanaiBread,
