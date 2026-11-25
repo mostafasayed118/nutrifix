@@ -18,6 +18,7 @@ import 'package:get/get.dart';
 import 'package:simple_circular_progress_bar/simple_circular_progress_bar.dart';
 
 import '../../widget/workout_row.dart';
+import '../workout_tracker/models/workout_schedule_entry.dart';
 import '../workout_tracker/workout_schedule_store.dart';
 import 'notification_view.dart';
 import 'workout_trend.dart';
@@ -45,8 +46,8 @@ class HomeViewState extends State<HomeView> with WidgetsBindingObserver {
   List<Map<String, dynamic>> _workoutCache = const <Map<String, dynamic>>[];
 
   /// The "latest workout" list is built from the real workout schedule.
-  /// A schedule entry stores no calorie/duration information, so those
-  /// metrics are rendered as a placeholder instead of an invented number.
+  /// Entries only carry calories and duration when a real value was stored, so
+  /// missing metrics are rendered as a placeholder, never an invented number.
   List<Map<String, dynamic>> lastWorkoutArr() {
     if (_workoutRevision == WorkoutScheduleStore.revision) {
       return _workoutCache;
@@ -63,9 +64,10 @@ class HomeViewState extends State<HomeView> with WidgetsBindingObserver {
       return <String, dynamic>{
         "name": entry.title,
         "image": images[indexed.key % images.length],
-        "kcal": "--",
-        "time": "--",
+        "kcal": entry.caloriesKcal?.toString() ?? "--",
+        "time": entry.durationMinutes?.toString() ?? "--",
         "progress": entry.done ? 1.0 : 0.0,
+        "entry": entry,
       };
     }).toList();
     _workoutRevision = WorkoutScheduleStore.revision;
@@ -669,10 +671,15 @@ class HomeViewState extends State<HomeView> with WidgetsBindingObserver {
                       var wObj = lastWorkoutArr[index] as Map? ?? {};
                       return InkWell(
                         onTap: () {
+                          final entry = wObj["entry"];
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (context) => const FinishedWorkoutView(),
+                              builder: (context) => FinishedWorkoutView(
+                                entry: entry is WorkoutScheduleEntry
+                                    ? entry
+                                    : null,
+                              ),
                             ),
                           );
                         },

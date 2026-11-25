@@ -19,6 +19,8 @@ Future<void> _addEntry({
   required DateTime date,
   bool done = false,
   String title = 'Workout',
+  int? caloriesKcal,
+  int? durationMinutes,
 }) async {
   await WorkoutScheduleStore.add(
     WorkoutScheduleEntry(
@@ -28,6 +30,8 @@ Future<void> _addEntry({
       minute: 0,
       title: title,
       done: done,
+      caloriesKcal: caloriesKcal,
+      durationMinutes: durationMinutes,
     ),
   );
 }
@@ -227,6 +231,52 @@ void main() {
 
       final chart = tester.widget<BarChart>(find.byType(BarChart));
       expect(chart.data.barGroups.length, 4);
+    });
+
+    testWidgets('latest workout rows show stored metrics or placeholders', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(800, 1600);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      final now = DateTime.now();
+      final today = DateTime(now.year, now.month, now.day);
+      final yesterday = DateTime(now.year, now.month, now.day - 1);
+      await tester.runAsync(() async {
+        await _addEntry(
+          id: 1,
+          date: today,
+          done: true,
+          title: 'Measured Ride',
+          caloriesKcal: 210,
+          durationMinutes: 32,
+        );
+        await _addEntry(
+          id: 2,
+          date: yesterday,
+          done: true,
+          title: 'Unmeasured Yoga',
+        );
+      });
+
+      await tester.pumpWidget(
+        const MaterialApp(
+          locale: Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: [Locale('en'), Locale('ar')],
+          home: ActivityTrackerView(),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('Measured Ride'), findsOneWidget);
+      expect(find.text('Unmeasured Yoga'), findsOneWidget);
+      expect(find.text('210 Calories Burn | 32 minutes'), findsOneWidget);
+      expect(find.text('-- Calories Burn | -- minutes'), findsOneWidget);
+      expect(find.textContaining('mins ago'), findsNWidgets(2));
     });
 
     testWidgets('the add target button stores the daily target', (

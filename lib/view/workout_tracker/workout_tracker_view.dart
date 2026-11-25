@@ -108,7 +108,7 @@ class _WorkoutTrackerViewState extends State<WorkoutTrackerView> {
     };
   }
 
-  Map<String, String> _detailRow(WorkoutScheduleEntry entry) {
+  Map<String, dynamic> _detailRow(WorkoutScheduleEntry entry) {
     final day = _dayLabel(entry);
     final time = _timeLabel(entry);
     return {
@@ -117,6 +117,8 @@ class _WorkoutTrackerViewState extends State<WorkoutTrackerView> {
       'exercises': day,
       'time': time,
       'schedule': '$day, $time',
+      if (entry.durationMinutes != null) 'duration': entry.durationMinutes,
+      if (entry.caloriesKcal != null) 'calories': entry.caloriesKcal,
     };
   }
 

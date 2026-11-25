@@ -40,6 +40,10 @@ class _WorkoutDetailViewState extends State<WorkoutDetailView> {
         widget.dObj["exercises"].toString(),
       if (widget.dObj["time"]?.toString().trim().isNotEmpty ?? false)
         widget.dObj["time"].toString(),
+      if (widget.dObj["duration"] is num)
+        l10n.workoutRowDurationMinutes(
+          (widget.dObj["duration"] as num).toInt().toString(),
+        ),
       if (widget.dObj["calories"] is num)
         l10n.workoutCaloriesBurn((widget.dObj["calories"] as num).toInt()),
     ];

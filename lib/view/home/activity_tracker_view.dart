@@ -148,6 +148,8 @@ class _ActivityTrackerViewState extends State<ActivityTrackerView> {
       return <String, String>{
         "image": "assets/images/latest_workout_1.png",
         "title": entry.title,
+        "kcal": entry.caloriesKcal?.toString() ?? "--",
+        "duration": entry.durationMinutes?.toString() ?? "--",
         "time": l10n.homeMinsAgo(minutes),
       };
     }).toList();

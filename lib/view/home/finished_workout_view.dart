@@ -1,16 +1,23 @@
 ﻿import 'package:fitness_workout_app_1/core/utils/app_assets.dart';
 import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
+import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
 import 'package:fitness_workout_app_1/widget/normal_button.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/utils/app_colors.dart';
+import '../workout_tracker/models/workout_schedule_entry.dart';
 
 class FinishedWorkoutView extends StatelessWidget {
-  const FinishedWorkoutView({super.key});
+  const FinishedWorkoutView({super.key, this.entry});
+
+  /// The workout the user just finished, when the caller has it.
+  final WorkoutScheduleEntry? entry;
 
   @override
   Widget build(BuildContext context) {
     final media = MediaQuery.of(context).size;
+    final l10n = AppLocalizations.of(context);
+    final workout = entry;
 
     return Scaffold(
       body: SafeArea(
@@ -58,6 +65,20 @@ class FinishedWorkoutView extends StatelessWidget {
                   fontFamily: AppStrings.fontFamilyHind,
                 ),
               ),
+              if (workout != null) ...[
+                const SizedBox(height: 20),
+                Text(
+                  '${l10n.workoutRowCaloriesBurn(workout.caloriesKcal?.toString() ?? '--')} | '
+                  '${l10n.workoutRowDurationMinutes(workout.durationMinutes?.toString() ?? '--')}',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: AppColor.gray,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                    fontFamily: AppStrings.fontFamilyHind,
+                  ),
+                ),
+              ],
               const Spacer(),
               NormalButton(
                 textColor: AppColor.primaryText,
