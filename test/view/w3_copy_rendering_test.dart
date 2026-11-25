@@ -6,6 +6,9 @@ import 'package:fitness_workout_app_1/river_meal/new/viewmodels/meal_plan_viewmo
 import 'package:fitness_workout_app_1/river_meal/new/views/meal_plan_result.dart';
 import 'package:fitness_workout_app_1/view/login_and_register/what_your_goal_view.dart';
 import 'package:fitness_workout_app_1/view/meal_planner/meal_food_details_view.dart';
+import 'package:fitness_workout_app_1/view/meal_planner/meal_schedule_store.dart';
+import 'package:fitness_workout_app_1/view/meal_planner/meal_schedule_view.dart';
+import 'package:fitness_workout_app_1/view/workout_tracker/workout_detail_view.dart';
 import 'package:fitness_workout_app_1/widget/meal_category_cell.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -20,8 +23,10 @@ void main() {
   setUpAll(() => initIsolatedGetStorage('w3_copy_rendering'));
   setUp(() async {
     Get.reset();
+    MealScheduleStore.resetForTest();
     await GetStorage().erase();
   });
+  tearDown(MealScheduleStore.resetForTest);
 
   testWidgets('meal result empty state reads No meal plan generated',
       (tester) async {
@@ -72,6 +77,83 @@ void main() {
     );
   });
 
+  testWidgets('workout detail renders the Difficulty label', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        locale: Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: [Locale('en'), Locale('ar')],
+        home: WorkoutDetailView(
+          dObj: {
+            'name': 'Full Body Workout',
+            'exercises': '3 Sets',
+            'time': '30 mins',
+            'calories': 230,
+            'schedule': 'Today, 07:00 PM',
+          },
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Difficulty'), findsOneWidget);
+    expect(find.text('Difficulity'), findsNothing);
+  });
+
+  testWidgets('meal schedule renders the Breakfast section title',
+      (tester) async {
+    tester.view.physicalSize = const Size(800, 1200);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    await tester.runAsync(MealScheduleStore.load);
+    await tester.pumpWidget(
+      const MaterialApp(
+        locale: Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: [Locale('en'), Locale('ar')],
+        home: MealScheduleView(),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Breakfast'), findsOneWidget);
+    expect(find.text('BreakFast'), findsNothing);
+  });
+
+  testWidgets('Arabic meal schedule renders the corrected title in RTL',
+      (tester) async {
+    tester.view.physicalSize = const Size(800, 1200);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    await tester.runAsync(MealScheduleStore.load);
+    await tester.pumpWidget(
+      const MaterialApp(
+        locale: Locale('ar'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: [Locale('en'), Locale('ar')],
+        home: MealScheduleView(),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('جدول الوجبات'), findsOneWidget);
+    expect(
+      Directionality.of(tester.element(find.byType(MealScheduleView))),
+      TextDirection.rtl,
+    );
+  });
+
   testWidgets('N25 renders exactly four category chips in order',
       (tester) async {
     tester.view.physicalSize = const Size(600, 900);
@@ -116,8 +198,10 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
+    const fullSubtitle =
+        "I'm Skinny fat. I look thin but have \n no shape. I want to add lean\n muscle in the right way";
     final view = WhatYourGoalView();
-    expect(view.goalArray[1]['subtitle'], contains('add lean\n muscle'));
+    expect(view.goalArray[1]['subtitle'], fullSubtitle);
     expect(view.goalArray[2]['title'], 'Lose Fat');
 
     await tester.pumpWidget(
@@ -136,7 +220,7 @@ void main() {
     final carousel = find.byType(CarouselSlider);
     await tester.drag(carousel, const Offset(-500, 0));
     await tester.pumpAndSettle();
-    expect(find.textContaining('add lean'), findsOneWidget);
+    expect(find.text(fullSubtitle), findsOneWidget);
 
     await tester.drag(carousel, const Offset(-500, 0));
     await tester.pumpAndSettle();
