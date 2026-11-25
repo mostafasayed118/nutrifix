@@ -112,6 +112,22 @@ void main() {
     expect(find.text('Privacy Policy'), findsOneWidget);
   });
 
+  testWidgets('falls back to the shared height, weight and age defaults', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(buildProfile());
+    await tester.pump();
+
+    expect(find.text('180 Cm'), findsOneWidget);
+    expect(find.text('60 kg'), findsOneWidget);
+    expect(find.text('20 Years'), findsOneWidget);
+    expect(find.text('65 kg'), findsNothing);
+  });
+
   testWidgets('shows the remote profile after hydration', (tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1.0;
@@ -137,9 +153,8 @@ void main() {
     expect(find.text('170 Cm'), findsOneWidget);
   });
 
-  testWidgets('unparseable legacy date of birth shows the unknown marker', (
-    tester,
-  ) async {
+  testWidgets('unparseable legacy date of birth falls back to the 20 year '
+      'default', (tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
@@ -152,7 +167,8 @@ void main() {
     await tester.pumpWidget(buildProfile());
     await tester.pump();
 
-    expect(find.text('—'), findsOneWidget);
+    expect(find.text('20 Years'), findsOneWidget);
+    expect(find.text('—'), findsNothing);
     expect(find.text('23 Years'), findsNothing);
   });
 

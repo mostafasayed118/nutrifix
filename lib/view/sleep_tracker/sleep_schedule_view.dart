@@ -145,6 +145,101 @@ class _SleepScheduleViewState extends State<SleepScheduleView> {
     setState(() => _alarms = SleepAlarmStore.alarms);
   }
 
+  /// Ideal night used by the schedule header card (8 h 30 m).
+  static const int _idealSleepMinutes = 8 * 60 + 30;
+
+  /// The alarm that governs tonight's sleep.
+  ///
+  /// Mirrors the enabled/day rules already used by `DashboardStats`: disabled
+  /// alarms never count, and a day list only matches today when it repeats
+  /// every day or names today's weekday. The nearest upcoming bedtime wins.
+  static SleepAlarm? _tonightAlarm(Iterable<SleepAlarm> alarms, DateTime now) {
+    final today = now.weekday;
+    final nowMinutes = now.hour * 60 + now.minute;
+    SleepAlarm? tonight;
+    var nearestWait = 0;
+    for (final alarm in alarms) {
+      if (!alarm.enabled) {
+        continue;
+      }
+      final days = alarm.days;
+      if (days.isNotEmpty && days.length != 7 && !days.contains(today)) {
+        continue;
+      }
+      final bed = alarm.bedHour * 60 + alarm.bedMinute;
+      final wait =
+          bed >= nowMinutes ? bed - nowMinutes : 1440 - nowMinutes + bed;
+      if (tonight == null || wait < nearestWait) {
+        tonight = alarm;
+        nearestWait = wait;
+      }
+    }
+    return tonight;
+  }
+
+  Widget _tonightCard(SleepAlarm alarm, AppLocalizations l10n, double width) {
+    final duration = alarm.durationMinutes;
+    final rounded = ((duration * 100) / _idealSleepMinutes).round();
+    final percentage = rounded > 100 ? 100 : rounded;
+    return Container(
+      width: double.maxFinite,
+      margin: const EdgeInsets.symmetric(
+        vertical: 10,
+        horizontal: 20,
+      ),
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: AppColor.primaryColor7.withValues(alpha: 0.25),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l10n.sleepTonightDuration(duration ~/ 60, duration % 60),
+            style: TextStyle(
+              color: AppColor.black,
+              fontSize: 12,
+              fontWeight: FontWeight.w500,
+              fontFamily: AppStrings.fontFamilyHind,
+            ),
+          ),
+          const SizedBox(height: 15),
+          Stack(
+            alignment: Alignment.center,
+            children: [
+              SimpleAnimationProgressBar(
+                height: 15,
+                width: width - 80,
+                backgroundColor: AppColor.lightGray,
+                foregroundColor: AppColor.primaryColor1,
+                ratio: percentage / 100,
+                direction: Axis.horizontal,
+                curve: Curves.fastLinearToSlowEaseIn,
+                duration: const Duration(seconds: 3),
+                borderRadius: BorderRadius.circular(7.5),
+                gradientColor: LinearGradient(
+                  colors: AppColor.primaryG8,
+                  begin: Alignment.centerLeft,
+                  end: Alignment.centerRight,
+                ),
+              ),
+              Text(
+                '$percentage%',
+                style: TextStyle(
+                  color: AppColor.onPrimary,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                  fontFamily: AppStrings.fontFamilyHind,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _alarmCard(SleepAlarm alarm, AppLocalizations l10n) {
     final bool isSmallScreen = Responsive.of(context).isCompact;
 
@@ -225,6 +320,7 @@ class _SleepScheduleViewState extends State<SleepScheduleView> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     var media = MediaQuery.of(context).size;
+    final tonightAlarm = _tonightAlarm(_alarms, DateTime.now());
     return Scaffold(
       appBar: AppBar(
         backgroundColor: AppColor.backgroundColor,
@@ -435,63 +531,8 @@ class _SleepScheduleViewState extends State<SleepScheduleView> {
                       ],
                     ),
                   ),
-                Container(
-                  width: double.maxFinite,
-                  margin: const EdgeInsets.symmetric(
-                    vertical: 10,
-                    horizontal: 20,
-                  ),
-                  padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(
-                    color: AppColor.primaryColor7.withValues(alpha: 0.25),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        l10n.sleepTonightDuration(8, 10),
-                        style: TextStyle(
-                          color: AppColor.black,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w500,
-                          fontFamily: AppStrings.fontFamilyHind,
-                        ),
-                      ),
-                      const SizedBox(height: 15),
-                      Stack(
-                        alignment: Alignment.center,
-                        children: [
-                          SimpleAnimationProgressBar(
-                            height: 15,
-                            width: media.width - 80,
-                            backgroundColor: AppColor.lightGray,
-                            foregroundColor: AppColor.primaryColor1,
-                            ratio: 0.96,
-                            direction: Axis.horizontal,
-                            curve: Curves.fastLinearToSlowEaseIn,
-                            duration: const Duration(seconds: 3),
-                            borderRadius: BorderRadius.circular(7.5),
-                            gradientColor: LinearGradient(
-                              colors: AppColor.primaryG8,
-                              begin: Alignment.centerLeft,
-                              end: Alignment.centerRight,
-                            ),
-                          ),
-                          Text(
-                            "96%", //Value of the progress bar returned from the api call to get the progress bar value
-                            style: TextStyle(
-                              color: AppColor.onPrimary,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w500,
-                              fontFamily: AppStrings.fontFamilyHind,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
+                if (tonightAlarm != null)
+                  _tonightCard(tonightAlarm, l10n, media.width),
               ],
             ),
             SizedBox(height: media.width * 0.17),

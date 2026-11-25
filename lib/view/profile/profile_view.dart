@@ -250,7 +250,7 @@ class _ProfileViewState extends State<ProfileView> {
             ? emailPrefix
             : l10n.commonGuest;
     final dob = DateTime.tryParse(profile['dateOfBirth']?.toString() ?? '');
-    var ageText = '—';
+    var ageText = l10n.profileAgeYears(20);
     if (dob != null) {
       final now = DateTime.now();
       var years = now.year - dob.year;
@@ -393,7 +393,7 @@ class _ProfileViewState extends State<ProfileView> {
                   const SizedBox(width: 15),
                   Expanded(
                     child: TitleSubtitleCell(
-                      title: _measure(profile['weight'], 'kg', '65 kg'),
+                      title: _measure(profile['weight'], 'kg', '60 kg'),
                       subtitle: l10n.weight,
                     ),
                   ),

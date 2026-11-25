@@ -38,6 +38,19 @@ class HeightSelector extends StatelessWidget {
                 ),
               ],
             ),
+            // The value is always visible so Light and Dark cannot disagree
+            // about a slider whose handle is off-screen.
+            Obx(
+              () => Text(
+                '${bmiConroller.height.value.round()}',
+                key: const ValueKey<String>('bmi-height-value'),
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                  color: AppColor.primaryText,
+                ),
+              ),
+            ),
             Expanded(
               child: Obx(
                 () => SfSlider.vertical(
