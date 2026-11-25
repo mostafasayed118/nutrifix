@@ -394,7 +394,7 @@ class _ProfileViewState extends State<ProfileView> {
                     const SizedBox(width: 15),
                     Expanded(
                       child: TitleSubtitleCell(
-                        title: _measure(profile['weight'], 'kg', '65 kg'),
+                        title: _measure(profile['weight'], 'kg', '60 kg'),
                         subtitle: l10n.weight,
                       ),
                     ),

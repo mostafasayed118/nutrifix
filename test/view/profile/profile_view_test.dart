@@ -230,6 +230,22 @@ void main() {
     expect(find.text('Offline Nour'), findsOneWidget);
   });
 
+  testWidgets('empty profile shows the B2 fallbacks: 180 Cm and 60 kg', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(buildProfile());
+    await tester.pump();
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('180 Cm'), findsOneWidget);
+    expect(find.text('60 kg'), findsOneWidget);
+    expect(find.text('65 kg'), findsNothing);
+  });
+
   testWidgets('unparseable legacy date of birth shows the unknown marker', (
     tester,
   ) async {
