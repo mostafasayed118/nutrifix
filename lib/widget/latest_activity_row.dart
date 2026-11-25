@@ -16,6 +16,9 @@ class LatestActivityRow extends StatelessWidget {
     final double titleFontSize = isSmallScreen ? 12 : 14;
     final double timeFontSize = isSmallScreen ? 10 : 12;
     final l10n = AppLocalizations.of(context);
+    final kcal = wObj["kcal"];
+    // "kCal" is a standard symbol: identical in EN and AR, never translated.
+    final kcalText = (kcal == null || kcal == '--') ? '--' : '$kcal kCal';
 
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 8),
@@ -53,7 +56,7 @@ class LatestActivityRow extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  '${l10n.workoutRowCaloriesBurn(wObj["kcal"]?.toString() ?? '--')} | '
+                  '$kcalText | '
                   '${l10n.workoutRowDurationMinutes(wObj["duration"]?.toString() ?? '--')}',
                   style: TextStyle(
                     color: AppColor.gray,

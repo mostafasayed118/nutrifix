@@ -274,8 +274,9 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(find.text('Measured Ride'), findsOneWidget);
       expect(find.text('Unmeasured Yoga'), findsOneWidget);
-      expect(find.text('210 Calories Burn | 32 minutes'), findsOneWidget);
-      expect(find.text('-- Calories Burn | -- minutes'), findsOneWidget);
+      expect(find.text('210 kCal | 32 minutes'), findsOneWidget);
+      expect(find.text('-- | -- minutes'), findsOneWidget);
+      expect(find.textContaining('kCal'), findsOneWidget);
       expect(find.textContaining('mins ago'), findsNWidgets(2));
     });
 

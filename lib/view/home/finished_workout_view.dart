@@ -18,6 +18,9 @@ class FinishedWorkoutView extends StatelessWidget {
     final media = MediaQuery.of(context).size;
     final l10n = AppLocalizations.of(context);
     final workout = entry;
+    final calories = workout?.caloriesKcal;
+    // "kCal" is a standard symbol: identical in EN and AR, never translated.
+    final kcalText = calories == null ? '--' : '$calories kCal';
 
     return Scaffold(
       body: SafeArea(
@@ -68,7 +71,7 @@ class FinishedWorkoutView extends StatelessWidget {
               if (workout != null) ...[
                 const SizedBox(height: 20),
                 Text(
-                  '${l10n.workoutRowCaloriesBurn(workout.caloriesKcal?.toString() ?? '--')} | '
+                  '$kcalText | '
                   '${l10n.workoutRowDurationMinutes(workout.durationMinutes?.toString() ?? '--')}',
                   textAlign: TextAlign.center,
                   style: TextStyle(

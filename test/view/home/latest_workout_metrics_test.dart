@@ -89,7 +89,7 @@ void main() {
     await _pumpHome(tester);
 
     expect(tester.takeException(), isNull);
-    expect(find.text('-- Calories Burn | -- minutes'), findsOneWidget);
+    expect(find.text('-- | -- minutes'), findsOneWidget);
 
     await tester.ensureVisible(find.text('Evening Yoga'));
     await tester.tap(find.text('Evening Yoga'));
@@ -97,7 +97,8 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.byType(FinishedWorkoutView), findsOneWidget);
-    expect(find.text('-- Calories Burn | -- minutes'), findsOneWidget);
+    expect(find.text('-- | -- minutes'), findsOneWidget);
+    expect(find.textContaining('kCal'), findsNothing);
     expect(find.text(AppStrings.backToHome), findsOneWidget);
   });
 
@@ -117,7 +118,7 @@ void main() {
     await _pumpHome(tester);
 
     expect(tester.takeException(), isNull);
-    expect(find.text('210 Calories Burn | 32 minutes'), findsOneWidget);
+    expect(find.text('210 kCal | 32 minutes'), findsOneWidget);
 
     await tester.ensureVisible(find.text('Evening Yoga'));
     await tester.tap(find.text('Evening Yoga'));
@@ -125,7 +126,57 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.byType(FinishedWorkoutView), findsOneWidget);
-    expect(find.text('210 Calories Burn | 32 minutes'), findsOneWidget);
+    expect(find.text('210 kCal | 32 minutes'), findsOneWidget);
+  });
+
+  testWidgets('Finished Workout renders the literal kCal unit', (tester) async {
+    tester.view.physicalSize = const Size(800, 1600);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: const [Locale('en'), Locale('ar')],
+        home: FinishedWorkoutView(
+          entry: _entry(
+            1,
+            date: DateTime(2026, 11, 25),
+            done: true,
+            caloriesKcal: 210,
+            durationMinutes: 32,
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('210 kCal | 32 minutes'), findsOneWidget);
+  });
+
+  testWidgets('Finished Workout renders a bare placeholder for null calories', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(800, 1600);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: const [Locale('en'), Locale('ar')],
+        home:
+            FinishedWorkoutView(entry: _entry(2, date: DateTime(2026, 11, 25))),
+      ),
+    );
+    await tester.pump();
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('-- | -- minutes'), findsOneWidget);
+    expect(find.textContaining('kCal'), findsNothing);
   });
 
   testWidgets('the progress chart series come from the stored schedule', (
@@ -151,5 +202,36 @@ void main() {
     expect(spots.last.y, 1);
     expect(spots[4].y, 1);
     expect(spots[5].y, 0);
+  });
+
+  testWidgets('the monthly progress chart series come from the stored schedule',
+      (
+    tester,
+  ) async {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    await _seed(tester, [
+      _entry(1, date: today, done: true),
+      _entry(2, date: DateTime(now.year, now.month, now.day - 7), done: true),
+      _entry(3, date: DateTime(now.year, now.month, now.day - 14), done: true),
+      _entry(4, date: DateTime(now.year, now.month, now.day - 21), done: true),
+    ]);
+    await _pumpHome(tester);
+
+    await tester.ensureVisible(find.text('Weekly'));
+    await tester.pump();
+    await tester.tap(find.text('Weekly'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.tap(find.text('Monthly').last);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(tester.takeException(), isNull);
+    final chart = tester.widget<LineChart>(find.byType(LineChart));
+    final spots = chart.data.lineBarsData.single.spots;
+    // Four weekly buckets, one completed workout per bucket from the store.
+    expect(spots, hasLength(4));
+    expect(spots.map((spot) => spot.y).toList(), <double>[1, 1, 1, 1]);
   });
 }
