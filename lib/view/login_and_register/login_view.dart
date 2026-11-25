@@ -1,6 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:fitness_workout_app_1/core/cache/cache_helper.dart';
 import 'package:fitness_workout_app_1/core/data/repositories/authentication_repository.dart';
+import 'package:fitness_workout_app_1/core/data/repositories/profile_sync_service.dart';
 import 'package:fitness_workout_app_1/core/helper/show_snack_bar.dart';
 import 'package:fitness_workout_app_1/core/utils/app_assets.dart';
 import 'package:fitness_workout_app_1/core/utils/app_colors.dart';
@@ -217,6 +218,11 @@ class _LoginViewState extends State<LoginView> {
                               l10n.loginSuccessToast,
                               AppColor.primaryColor1,
                             );
+                            // W7: adopt the remote profile before Profile is
+                            // first shown. Failures are silent and never block
+                            // the navigation.
+                            await Get.find<ProfileSyncService>().sync();
+                            if (!context.mounted) return;
                             Navigator.pushReplacement(
                               context,
                               MaterialPageRoute(

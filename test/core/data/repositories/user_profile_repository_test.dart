@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fitness_workout_app_1/core/auth/local_auth.dart';
 import 'package:fitness_workout_app_1/core/data/repositories/user_profile_repository.dart';
 import 'package:fitness_workout_app_1/core/settings/local_profile.dart';
@@ -35,12 +36,13 @@ void main() {
       country: ' EG ',
     );
 
-    expect(LocalProfile.read(), {
-      'fullName': 'Nour',
-      'phoneNumber': '01000000000',
-      'email': 'nour@example.com',
-      'country': 'EG',
-    });
+    final profile = LocalProfile.read();
+    expect(profile['fullName'], 'Nour');
+    expect(profile['phoneNumber'], '01000000000');
+    expect(profile['email'], 'nour@example.com');
+    expect(profile['country'], 'EG');
+    expect(
+        DateTime.tryParse(profile['updatedAt']?.toString() ?? ''), isNotNull);
   });
 
   test('saveExtraInfo persists gender and keeps earlier fields', () async {
@@ -61,6 +63,8 @@ void main() {
     expect(profile['gender'], 'Female');
     expect(profile['height'], '170');
     expect(profile['fullName'], 'Nour');
+    expect(
+        DateTime.tryParse(profile['updatedAt']?.toString() ?? ''), isNotNull);
 
     await repository.saveExtraInfo(
       dateOfBirth: '1996-04-12',
@@ -72,6 +76,9 @@ void main() {
     profile = LocalProfile.read();
     expect(profile['gender'], 'Female');
     expect(profile['weight'], '73');
+    expect(profile.containsKey('updatedAt'), isTrue);
+    expect(
+        DateTime.tryParse(profile['updatedAt']?.toString() ?? ''), isNotNull);
   });
 
   test('fetchProfile returns the local profile in local-auth mode', () async {
@@ -98,6 +105,7 @@ void main() {
             'country': 'EG',
             'uid': uid,
             'createdAt': 'server-timestamp',
+            'updatedAt': 'server-timestamp',
           };
         }
         return <String, dynamic>{
@@ -105,6 +113,7 @@ void main() {
           'weight': '72',
           'uid': uid,
           'createdAt': 'server-timestamp',
+          'updatedAt': 'server-timestamp',
         };
       };
 
@@ -136,38 +145,73 @@ void main() {
     },
   );
 
+  test('fetchProfileForUid returns the server updatedAt separately', () async {
+    LocalAuth.enabled = false;
+    UserProfileRepository.readDocument = (collection, uid) async {
+      if (collection == 'users') {
+        return <String, dynamic>{
+          'fullName': 'Nour',
+          'uid': uid,
+          'createdAt': Timestamp.fromDate(DateTime.utc(2025)),
+          'updatedAt': Timestamp.fromDate(DateTime.utc(2030, 1, 2, 3, 4, 5)),
+        };
+      }
+      return <String, dynamic>{'weight': '72'};
+    };
+
+    final remote = await repository.fetchProfileForUid('uid-1');
+
+    expect(remote, isNotNull);
+    expect(remote!.values, {'fullName': 'Nour', 'weight': '72'});
+    expect(remote.values.containsKey('updatedAt'), isFalse);
+    expect(remote.updatedAt, '2030-01-02T03:04:05.000Z');
+  });
+
+  test('fetchProfileForUid returns null when both documents are absent',
+      () async {
+    LocalAuth.enabled = false;
+    UserProfileRepository.readDocument = (collection, uid) async => null;
+
+    expect(await repository.fetchProfileForUid('uid-1'), isNull);
+  });
+
   test(
-    'hydrateLocalProfile merges remote values without erasing local ones',
+    'the Firestore writes carry updatedAt as a server timestamp and the '
+    'local copy carries a concrete ISO-8601 string',
     () async {
       LocalAuth.enabled = false;
       UserProfileRepository.readUid = () => 'uid-1';
-      await LocalProfile.merge({'fullName': 'Old', 'height': '175'});
-      UserProfileRepository.readDocument = (collection, uid) async {
-        if (collection == 'users') {
-          return <String, dynamic>{'fullName': 'Remote Nour'};
-        }
-        return <String, dynamic>{'height': '', 'weight': '72'};
+      final writes = <String, Map<String, dynamic>>{};
+      UserProfileRepository.writeDocument = (collection, uid, data) async {
+        expect(uid, 'uid-1');
+        writes[collection] = data;
       };
 
-      expect(await repository.hydrateLocalProfile(), isTrue);
+      await repository.saveAccount(
+        fullName: 'Nour',
+        phoneNumber: '01000000000',
+        email: 'nour@example.com',
+        country: 'EG',
+      );
+      await repository.saveExtraInfo(
+        dateOfBirth: '1996-04-12',
+        gender: 'Female',
+        weight: '72',
+        height: '170',
+      );
 
-      expect(LocalProfile.read(), {
-        'fullName': 'Remote Nour',
-        'height': '175',
-        'weight': '72',
-      });
-    },
-  );
+      expect(writes.keys, containsAll(<String>['users', 'usersExtraInfo']));
+      for (final write in writes.values) {
+        expect(write['updatedAt'], isA<FieldValue>());
+        expect(write['createdAt'], isA<FieldValue>());
+      }
+      expect(writes['users']!['fullName'], 'Nour');
+      expect(writes['usersExtraInfo']!['weight'], '72');
+      expect(writes['usersExtraInfo']!['gender'], 'Female');
 
-  test(
-    'hydrateLocalProfile reports false when nothing is stored remotely',
-    () async {
-      LocalAuth.enabled = false;
-      UserProfileRepository.readUid = () => 'uid-1';
-      UserProfileRepository.readDocument = (collection, uid) async => null;
-
-      expect(await repository.hydrateLocalProfile(), isFalse);
-      expect(LocalProfile.read(), isEmpty);
+      final localStamp = LocalProfile.read()['updatedAt']?.toString();
+      expect(localStamp, isA<String>());
+      expect(DateTime.tryParse(localStamp!), isNotNull);
     },
   );
 }

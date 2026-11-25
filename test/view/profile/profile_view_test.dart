@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:fitness_workout_app_1/app/composition/account_data_registration.dart';
@@ -135,6 +136,98 @@ void main() {
 
     expect(find.text('Remote Nour'), findsOneWidget);
     expect(find.text('170 Cm'), findsOneWidget);
+  });
+
+  testWidgets('a local profile wins over a newer remote copy', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    LocalAuth.enabled = false;
+    UserProfileRepository.readUid = () => 'uid-1';
+    await LocalProfile.mergeSaved(
+      <String, dynamic>{'fullName': 'Local Nour', 'weight': '70'},
+      now: DateTime.utc(2020),
+    );
+    UserProfileRepository.readDocument = (collection, uid) async {
+      return collection == 'users'
+          ? <String, dynamic>{
+              'fullName': 'Remote Nour',
+              'updatedAt': '2030-01-01T00:00:00.000Z',
+            }
+          : <String, dynamic>{'weight': '99'};
+    };
+
+    await tester.pumpWidget(buildProfile());
+    await tester.pump();
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 200)),
+    );
+    await tester.pump();
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Local Nour'), findsOneWidget);
+    expect(find.text('70 kg'), findsOneWidget);
+    expect(find.text('Remote Nour'), findsNothing);
+    expect(find.text('99 kg'), findsNothing);
+  });
+
+  testWidgets('the local copy shows while the background fetch is pending', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    LocalAuth.enabled = false;
+    UserProfileRepository.readUid = () => 'uid-1';
+    await LocalProfile.merge(<String, dynamic>{'fullName': 'Local Nour'});
+    final gate = Completer<void>();
+    UserProfileRepository.readDocument = (collection, uid) async {
+      await gate.future;
+      return collection == 'users'
+          ? <String, dynamic>{'fullName': 'Remote Nour'}
+          : <String, dynamic>{'weight': '99'};
+    };
+
+    await tester.pumpWidget(buildProfile());
+    await tester.pump();
+
+    expect(find.text('Local Nour'), findsOneWidget);
+
+    gate.complete();
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 200)),
+    );
+    await tester.pump();
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Local Nour'), findsOneWidget);
+    expect(find.text('Remote Nour'), findsNothing);
+  });
+
+  testWidgets('offline keeps the local profile visible without an error', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    LocalAuth.enabled = false;
+    UserProfileRepository.readUid = () => 'uid-1';
+    await LocalProfile.merge(<String, dynamic>{'fullName': 'Offline Nour'});
+    UserProfileRepository.readDocument =
+        (collection, uid) async => throw StateError('offline');
+
+    await tester.pumpWidget(buildProfile());
+    await tester.pump();
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 200)),
+    );
+    await tester.pump();
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Offline Nour'), findsOneWidget);
   });
 
   testWidgets('unparseable legacy date of birth shows the unknown marker', (

@@ -5,6 +5,7 @@ import '../../core/controller/bmi_controller.dart';
 import '../../core/controller/medicine_controller.dart';
 import '../../core/controller/water_controller.dart';
 import '../../core/data/repositories/authentication_repository.dart';
+import '../../core/data/repositories/profile_sync_service.dart';
 import '../../core/data/repositories/user_profile_repository.dart';
 import '../../core/settings/locale_controller.dart';
 import '../../core/settings/theme_controller.dart';
@@ -34,6 +35,9 @@ void registerAppDependencies() {
   }
   if (!Get.isRegistered<UserProfileRepository>()) {
     Get.put(UserProfileRepository());
+  }
+  if (!Get.isRegistered<ProfileSyncService>()) {
+    Get.put(ProfileSyncService());
   }
   if (!Get.isRegistered<LocaleController>()) {
     Get.put(LocaleController());
