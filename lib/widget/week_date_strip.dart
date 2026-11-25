@@ -17,7 +17,13 @@ class WeekDateStrip extends StatefulWidget {
     this.futureDays = 60,
     this.height = 78,
     this.today,
-  });
+    this.weekStartsOn,
+  }) : assert(
+          weekStartsOn == null ||
+              (weekStartsOn >= DateTime.monday &&
+                  weekStartsOn <= DateTime.sunday),
+          'weekStartsOn must be a DateTime weekday constant',
+        );
 
   final DateTime selectedDate;
   final ValueChanged<DateTime> onDateSelected;
@@ -28,6 +34,11 @@ class WeekDateStrip extends StatefulWidget {
   /// Reference day of the window. Defaults to the wall clock; tests pin it so
   /// they never depend on the machine date.
   final DateTime? today;
+
+  /// When set, the strip shows only the seven-day week containing [today] that
+  /// starts on this weekday (`DateTime.sunday` … `DateTime.saturday`) instead
+  /// of the rolling [pastDays]/[futureDays] window.
+  final int? weekStartsOn;
 
   @override
   State<WeekDateStrip> createState() => _WeekDateStripState();
@@ -45,12 +56,23 @@ class _WeekDateStripState extends State<WeekDateStrip> {
   void initState() {
     super.initState();
     final today = DateUtils.dateOnly(widget.today ?? DateTime.now());
-    // Civil days, not 24-hour steps: a daylight-saving day is not 24 hours,
-    // so `subtract(Duration(days:))` would shift the window by an hour.
-    _firstDay = DateTime(today.year, today.month, today.day - widget.pastDays);
-    _dayCount = widget.pastDays + widget.futureDays + 1;
+    final weekStartsOn = widget.weekStartsOn;
+    if (weekStartsOn == null) {
+      // Civil days, not 24-hour steps: a daylight-saving day is not 24 hours,
+      // so `subtract(Duration(days:))` would shift the window by an hour.
+      _firstDay =
+          DateTime(today.year, today.month, today.day - widget.pastDays);
+      _dayCount = widget.pastDays + widget.futureDays + 1;
+    } else {
+      // Weekday arithmetic is already civil-day arithmetic, so the offset
+      // cannot drift across a daylight-saving switch.
+      final offset = (today.weekday - weekStartsOn) % DateTime.daysPerWeek;
+      _firstDay = DateTime(today.year, today.month, today.day - offset);
+      _dayCount = DateTime.daysPerWeek;
+    }
     _controller = ScrollController(
-      initialScrollOffset: _offsetFor(_indexOf(widget.selectedDate)),
+      initialScrollOffset:
+          weekStartsOn == null ? _offsetFor(_indexOf(widget.selectedDate)) : 0,
     );
   }
 
