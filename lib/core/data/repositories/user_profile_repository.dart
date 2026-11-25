@@ -103,18 +103,21 @@ class UserProfileRepository {
       'email': email.trim(),
       'country': country.trim(),
     };
-    // Local is written first and always: local is the device truth.
-    await LocalProfile.mergeSaved(values);
     if (LocalAuth.enabled) {
+      await LocalProfile.mergeSaved(values);
       return;
     }
     final uid = _uid;
+    // Commit locally only after the account write succeeds, so a rejected
+    // write cannot leave this account's profile on the device for the next
+    // account that signs in.
     await writeDocument('users', uid, {
       ...values,
       'uid': uid,
       'createdAt': FieldValue.serverTimestamp(),
       'updatedAt': FieldValue.serverTimestamp(),
     });
+    await LocalProfile.mergeSaved(values);
   }
 
   Future<void> saveExtraInfo({
@@ -131,18 +134,21 @@ class UserProfileRepository {
     if (gender != null && gender.trim().isNotEmpty) {
       values['gender'] = gender.trim();
     }
-    // Local is written first and always: local is the device truth.
-    await LocalProfile.mergeSaved(values);
     if (LocalAuth.enabled) {
+      await LocalProfile.mergeSaved(values);
       return;
     }
     final uid = _uid;
+    // Commit locally only after the account write succeeds, so a rejected
+    // write cannot leave this account's profile on the device for the next
+    // account that signs in.
     await writeDocument('usersExtraInfo', uid, {
       ...values,
       'uid': uid,
       'createdAt': FieldValue.serverTimestamp(),
       'updatedAt': FieldValue.serverTimestamp(),
     });
+    await LocalProfile.mergeSaved(values);
   }
 
   /// Reads the stored profile, so a new device or a fresh sign-in can restore

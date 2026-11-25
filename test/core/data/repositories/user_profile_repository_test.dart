@@ -175,6 +175,34 @@ void main() {
     expect(await repository.fetchProfileForUid('uid-1'), isNull);
   });
 
+  test('a rejected Firestore write leaves no local profile residue', () async {
+    LocalAuth.enabled = false;
+    UserProfileRepository.readUid = () => 'uid-1';
+    UserProfileRepository.writeDocument =
+        (collection, uid, data) async => throw StateError('rejected');
+
+    await expectLater(
+      repository.saveAccount(
+        fullName: 'Nour',
+        phoneNumber: '01000000000',
+        email: 'nour@example.com',
+        country: 'EG',
+      ),
+      throwsStateError,
+    );
+    await expectLater(
+      repository.saveExtraInfo(
+        dateOfBirth: '1996-04-12',
+        gender: 'Female',
+        weight: '72',
+        height: '170',
+      ),
+      throwsStateError,
+    );
+
+    expect(LocalProfile.read(), isEmpty);
+  });
+
   test(
     'the Firestore writes carry updatedAt as a server timestamp and the '
     'local copy carries a concrete ISO-8601 string',
