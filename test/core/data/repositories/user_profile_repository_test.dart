@@ -175,32 +175,65 @@ void main() {
     expect(await repository.fetchProfileForUid('uid-1'), isNull);
   });
 
-  test('a rejected Firestore write leaves no local profile residue', () async {
+  test('a rejected Firestore write keeps the local profile as saved', () async {
     LocalAuth.enabled = false;
     UserProfileRepository.readUid = () => 'uid-1';
     UserProfileRepository.writeDocument =
         (collection, uid, data) async => throw StateError('rejected');
 
-    await expectLater(
-      repository.saveAccount(
-        fullName: 'Nour',
-        phoneNumber: '01000000000',
-        email: 'nour@example.com',
-        country: 'EG',
-      ),
-      throwsStateError,
+    await repository.saveAccount(
+      fullName: 'Nour',
+      phoneNumber: '01000000000',
+      email: 'nour@example.com',
+      country: 'EG',
     );
-    await expectLater(
-      repository.saveExtraInfo(
-        dateOfBirth: '1996-04-12',
-        gender: 'Female',
-        weight: '72',
-        height: '170',
-      ),
-      throwsStateError,
+    await repository.saveExtraInfo(
+      dateOfBirth: '1996-04-12',
+      gender: 'Female',
+      weight: '72',
+      height: '170',
     );
 
-    expect(LocalProfile.read(), isEmpty);
+    final local = LocalProfile.read();
+    expect(local['fullName'], 'Nour');
+    expect(local['weight'], '72');
+    expect(local['gender'], 'Female');
+    expect(DateTime.tryParse(local['updatedAt']?.toString() ?? ''), isNotNull);
+  });
+
+  test('pushLocalProfile re-pushes the current local profile', () async {
+    LocalAuth.enabled = false;
+    UserProfileRepository.readUid = () => 'uid-1';
+    await LocalProfile.mergeSaved(
+      <String, dynamic>{
+        'fullName': 'Old Name',
+        'phoneNumber': '01000000000',
+        'email': 'old@example.com',
+        'country': 'EG',
+        'dateOfBirth': '1996-04-12',
+        'weight': '70',
+        'height': '170',
+      },
+      now: DateTime.utc(2020),
+    );
+    // The retry reads the current local profile, not the copy from the first
+    // failed save.
+    await LocalProfile.mergeSaved(
+      <String, dynamic>{'fullName': 'Current Name', 'weight': '75'},
+      now: DateTime.utc(2026, 11, 26),
+    );
+    final writes = <String, Map<String, dynamic>>{};
+    UserProfileRepository.writeDocument = (collection, uid, data) async {
+      writes[collection] = data;
+    };
+
+    await repository.pushLocalProfile('uid-1');
+
+    expect(writes.keys, containsAll(<String>['users', 'usersExtraInfo']));
+    expect(writes['users']!['fullName'], 'Current Name');
+    expect(writes['usersExtraInfo']!['weight'], '75');
+    expect(writes['users']!['updatedAt'], isA<FieldValue>());
+    expect(writes['usersExtraInfo']!['updatedAt'], isA<FieldValue>());
   });
 
   test(

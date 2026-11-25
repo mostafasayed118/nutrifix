@@ -38,6 +38,7 @@ void main() {
 
   ProfileSyncService buildSync({
     Future<Map<String, dynamic>> Function()? readLocal,
+    Future<void> Function(String uid)? pushLocal,
     Duration timeout = const Duration(milliseconds: 200),
   }) {
     return ProfileSyncService(
@@ -48,6 +49,7 @@ void main() {
         adopted.add(values);
         await LocalProfile.save(values);
       },
+      pushLocal: pushLocal ?? (uid) async {},
       remoteTimeout: timeout,
     );
   }
@@ -230,6 +232,52 @@ void main() {
     expect(result.outcome, ProfileSyncOutcome.localKept);
     expect(adopted, isEmpty);
     expect(LocalProfile.read()['fullName'], 'Local Nour');
+  });
+
+  test('a failed save is retried by the next sync (Profile open / sign-in)',
+      () async {
+    await LocalProfile.mergeSaved(
+      <String, dynamic>{
+        'fullName': 'Local Nour',
+        'phoneNumber': '01000000000',
+        'email': 'local@example.com',
+        'country': 'EG',
+        'dateOfBirth': '1996-04-12',
+        'weight': '72',
+        'height': '170',
+      },
+      now: DateTime.utc(2026, 11, 26),
+    );
+    final writes = <String, Map<String, dynamic>>{};
+    UserProfileRepository.writeDocument = (collection, uid, data) async {
+      expect(uid, 'uid-a');
+      writes[collection] = data;
+    };
+    setRemote(null, null);
+
+    final result = await buildSync(
+      pushLocal: repository.pushLocalProfile,
+    ).sync();
+
+    expect(result.outcome, ProfileSyncOutcome.noRemoteProfile);
+    expect(writes.keys, containsAll(<String>['users', 'usersExtraInfo']));
+    expect(writes['users']!['updatedAt'], isA<FieldValue>());
+    expect(writes['users']!['fullName'], 'Local Nour');
+    expect(writes['usersExtraInfo']!['weight'], '72');
+  });
+
+  test('no push is attempted when the local profile is absent', () async {
+    var pushed = false;
+    setRemote(<String, dynamic>{'fullName': 'Remote Nour'}, null);
+
+    final result = await buildSync(
+      pushLocal: (uid) async {
+        pushed = true;
+      },
+    ).sync();
+
+    expect(result.outcome, ProfileSyncOutcome.adoptedRemote);
+    expect(pushed, isFalse);
   });
 
   test('a local save during the fetch wins over the remote copy', () async {

@@ -48,17 +48,20 @@ class ProfileSyncService {
     Future<Map<String, dynamic>> Function()? readLocal,
     String? Function()? currentUid,
     Future<void> Function(Map<String, dynamic> values)? adoptRemote,
+    Future<void> Function(String uid)? pushLocal,
     Duration remoteTimeout = const Duration(seconds: 8),
   })  : _repository = repository ?? UserProfileRepository(),
         _readLocal = readLocal ?? _defaultReadLocal,
         _currentUid = currentUid,
         _adoptRemote = adoptRemote ?? _defaultAdoptRemote,
+        _pushLocal = pushLocal,
         _remoteTimeout = remoteTimeout;
 
   final UserProfileRepository _repository;
   final Future<Map<String, dynamic>> Function() _readLocal;
   final String? Function()? _currentUid;
   final Future<void> Function(Map<String, dynamic> values) _adoptRemote;
+  final Future<void> Function(String uid)? _pushLocal;
   final Duration _remoteTimeout;
 
   static const Set<String> _profileFields = <String>{
@@ -79,6 +82,19 @@ class ProfileSyncService {
       LocalProfile.save(values);
 
   String? _signedInUid() => (_currentUid ?? _repository.currentUidOrNull)();
+
+  Future<void> _retryLocalPush(String uid) async {
+    if (_signedInUid() != uid) {
+      return;
+    }
+    try {
+      await (_pushLocal ?? _repository.pushLocalProfile)(uid)
+          .timeout(_remoteTimeout);
+    } catch (_) {
+      // Retry policy: the local copy stays the user's truth; the next Profile
+      // open and the next sign-in try again.
+    }
+  }
 
   static bool _hasProfile(Map<String, dynamic> profile) {
     for (final key in _profileFields) {
@@ -103,6 +119,12 @@ class ProfileSyncService {
     final local = await _readLocal();
     final localExists = _hasProfile(local);
     final localUpdatedAt = local['updatedAt']?.toString();
+
+    // Retry a push that failed on an earlier save. This runs on every Profile
+    // open and every sign-in, using the current local profile.
+    if (localExists) {
+      await _retryLocalPush(uid);
+    }
 
     final RemoteProfile? remote;
     try {

@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../auth/local_auth.dart';
 import '../../settings/local_profile.dart';
+import '../../utils/app_logger.dart';
 
 /// A remote profile ready to be adopted locally.
 ///
@@ -23,6 +24,19 @@ class RemoteProfile {
 /// The document ID is the UID (instead of an auto-ID) so the Firestore rules
 /// can pin every document to its owner.
 class UserProfileRepository {
+  static const List<String> _accountFields = <String>[
+    'fullName',
+    'phoneNumber',
+    'email',
+    'country',
+  ];
+
+  static const List<String> _extraFields = <String>[
+    'dateOfBirth',
+    'weight',
+    'height',
+  ];
+
   /// Test seam so unit tests can read profile documents without Firestore.
   @visibleForTesting
   static Future<Map<String, dynamic>?> Function(String collection, String uid)
@@ -103,21 +117,12 @@ class UserProfileRepository {
       'email': email.trim(),
       'country': country.trim(),
     };
+    // Local first: the local save is the primary event.
+    await LocalProfile.mergeSaved(values);
     if (LocalAuth.enabled) {
-      await LocalProfile.mergeSaved(values);
       return;
     }
-    final uid = _uid;
-    // Commit locally only after the account write succeeds, so a rejected
-    // write cannot leave this account's profile on the device for the next
-    // account that signs in.
-    await writeDocument('users', uid, {
-      ...values,
-      'uid': uid,
-      'createdAt': FieldValue.serverTimestamp(),
-      'updatedAt': FieldValue.serverTimestamp(),
-    });
-    await LocalProfile.mergeSaved(values);
+    await _pushOrLog('users', values);
   }
 
   Future<void> saveExtraInfo({
@@ -134,21 +139,71 @@ class UserProfileRepository {
     if (gender != null && gender.trim().isNotEmpty) {
       values['gender'] = gender.trim();
     }
+    // Local first: the local save is the primary event.
+    await LocalProfile.mergeSaved(values);
     if (LocalAuth.enabled) {
-      await LocalProfile.mergeSaved(values);
       return;
     }
-    final uid = _uid;
-    // Commit locally only after the account write succeeds, so a rejected
-    // write cannot leave this account's profile on the device for the next
-    // account that signs in.
-    await writeDocument('usersExtraInfo', uid, {
-      ...values,
-      'uid': uid,
-      'createdAt': FieldValue.serverTimestamp(),
-      'updatedAt': FieldValue.serverTimestamp(),
-    });
-    await LocalProfile.mergeSaved(values);
+    await _pushOrLog('usersExtraInfo', values);
+  }
+
+  /// Retry policy: the local save is the primary event, so a failed push
+  /// (offline or rules-rejected) never rolls the local profile back and never
+  /// blocks the screen. The next Profile open and the next sign-in re-push the
+  /// current local profile until Firestore accepts it.
+  Future<void> pushLocalProfile(String uid) async {
+    final profile = LocalProfile.read();
+
+    final account = <String, dynamic>{
+      for (final key in _accountFields)
+        if ((profile[key]?.toString().trim() ?? '').isNotEmpty)
+          key: profile[key].toString().trim(),
+    };
+    if (_accountFields.every(account.containsKey)) {
+      await writeDocument('users', uid, {
+        ...account,
+        'uid': uid,
+        'createdAt': FieldValue.serverTimestamp(),
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+    }
+
+    final extra = <String, dynamic>{
+      for (final key in _extraFields)
+        if ((profile[key]?.toString().trim() ?? '').isNotEmpty)
+          key: profile[key].toString().trim(),
+    };
+    final gender = profile['gender']?.toString().trim() ?? '';
+    if (gender.isNotEmpty) {
+      extra['gender'] = gender;
+    }
+    if (_extraFields.every(extra.containsKey)) {
+      await writeDocument('usersExtraInfo', uid, {
+        ...extra,
+        'uid': uid,
+        'createdAt': FieldValue.serverTimestamp(),
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+    }
+  }
+
+  Future<void> _pushOrLog(
+    String collection,
+    Map<String, dynamic> values,
+  ) async {
+    try {
+      final uid = _uid;
+      await writeDocument(collection, uid, {
+        ...values,
+        'uid': uid,
+        'createdAt': FieldValue.serverTimestamp(),
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+    } catch (error) {
+      // The local copy is already saved; the next Profile open or sign-in
+      // retries the push (see [pushLocalProfile]).
+      AppLogger.error('UserProfileRepository push $collection', error);
+    }
   }
 
   /// Reads the stored profile, so a new device or a fresh sign-in can restore

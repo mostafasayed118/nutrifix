@@ -68,6 +68,9 @@ void main() {
     registerAccountDataScopes();
     SharedPreferences.setMockInitialValues(<String, Object>{});
     UserDataReset.cancelNotifications = () async {};
+    // The sync retries pending pushes; keep them off the real Firestore in
+    // tests that do not assert the push itself.
+    UserProfileRepository.writeDocument = (collection, uid, data) async {};
   });
 
   tearDown(() async {
@@ -244,6 +247,44 @@ void main() {
     expect(find.text('180 Cm'), findsOneWidget);
     expect(find.text('60 kg'), findsOneWidget);
     expect(find.text('65 kg'), findsNothing);
+  });
+
+  testWidgets('Profile open retries a local push that previously failed', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    LocalAuth.enabled = false;
+    UserProfileRepository.readUid = () => 'uid-1';
+    await LocalProfile.mergeSaved(
+      <String, dynamic>{
+        'fullName': 'Local Nour',
+        'phoneNumber': '01000000000',
+        'email': 'local@example.com',
+        'country': 'EG',
+        'dateOfBirth': '1996-04-12',
+        'weight': '72',
+        'height': '170',
+      },
+      now: DateTime.utc(2026, 11, 26),
+    );
+    final writes = <String>[];
+    UserProfileRepository.writeDocument = (collection, uid, data) async {
+      writes.add(collection);
+    };
+    UserProfileRepository.readDocument = (collection, uid) async => null;
+
+    await tester.pumpWidget(buildProfile());
+    await tester.pump();
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 200)),
+    );
+    await tester.pump();
+
+    expect(tester.takeException(), isNull);
+    expect(writes, containsAll(<String>['users', 'usersExtraInfo']));
   });
 
   testWidgets('unparseable legacy date of birth shows the unknown marker', (
