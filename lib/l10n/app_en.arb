@@ -67,9 +67,9 @@
   "completeProfileSubTitle": "It will help us to know more about you!",
   "whatYourGoalTitleOne": "Improve Shape",
   "whatYourGoalTitleTwo": "Lean & Tone",
-  "whatYourGoalTitleThree": "Lose a Fat",
+  "whatYourGoalTitleThree": "Lose Fat",
   "whatYourGoalSubTitleOne": "I have a low amount of body fat \n and need or want to build more \n muscle",
-  "whatYourGoalSubTitleTwo": "I'm Skinny fat. I look thin but have \n no shape. I want to add learn\n muscle in the right way",
+  "whatYourGoalSubTitleTwo": "I'm Skinny fat. I look thin but have \n no shape. I want to add lean\n muscle in the right way",
   "whatYourGoalSubTitleThree": "I have over 20 lbs to lose. I want to \n drop all this fat and gain muscle\n mass",
   "whatYourGoal": "What is Your Goal ?",
   "whatYourGoalSub": "It will help us to choose a best \n program for you ",
@@ -310,7 +310,7 @@
   "foodInfoStepMixDry": "Mix flour, sugar, salt, and baking powder",
   "foodInfoStepMixEggsMilk": "In a seperate place, mix the eggs and liquid milk until blended",
   "foodInfoStepCombine": "Put the egg and milk mixture into the dry ingredients, Stir until smooth and smooth",
-  "mealScheduleTitle": "Meal  Schedule",
+  "mealScheduleTitle": "Meal Schedule",
   "mealScheduleItemsCalories": "{items} Items | {calories} calories",
   "@mealScheduleItemsCalories": {
     "placeholders": {
@@ -332,7 +332,7 @@
       }
     }
   },
-  "mealScheduleBreakfastTitle": "BreakFast",
+  "mealScheduleBreakfastTitle": "Breakfast",
   "mealScheduleSnacksTitle": "Snacks",
   "mealKcalUnit": "kCal",
   "photoProgressAddPhoto": "Add progress photo",
@@ -434,7 +434,7 @@
   "workoutAddScheduleSemantics": "Add schedule",
   "workoutScheduleEmpty": "No scheduled workouts yet",
   "workoutScheduleWorkout": "Schedule Workout",
-  "workoutDifficulty": "Difficulity",
+  "workoutDifficulty": "Difficulty",
   "workoutBeginner": "Beginner",
   "workoutYouWillNeed": "You'll Need",
   "workoutItemsCount": "{count} Items",
@@ -581,7 +581,7 @@
       }
     }
   },
-  "aiMealNoPlanGenerated": "No workout plan generated",
+  "aiMealNoPlanGenerated": "No meal plan generated",
   "aiMealGeneratedTitle": "Generated Meal Plan",
   "aiMealGeneratedSubtitle": "Based on your input",
   "aiMealGenerateFailed": "Failed to generate meal plan",

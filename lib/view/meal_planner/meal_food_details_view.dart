@@ -32,13 +32,6 @@ class _MealFoodDetailsViewState extends State<MealFoodDetailsView> {
         "name": l10n.mealFoodCategorySmoothies,
         "image": "assets/images/c_4.png"
       },
-      {"name": l10n.mealFoodCategorySalad, "image": "assets/images/c_1.png"},
-      {"name": l10n.mealFoodCategoryCake, "image": "assets/images/c_2.png"},
-      {"name": l10n.mealFoodCategoryPie, "image": "assets/images/c_3.png"},
-      {
-        "name": l10n.mealFoodCategorySmoothies,
-        "image": "assets/images/c_4.png"
-      },
     ];
   }
 

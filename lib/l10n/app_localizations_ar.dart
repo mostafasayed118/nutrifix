@@ -787,7 +787,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'ضع خليط البيض والحليب في المكونات الجافة وحرّك حتى يصبح ناعمًا وسلسًا';
 
   @override
-  String get mealScheduleTitle => 'جدول  الوجبات';
+  String get mealScheduleTitle => 'جدول الوجبات';
 
   @override
   String mealScheduleItemsCalories(int items, int calories) {
@@ -1258,7 +1258,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get aiMealNoPlanGenerated => 'لم يتم إنشاء خطة تمارين';
+  String get aiMealNoPlanGenerated => 'لم يتم إنشاء خطة وجبات';
 
   @override
   String get aiMealGeneratedTitle => 'خطة الوجبات المُولّدة';
