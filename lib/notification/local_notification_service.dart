@@ -80,9 +80,17 @@ class LocalNotificationService {
     }
   }
 
+  /// Test seam for the notification-permission answer.
+  @visibleForTesting
+  static Future<bool> Function()? requestPermissionOverride;
+
   /// Requests notification permission when the user first schedules a
   /// reminder, instead of blocking the first frame at startup.
   static Future<bool> requestPermission() async {
+    final override = requestPermissionOverride;
+    if (override != null) {
+      return override();
+    }
     final androidGranted = await flutterLocalNotificationsPlugin
         .resolvePlatformSpecificImplementation<
             AndroidFlutterLocalNotificationsPlugin>()

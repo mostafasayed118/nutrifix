@@ -126,6 +126,10 @@ class AppStrings {
     'markAsDone': 'Mark As Done',
     'idealSleep': 'Ideal Sleep Hours',
     'reminder': 'Reminder',
+    'exactAlarmDenial':
+        'Enable exact alarms in settings to receive medicine reminders on time.',
+    'exactAlarmSkippedReminders':
+        'Reminders for {names} were not scheduled because exact alarms are off. Enable exact alarms in settings.',
     'delete': 'Delete',
     'caloriesEstimation': 'Calories Estimation',
     'phoneHint': 'Phone Number',
@@ -390,6 +394,11 @@ class AppStrings {
   static String get idealSleep =>
       _l10n?.idealSleep ?? _fallbackEn['idealSleep']!;
   static String get reminder => _l10n?.reminder ?? _fallbackEn['reminder']!;
+  static String get exactAlarmDenial =>
+      _l10n?.exactAlarmDenial ?? _fallbackEn['exactAlarmDenial']!;
+  static String exactAlarmSkippedReminders(String names) =>
+      _l10n?.exactAlarmSkippedReminders(names) ??
+      _fallbackEn['exactAlarmSkippedReminders']!.replaceFirst('{names}', names);
   static String get delete => _l10n?.delete ?? _fallbackEn['delete']!;
   static String get caloriesEstimation =>
       _l10n?.caloriesEstimation ?? _fallbackEn['caloriesEstimation']!;

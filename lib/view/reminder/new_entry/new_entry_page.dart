@@ -1,6 +1,5 @@
 import 'dart:math';
 
-import 'package:fitness_workout_app_1/core/constants.dart';
 import 'package:fitness_workout_app_1/core/controller/medicine_controller.dart';
 import 'package:fitness_workout_app_1/core/models/errors.dart';
 import 'package:fitness_workout_app_1/core/models/medicine.dart';
@@ -11,6 +10,7 @@ import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
 import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
 import 'package:fitness_workout_app_1/notification/local_notification_service.dart';
 import 'package:fitness_workout_app_1/view/main_tab/select_view.dart';
+import 'package:fitness_workout_app_1/view/reminder/medicine_reminder_scheduler.dart';
 import 'package:fitness_workout_app_1/view/reminder/new_entry/new_entry_controller.dart';
 import 'package:fitness_workout_app_1/view/reminder/new_entry/select_time.dart';
 import 'package:fitness_workout_app_1/view/reminder/success_screen/success_screen.dart';
@@ -18,10 +18,8 @@ import 'package:fitness_workout_app_1/widget/interval_selection.dart';
 import 'package:fitness_workout_app_1/widget/medicine_type_column.dart';
 import 'package:fitness_workout_app_1/widget/panel_title.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:get/get.dart';
 import 'package:fitness_workout_app_1/core/utils/responsive.dart';
-import 'package:timezone/timezone.dart' as tz;
 
 class NewEntryPage extends StatefulWidget {
   const NewEntryPage({super.key});
@@ -33,7 +31,6 @@ class NewEntryPage extends StatefulWidget {
 class _NewEntryPageState extends State<NewEntryPage> {
   late TextEditingController nameController;
   late TextEditingController dosageController;
-  late FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin;
   late final NewEntryController _newEntryController;
   late GlobalKey<ScaffoldState> _scaffoldKey;
   Worker? _errorWorker;
@@ -53,7 +50,6 @@ class _NewEntryPageState extends State<NewEntryPage> {
     super.initState();
     nameController = TextEditingController();
     dosageController = TextEditingController();
-    flutterLocalNotificationsPlugin = FlutterLocalNotificationsPlugin();
     _newEntryController = Get.find<NewEntryController>();
     _scaffoldKey = GlobalKey<ScaffoldState>();
     initializeErrorListen();
@@ -195,7 +191,8 @@ class _NewEntryPageState extends State<NewEntryPage> {
                 isRequired: false,
               ),
               Padding(
-                padding: EdgeInsets.only(top: (MediaQuery.of(context).size.height * 0.01)),
+                padding: EdgeInsets.only(
+                    top: (MediaQuery.of(context).size.height * 0.01)),
                 child: Obx(
                   () {
                     final selected =
@@ -256,7 +253,9 @@ class _NewEntryPageState extends State<NewEntryPage> {
               ),
               SizedBox(height: (MediaQuery.of(context).size.height * 0.09)),
               Padding(
-                padding: EdgeInsets.only(left: (MediaQuery.of(context).size.width * 0.08), right: (MediaQuery.of(context).size.width * 0.08)),
+                padding: EdgeInsets.only(
+                    left: (MediaQuery.of(context).size.width * 0.08),
+                    right: (MediaQuery.of(context).size.width * 0.08)),
                 child: SizedBox(
                   width: (MediaQuery.of(context).size.width * 0.8),
                   height: 48,
@@ -278,13 +277,16 @@ class _NewEntryPageState extends State<NewEntryPage> {
                       child: Center(
                         child: Text(
                           l10n.confirm,
-                          style:
-                              Theme.of(context).textTheme.titleSmall!.copyWith(
-                                    color: AppColor.primaryText,
-                                    fontFamily: AppStrings.fontFamilyHind,
-                                    fontWeight: FontWeight.w700,
-                                    fontSize: Responsive.of(context).resolveFontSize(18),
-                                  ),
+                          style: Theme.of(context)
+                              .textTheme
+                              .titleSmall!
+                              .copyWith(
+                                color: AppColor.primaryText,
+                                fontFamily: AppStrings.fontFamilyHind,
+                                fontWeight: FontWeight.w700,
+                                fontSize:
+                                    Responsive.of(context).resolveFontSize(18),
+                              ),
                         ),
                       ),
                       onPressed: () async {
@@ -362,6 +364,14 @@ class _NewEntryPageState extends State<NewEntryPage> {
                             startTime: startTime,
                           );
 
+                          final exactAllowed = await MedicineReminderScheduler
+                              .ensureExactPermission();
+                          if (!exactAllowed) {
+                            if (!mounted) return;
+                            displayError(l10n.exactAlarmDenial);
+                            return;
+                          }
+
                           final granted = await LocalNotificationService
                               .requestPermission();
                           if (!granted) {
@@ -381,7 +391,10 @@ class _NewEntryPageState extends State<NewEntryPage> {
                           }
 
                           try {
-                            await scheduleNotification(newEntryMedicine);
+                            await MedicineReminderScheduler.scheduleMedicine(
+                              newEntryMedicine,
+                              l10n,
+                            );
                           } on LocalTimeZoneUnavailableException {
                             await medicineController.removeMedicine(
                               newEntryMedicine,
@@ -472,70 +485,5 @@ class _NewEntryPageState extends State<NewEntryPage> {
       ids.add(rng.nextInt(1000000000));
     }
     return ids;
-  }
-
-  Future<void> scheduleNotification(Medicine medicine) async {
-    LocalNotificationService.requireLocalTimeZone();
-    final l10n = AppLocalizations.of(context);
-    final startTime = medicine.startTime;
-    if (startTime == null ||
-        startTime.length != 4 ||
-        int.tryParse(startTime) == null) {
-      throw StateError('Invalid start time');
-    }
-
-    final ogValue = int.parse(startTime.substring(0, 2));
-    final minute = int.parse(startTime.substring(2, 4));
-
-    var androidPlatformChannelSpecifics = AndroidNotificationDetails(
-      'repeatDailyAtTime channel id',
-      'repeatDailyAtTime channel name',
-      importance: Importance.max,
-      ledColor: kOtherColor,
-      ledOffMs: 1000,
-      ledOnMs: 1000,
-      enableLights: true,
-    );
-
-    var iOSPlatformChannelSpecifics = const DarwinNotificationDetails();
-
-    var platformChannelSpecifics = NotificationDetails(
-      android: androidPlatformChannelSpecifics,
-      iOS: iOSPlatformChannelSpecifics,
-    );
-
-    final scheduledIds = <int>[];
-    try {
-      for (int i = 0; i < (24 / medicine.interval!).floor(); i++) {
-        final hour = (ogValue + medicine.interval! * i) % 24;
-        final id = int.parse(medicine.notificationIDs![i].toString());
-        await flutterLocalNotificationsPlugin.zonedSchedule(
-          id,
-          l10n.reminderNotificationTitle('${medicine.medicineName}'),
-          medicine.medicineType != null && medicine.medicineType != 'None'
-              ? l10n.reminderNotificationBodyWithType(
-                  medicine.medicineType!.toLowerCase(),
-                )
-              : l10n.reminderNotificationBody,
-          LocalNotificationService.nextOccurrence(
-            hour: hour,
-            minute: minute,
-            now: tz.TZDateTime.now(tz.local),
-          ),
-          platformChannelSpecifics,
-          androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-          uiLocalNotificationDateInterpretation:
-              UILocalNotificationDateInterpretation.absoluteTime,
-          matchDateTimeComponents: DateTimeComponents.time,
-          payload: 'scheduled payload',
-        );
-        scheduledIds.add(id);
-      }
-    } catch (_) {
-      for (final id in scheduledIds) {
-        await flutterLocalNotificationsPlugin.cancel(id);
-      }
-      rethrow;
-    }
   }
 }

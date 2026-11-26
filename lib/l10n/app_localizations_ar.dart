@@ -1508,6 +1508,15 @@ class AppLocalizationsAr extends AppLocalizations {
       'فعّل الإشعارات من الإعدادات لاستلام التذكيرات';
 
   @override
+  String get exactAlarmDenial =>
+      'فعّل التنبيهات الدقيقة من الإعدادات عشان تذكيرات الأدوية توصلك في وقتها.';
+
+  @override
+  String exactAlarmSkippedReminders(String names) {
+    return 'تذكيرات $names متجدولتش لأن التنبيهات الدقيقة مقفولة. فعّل التنبيهات الدقيقة من الإعدادات.';
+  }
+
+  @override
   String get reminderErrorNameRequired => 'الرجاء إدخال اسم الدواء';
 
   @override
