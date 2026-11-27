@@ -1,5 +1,5 @@
+import 'package:fitness_workout_app_1/app/app_routes.dart';
 import 'package:fitness_workout_app_1/core/utils/app_colors.dart';
-import 'package:fitness_workout_app_1/river_workout/views/saved_requests_page_workout.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -150,7 +150,7 @@ class WorkoutPlanResult extends StatelessWidget {
                   text: l10n.aiSavedRequestsButton,
                   onPressed: () {
                     // Navigate to saved requests page
-                    Get.to(SavedRequestsWorkoutPage());
+                    AppRoutes.navigate(context, AppRoutes.workoutSavedRequests);
                   },
                   backgroundColor: AppColor.white,
                   widthSize: 300,

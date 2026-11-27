@@ -1,4 +1,4 @@
-import 'package:fitness_workout_app_1/river_calories/new/views/nutrition_view.dart';
+import 'package:fitness_workout_app_1/app/app_routes.dart';
 import 'package:fitness_workout_app_1/river_calories/new/widgets/error_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -36,7 +36,7 @@ class NutritionControllerNew extends GetxController {
   }
 
   // Capture image using camera
-  Future<void> captureImage() async {
+  Future<void> captureImage({int? navigatorId}) async {
     final ctx = Get.context;
     if (ctx == null || !await AiConsent.ensureAccepted(ctx)) return;
     try {
@@ -46,7 +46,7 @@ class NutritionControllerNew extends GetxController {
         imageQuality: 75,
       );
       if (pickedFile != null) {
-        await _getNutritionValues(pickedFile);
+        await _getNutritionValues(pickedFile, navigatorId: navigatorId);
       } else {
         _showNoImageSelected();
       }
@@ -57,7 +57,7 @@ class NutritionControllerNew extends GetxController {
   }
 
   // Load image from gallery
-  Future<void> loadImage() async {
+  Future<void> loadImage({int? navigatorId}) async {
     final ctx = Get.context;
     if (ctx == null || !await AiConsent.ensureAccepted(ctx)) return;
     try {
@@ -67,7 +67,7 @@ class NutritionControllerNew extends GetxController {
         imageQuality: 75,
       );
       if (pickedFile != null) {
-        await _getNutritionValues(pickedFile);
+        await _getNutritionValues(pickedFile, navigatorId: navigatorId);
       } else {
         _showNoImageSelected();
       }
@@ -78,7 +78,10 @@ class NutritionControllerNew extends GetxController {
   }
 
   // Get nutrition values from River API
-  Future<void> _getNutritionValues(XFile file) async {
+  Future<void> _getNutritionValues(
+    XFile file, {
+    int? navigatorId,
+  }) async {
     if (isLoading.value) return;
     isLoading.value = true;
     final epoch = _accountEpoch;
@@ -99,7 +102,7 @@ class NutritionControllerNew extends GetxController {
       isLoading.value = false;
     }
     if (parsed != null && !parsed.isEmpty) {
-      Get.to(() => NutritionViewNew());
+      Get.toNamed(AppRoutes.nutritionView, id: navigatorId);
     } else {
       _showAnalysisFailed();
     }

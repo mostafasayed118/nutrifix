@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../app/app_routes.dart';
 import '../../core/utils/app_assets.dart';
 import '../../core/utils/app_colors.dart';
 import '../../core/utils/app_strings.dart';
@@ -118,8 +119,11 @@ class SavedRequestsWorkoutPage extends StatelessWidget {
                 if (!deleted) {
                   return;
                 }
+                if (!context.mounted) {
+                  return;
+                }
                 // Refresh the list of saved plans after deleting a plan.
-                Get.off(SavedRequestsWorkoutPage());
+                AppRoutes.replace(context, AppRoutes.workoutSavedRequests);
                 Get.forceAppUpdate();
               },
             ),

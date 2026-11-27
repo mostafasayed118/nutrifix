@@ -1,10 +1,10 @@
+import 'package:fitness_workout_app_1/app/app_routes.dart';
 import 'package:fitness_workout_app_1/core/controller/bmi_controller.dart';
 import 'package:fitness_workout_app_1/core/settings/local_profile.dart';
 import 'package:fitness_workout_app_1/core/utils/app_assets.dart';
 import 'package:fitness_workout_app_1/core/utils/app_colors.dart';
 import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
 import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
-import 'package:fitness_workout_app_1/view/bmi/result_page.dart';
 import 'package:fitness_workout_app_1/view/main_tab/select_view.dart';
 import 'package:fitness_workout_app_1/widget/age_selector.dart';
 import 'package:fitness_workout_app_1/widget/height_selector.dart';
@@ -186,7 +186,7 @@ class HomePageBmi extends StatelessWidget {
               MyRactButton(
                 onPress: () {
                   bmiConroller.calculatorBMI();
-                  Get.to(const ResultPage());
+                  AppRoutes.navigate(context, AppRoutes.bmiResult);
                 },
                 btnName: AppStrings.calculate,
                 icon: Icons.done_all_rounded,

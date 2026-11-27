@@ -1,4 +1,4 @@
-import 'package:fitness_workout_app_1/river_meal/new/views/saved_requests_page_meal.dart';
+import 'package:fitness_workout_app_1/app/app_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -151,7 +151,7 @@ class MealPlanResult extends StatelessWidget {
                   text: l10n.aiSavedRequestsButton,
                   onPressed: () {
                     // Navigate to saved requests page
-                    Get.to(SavedRequestsMealPage());
+                    AppRoutes.navigate(context, AppRoutes.mealSavedRequests);
                   },
                   backgroundColor: AppColor.white,
                   widthSize: 300,

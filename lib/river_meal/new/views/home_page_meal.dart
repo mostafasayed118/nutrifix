@@ -1,14 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../../app/app_routes.dart';
 import '../../../core/utils/app_assets.dart';
 import '../../../core/utils/app_colors.dart';
 import '../../../core/utils/app_strings.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../view/main_tab/select_view.dart';
 import '../../../widget/normal_button.dart';
-import 'meal_plan_form.dart';
-import 'saved_requests_page_meal.dart';
 
 // Home page of the app
 class MealHomePage extends StatelessWidget {
@@ -91,7 +90,8 @@ class MealHomePage extends StatelessWidget {
             NormalButton(
               textColor: AppColor.primaryText,
               text: l10n.aiMealGenerateButton,
-              onPressed: () => Get.to(const MealPlanForm()),
+              onPressed: () =>
+                  AppRoutes.navigate(context, AppRoutes.mealPlanForm),
               backgroundColor: AppColor.white,
               widthSize: 300,
               heightSize: 60,
@@ -102,7 +102,8 @@ class MealHomePage extends StatelessWidget {
             NormalButton(
               textColor: AppColor.primaryText,
               text: l10n.aiSavedRequestsButton,
-              onPressed: () => Get.to(SavedRequestsMealPage()),
+              onPressed: () =>
+                  AppRoutes.navigate(context, AppRoutes.mealSavedRequests),
               backgroundColor: AppColor.white,
               widthSize: 300,
               heightSize: 60,

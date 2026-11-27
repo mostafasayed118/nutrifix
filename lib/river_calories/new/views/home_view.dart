@@ -1,5 +1,5 @@
+import 'package:fitness_workout_app_1/app/app_routes.dart';
 import 'package:fitness_workout_app_1/river_calories/new/controllers/nutrition_controller.dart';
-import 'package:fitness_workout_app_1/river_calories/new/views/saved_requests_view.dart';
 import 'package:fitness_workout_app_1/river_calories/new/widgets/loader.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -59,7 +59,7 @@ class HomeViewNew extends StatelessWidget {
           IconButton(
             icon: Icon(Icons.list, color: AppColor.primaryText, size: 30),
             onPressed: () {
-              Get.to(() => SavedRequestsView());
+              AppRoutes.navigate(context, AppRoutes.nutritionSavedRequests);
             },
           ),
           InkWell(
@@ -102,7 +102,9 @@ class HomeViewNew extends StatelessWidget {
             NormalButton(
               textColor: AppColor.primaryText,
               text: l10n.aiCaloriesCaptureImage,
-              onPressed: controller.captureImage,
+              onPressed: () => controller.captureImage(
+                navigatorId: AppRoutes.navigatorIdOf(context),
+              ),
               backgroundColor: AppColor.white,
               widthSize: 300,
               heightSize: 60,
@@ -113,7 +115,9 @@ class HomeViewNew extends StatelessWidget {
             NormalButton(
               textColor: AppColor.primaryText,
               text: l10n.aiCaloriesLoadGallery,
-              onPressed: controller.loadImage,
+              onPressed: () => controller.loadImage(
+                navigatorId: AppRoutes.navigatorIdOf(context),
+              ),
               backgroundColor: AppColor.white,
               widthSize: 300,
               heightSize: 60,

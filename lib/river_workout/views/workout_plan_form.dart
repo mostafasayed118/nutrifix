@@ -1,3 +1,4 @@
+import 'package:fitness_workout_app_1/app/app_routes.dart';
 import 'package:fitness_workout_app_1/core/utils/app_assets.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -11,7 +12,6 @@ import '../../widget/ai_model_dropdown.dart';
 import '../../widget/normal_button.dart';
 import '../viewmodels/workout_plan_viewmodel.dart';
 import '../widgets/custom_input_field_workout.dart';
-import 'workout_plan_result.dart';
 
 class WorkoutPlanForm extends StatefulWidget {
   const WorkoutPlanForm({super.key});
@@ -192,9 +192,9 @@ class _WorkoutPlanFormState extends State<WorkoutPlanForm> {
                       (key, value) => MapEntry(key, value.text),
                     );
                     await workoutPlanViewModel.generateWorkoutPlan(inputs);
-                    if (!mounted) return;
+                    if (!mounted || !context.mounted) return;
                     if (workoutPlanViewModel.workoutPlan.value != null) {
-                      Get.to(WorkoutPlanResult());
+                      AppRoutes.navigate(context, AppRoutes.workoutPlanResult);
                     } else if (workoutPlanViewModel
                         .errorMessage.value.isNotEmpty) {
                       Get.snackbar(

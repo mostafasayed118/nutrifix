@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../../app/app_routes.dart';
 import '../../../core/settings/ai_consent.dart';
 import '../../../core/utils/app_assets.dart';
 import '../../../core/utils/app_colors.dart';
@@ -11,7 +12,6 @@ import '../../../widget/ai_model_dropdown.dart';
 import '../../../widget/normal_button.dart';
 import '../viewmodels/meal_plan_viewmodel.dart';
 import '../widgets/custom_input_field_meal.dart';
-import 'meal_plan_result.dart';
 
 // Form to input user details for generating a meal plan
 class MealPlanForm extends StatefulWidget {
@@ -209,9 +209,9 @@ class _MealPlanFormState extends State<MealPlanForm> {
                       (key, value) => MapEntry(key, value.text),
                     );
                     await mealPlanViewModel.generateMealPlan(inputs);
-                    if (!mounted) return;
+                    if (!mounted || !context.mounted) return;
                     if (mealPlanViewModel.mealPlans.value != null) {
-                      Get.to(MealPlanResult());
+                      AppRoutes.navigate(context, AppRoutes.mealPlanResult);
                     } else if (mealPlanViewModel
                         .errorMessage.value.isNotEmpty) {
                       Get.snackbar(
