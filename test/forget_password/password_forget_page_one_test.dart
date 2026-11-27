@@ -1,4 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:fitness_workout_app_1/app/app_routes.dart';
 import 'package:fitness_workout_app_1/app/composition/app_dependencies.dart';
 import 'package:fitness_workout_app_1/core/auth/local_auth.dart';
 import 'package:fitness_workout_app_1/core/data/repositories/authentication_repository.dart';
@@ -29,11 +30,12 @@ Future<void> _pumpPage(WidgetTester tester) async {
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    const MaterialApp(
-      locale: Locale('en'),
+    GetMaterialApp(
+      locale: const Locale('en'),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: [Locale('en'), Locale('ar')],
-      home: PasswordForgetEmailPage(),
+      supportedLocales: const [Locale('en'), Locale('ar')],
+      getPages: AppRoutes.pages,
+      home: const PasswordForgetEmailPage(),
     ),
   );
   await tester.pump();

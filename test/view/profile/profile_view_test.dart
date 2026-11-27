@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:fitness_workout_app_1/app/app_routes.dart';
 import 'package:fitness_workout_app_1/app/composition/account_data_registration.dart';
 import 'package:fitness_workout_app_1/app/composition/app_dependencies.dart';
 import 'package:fitness_workout_app_1/core/auth/local_auth.dart';
@@ -80,11 +81,12 @@ void main() {
   });
 
   Widget buildProfile() {
-    return const GetMaterialApp(
-      locale: Locale('en'),
+    return GetMaterialApp(
+      locale: const Locale('en'),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: [Locale('en'), Locale('ar')],
-      home: ProfileView(),
+      supportedLocales: const [Locale('en'), Locale('ar')],
+      getPages: AppRoutes.pages,
+      home: const ProfileView(),
     );
   }
 

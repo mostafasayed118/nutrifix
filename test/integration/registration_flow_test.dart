@@ -1,3 +1,4 @@
+import 'package:fitness_workout_app_1/app/app_routes.dart';
 import 'package:fitness_workout_app_1/app/composition/app_dependencies.dart';
 import 'package:fitness_workout_app_1/core/auth/local_auth.dart';
 import 'package:fitness_workout_app_1/core/data/repositories/authentication_repository.dart';
@@ -54,6 +55,7 @@ Widget _host(Widget home) {
     locale: const Locale('en'),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: const [Locale('en'), Locale('ar')],
+    getPages: AppRoutes.pages,
     home: home,
   );
 }

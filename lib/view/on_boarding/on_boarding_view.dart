@@ -1,6 +1,7 @@
+import 'package:fitness_workout_app_1/app/app_routes.dart';
+import 'package:get/get.dart';
 import 'package:fitness_workout_app_1/core/utils/app_assets.dart';
 import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
-import 'package:fitness_workout_app_1/view/on_boarding/create_acc.dart';
 import 'package:fitness_workout_app_1/widget/on_boarding_page.dart';
 import 'package:flutter/material.dart';
 
@@ -90,12 +91,7 @@ class _OnBoardingViewState extends State<OnBoardingView> {
                     ),
                   ),
                   onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => const CreateAccount(),
-                      ),
-                    );
+                    Get.toNamed(AppRoutes.createAccount);
                   },
                 ),
               ),
@@ -137,12 +133,7 @@ class _OnBoardingViewState extends State<OnBoardingView> {
                               curve: Curves.easeInOut,
                             );
                           } else {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => const CreateAccount(),
-                              ),
-                            );
+                            Get.toNamed(AppRoutes.createAccount);
                           }
                         },
                       ),

@@ -1,4 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:fitness_workout_app_1/app/app_routes.dart';
 import 'package:fitness_workout_app_1/core/auth/local_auth.dart';
 import 'package:fitness_workout_app_1/core/data/repositories/authentication_repository.dart';
 import 'package:fitness_workout_app_1/core/helper/show_snack_bar.dart';
@@ -6,7 +7,6 @@ import 'package:fitness_workout_app_1/core/utils/app_assets.dart';
 import 'package:fitness_workout_app_1/core/utils/app_colors.dart';
 import 'package:fitness_workout_app_1/core/utils/validators/validators.dart';
 import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
-import 'package:fitness_workout_app_1/view/login_and_register/login_view.dart';
 import 'package:fitness_workout_app_1/widget/normal_button.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -164,12 +164,7 @@ class _PasswordForgetEmailPageState extends State<PasswordForgetEmailPage> {
                               if (!context.mounted || !sent) {
                                 return;
                               }
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) => const LoginView(),
-                                ),
-                              );
+                              Get.toNamed(AppRoutes.login);
                             } else {
                               showSnackBar(
                                 context,

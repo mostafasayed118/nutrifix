@@ -1,8 +1,9 @@
 import 'package:carousel_slider/carousel_slider.dart';
+import 'package:fitness_workout_app_1/app/app_routes.dart';
+import 'package:get/get.dart';
 import 'package:fitness_workout_app_1/core/utils/app_assets.dart';
 import 'package:fitness_workout_app_1/core/utils/app_colors.dart';
 import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
-import 'package:fitness_workout_app_1/view/login_and_register/welcome_view.dart';
 import 'package:flutter/material.dart';
 
 import '../../widget/normal_button.dart';
@@ -136,12 +137,7 @@ class WhatYourGoalView extends StatelessWidget {
                     textColor: AppColor.onPrimary,
                     text: AppStrings.confirm,
                     onPressed: () {
-                      Navigator.pushReplacement(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => const WelcomeView(),
-                        ),
-                      );
+                      Get.offNamed(AppRoutes.welcome);
                     },
                     backgroundColor: AppColor.primarySurface,
                     widthSize: 330,

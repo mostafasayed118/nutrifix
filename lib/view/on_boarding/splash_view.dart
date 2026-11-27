@@ -1,12 +1,10 @@
 import 'dart:async';
 
+import 'package:fitness_workout_app_1/app/app_routes.dart';
 import 'package:fitness_workout_app_1/core/auth/local_auth.dart';
 import 'package:fitness_workout_app_1/core/cache/cache_helper.dart';
 import 'package:fitness_workout_app_1/core/utils/app_assets.dart';
 import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
-import 'package:fitness_workout_app_1/view/login_and_register/login_view.dart';
-import 'package:fitness_workout_app_1/view/main_tab/main_tab_view.dart';
-import 'package:fitness_workout_app_1/view/on_boarding/started_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:get/get.dart';
@@ -41,16 +39,12 @@ class _SplashScreenState extends State<SplashScreen>
       bool isVisited =
           Get.find<CacheHelper>().getData(key: AppStrings.onBoardingkey) ??
               false;
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(
-          builder: (context) => LocalAuth.hasSession
-              ? const MainTabView()
-              : isVisited
-                  ? const LoginView()
-                  : const StartedView(),
-        ),
-      );
+      final String route = LocalAuth.hasSession
+          ? AppRoutes.mainTab
+          : isVisited
+              ? AppRoutes.login
+              : AppRoutes.started;
+      Get.offNamed(route);
     });
   }
 

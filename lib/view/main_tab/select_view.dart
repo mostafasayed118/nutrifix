@@ -1,21 +1,22 @@
-﻿import 'package:fitness_workout_app_1/core/utils/app_assets.dart';
+import 'package:fitness_workout_app_1/app/app_routes.dart';
+import 'package:fitness_workout_app_1/core/utils/app_assets.dart';
 import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
 import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
-import 'package:fitness_workout_app_1/river_calories/new/views/home_view.dart';
-import 'package:fitness_workout_app_1/view/home/home_view.dart';
-import 'package:fitness_workout_app_1/view/photo_progress/photo_progress_view.dart';
-import 'package:fitness_workout_app_1/view/reminder/home_page_reminder.dart';
 import 'package:fitness_workout_app_1/widget/normal_button.dart';
 import 'package:fitness_workout_app_1/core/utils/responsive.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/utils/app_colors.dart';
-import '../meal_planner/meal_planner_view.dart';
-import '../sleep_tracker/sleep_tracker_view.dart';
-import '../workout_tracker/workout_tracker_view.dart';
 
 class SelectView extends StatelessWidget {
-  const SelectView({super.key});
+  const SelectView({
+    super.key,
+    this.isTabRoot = false,
+    this.onTabRootBack,
+  });
+
+  final bool isTabRoot;
+  final VoidCallback? onTabRootBack;
 
   @override
   Widget build(BuildContext context) {
@@ -31,7 +32,14 @@ class SelectView extends StatelessWidget {
         centerTitle: true,
         elevation: 0,
         leading: InkWell(
+          key: Key(
+            isTabRoot ? 'selectViewBackRoot' : 'selectViewBackPushed',
+          ),
           onTap: () {
+            if (isTabRoot) {
+              onTabRootBack?.call();
+              return;
+            }
             Navigator.pop(context);
           },
           child: Container(
@@ -65,132 +73,99 @@ class SelectView extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-            NormalButton(
-              textColor: AppColor.primaryText,
-              text: AppStrings.home,
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => const HomeView()),
-                );
-              },
-              backgroundColor: AppColor.white,
-              widthSize: buttonWidth,
-              heightSize: media.height * 0.07,
-              borderColor: AppColor.primaryText,
-              fontSize: 20,
-            ),
-            const SizedBox(height: 15),
-            NormalButton(
-              textColor: AppColor.primaryText,
-              text: AppStrings.workoutTracker,
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => const WorkoutTrackerView(),
-                  ),
-                );
-              },
-              backgroundColor: AppColor.white,
-              widthSize: buttonWidth,
-              heightSize: media.height * 0.07,
-              borderColor: AppColor.primaryText,
-              fontSize: 20,
-            ),
-            const SizedBox(height: 15),
-            NormalButton(
-              textColor: AppColor.primaryText,
-              text: AppStrings.mealPlanner,
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => const MealPlannerView(),
-                  ),
-                );
-              },
-              backgroundColor: AppColor.white,
-              widthSize: buttonWidth,
-              heightSize: media.height * 0.07,
-              borderColor: AppColor.primaryText,
-              fontSize: 20,
-            ),
-            const SizedBox(height: 15),
-            NormalButton(
-              textColor: AppColor.primaryText,
-              text: AppStrings.sleepTracker,
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => const SleepTrackerView(),
-                  ),
-                );
-              },
-              backgroundColor: AppColor.white,
-              widthSize: buttonWidth,
-              heightSize: media.height * 0.07,
-              borderColor: AppColor.primaryText,
-              fontSize: 20,
-            ),
-            const SizedBox(height: 15),
-            NormalButton(
-              textColor: AppColor.primaryText,
-              text: AppStrings.progressTracker,
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => const PhotoProgressView(),
-                  ),
-                );
-              },
-              backgroundColor: AppColor.white,
-              widthSize: buttonWidth,
-              heightSize: media.height * 0.07,
-              borderColor: AppColor.primaryText,
-              fontSize: 20,
-            ),
-            const SizedBox(height: 15),
-            NormalButton(
-              textColor: AppColor.primaryText,
-              text: AppStrings.caloriesEstimation,
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => HomeViewNew(),
-                  ),
-                );
-              },
-              backgroundColor: AppColor.white,
-              widthSize: buttonWidth,
-              heightSize: media.height * 0.07,
-              borderColor: AppColor.primaryText,
-              fontSize: 20,
-            ),
-            const SizedBox(height: 15),
+                NormalButton(
+                  textColor: AppColor.primaryText,
+                  text: AppStrings.home,
+                  onPressed: () {
+                    AppRoutes.navigate(context, AppRoutes.home);
+                  },
+                  backgroundColor: AppColor.white,
+                  widthSize: buttonWidth,
+                  heightSize: media.height * 0.07,
+                  borderColor: AppColor.primaryText,
+                  fontSize: 20,
+                ),
+                const SizedBox(height: 15),
+                NormalButton(
+                  textColor: AppColor.primaryText,
+                  text: AppStrings.workoutTracker,
+                  onPressed: () {
+                    AppRoutes.navigate(context, AppRoutes.workoutTracker);
+                  },
+                  backgroundColor: AppColor.white,
+                  widthSize: buttonWidth,
+                  heightSize: media.height * 0.07,
+                  borderColor: AppColor.primaryText,
+                  fontSize: 20,
+                ),
+                const SizedBox(height: 15),
+                NormalButton(
+                  textColor: AppColor.primaryText,
+                  text: AppStrings.mealPlanner,
+                  onPressed: () {
+                    AppRoutes.navigate(context, AppRoutes.mealPlanner);
+                  },
+                  backgroundColor: AppColor.white,
+                  widthSize: buttonWidth,
+                  heightSize: media.height * 0.07,
+                  borderColor: AppColor.primaryText,
+                  fontSize: 20,
+                ),
+                const SizedBox(height: 15),
+                NormalButton(
+                  textColor: AppColor.primaryText,
+                  text: AppStrings.sleepTracker,
+                  onPressed: () {
+                    AppRoutes.navigate(context, AppRoutes.sleepTracker);
+                  },
+                  backgroundColor: AppColor.white,
+                  widthSize: buttonWidth,
+                  heightSize: media.height * 0.07,
+                  borderColor: AppColor.primaryText,
+                  fontSize: 20,
+                ),
+                const SizedBox(height: 15),
+                NormalButton(
+                  textColor: AppColor.primaryText,
+                  text: AppStrings.progressTracker,
+                  onPressed: () {
+                    AppRoutes.navigate(context, AppRoutes.photoProgress);
+                  },
+                  backgroundColor: AppColor.white,
+                  widthSize: buttonWidth,
+                  heightSize: media.height * 0.07,
+                  borderColor: AppColor.primaryText,
+                  fontSize: 20,
+                ),
+                const SizedBox(height: 15),
+                NormalButton(
+                  textColor: AppColor.primaryText,
+                  text: AppStrings.caloriesEstimation,
+                  onPressed: () {
+                    AppRoutes.navigate(context, AppRoutes.caloriesEstimation);
+                  },
+                  backgroundColor: AppColor.white,
+                  widthSize: buttonWidth,
+                  heightSize: media.height * 0.07,
+                  borderColor: AppColor.primaryText,
+                  fontSize: 20,
+                ),
+                const SizedBox(height: 15),
 
-            //HomePageReminder
-            NormalButton(
-              textColor: AppColor.primaryText,
-              text: AppStrings.reminder,
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => const HomePageReminder(),
-                  ),
-                );
-              },
-              backgroundColor: AppColor.white,
-              widthSize: buttonWidth,
-              heightSize: media.height * 0.07,
-              borderColor: AppColor.primaryText,
-              fontSize: 20,
-            ),
-          ],
+                //HomePageReminder
+                NormalButton(
+                  textColor: AppColor.primaryText,
+                  text: AppStrings.reminder,
+                  onPressed: () {
+                    AppRoutes.navigate(context, AppRoutes.homeReminder);
+                  },
+                  backgroundColor: AppColor.white,
+                  widthSize: buttonWidth,
+                  heightSize: media.height * 0.07,
+                  borderColor: AppColor.primaryText,
+                  fontSize: 20,
+                ),
+              ],
             ),
           ),
         ),

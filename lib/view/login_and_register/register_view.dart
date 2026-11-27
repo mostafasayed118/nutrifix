@@ -1,4 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:fitness_workout_app_1/app/app_routes.dart';
 import 'package:fitness_workout_app_1/core/data/repositories/authentication_repository.dart';
 import 'package:fitness_workout_app_1/core/data/repositories/user_profile_repository.dart';
 import 'package:fitness_workout_app_1/core/helper/show_snack_bar.dart';
@@ -9,9 +10,7 @@ import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
 import 'package:fitness_workout_app_1/core/utils/responsive.dart';
 import 'package:fitness_workout_app_1/core/utils/validators/validators.dart';
 import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
-import 'package:fitness_workout_app_1/view/login_and_register/complete_profile_view.dart';
 import 'package:get/get.dart';
-import 'package:fitness_workout_app_1/view/login_and_register/login_view.dart';
 import 'package:flutter/material.dart';
 import 'package:modal_progress_hud_nsn/modal_progress_hud_nsn.dart';
 
@@ -68,257 +67,248 @@ class RegisterViewState extends State<RegisterView> {
               child: CenteredContent(
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    SizedBox(height: media.width * 0.06),
-                    Text(
-                      AppStrings.heyThere,
-                      style: TextStyle(
-                        color: AppColor.primaryColor2,
-                        fontSize: 16,
-                        fontFamily: AppStrings.fontFamilyPoppins,
-                      ),
-                    ),
-                    Text(
-                      AppStrings.createAnAccount,
-                      style: TextStyle(
-                        color: AppColor.primaryText,
-                        fontSize: 25,
-                        fontWeight: FontWeight.w700,
-                        fontFamily: AppStrings.fontFamilyPoppins,
-                      ),
-                    ),
-                    SizedBox(height: media.width * 0.02),
-                    Image.asset(AppAssets.logo, width: 100, height: 100),
-                    SizedBox(height: media.width * 0.02),
-                    RoundTextfield(
-                      onChanged: (value) {
-                        fullNameController.text = value;
-                      },
-                      controller: fullNameController,
-                      validator: (value) => TextValidator.validateName(value),
-                      hitText: AppStrings.fulNameHint,
-                      iconPath: AppAssets.userIcon,
-                    ),
-                    SizedBox(height: media.width * 0.04),
-                    RoundTextfield(
-                      onChanged: (value) {
-                        phoneController.text = value;
-                      },
-                      validator: (value) =>
-                          TextValidator.validatePhoneNumber(value),
-                      controller: phoneController,
-                      hitText: AppStrings.phoneHint,
-                      iconPath: AppAssets.phoneIcon,
-                      keyboardType: TextInputType.phone,
-                    ),
-                    SizedBox(height: media.width * 0.04),
-                    RoundTextfield(
-                      onChanged: (value) {
-                        emailController.text = value;
-                      },
-                      validator: (value) => TextValidator.validateEmail(value),
-                      controller: emailController,
-                      hitText: AppStrings.emailHint,
-                      iconPath: AppAssets.emailIcon,
-                      keyboardType: TextInputType.emailAddress,
-                    ),
-                    SizedBox(height: media.width * 0.04),
-                    RoundTextfield(
-                      onChanged: (value) {
-                        countryController.text = value;
-                      },
-                      validator: (value) =>
-                          TextValidator.validateCountry(value),
-                      controller: countryController,
-                      hitText: AppStrings.countryhint,
-                      iconPath: AppAssets.countryIcon,
-                    ),
-                    SizedBox(height: media.width * 0.04),
-                    RoundTextfield(
-                      onChanged: (value) {
-                        passwordController.text = value;
-                      },
-                      validator: (value) =>
-                          TextValidator.validatePassword(value),
-                      controller: passwordController,
-                      hitText: AppStrings.passwordHint,
-                      obscureText: hidePassword,
-                      iconPath: AppAssets.passwordIcon,
-                      keyboardType: TextInputType.visiblePassword,
-                      rightIcon: TextButton(
-                        onPressed: () {
-                          setState(() {
-                            hidePassword = !hidePassword;
-                          });
-                        },
-                        child: Container(
-                          alignment: Alignment.center,
-                          width: 22,
-                          height: 22,
-                          child: hidePassword
-                              ? Image.asset(
-                                  AppAssets.passwordEyeIcon,
-                                  width: 22,
-                                  height: 22,
-                                  fit: BoxFit.contain,
-                                )
-                              : Image.asset(AppAssets.passwordOfEyeIcon),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      SizedBox(height: media.width * 0.06),
+                      Text(
+                        AppStrings.heyThere,
+                        style: TextStyle(
+                          color: AppColor.primaryColor2,
+                          fontSize: 16,
+                          fontFamily: AppStrings.fontFamilyPoppins,
                         ),
                       ),
-                    ),
-                    SizedBox(height: media.width * 0.04),
-                    RoundTextfield(
-                      onChanged: (value) {
-                        confirmPasswordController.text = value;
-                      },
-                      validator: (value) =>
-                          TextValidator.validatecomfirmPassword(
-                        value,
-                        passwordController.text,
-                      ),
-                      controller: confirmPasswordController,
-                      hitText: AppStrings.confirmPasswordHint,
-                      obscureText: hideConfirmPassword,
-                      iconPath: AppAssets.passwordIcon,
-                      keyboardType: TextInputType.visiblePassword,
-                      rightIcon: TextButton(
-                        onPressed: () {
-                          setState(() {
-                            hideConfirmPassword = !hideConfirmPassword;
-                          });
-                        },
-                        child: Container(
-                          alignment: Alignment.center,
-                          width: 22,
-                          height: 22,
-                          child: hideConfirmPassword
-                              ? Image.asset(
-                                  AppAssets.passwordEyeIcon,
-                                  width: 22,
-                                  height: 22,
-                                  fit: BoxFit.contain,
-                                )
-                              : Image.asset(AppAssets.passwordOfEyeIcon),
+                      Text(
+                        AppStrings.createAnAccount,
+                        style: TextStyle(
+                          color: AppColor.primaryText,
+                          fontSize: 25,
+                          fontWeight: FontWeight.w700,
+                          fontFamily: AppStrings.fontFamilyPoppins,
                         ),
                       ),
-                    ),
-                    SizedBox(height: media.width * 0.04),
-                    SizedBox(height: media.width * 0.1),
-                    NormalButton(
-                      textColor: AppColor.onPrimary,
-                      text: AppStrings.register,
-                      onPressed: () async {
-                        if (!(registerFormKey.currentState?.validate() ??
-                            false)) {
-                          return;
-                        }
-                        setState(() => isLoading = true);
-                        try {
-                          final auth = _authRepository();
-                          await registerUser();
+                      SizedBox(height: media.width * 0.02),
+                      Image.asset(AppAssets.logo, width: 100, height: 100),
+                      SizedBox(height: media.width * 0.02),
+                      RoundTextfield(
+                        onChanged: (value) {
+                          fullNameController.text = value;
+                        },
+                        controller: fullNameController,
+                        validator: (value) => TextValidator.validateName(value),
+                        hitText: AppStrings.fulNameHint,
+                        iconPath: AppAssets.userIcon,
+                      ),
+                      SizedBox(height: media.width * 0.04),
+                      RoundTextfield(
+                        onChanged: (value) {
+                          phoneController.text = value;
+                        },
+                        validator: (value) =>
+                            TextValidator.validatePhoneNumber(value),
+                        controller: phoneController,
+                        hitText: AppStrings.phoneHint,
+                        iconPath: AppAssets.phoneIcon,
+                        keyboardType: TextInputType.phone,
+                      ),
+                      SizedBox(height: media.width * 0.04),
+                      RoundTextfield(
+                        onChanged: (value) {
+                          emailController.text = value;
+                        },
+                        validator: (value) =>
+                            TextValidator.validateEmail(value),
+                        controller: emailController,
+                        hitText: AppStrings.emailHint,
+                        iconPath: AppAssets.emailIcon,
+                        keyboardType: TextInputType.emailAddress,
+                      ),
+                      SizedBox(height: media.width * 0.04),
+                      RoundTextfield(
+                        onChanged: (value) {
+                          countryController.text = value;
+                        },
+                        validator: (value) =>
+                            TextValidator.validateCountry(value),
+                        controller: countryController,
+                        hitText: AppStrings.countryhint,
+                        iconPath: AppAssets.countryIcon,
+                      ),
+                      SizedBox(height: media.width * 0.04),
+                      RoundTextfield(
+                        onChanged: (value) {
+                          passwordController.text = value;
+                        },
+                        validator: (value) =>
+                            TextValidator.validatePassword(value),
+                        controller: passwordController,
+                        hitText: AppStrings.passwordHint,
+                        obscureText: hidePassword,
+                        iconPath: AppAssets.passwordIcon,
+                        keyboardType: TextInputType.visiblePassword,
+                        rightIcon: TextButton(
+                          onPressed: () {
+                            setState(() {
+                              hidePassword = !hidePassword;
+                            });
+                          },
+                          child: Container(
+                            alignment: Alignment.center,
+                            width: 22,
+                            height: 22,
+                            child: hidePassword
+                                ? Image.asset(
+                                    AppAssets.passwordEyeIcon,
+                                    width: 22,
+                                    height: 22,
+                                    fit: BoxFit.contain,
+                                  )
+                                : Image.asset(AppAssets.passwordOfEyeIcon),
+                          ),
+                        ),
+                      ),
+                      SizedBox(height: media.width * 0.04),
+                      RoundTextfield(
+                        onChanged: (value) {
+                          confirmPasswordController.text = value;
+                        },
+                        validator: (value) =>
+                            TextValidator.validatecomfirmPassword(
+                          value,
+                          passwordController.text,
+                        ),
+                        controller: confirmPasswordController,
+                        hitText: AppStrings.confirmPasswordHint,
+                        obscureText: hideConfirmPassword,
+                        iconPath: AppAssets.passwordIcon,
+                        keyboardType: TextInputType.visiblePassword,
+                        rightIcon: TextButton(
+                          onPressed: () {
+                            setState(() {
+                              hideConfirmPassword = !hideConfirmPassword;
+                            });
+                          },
+                          child: Container(
+                            alignment: Alignment.center,
+                            width: 22,
+                            height: 22,
+                            child: hideConfirmPassword
+                                ? Image.asset(
+                                    AppAssets.passwordEyeIcon,
+                                    width: 22,
+                                    height: 22,
+                                    fit: BoxFit.contain,
+                                  )
+                                : Image.asset(AppAssets.passwordOfEyeIcon),
+                          ),
+                        ),
+                      ),
+                      SizedBox(height: media.width * 0.04),
+                      SizedBox(height: media.width * 0.1),
+                      NormalButton(
+                        textColor: AppColor.onPrimary,
+                        text: AppStrings.register,
+                        onPressed: () async {
+                          if (!(registerFormKey.currentState?.validate() ??
+                              false)) {
+                            return;
+                          }
+                          setState(() => isLoading = true);
                           try {
-                            await addUser();
-                          } catch (error) {
+                            final auth = _authRepository();
+                            await registerUser();
                             try {
-                              await auth.deleteCurrentUser();
-                            } catch (cleanupError) {
-                              AppLogger.error(
-                                'RegisterView.rollbackAccount',
-                                cleanupError,
-                              );
+                              await addUser();
+                            } catch (error) {
+                              try {
+                                await auth.deleteCurrentUser();
+                              } catch (cleanupError) {
+                                AppLogger.error(
+                                  'RegisterView.rollbackAccount',
+                                  cleanupError,
+                                );
+                              }
+                              rethrow;
                             }
-                            rethrow;
+                            if (!context.mounted) return;
+                            fullNameController.clear();
+                            phoneController.clear();
+                            emailController.clear();
+                            countryController.clear();
+                            passwordController.clear();
+                            confirmPasswordController.clear();
+                            showSnackBar(
+                              context,
+                              l10n.registerSuccessToast,
+                              AppColor.primaryColor1,
+                            );
+                            Get.offNamed(AppRoutes.completeProfile);
+                          } on FirebaseAuthException catch (e) {
+                            if (!context.mounted) return;
+                            final message = switch (e.code) {
+                              'weak-password' => l10n.weekPasswordMessage,
+                              'email-already-in-use' =>
+                                l10n.emailAlreadyInUseMessage,
+                              'invalid-email' => l10n.invalidEmailMessage,
+                              'operation-not-allowed' =>
+                                l10n.registerOperationNotAllowed,
+                              'user-disabled' => l10n.registerUserDisabled,
+                              _ => l10n.registerCouldNotCreate,
+                            };
+                            showSnackBar(context, message, AppColor.red);
+                          } catch (_) {
+                            if (!context.mounted) return;
+                            showSnackBar(
+                              context,
+                              l10n.registerCouldNotCreate,
+                              AppColor.red,
+                            );
+                          } finally {
+                            if (mounted) {
+                              setState(() => isLoading = false);
+                            }
                           }
-                          if (!context.mounted) return;
-                          fullNameController.clear();
-                          phoneController.clear();
-                          emailController.clear();
-                          countryController.clear();
-                          passwordController.clear();
-                          confirmPasswordController.clear();
-                          showSnackBar(
-                            context,
-                            l10n.registerSuccessToast,
-                            AppColor.primaryColor1,
-                          );
-                          Navigator.pushReplacement(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => const CompleteProfileView(),
-                            ),
-                          );
-                        } on FirebaseAuthException catch (e) {
-                          if (!context.mounted) return;
-                          final message = switch (e.code) {
-                            'weak-password' => l10n.weekPasswordMessage,
-                            'email-already-in-use' =>
-                              l10n.emailAlreadyInUseMessage,
-                            'invalid-email' => l10n.invalidEmailMessage,
-                            'operation-not-allowed' =>
-                              l10n.registerOperationNotAllowed,
-                            'user-disabled' => l10n.registerUserDisabled,
-                            _ => l10n.registerCouldNotCreate,
-                          };
-                          showSnackBar(context, message, AppColor.red);
-                        } catch (_) {
-                          if (!context.mounted) return;
-                          showSnackBar(
-                            context,
-                            l10n.registerCouldNotCreate,
-                            AppColor.red,
-                          );
-                        } finally {
-                          if (mounted) {
-                            setState(() => isLoading = false);
-                          }
-                        }
-                      },
-                      backgroundColor: AppColor.primarySurface,
-                      widthSize: 330,
-                      heightSize: 61,
-                      borderColor: AppColor.primarySurface,
-                      fontSize: 32,
-                    ),
-                    SizedBox(height: media.width * 0.04),
-                    TextButton(
-                      onPressed: () {
-                        Navigator.pushReplacement(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => const LoginView(),
-                          ),
-                        );
-                      },
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            AppStrings.alreadyHaveAccount,
-                            style: TextStyle(
-                              color: AppColor.primaryText,
-                              fontSize: 14,
-                              fontFamily: AppStrings.fontFamilyPoppins,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                          Text(
-                            AppStrings.login,
-                            style: TextStyle(
-                              color: AppColor.primaryColor2,
-                              fontSize: 16,
-                              fontWeight: FontWeight.w700,
-                              fontFamily: AppStrings.fontFamilyPoppins,
-                            ),
-                          ),
-                        ],
+                        },
+                        backgroundColor: AppColor.primarySurface,
+                        widthSize: 330,
+                        heightSize: 61,
+                        borderColor: AppColor.primarySurface,
+                        fontSize: 32,
                       ),
-                    ),
-                    SizedBox(height: media.width * 0.04),
-                  ],
+                      SizedBox(height: media.width * 0.04),
+                      TextButton(
+                        onPressed: () {
+                          Get.offNamed(AppRoutes.login);
+                        },
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              AppStrings.alreadyHaveAccount,
+                              style: TextStyle(
+                                color: AppColor.primaryText,
+                                fontSize: 14,
+                                fontFamily: AppStrings.fontFamilyPoppins,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                            Text(
+                              AppStrings.login,
+                              style: TextStyle(
+                                color: AppColor.primaryColor2,
+                                fontSize: 16,
+                                fontWeight: FontWeight.w700,
+                                fontFamily: AppStrings.fontFamilyPoppins,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      SizedBox(height: media.width * 0.04),
+                    ],
+                  ),
                 ),
-              ),
               ),
             ),
           ),

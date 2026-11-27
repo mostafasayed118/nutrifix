@@ -1,3 +1,5 @@
+import 'package:fitness_workout_app_1/app/app_routes.dart';
+import 'package:get/get.dart';
 import 'package:fitness_workout_app_1/core/settings/local_profile.dart';
 import 'package:fitness_workout_app_1/core/utils/app_assets.dart';
 import 'package:fitness_workout_app_1/core/utils/app_colors.dart';
@@ -6,7 +8,6 @@ import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
 
 import '../../widget/normal_button.dart';
-import '../main_tab/main_tab_view.dart';
 
 class WelcomeView extends StatelessWidget {
   const WelcomeView({super.key});
@@ -73,12 +74,7 @@ class WelcomeView extends StatelessWidget {
                   textColor: AppColor.onPrimary,
                   text: AppStrings.goToHome,
                   onPressed: () {
-                    Navigator.of(context).pushAndRemoveUntil(
-                      MaterialPageRoute(
-                        builder: (context) => const MainTabView(),
-                      ),
-                      (route) => false,
-                    );
+                    Get.offAllNamed(AppRoutes.mainTab);
                   },
                   backgroundColor: AppColor.primarySurface,
                   widthSize: 330,

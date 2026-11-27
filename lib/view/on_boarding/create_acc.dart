@@ -1,8 +1,8 @@
+import 'package:fitness_workout_app_1/app/app_routes.dart';
+import 'package:get/get.dart';
 import 'package:fitness_workout_app_1/core/utils/app_assets.dart';
 import 'package:fitness_workout_app_1/core/utils/app_colors.dart';
 import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
-import 'package:fitness_workout_app_1/view/login_and_register/login_view.dart';
-import 'package:fitness_workout_app_1/view/login_and_register/register_view.dart';
 import 'package:fitness_workout_app_1/widget/normal_button.dart';
 import 'package:flutter/material.dart';
 
@@ -39,12 +39,7 @@ class CreateAccount extends StatelessWidget {
                         textColor: AppColor.onPrimary,
                         text: AppStrings.createAccount,
                         onPressed: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => const RegisterView(),
-                            ),
-                          );
+                          Get.toNamed(AppRoutes.register);
                         },
                         backgroundColor: AppColor.primarySurface,
                         widthSize: media.width * 0.9,
@@ -57,12 +52,7 @@ class CreateAccount extends StatelessWidget {
                         textColor: AppColor.primaryText,
                         text: AppStrings.login,
                         onPressed: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => const LoginView(),
-                            ),
-                          );
+                          Get.toNamed(AppRoutes.login);
                         },
                         backgroundColor: AppColor.white,
                         widthSize: media.width * 0.9,

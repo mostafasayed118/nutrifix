@@ -1,10 +1,9 @@
+import 'package:fitness_workout_app_1/app/app_routes.dart';
 import 'package:fitness_workout_app_1/core/cache/cache_helper.dart';
 
 import 'package:fitness_workout_app_1/core/utils/app_assets.dart';
 import 'package:fitness_workout_app_1/core/utils/app_colors.dart';
 import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
-import 'package:fitness_workout_app_1/view/login_and_register/login_view.dart';
-import 'package:fitness_workout_app_1/view/on_boarding/on_boarding_view.dart';
 import 'package:fitness_workout_app_1/widget/normal_button.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -63,13 +62,8 @@ class StartedView extends StatelessWidget {
                         // Go to next screen
 
                         //! when user visited
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => isVisted
-                                ? const LoginView()
-                                : const OnBoardingView(),
-                          ),
+                        Get.toNamed(
+                          isVisted ? AppRoutes.login : AppRoutes.onBoarding,
                         );
                         return null;
                       },
@@ -89,13 +83,8 @@ class StartedView extends StatelessWidget {
                           // Go to next screen
 
                           //! when user visited
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => isVisted
-                                  ? const LoginView()
-                                  : const OnBoardingView(),
-                            ),
+                          Get.toNamed(
+                            isVisted ? AppRoutes.login : AppRoutes.onBoarding,
                           );
                         },
                         backgroundColor: AppColor.primarySurface,

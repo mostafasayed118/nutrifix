@@ -1,16 +1,21 @@
-﻿import 'package:fitness_workout_app_1/core/utils/app_assets.dart';
+﻿import 'package:fitness_workout_app_1/app/app_routes.dart';
+import 'package:fitness_workout_app_1/core/utils/app_assets.dart';
 import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
 import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
-import 'package:fitness_workout_app_1/river_calories/new/views/home_view.dart';
-import 'package:fitness_workout_app_1/view/photo_progress/photo_progress_view.dart';
 import 'package:fitness_workout_app_1/widget/normal_button.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 
 import '../../core/utils/app_colors.dart';
 
 class CameraNavView extends StatelessWidget {
-  const CameraNavView({super.key});
+  const CameraNavView({
+    super.key,
+    this.isTabRoot = false,
+    this.onTabRootBack,
+  });
+
+  final bool isTabRoot;
+  final VoidCallback? onTabRootBack;
 
   @override
   Widget build(BuildContext context) {
@@ -23,7 +28,12 @@ class CameraNavView extends StatelessWidget {
         centerTitle: true,
         elevation: 0,
         leading: InkWell(
+          key: const Key('cameraNavBackRoot'),
           onTap: () {
+            if (isTabRoot) {
+              onTabRootBack?.call();
+              return;
+            }
             Navigator.pop(context);
           },
           child: Container(
@@ -60,12 +70,7 @@ class CameraNavView extends StatelessWidget {
               textColor: AppColor.primaryText,
               text: AppStrings.progressTracker,
               onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => const PhotoProgressView(),
-                  ),
-                );
+                AppRoutes.navigate(context, AppRoutes.photoProgress);
               },
               backgroundColor: AppColor.white,
               widthSize: media.width * 0.8,
@@ -78,7 +83,7 @@ class CameraNavView extends StatelessWidget {
               textColor: AppColor.primaryText,
               text: AppStrings.caloriesEstimation,
               onPressed: () {
-                Get.to(() => HomeViewNew());
+                AppRoutes.navigate(context, AppRoutes.caloriesEstimation);
               },
               backgroundColor: AppColor.white,
               widthSize: media.width * 0.8,

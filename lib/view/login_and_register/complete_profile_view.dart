@@ -1,3 +1,4 @@
+import 'package:fitness_workout_app_1/app/app_routes.dart';
 import 'package:fitness_workout_app_1/core/data/repositories/user_profile_repository.dart';
 import 'package:fitness_workout_app_1/core/helper/show_snack_bar.dart';
 import 'package:fitness_workout_app_1/core/settings/local_profile.dart';
@@ -7,7 +8,6 @@ import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
 import 'package:fitness_workout_app_1/core/utils/responsive.dart';
 import 'package:fitness_workout_app_1/core/utils/validators/validators.dart';
 import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
-import 'package:fitness_workout_app_1/view/login_and_register/what_your_goal_view.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -78,237 +78,233 @@ class _CompleteProfileViewState extends State<CompleteProfileView> {
           child: CenteredContent(
             child: Padding(
               padding: const EdgeInsets.all(15),
-            child: Column(
-              children: [
-                Text(
-                  AppStrings.completeProfileTitle,
-                  style: TextStyle(
-                    color: AppColor.primaryText,
-                    fontSize: 24,
-                    fontWeight: FontWeight.w700,
-                    fontFamily: AppStrings.fontFamilyPoppins,
-                  ),
-                ),
-                Text(
-                  AppStrings.completeProfileSubTitle,
-                  style: TextStyle(
-                    color: AppColor.primaryColor2,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    fontFamily: AppStrings.fontFamilyPoppins,
-                  ),
-                ),
-                SizedBox(height: media.width * 0.05),
-                Image.asset(
-                  AppAssets.completeProfile,
-                  width: media.width,
-                  fit: BoxFit.fitWidth,
-                ),
-                SizedBox(height: media.width * 0.05),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 15),
-                  child: Form(
-                    key: completeFormKey,
-                    child: Column(
-                      children: [
-                        RoundTextfield(
-                          validator: (value) {
-                            if (value == null || value.isEmpty) {
-                              return l10n.validationFieldRequired(
-                                l10n.aiMealFieldGender,
-                              );
-                            }
-                            return null;
-                          },
-                          hitText: AppStrings.chooseGenderHint,
-                          controller: genderController,
-                          iconPath: AppAssets.genderIcon,
-                          rightIcon: DropdownButtonHideUnderline(
-                            child: DropdownButton(
-                              iconEnabledColor: AppColor.primaryText,
-                              dropdownColor: AppColor.backgroundColor,
-                              value: _selectedGender,
-                              items: itemsGender
-                                  .map(
-                                    (value) => DropdownMenuItem(
-                                      value: value,
-                                      child: Row(
-                                        children: [
-                                          value == 'Male'
-                                              ? Image.asset(
-                                                  AppAssets.maleIcon,
-                                                  width: 20,
-                                                  height: 20,
-                                                  fit: BoxFit.contain,
-                                                )
-                                              : Image.asset(
-                                                  AppAssets.womanIcon,
-                                                  width: 20,
-                                                  height: 20,
-                                                  fit: BoxFit.contain,
-                                                ),
-                                          const SizedBox(width: 8),
-                                          Text(
-                                            value == 'Male'
-                                                ? l10n.male
-                                                : l10n.female,
-                                            style: TextStyle(
-                                              color: AppColor.gray,
-                                              fontSize: 16,
-                                              fontWeight: FontWeight.w500,
-                                              fontFamily:
-                                                  AppStrings.fontFamilyPoppins,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  )
-                                  .toList(),
-                              onChanged: (String? newValue) {
-                                setState(() {
-                                  _selectedGender = newValue;
-                                  genderController.text = _selectedGender ?? '';
-                                });
-                              },
-                            ),
-                          ),
-                        ),
-                        SizedBox(height: media.width * 0.05),
-                        RoundTextfield(
-                          validator: (value) {
-                            final text = value?.trim() ?? '';
-                            if (text.isEmpty ||
-                                DateTime.tryParse(text) == null) {
-                              return l10n.validationDateRequired;
-                            }
-                            return null;
-                          },
-                          hitText: AppStrings.dateOfBirthHint,
-                          controller: dateOfBirthController,
-                          iconPath: AppAssets.dateIcon,
-                          keyboardType: TextInputType.none,
-                          onTap: _pickDateOfBirth,
-                        ),
-                        SizedBox(height: media.width * 0.05),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: RoundTextfield(
-                                validator: TextValidator.validateWeight,
-                                hitText: AppStrings.weightHint,
-                                iconPath: AppAssets.weightIcon,
-                                controller: weightController,
-                                keyboardType: TextInputType.number,
-                                maxLength: 3,
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Container(
-                              width: 50,
-                              height: 50,
-                              alignment: Alignment.center,
-                              decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                  colors: AppColor.primaryG1,
-                                ),
-                                borderRadius: BorderRadius.circular(15),
-                              ),
-                              child: Text(
-                                AppStrings.kg,
-                                style: TextStyle(
-                                  color: AppColor.onPrimary,
-                                  fontSize: 12,
-                                  fontFamily: AppStrings.fontFamilyHind,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        SizedBox(height: media.width * 0.05),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: RoundTextfield(
-                                validator: TextValidator.validateHeight,
-                                hitText: AppStrings.heightHint,
-                                controller: heightController,
-                                iconPath: AppAssets.heightIcon,
-                                keyboardType: TextInputType.number,
-                                maxLength: 3,
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Container(
-                              width: 50,
-                              height: 50,
-                              alignment: Alignment.center,
-                              decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                  colors: AppColor.primaryG1,
-                                ),
-                                borderRadius: BorderRadius.circular(15),
-                              ),
-                              child: Text(
-                                AppStrings.cm,
-                                style: TextStyle(
-                                  color: AppColor.onPrimary,
-                                  fontSize: 12,
-                                  fontFamily: AppStrings.fontFamilyHind,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        SizedBox(height: media.width * 0.07),
-                        NormalButton(
-                          textColor: AppColor.onPrimary,
-                          text: widget.mode == CompleteProfileMode.edit
-                              ? AppStrings.done
-                              : AppStrings.next,
-                          onPressed: () async {
-                            if (!(completeFormKey.currentState?.validate() ??
-                                false)) {
-                              return;
-                            }
-                            try {
-                              await addUserExtraInfo();
-                              if (!context.mounted) return;
-                              if (widget.mode == CompleteProfileMode.edit) {
-                                Navigator.pop(context, true);
-                                return;
-                              }
-                              Navigator.pushReplacement(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) => WhatYourGoalView(),
-                                ),
-                              );
-                            } catch (_) {
-                              if (!context.mounted) return;
-                              showSnackBar(
-                                context,
-                                l10n.profileCouldNotSave,
-                                AppColor.red,
-                              );
-                            }
-                          },
-                          backgroundColor: AppColor.primarySurface,
-                          widthSize: 330,
-                          heightSize: 61,
-                          borderColor: AppColor.primarySurface,
-                          fontSize: 30,
-                        ),
-                      ],
+              child: Column(
+                children: [
+                  Text(
+                    AppStrings.completeProfileTitle,
+                    style: TextStyle(
+                      color: AppColor.primaryText,
+                      fontSize: 24,
+                      fontWeight: FontWeight.w700,
+                      fontFamily: AppStrings.fontFamilyPoppins,
                     ),
                   ),
-                ),
-              ],
+                  Text(
+                    AppStrings.completeProfileSubTitle,
+                    style: TextStyle(
+                      color: AppColor.primaryColor2,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      fontFamily: AppStrings.fontFamilyPoppins,
+                    ),
+                  ),
+                  SizedBox(height: media.width * 0.05),
+                  Image.asset(
+                    AppAssets.completeProfile,
+                    width: media.width,
+                    fit: BoxFit.fitWidth,
+                  ),
+                  SizedBox(height: media.width * 0.05),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 15),
+                    child: Form(
+                      key: completeFormKey,
+                      child: Column(
+                        children: [
+                          RoundTextfield(
+                            validator: (value) {
+                              if (value == null || value.isEmpty) {
+                                return l10n.validationFieldRequired(
+                                  l10n.aiMealFieldGender,
+                                );
+                              }
+                              return null;
+                            },
+                            hitText: AppStrings.chooseGenderHint,
+                            controller: genderController,
+                            iconPath: AppAssets.genderIcon,
+                            rightIcon: DropdownButtonHideUnderline(
+                              child: DropdownButton(
+                                iconEnabledColor: AppColor.primaryText,
+                                dropdownColor: AppColor.backgroundColor,
+                                value: _selectedGender,
+                                items: itemsGender
+                                    .map(
+                                      (value) => DropdownMenuItem(
+                                        value: value,
+                                        child: Row(
+                                          children: [
+                                            value == 'Male'
+                                                ? Image.asset(
+                                                    AppAssets.maleIcon,
+                                                    width: 20,
+                                                    height: 20,
+                                                    fit: BoxFit.contain,
+                                                  )
+                                                : Image.asset(
+                                                    AppAssets.womanIcon,
+                                                    width: 20,
+                                                    height: 20,
+                                                    fit: BoxFit.contain,
+                                                  ),
+                                            const SizedBox(width: 8),
+                                            Text(
+                                              value == 'Male'
+                                                  ? l10n.male
+                                                  : l10n.female,
+                                              style: TextStyle(
+                                                color: AppColor.gray,
+                                                fontSize: 16,
+                                                fontWeight: FontWeight.w500,
+                                                fontFamily: AppStrings
+                                                    .fontFamilyPoppins,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    )
+                                    .toList(),
+                                onChanged: (String? newValue) {
+                                  setState(() {
+                                    _selectedGender = newValue;
+                                    genderController.text =
+                                        _selectedGender ?? '';
+                                  });
+                                },
+                              ),
+                            ),
+                          ),
+                          SizedBox(height: media.width * 0.05),
+                          RoundTextfield(
+                            validator: (value) {
+                              final text = value?.trim() ?? '';
+                              if (text.isEmpty ||
+                                  DateTime.tryParse(text) == null) {
+                                return l10n.validationDateRequired;
+                              }
+                              return null;
+                            },
+                            hitText: AppStrings.dateOfBirthHint,
+                            controller: dateOfBirthController,
+                            iconPath: AppAssets.dateIcon,
+                            keyboardType: TextInputType.none,
+                            onTap: _pickDateOfBirth,
+                          ),
+                          SizedBox(height: media.width * 0.05),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: RoundTextfield(
+                                  validator: TextValidator.validateWeight,
+                                  hitText: AppStrings.weightHint,
+                                  iconPath: AppAssets.weightIcon,
+                                  controller: weightController,
+                                  keyboardType: TextInputType.number,
+                                  maxLength: 3,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Container(
+                                width: 50,
+                                height: 50,
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  gradient: LinearGradient(
+                                    colors: AppColor.primaryG1,
+                                  ),
+                                  borderRadius: BorderRadius.circular(15),
+                                ),
+                                child: Text(
+                                  AppStrings.kg,
+                                  style: TextStyle(
+                                    color: AppColor.onPrimary,
+                                    fontSize: 12,
+                                    fontFamily: AppStrings.fontFamilyHind,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          SizedBox(height: media.width * 0.05),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: RoundTextfield(
+                                  validator: TextValidator.validateHeight,
+                                  hitText: AppStrings.heightHint,
+                                  controller: heightController,
+                                  iconPath: AppAssets.heightIcon,
+                                  keyboardType: TextInputType.number,
+                                  maxLength: 3,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Container(
+                                width: 50,
+                                height: 50,
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  gradient: LinearGradient(
+                                    colors: AppColor.primaryG1,
+                                  ),
+                                  borderRadius: BorderRadius.circular(15),
+                                ),
+                                child: Text(
+                                  AppStrings.cm,
+                                  style: TextStyle(
+                                    color: AppColor.onPrimary,
+                                    fontSize: 12,
+                                    fontFamily: AppStrings.fontFamilyHind,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          SizedBox(height: media.width * 0.07),
+                          NormalButton(
+                            textColor: AppColor.onPrimary,
+                            text: widget.mode == CompleteProfileMode.edit
+                                ? AppStrings.done
+                                : AppStrings.next,
+                            onPressed: () async {
+                              if (!(completeFormKey.currentState?.validate() ??
+                                  false)) {
+                                return;
+                              }
+                              try {
+                                await addUserExtraInfo();
+                                if (!context.mounted) return;
+                                if (widget.mode == CompleteProfileMode.edit) {
+                                  Navigator.pop(context, true);
+                                  return;
+                                }
+                                Get.offNamed(AppRoutes.whatYourGoal);
+                              } catch (_) {
+                                if (!context.mounted) return;
+                                showSnackBar(
+                                  context,
+                                  l10n.profileCouldNotSave,
+                                  AppColor.red,
+                                );
+                              }
+                            },
+                            backgroundColor: AppColor.primarySurface,
+                            widthSize: 330,
+                            heightSize: 61,
+                            borderColor: AppColor.primarySurface,
+                            fontSize: 30,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
-        ),
         ),
       ),
     );

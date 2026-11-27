@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:ui' show PlatformDispatcher;
 
 import 'package:firebase_core/firebase_core.dart';
+import 'package:fitness_workout_app_1/app/app_routes.dart';
 import 'package:fitness_workout_app_1/app/composition/account_data_registration.dart';
 import 'package:fitness_workout_app_1/app/composition/app_dependencies.dart';
 import 'package:fitness_workout_app_1/core/cache/cache_helper.dart';
@@ -20,13 +21,7 @@ import 'package:fitness_workout_app_1/firebase_options.dart';
 import 'package:fitness_workout_app_1/river_calories/new/bindings/app_binding.dart';
 import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
 import 'package:fitness_workout_app_1/notification/local_notification_service.dart';
-import 'package:fitness_workout_app_1/view/home/home_view.dart';
-import 'package:fitness_workout_app_1/view/on_boarding/on_boarding_view.dart';
 import 'package:fitness_workout_app_1/view/on_boarding/splash_view.dart';
-import 'package:fitness_workout_app_1/view/on_boarding/started_view.dart';
-import 'package:fitness_workout_app_1/view/reminder/home_page_reminder.dart';
-import 'package:fitness_workout_app_1/view/reminder/new_entry/new_entry_page.dart';
-import 'package:fitness_workout_app_1/view/reminder/success_screen/success_screen.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -173,21 +168,13 @@ class _MyAppState extends State<MyApp> {
         supportedLocales: const [Locale('en'), Locale('ar')],
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         fallbackLocale: const Locale('en'),
-        routes: {
-          'splash': (context) => const SplashScreen(),
-          'onBoarding': (context) => const OnBoardingView(),
-          'started': (context) => const StartedView(),
-          'home': (context) => const HomeView(),
-          'newEntry': (context) => const NewEntryPage(),
-          'success': (context) => const SuccessScreen(),
-          'homeReminder': (context) => const HomePageReminder(),
-        },
-        initialRoute: 'splash',
+        getPages: AppRoutes.pages,
+        routes: AppRoutes.legacyRoutes,
+        initialRoute: AppRoutes.splash,
         theme: _lightTheme(),
         darkTheme: _darkTheme(),
-        themeMode: ThemeController.to.isDark.value
-            ? ThemeMode.dark
-            : ThemeMode.light,
+        themeMode:
+            ThemeController.to.isDark.value ? ThemeMode.dark : ThemeMode.light,
         home: const SplashScreen(),
         initialBinding: AppBindingNew(),
       ),
