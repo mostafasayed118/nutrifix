@@ -581,7 +581,7 @@
       }
     }
   },
-  "aiMealNoPlanGenerated": "No workout plan generated",
+  "aiMealNoPlanGenerated": "No meal plan generated",
   "aiMealGeneratedTitle": "Generated Meal Plan",
   "aiMealGeneratedSubtitle": "Based on your input",
   "aiMealGenerateFailed": "Failed to generate meal plan",

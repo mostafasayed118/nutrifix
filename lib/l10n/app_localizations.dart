@@ -2441,7 +2441,7 @@ abstract class AppLocalizations {
   /// No description provided for @aiMealNoPlanGenerated.
   ///
   /// In en, this message translates to:
-  /// **'No workout plan generated'**
+  /// **'No meal plan generated'**
   String get aiMealNoPlanGenerated;
 
   /// No description provided for @aiMealGeneratedTitle.

@@ -1258,7 +1258,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get aiMealNoPlanGenerated => 'لم يتم إنشاء خطة تمارين';
+  String get aiMealNoPlanGenerated => 'لم يتم إنشاء خطة الوجبات';
 
   @override
   String get aiMealGeneratedTitle => 'خطة الوجبات المُولّدة';

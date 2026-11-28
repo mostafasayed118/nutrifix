@@ -1267,7 +1267,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get aiMealNoPlanGenerated => 'No workout plan generated';
+  String get aiMealNoPlanGenerated => 'No meal plan generated';
 
   @override
   String get aiMealGeneratedTitle => 'Generated Meal Plan';

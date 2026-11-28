@@ -581,7 +581,7 @@
       }
     }
   },
-  "aiMealNoPlanGenerated": "لم يتم إنشاء خطة تمارين",
+  "aiMealNoPlanGenerated": "لم يتم إنشاء خطة الوجبات",
   "aiMealGeneratedTitle": "خطة الوجبات المُولّدة",
   "aiMealGeneratedSubtitle": "بناءً على مدخلاتك",
   "aiMealGenerateFailed": "فشل إنشاء خطة الوجبات",
