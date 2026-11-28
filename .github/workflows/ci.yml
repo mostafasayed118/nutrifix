@@ -28,10 +28,12 @@ jobs:
       - run: flutter test --coverage
         env:
           TZ: Africa/Cairo
-      - run: dart run tools/check_coverage.dart 58.0
+      - run: dart run tools/check_coverage.dart 70.0
       - run: node --test tools/river-proxy/worker.test.mjs
       - name: Verify the Android build still compiles
         run: flutter build apk --debug
+      - name: Verify the Android release build still compiles
+        run: flutter build apk --release
       - uses: actions/upload-artifact@v4
         with:
           name: coverage

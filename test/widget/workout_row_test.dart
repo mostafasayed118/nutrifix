@@ -1,0 +1,45 @@
+import 'package:nutrifix/l10n/app_localizations.dart';
+import 'package:nutrifix/widget/workout_row.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+const Map<String, Object> _squats = <String, Object>{
+  'image': 'assets/images/Workout_1.png',
+  'name': 'Squats',
+  'kcal': 120,
+  'time': 10,
+  'progress': 0.5,
+};
+
+void main() {
+  testWidgets('renders the workout name, calories and duration', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(800, 1600);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    final l10n = await AppLocalizations.delegate.load(const Locale('en'));
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        locale: Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: [Locale('en'), Locale('ar')],
+        home: Scaffold(body: WorkoutRow(wObj: _squats)),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 6));
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Squats'), findsOneWidget);
+    expect(
+      find.text(
+        '${l10n.workoutRowCaloriesBurn('120')} | '
+        '${l10n.workoutRowDurationMinutes('10')}',
+      ),
+      findsOneWidget,
+    );
+  });
+}

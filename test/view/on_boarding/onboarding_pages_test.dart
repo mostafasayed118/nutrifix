@@ -1,0 +1,103 @@
+import 'package:nutrifix/app/app_routes.dart';
+import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
+import 'package:nutrifix/view/on_boarding/create_acc.dart';
+import 'package:nutrifix/view/on_boarding/on_boarding_view.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:get/get.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  const expectedTitles = <String>[
+    'Track Your Goal',
+    'Get Burn',
+    'Eat Well',
+    'Drink Water',
+  ];
+
+  setUp(() {
+    Get.reset();
+  });
+
+  Future<void> pumpOnboarding(WidgetTester tester) async {
+    tester.view.physicalSize = const Size(800, 1600);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      GetMaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: const [Locale('en'), Locale('ar')],
+        getPages: AppRoutes.pages,
+        routes: AppRoutes.legacyRoutes,
+        home: const OnBoardingView(),
+      ),
+    );
+    await tester.pump();
+  }
+
+  Future<void> tapNext(WidgetTester tester) async {
+    await tester.tap(find.byIcon(Icons.navigate_next));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 1100));
+    await tester.pump();
+  }
+
+  test('onboarding titles resolve to the exact English ARB strings', () {
+    expect(<String>[
+      AppStrings.onboardingTitleOne,
+      AppStrings.onboardingTitleTwo,
+      AppStrings.onboardingTitleThree,
+      AppStrings.onboardingTitleFour,
+    ], expectedTitles);
+  });
+
+  testWidgets('onboarding shows the four expected page titles in order', (
+    tester,
+  ) async {
+    await pumpOnboarding(tester);
+
+    expect(find.text(expectedTitles[0]), findsWidgets);
+    for (var index = 1; index < expectedTitles.length; index++) {
+      await tapNext(tester);
+      expect(find.text(expectedTitles[index]), findsWidgets);
+    }
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Skip leaves onboarding for the Create Account chooser', (
+    tester,
+  ) async {
+    await pumpOnboarding(tester);
+
+    expect(find.text(AppStrings.skip), findsOneWidget);
+    await tester.tap(find.text(AppStrings.skip));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(find.byType(CreateAccount), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+    'next advances through the pages then opens Create Account on the last page',
+    (tester) async {
+      await pumpOnboarding(tester);
+
+      for (var index = 1; index < expectedTitles.length; index++) {
+        await tapNext(tester);
+        expect(find.text(expectedTitles[index]), findsWidgets);
+      }
+
+      await tester.tap(find.byIcon(Icons.navigate_next));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+
+      expect(find.byType(CreateAccount), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+}
