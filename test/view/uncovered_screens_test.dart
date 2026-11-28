@@ -2,18 +2,18 @@
 // (almost) untested.
 import 'dart:io';
 
-import 'package:fitness_workout_app_1/app/composition/app_dependencies.dart';
-import 'package:fitness_workout_app_1/core/settings/local_profile.dart';
-import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
-import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
-import 'package:fitness_workout_app_1/view/bmi/home_page_bmi.dart';
-import 'package:fitness_workout_app_1/view/login_and_register/complete_profile_view.dart';
-import 'package:fitness_workout_app_1/view/main_tab/select_view.dart';
-import 'package:fitness_workout_app_1/view/meal_planner/meal_food_details_view.dart';
-import 'package:fitness_workout_app_1/view/photo_progress/comparison_view.dart';
-import 'package:fitness_workout_app_1/view/photo_progress/models/progress_photo.dart';
-import 'package:fitness_workout_app_1/view/workout_tracker/add_schedule_view.dart';
-import 'package:fitness_workout_app_1/view/workout_tracker/exercises_step_details.dart';
+import 'package:nutrifix/app/composition/app_dependencies.dart';
+import 'package:nutrifix/core/settings/local_profile.dart';
+import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
+import 'package:nutrifix/view/bmi/home_page_bmi.dart';
+import 'package:nutrifix/view/login_and_register/complete_profile_view.dart';
+import 'package:nutrifix/view/main_tab/select_view.dart';
+import 'package:nutrifix/view/meal_planner/meal_food_details_view.dart';
+import 'package:nutrifix/view/photo_progress/comparison_view.dart';
+import 'package:nutrifix/view/photo_progress/models/progress_photo.dart';
+import 'package:nutrifix/view/workout_tracker/add_schedule_view.dart';
+import 'package:nutrifix/view/workout_tracker/exercises_step_details.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';

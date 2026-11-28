@@ -1,5 +1,5 @@
-import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
-import 'package:fitness_workout_app_1/view/profile/privacy_policy_view.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
+import 'package:nutrifix/view/profile/privacy_policy_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

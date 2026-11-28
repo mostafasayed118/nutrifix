@@ -1,11 +1,11 @@
 import 'dart:io';
 
-import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
-import 'package:fitness_workout_app_1/view/meal_planner/meal_schedule_store.dart';
-import 'package:fitness_workout_app_1/view/profile/achievements_view.dart';
-import 'package:fitness_workout_app_1/view/sleep_tracker/sleep_alarm_store.dart';
-import 'package:fitness_workout_app_1/view/workout_tracker/models/workout_schedule_entry.dart';
-import 'package:fitness_workout_app_1/view/workout_tracker/workout_schedule_store.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
+import 'package:nutrifix/view/meal_planner/meal_schedule_store.dart';
+import 'package:nutrifix/view/profile/achievements_view.dart';
+import 'package:nutrifix/view/sleep_tracker/sleep_alarm_store.dart';
+import 'package:nutrifix/view/workout_tracker/models/workout_schedule_entry.dart';
+import 'package:nutrifix/view/workout_tracker/workout_schedule_store.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';

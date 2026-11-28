@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
-import 'package:fitness_workout_app_1/core/services/river_ai_service.dart';
+import 'package:nutrifix/core/services/river_ai_service.dart';
 
 /// Minimal Dio adapter so River-backed code can run without a network call.
 class FakeRiverAdapter implements HttpClientAdapter {

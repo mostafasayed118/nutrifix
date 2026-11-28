@@ -1,7 +1,7 @@
 import 'dart:io';
 
-import 'package:fitness_workout_app_1/widget/setting_row.dart';
-import 'package:fitness_workout_app_1/widget/today_target_cell.dart';
+import 'package:nutrifix/widget/setting_row.dart';
+import 'package:nutrifix/widget/today_target_cell.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

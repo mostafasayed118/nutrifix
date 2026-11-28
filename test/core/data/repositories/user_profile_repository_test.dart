@@ -1,6 +1,6 @@
-import 'package:fitness_workout_app_1/core/auth/local_auth.dart';
-import 'package:fitness_workout_app_1/core/data/repositories/user_profile_repository.dart';
-import 'package:fitness_workout_app_1/core/settings/local_profile.dart';
+import 'package:nutrifix/core/auth/local_auth.dart';
+import 'package:nutrifix/core/data/repositories/user_profile_repository.dart';
+import 'package:nutrifix/core/settings/local_profile.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_storage/get_storage.dart';
 

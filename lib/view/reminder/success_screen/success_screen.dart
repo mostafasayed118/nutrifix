@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:fitness_workout_app_1/view/reminder/home_page_reminder.dart';
+import 'package:nutrifix/view/reminder/home_page_reminder.dart';
 import 'package:flutter/material.dart';
-import 'package:fitness_workout_app_1/core/utils/app_colors.dart';
+import 'package:nutrifix/core/utils/app_colors.dart';
 
 class SuccessScreen extends StatefulWidget {
   const SuccessScreen({super.key});

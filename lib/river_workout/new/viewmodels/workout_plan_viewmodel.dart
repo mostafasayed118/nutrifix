@@ -2,12 +2,12 @@ import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 
-import '../../core/ai/ai_plan_messenger.dart';
-import '../../core/ai/saved_plan_store.dart';
-import '../../core/services/river_ai_service.dart';
-import '../../core/settings/locale_controller.dart';
-import '../../core/utils/app_logger.dart';
-import '../../core/utils/app_strings.dart';
+import '../../../core/ai/ai_plan_messenger.dart';
+import '../../../core/ai/saved_plan_store.dart';
+import '../../../core/services/river_ai_service.dart';
+import '../../../core/settings/locale_controller.dart';
+import '../../../core/utils/app_logger.dart';
+import '../../../core/utils/app_strings.dart';
 import '../models/workout_plan_model.dart';
 
 String _languageName(String code) => code == 'ar' ? 'Arabic' : 'English';

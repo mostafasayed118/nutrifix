@@ -3,9 +3,9 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:dio/dio.dart';
-import 'package:fitness_workout_app_1/core/models/river_ai_model.dart';
-import 'package:fitness_workout_app_1/core/services/river_ai_service.dart';
-import 'package:fitness_workout_app_1/core/settings/ai_model_store.dart';
+import 'package:nutrifix/core/models/river_ai_model.dart';
+import 'package:nutrifix/core/services/river_ai_service.dart';
+import 'package:nutrifix/core/settings/ai_model_store.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image_picker/image_picker.dart';
 

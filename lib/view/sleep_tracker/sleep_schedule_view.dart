@@ -1,10 +1,10 @@
-import 'package:fitness_workout_app_1/core/utils/app_assets.dart';
-import 'package:fitness_workout_app_1/core/utils/app_logger.dart';
-import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
-import 'package:fitness_workout_app_1/core/utils/responsive.dart';
-import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
-import 'package:fitness_workout_app_1/view/sleep_tracker/learn_more.dart';
-import 'package:fitness_workout_app_1/widget/normal_button.dart';
+import 'package:nutrifix/core/utils/app_assets.dart';
+import 'package:nutrifix/core/utils/app_logger.dart';
+import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/core/utils/responsive.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
+import 'package:nutrifix/view/sleep_tracker/learn_more.dart';
+import 'package:nutrifix/widget/normal_button.dart';
 import 'package:flutter/material.dart';
 import 'package:simple_animation_progress_bar/simple_animation_progress_bar.dart';
 

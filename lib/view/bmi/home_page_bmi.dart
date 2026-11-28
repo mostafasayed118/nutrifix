@@ -1,16 +1,16 @@
-import 'package:fitness_workout_app_1/app/app_routes.dart';
-import 'package:fitness_workout_app_1/core/controller/bmi_controller.dart';
-import 'package:fitness_workout_app_1/core/settings/local_profile.dart';
-import 'package:fitness_workout_app_1/core/utils/app_assets.dart';
-import 'package:fitness_workout_app_1/core/utils/app_colors.dart';
-import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
-import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
-import 'package:fitness_workout_app_1/view/main_tab/select_view.dart';
-import 'package:fitness_workout_app_1/widget/age_selector.dart';
-import 'package:fitness_workout_app_1/widget/height_selector.dart';
-import 'package:fitness_workout_app_1/widget/primary_button.dart';
-import 'package:fitness_workout_app_1/widget/ract_button.dart';
-import 'package:fitness_workout_app_1/widget/weight_selector.dart';
+import 'package:nutrifix/app/app_routes.dart';
+import 'package:nutrifix/core/controller/bmi_controller.dart';
+import 'package:nutrifix/core/settings/local_profile.dart';
+import 'package:nutrifix/core/utils/app_assets.dart';
+import 'package:nutrifix/core/utils/app_colors.dart';
+import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
+import 'package:nutrifix/view/main_tab/select_view.dart';
+import 'package:nutrifix/widget/age_selector.dart';
+import 'package:nutrifix/widget/height_selector.dart';
+import 'package:nutrifix/widget/primary_button.dart';
+import 'package:nutrifix/widget/react_button.dart';
+import 'package:nutrifix/widget/weight_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -183,7 +183,7 @@ class HomePageBmi extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 20),
-              MyRactButton(
+              MyReactButton(
                 onPress: () {
                   bmiConroller.calculatorBMI();
                   AppRoutes.navigate(context, AppRoutes.bmiResult);

@@ -1,7 +1,7 @@
-﻿import 'package:dotted_dashed_line/dotted_dashed_line.dart';
-import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
-import 'package:fitness_workout_app_1/core/utils/responsive.dart';
-import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
+import 'package:dotted_dashed_line/dotted_dashed_line.dart';
+import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/core/utils/responsive.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
 import '../core/utils/app_colors.dart';

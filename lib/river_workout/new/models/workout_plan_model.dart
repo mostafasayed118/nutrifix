@@ -1,7 +1,7 @@
-import 'package:fitness_workout_app_1/core/ai/plan_document.dart';
-import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
+import 'package:nutrifix/core/ai/plan_document.dart';
+import 'package:nutrifix/core/utils/app_strings.dart';
 
-export 'package:fitness_workout_app_1/core/ai/plan_document.dart'
+export 'package:nutrifix/core/ai/plan_document.dart'
     show InvalidPlanResponseException;
 
 class WorkoutPlan {

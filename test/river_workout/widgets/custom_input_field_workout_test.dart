@@ -1,4 +1,4 @@
-import 'package:fitness_workout_app_1/river_workout/widgets/custom_input_field_workout.dart';
+import 'package:nutrifix/river_workout/new/widgets/custom_input_field_workout.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

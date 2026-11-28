@@ -1,10 +1,10 @@
 import 'dart:math' as math;
 
-import 'package:fitness_workout_app_1/core/controller/water_controller.dart';
-import 'package:fitness_workout_app_1/core/utils/app_assets.dart';
-import 'package:fitness_workout_app_1/core/utils/app_logger.dart';
-import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
-import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
+import 'package:nutrifix/core/controller/water_controller.dart';
+import 'package:nutrifix/core/utils/app_assets.dart';
+import 'package:nutrifix/core/utils/app_logger.dart';
+import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';

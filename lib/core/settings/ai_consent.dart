@@ -1,5 +1,5 @@
-import 'package:fitness_workout_app_1/core/utils/app_logger.dart';
-import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
+import 'package:nutrifix/core/utils/app_logger.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:get_storage/get_storage.dart';
 

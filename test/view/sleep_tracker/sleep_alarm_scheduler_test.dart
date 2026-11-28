@@ -1,6 +1,6 @@
-import 'package:fitness_workout_app_1/notification/local_notification_service.dart';
-import 'package:fitness_workout_app_1/view/sleep_tracker/models/sleep_alarm.dart';
-import 'package:fitness_workout_app_1/view/sleep_tracker/sleep_alarm_scheduler.dart';
+import 'package:nutrifix/notification/local_notification_service.dart';
+import 'package:nutrifix/view/sleep_tracker/models/sleep_alarm.dart';
+import 'package:nutrifix/view/sleep_tracker/sleep_alarm_scheduler.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;

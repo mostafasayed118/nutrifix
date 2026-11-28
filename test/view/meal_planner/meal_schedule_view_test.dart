@@ -1,6 +1,6 @@
-import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
-import 'package:fitness_workout_app_1/view/meal_planner/meal_schedule_store.dart';
-import 'package:fitness_workout_app_1/view/meal_planner/meal_schedule_view.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
+import 'package:nutrifix/view/meal_planner/meal_schedule_store.dart';
+import 'package:nutrifix/view/meal_planner/meal_schedule_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';

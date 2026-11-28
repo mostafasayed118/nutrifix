@@ -1,4 +1,4 @@
-import 'package:fitness_workout_app_1/core/utils/backup_exclusion.dart';
+import 'package:nutrifix/core/utils/backup_exclusion.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';

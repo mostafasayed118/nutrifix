@@ -1,18 +1,18 @@
-import 'package:fitness_workout_app_1/core/constants.dart';
-import 'package:fitness_workout_app_1/core/controller/medicine_controller.dart';
-import 'package:fitness_workout_app_1/core/helper/show_snack_bar.dart';
-import 'package:fitness_workout_app_1/core/models/medicine.dart';
-import 'package:fitness_workout_app_1/core/utils/app_assets.dart';
-import 'package:fitness_workout_app_1/core/utils/app_colors.dart';
-import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
-import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
-import 'package:fitness_workout_app_1/view/main_tab/select_view.dart';
-import 'package:fitness_workout_app_1/view/reminder/home_page_reminder.dart';
-import 'package:fitness_workout_app_1/view/reminder/medicine_details/extended_section.dart';
-import 'package:fitness_workout_app_1/view/reminder/medicine_details/main_section.dart';
+import 'package:nutrifix/core/constants.dart';
+import 'package:nutrifix/core/controller/medicine_controller.dart';
+import 'package:nutrifix/core/helper/show_snack_bar.dart';
+import 'package:nutrifix/core/models/medicine.dart';
+import 'package:nutrifix/core/utils/app_assets.dart';
+import 'package:nutrifix/core/utils/app_colors.dart';
+import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
+import 'package:nutrifix/view/main_tab/select_view.dart';
+import 'package:nutrifix/view/reminder/home_page_reminder.dart';
+import 'package:nutrifix/view/reminder/medicine_details/extended_section.dart';
+import 'package:nutrifix/view/reminder/medicine_details/main_section.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:fitness_workout_app_1/core/utils/responsive.dart';
+import 'package:nutrifix/core/utils/responsive.dart';
 
 class MedicineDetails extends StatefulWidget {
   const MedicineDetails(this.medicine, {super.key});

@@ -1,7 +1,7 @@
-import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
-import 'package:fitness_workout_app_1/view/sleep_tracker/models/sleep_alarm.dart';
-import 'package:fitness_workout_app_1/view/sleep_tracker/sleep_alarm_store.dart';
-import 'package:fitness_workout_app_1/view/sleep_tracker/sleep_schedule_view.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
+import 'package:nutrifix/view/sleep_tracker/models/sleep_alarm.dart';
+import 'package:nutrifix/view/sleep_tracker/sleep_alarm_store.dart';
+import 'package:nutrifix/view/sleep_tracker/sleep_schedule_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';

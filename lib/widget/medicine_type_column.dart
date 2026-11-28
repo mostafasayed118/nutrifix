@@ -1,11 +1,11 @@
-import 'package:fitness_workout_app_1/core/models/medicine_type.dart';
-import 'package:fitness_workout_app_1/core/utils/app_colors.dart';
-import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
-import 'package:fitness_workout_app_1/view/reminder/new_entry/new_entry_controller.dart';
+import 'package:nutrifix/core/models/medicine_type.dart';
+import 'package:nutrifix/core/utils/app_colors.dart';
+import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/view/reminder/new_entry/new_entry_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
-import 'package:fitness_workout_app_1/core/utils/responsive.dart';
+import 'package:nutrifix/core/utils/responsive.dart';
 
 class MedicineTypeColumn extends StatelessWidget {
   const MedicineTypeColumn({

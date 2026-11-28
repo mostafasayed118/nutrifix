@@ -1,8 +1,8 @@
-import 'package:fitness_workout_app_1/core/utils/app_assets.dart';
-import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
-import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
-import 'package:fitness_workout_app_1/view/main_tab/select_view.dart';
-import 'package:fitness_workout_app_1/widget/normal_button.dart';
+import 'package:nutrifix/core/utils/app_assets.dart';
+import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
+import 'package:nutrifix/view/main_tab/select_view.dart';
+import 'package:nutrifix/widget/normal_button.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -51,7 +51,7 @@ class _SleepTrackerViewState extends State<SleepTrackerView> {
       });
       entries.add({
         'name': _l10n?.sleepAlarm ?? AppStrings.sleepAlarm,
-        'image': 'assets/images/alaarm.png',
+        'image': 'assets/images/alarm.png',
         'time': _alarmDateTime(today, alarm.wakeHour, alarm.wakeMinute),
         'duration': alarm.daysLabel,
       });

@@ -1,4 +1,4 @@
-import 'package:fitness_workout_app_1/core/ai/saved_plan_store.dart';
+import 'package:nutrifix/core/ai/saved_plan_store.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_storage/get_storage.dart';
 

@@ -1,4 +1,4 @@
-import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 

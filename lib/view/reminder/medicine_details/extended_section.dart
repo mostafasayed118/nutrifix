@@ -1,6 +1,6 @@
-﻿import 'package:fitness_workout_app_1/core/models/medicine.dart';
-import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
-import 'package:fitness_workout_app_1/view/reminder/medicine_details/extended_info_tab.dart';
+import 'package:nutrifix/core/models/medicine.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
+import 'package:nutrifix/view/reminder/medicine_details/extended_info_tab.dart';
 import 'package:flutter/material.dart';
 
 class ExtendedSection extends StatelessWidget {

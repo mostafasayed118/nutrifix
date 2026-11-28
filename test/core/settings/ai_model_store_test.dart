@@ -1,5 +1,5 @@
-import 'package:fitness_workout_app_1/core/models/river_ai_model.dart';
-import 'package:fitness_workout_app_1/core/settings/ai_model_store.dart';
+import 'package:nutrifix/core/models/river_ai_model.dart';
+import 'package:nutrifix/core/settings/ai_model_store.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

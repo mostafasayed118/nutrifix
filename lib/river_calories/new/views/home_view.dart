@@ -1,6 +1,6 @@
-import 'package:fitness_workout_app_1/app/app_routes.dart';
-import 'package:fitness_workout_app_1/river_calories/new/controllers/nutrition_controller.dart';
-import 'package:fitness_workout_app_1/river_calories/new/widgets/loader.dart';
+import 'package:nutrifix/app/app_routes.dart';
+import 'package:nutrifix/river_calories/new/viewmodels/nutrition_controller.dart';
+import 'package:nutrifix/river_calories/new/widgets/loader.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 

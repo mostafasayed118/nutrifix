@@ -1,4 +1,4 @@
-import 'package:fitness_workout_app_1/core/utils/sensitive_storage.dart';
+import 'package:nutrifix/core/utils/sensitive_storage.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';

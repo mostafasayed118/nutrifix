@@ -1,5 +1,5 @@
-import 'package:fitness_workout_app_1/core/utils/app_colors.dart';
-import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
+import 'package:nutrifix/core/utils/app_colors.dart';
+import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 

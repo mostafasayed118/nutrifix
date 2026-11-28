@@ -1,7 +1,7 @@
-import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
-import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
-import 'package:fitness_workout_app_1/view/home/widgets/workout_progress_card.dart';
-import 'package:fitness_workout_app_1/view/home/workout_trend.dart';
+import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
+import 'package:nutrifix/view/home/widgets/workout_progress_card.dart';
+import 'package:nutrifix/view/home/workout_trend.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';

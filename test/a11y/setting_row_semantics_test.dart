@@ -1,5 +1,5 @@
-import 'package:fitness_workout_app_1/core/utils/app_assets.dart';
-import 'package:fitness_workout_app_1/widget/setting_row.dart';
+import 'package:nutrifix/core/utils/app_assets.dart';
+import 'package:nutrifix/widget/setting_row.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

@@ -1,4 +1,4 @@
-import 'package:fitness_workout_app_1/app/app_routes.dart';
+import 'package:nutrifix/app/app_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 

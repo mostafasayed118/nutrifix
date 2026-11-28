@@ -1,13 +1,13 @@
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:fitness_workout_app_1/app/app_routes.dart';
-import 'package:fitness_workout_app_1/core/auth/local_auth.dart';
-import 'package:fitness_workout_app_1/core/data/repositories/authentication_repository.dart';
-import 'package:fitness_workout_app_1/core/helper/show_snack_bar.dart';
-import 'package:fitness_workout_app_1/core/utils/app_assets.dart';
-import 'package:fitness_workout_app_1/core/utils/app_colors.dart';
-import 'package:fitness_workout_app_1/core/utils/validators/validators.dart';
-import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
-import 'package:fitness_workout_app_1/widget/normal_button.dart';
+import 'package:nutrifix/app/app_routes.dart';
+import 'package:nutrifix/core/auth/local_auth.dart';
+import 'package:nutrifix/core/data/repositories/authentication_repository.dart';
+import 'package:nutrifix/core/helper/show_snack_bar.dart';
+import 'package:nutrifix/core/utils/app_assets.dart';
+import 'package:nutrifix/core/utils/app_colors.dart';
+import 'package:nutrifix/core/utils/validators/validators.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
+import 'package:nutrifix/widget/normal_button.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 

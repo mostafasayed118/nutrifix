@@ -1,5 +1,5 @@
 import 'package:firebase_app_check/firebase_app_check.dart';
-import 'package:fitness_workout_app_1/core/utils/app_logger.dart';
+import 'package:nutrifix/core/utils/app_logger.dart';
 import 'package:flutter/foundation.dart';
 
 /// Activates Firebase App Check before any backend call.

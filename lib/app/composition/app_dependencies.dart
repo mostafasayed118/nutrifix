@@ -9,7 +9,7 @@ import '../../core/data/repositories/user_profile_repository.dart';
 import '../../core/settings/locale_controller.dart';
 import '../../core/settings/theme_controller.dart';
 import '../../river_meal/new/viewmodels/meal_plan_viewmodel.dart';
-import '../../river_workout/viewmodels/workout_plan_viewmodel.dart';
+import '../../river_workout/new/viewmodels/workout_plan_viewmodel.dart';
 import '../../view/reminder/new_entry/new_entry_controller.dart';
 
 /// Registers every application-level dependency exactly once.

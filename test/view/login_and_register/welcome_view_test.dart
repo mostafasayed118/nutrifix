@@ -1,5 +1,5 @@
-import 'package:fitness_workout_app_1/core/settings/local_profile.dart';
-import 'package:fitness_workout_app_1/view/login_and_register/welcome_view.dart';
+import 'package:nutrifix/core/settings/local_profile.dart';
+import 'package:nutrifix/view/login_and_register/welcome_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';

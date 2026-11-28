@@ -1,9 +1,9 @@
-﻿// ignore_for_file: deprecated_member_use
+// ignore_for_file: deprecated_member_use
 
-import 'package:fitness_workout_app_1/core/models/medicine.dart';
-import 'package:fitness_workout_app_1/core/utils/app_colors.dart';
-import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
-import 'package:fitness_workout_app_1/view/reminder/medicine_details/main_info_tab.dart';
+import 'package:nutrifix/core/models/medicine.dart';
+import 'package:nutrifix/core/utils/app_colors.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
+import 'package:nutrifix/view/reminder/medicine_details/main_info_tab.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 

@@ -1,11 +1,11 @@
 import 'dart:async';
 
-import 'package:fitness_workout_app_1/core/services/river_ai_service.dart';
-import 'package:fitness_workout_app_1/core/settings/locale_controller.dart';
-import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
-import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
-import 'package:fitness_workout_app_1/river_workout/models/workout_plan_model.dart';
-import 'package:fitness_workout_app_1/river_workout/viewmodels/workout_plan_viewmodel.dart';
+import 'package:nutrifix/core/services/river_ai_service.dart';
+import 'package:nutrifix/core/settings/locale_controller.dart';
+import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
+import 'package:nutrifix/river_workout/new/models/workout_plan_model.dart';
+import 'package:nutrifix/river_workout/new/viewmodels/workout_plan_viewmodel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';

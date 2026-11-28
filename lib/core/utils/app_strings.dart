@@ -1,4 +1,4 @@
-import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
 
 /// Locale-aware facade over the ARB files.
 ///

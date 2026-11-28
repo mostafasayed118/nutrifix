@@ -1,6 +1,6 @@
-import 'package:fitness_workout_app_1/core/utils/app_assets.dart';
-import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
-import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
+import 'package:nutrifix/core/utils/app_assets.dart';
+import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/utils/app_colors.dart';
@@ -284,7 +284,7 @@ class _WorkoutDetailViewState extends State<WorkoutDetailView> {
                         SizedBox(height: media.width * 0.03),
                       ],
                       IconTitleNextRow(
-                        icon: "assets/images/difficulity.png",
+                        icon: "assets/images/difficulty.png",
                         title: l10n.workoutDifficulty,
                         time: l10n.workoutBeginner,
                         color: AppColor.primaryColor1.withValues(alpha: 0.4),

@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:fitness_workout_app_1/widget/normal_button.dart';
+import 'package:nutrifix/widget/normal_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

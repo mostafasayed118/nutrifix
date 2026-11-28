@@ -1,4 +1,4 @@
-import 'package:fitness_workout_app_1/view/photo_progress/models/progress_photo.dart';
+import 'package:nutrifix/view/photo_progress/models/progress_photo.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 ProgressPhoto _photo(int id, DateTime date) {

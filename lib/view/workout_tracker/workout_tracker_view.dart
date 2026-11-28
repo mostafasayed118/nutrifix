@@ -1,10 +1,10 @@
-import 'package:fitness_workout_app_1/core/utils/app_assets.dart';
-import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
-import 'package:fitness_workout_app_1/core/utils/responsive.dart';
-import 'package:fitness_workout_app_1/river_workout/views/home_page_workout.dart';
-import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
-import 'package:fitness_workout_app_1/view/workout_tracker/workout_schedule_view.dart';
-import 'package:fitness_workout_app_1/widget/generate_plans.dart';
+import 'package:nutrifix/core/utils/app_assets.dart';
+import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/core/utils/responsive.dart';
+import 'package:nutrifix/river_workout/new/views/home_page_workout.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
+import 'package:nutrifix/view/workout_tracker/workout_schedule_view.dart';
+import 'package:nutrifix/widget/generate_plans.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 

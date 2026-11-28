@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:fitness_workout_app_1/widget/exercises_set_section.dart';
+import 'package:nutrifix/widget/exercises_set_section.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

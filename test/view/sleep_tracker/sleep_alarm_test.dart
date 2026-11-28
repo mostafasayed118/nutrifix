@@ -1,5 +1,5 @@
-import 'package:fitness_workout_app_1/view/sleep_tracker/models/sleep_alarm.dart';
-import 'package:fitness_workout_app_1/view/sleep_tracker/sleep_alarm_store.dart';
+import 'package:nutrifix/view/sleep_tracker/models/sleep_alarm.dart';
+import 'package:nutrifix/view/sleep_tracker/sleep_alarm_store.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_storage/get_storage.dart';
 

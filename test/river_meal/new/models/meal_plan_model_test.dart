@@ -1,5 +1,5 @@
-import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
-import 'package:fitness_workout_app_1/river_meal/new/models/meal_plan_model.dart';
+import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/river_meal/new/models/meal_plan_model.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

@@ -1,6 +1,6 @@
-import 'package:fitness_workout_app_1/core/data/repositories/authentication_repository.dart';
-import 'package:fitness_workout_app_1/core/utils/app_logger.dart';
-import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
+import 'package:nutrifix/core/data/repositories/authentication_repository.dart';
+import 'package:nutrifix/core/utils/app_logger.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
 /// Asks an unverified user to resend the verification email.

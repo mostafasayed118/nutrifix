@@ -1,4 +1,4 @@
-import 'package:fitness_workout_app_1/core/utils/app_logger.dart';
+import 'package:nutrifix/core/utils/app_logger.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;

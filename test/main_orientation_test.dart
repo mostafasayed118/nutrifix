@@ -1,5 +1,5 @@
-import 'package:fitness_workout_app_1/core/utils/responsive.dart';
-import 'package:fitness_workout_app_1/main.dart';
+import 'package:nutrifix/core/utils/responsive.dart';
+import 'package:nutrifix/main.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';

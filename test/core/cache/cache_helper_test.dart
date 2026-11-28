@@ -1,4 +1,4 @@
-import 'package:fitness_workout_app_1/core/cache/cache_helper.dart';
+import 'package:nutrifix/core/cache/cache_helper.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

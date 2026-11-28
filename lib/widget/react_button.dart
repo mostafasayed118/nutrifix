@@ -1,11 +1,11 @@
-import 'package:fitness_workout_app_1/core/utils/app_colors.dart';
+import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:flutter/material.dart';
 
-class MyRactButton extends StatelessWidget {
+class MyReactButton extends StatelessWidget {
   final VoidCallback onPress;
   final IconData icon;
   final String btnName;
-  const MyRactButton({
+  const MyReactButton({
     super.key,
     required this.onPress,
     required this.btnName,

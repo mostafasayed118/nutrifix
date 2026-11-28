@@ -1,10 +1,10 @@
-import 'package:fitness_workout_app_1/core/controller/bmi_controller.dart';
-import 'package:fitness_workout_app_1/core/utils/app_assets.dart';
-import 'package:fitness_workout_app_1/core/utils/app_colors.dart';
-import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
-import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
-import 'package:fitness_workout_app_1/view/main_tab/select_view.dart';
-import 'package:fitness_workout_app_1/widget/ract_button.dart';
+import 'package:nutrifix/core/controller/bmi_controller.dart';
+import 'package:nutrifix/core/utils/app_assets.dart';
+import 'package:nutrifix/core/utils/app_colors.dart';
+import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
+import 'package:nutrifix/view/main_tab/select_view.dart';
+import 'package:nutrifix/widget/react_button.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:percent_indicator/circular_percent_indicator.dart';
@@ -174,7 +174,7 @@ class ResultPage extends StatelessWidget {
                     ),
                   ),
                   SizedBox(height: screenHeight * 0.02),
-                  MyRactButton(
+                  MyReactButton(
                     onPress: () {
                       Get.back();
                     },

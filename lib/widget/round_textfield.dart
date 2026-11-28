@@ -1,7 +1,7 @@
-﻿// ignore_for_file: public_member_api_docs, sort_constructors_first
-import 'package:fitness_workout_app_1/core/utils/app_colors.dart';
-import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
-import 'package:fitness_workout_app_1/core/utils/responsive.dart';
+// ignore_for_file: public_member_api_docs, sort_constructors_first
+import 'package:nutrifix/core/utils/app_colors.dart';
+import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/core/utils/responsive.dart';
 import 'package:flutter/material.dart';
 
 class RoundTextfield extends StatelessWidget {

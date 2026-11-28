@@ -1,15 +1,15 @@
-import 'package:fitness_workout_app_1/app/app_routes.dart';
-import 'package:fitness_workout_app_1/core/utils/app_assets.dart';
+import 'package:nutrifix/app/app_routes.dart';
+import 'package:nutrifix/core/utils/app_assets.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import '../../core/settings/ai_consent.dart';
-import '../../core/utils/app_colors.dart';
-import '../../core/utils/app_strings.dart';
-import '../../l10n/app_localizations.dart';
-import '../../view/main_tab/select_view.dart';
-import '../../widget/ai_model_dropdown.dart';
-import '../../widget/normal_button.dart';
+import '../../../core/settings/ai_consent.dart';
+import '../../../core/utils/app_colors.dart';
+import '../../../core/utils/app_strings.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../../view/main_tab/select_view.dart';
+import '../../../widget/ai_model_dropdown.dart';
+import '../../../widget/normal_button.dart';
 import '../viewmodels/workout_plan_viewmodel.dart';
 import '../widgets/custom_input_field_workout.dart';
 

@@ -1,5 +1,5 @@
-import 'package:fitness_workout_app_1/river_calories/new/controllers/nutrition_controller.dart';
-import 'package:fitness_workout_app_1/river_calories/new/models/nutrition_model.dart';
+import 'package:nutrifix/river_calories/new/viewmodels/nutrition_controller.dart';
+import 'package:nutrifix/river_calories/new/models/nutrition_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';

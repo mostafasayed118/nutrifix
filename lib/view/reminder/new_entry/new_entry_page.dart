@@ -1,26 +1,26 @@
 import 'dart:math';
 
-import 'package:fitness_workout_app_1/core/constants.dart';
-import 'package:fitness_workout_app_1/core/controller/medicine_controller.dart';
-import 'package:fitness_workout_app_1/core/models/errors.dart';
-import 'package:fitness_workout_app_1/core/models/medicine.dart';
-import 'package:fitness_workout_app_1/core/models/medicine_type.dart';
-import 'package:fitness_workout_app_1/core/utils/app_assets.dart';
-import 'package:fitness_workout_app_1/core/utils/app_colors.dart';
-import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
-import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
-import 'package:fitness_workout_app_1/notification/local_notification_service.dart';
-import 'package:fitness_workout_app_1/view/main_tab/select_view.dart';
-import 'package:fitness_workout_app_1/view/reminder/new_entry/new_entry_controller.dart';
-import 'package:fitness_workout_app_1/view/reminder/new_entry/select_time.dart';
-import 'package:fitness_workout_app_1/view/reminder/success_screen/success_screen.dart';
-import 'package:fitness_workout_app_1/widget/interval_selection.dart';
-import 'package:fitness_workout_app_1/widget/medicine_type_column.dart';
-import 'package:fitness_workout_app_1/widget/panel_title.dart';
+import 'package:nutrifix/core/constants.dart';
+import 'package:nutrifix/core/controller/medicine_controller.dart';
+import 'package:nutrifix/core/models/errors.dart';
+import 'package:nutrifix/core/models/medicine.dart';
+import 'package:nutrifix/core/models/medicine_type.dart';
+import 'package:nutrifix/core/utils/app_assets.dart';
+import 'package:nutrifix/core/utils/app_colors.dart';
+import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
+import 'package:nutrifix/notification/local_notification_service.dart';
+import 'package:nutrifix/view/main_tab/select_view.dart';
+import 'package:nutrifix/view/reminder/new_entry/new_entry_controller.dart';
+import 'package:nutrifix/view/reminder/new_entry/select_time.dart';
+import 'package:nutrifix/view/reminder/success_screen/success_screen.dart';
+import 'package:nutrifix/widget/interval_selection.dart';
+import 'package:nutrifix/widget/medicine_type_column.dart';
+import 'package:nutrifix/widget/panel_title.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:get/get.dart';
-import 'package:fitness_workout_app_1/core/utils/responsive.dart';
+import 'package:nutrifix/core/utils/responsive.dart';
 import 'package:timezone/timezone.dart' as tz;
 
 class NewEntryPage extends StatefulWidget {

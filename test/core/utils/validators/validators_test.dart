@@ -1,4 +1,4 @@
-import 'package:fitness_workout_app_1/core/utils/validators/validators.dart';
+import 'package:nutrifix/core/utils/validators/validators.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

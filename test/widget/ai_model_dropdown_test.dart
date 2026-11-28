@@ -1,7 +1,7 @@
-import 'package:fitness_workout_app_1/core/models/river_ai_model.dart';
-import 'package:fitness_workout_app_1/core/settings/ai_model_store.dart';
-import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
-import 'package:fitness_workout_app_1/widget/ai_model_dropdown.dart';
+import 'package:nutrifix/core/models/river_ai_model.dart';
+import 'package:nutrifix/core/settings/ai_model_store.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
+import 'package:nutrifix/widget/ai_model_dropdown.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

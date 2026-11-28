@@ -1,4 +1,4 @@
-import 'package:fitness_workout_app_1/common/common.dart';
+import 'package:nutrifix/common/common.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

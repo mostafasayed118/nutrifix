@@ -1,5 +1,5 @@
-import 'package:fitness_workout_app_1/view/photo_progress/models/progress_photo.dart';
-import 'package:fitness_workout_app_1/view/photo_progress/progress_photo_store.dart';
+import 'package:nutrifix/view/photo_progress/models/progress_photo.dart';
+import 'package:nutrifix/view/photo_progress/progress_photo_store.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_storage/get_storage.dart';
 

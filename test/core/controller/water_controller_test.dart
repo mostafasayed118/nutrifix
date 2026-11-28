@@ -1,4 +1,4 @@
-import 'package:fitness_workout_app_1/core/controller/water_controller.dart';
+import 'package:nutrifix/core/controller/water_controller.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';

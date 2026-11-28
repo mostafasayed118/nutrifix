@@ -1,8 +1,8 @@
 import 'package:animated_toggle_switch/animated_toggle_switch.dart';
-import 'package:fitness_workout_app_1/core/utils/app_assets.dart';
-import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
-import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
-import 'package:fitness_workout_app_1/widget/normal_button.dart';
+import 'package:nutrifix/core/utils/app_assets.dart';
+import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
+import 'package:nutrifix/widget/normal_button.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/helper/show_snack_bar.dart';
@@ -275,7 +275,7 @@ class _SleepAddAlarmViewState extends State<SleepAddAlarmView> {
                     ),
                     const SizedBox(height: 10),
                     IconTitleNextRow(
-                      icon: "assets/images/alaarm.png",
+                      icon: "assets/images/alarm.png",
                       title: l10n.wakeUp,
                       time: formatAlarmTime(
                         _wakeTime.hour,

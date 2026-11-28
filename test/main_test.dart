@@ -1,7 +1,7 @@
-import 'package:fitness_workout_app_1/app/composition/app_dependencies.dart';
-import 'package:fitness_workout_app_1/core/cache/cache_helper.dart';
-import 'package:fitness_workout_app_1/main.dart';
-import 'package:fitness_workout_app_1/view/on_boarding/splash_view.dart';
+import 'package:nutrifix/app/composition/app_dependencies.dart';
+import 'package:nutrifix/core/cache/cache_helper.dart';
+import 'package:nutrifix/main.dart';
+import 'package:nutrifix/view/on_boarding/splash_view.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';

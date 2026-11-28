@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:fitness_workout_app_1/core/utils/app_logger.dart';
+import 'package:nutrifix/core/utils/app_logger.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';

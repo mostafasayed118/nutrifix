@@ -1,4 +1,4 @@
-import 'package:fitness_workout_app_1/river_calories/new/services/nutrition_ai_service.dart';
+import 'package:nutrifix/river_calories/new/services/nutrition_ai_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

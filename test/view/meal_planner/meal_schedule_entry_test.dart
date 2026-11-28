@@ -1,4 +1,4 @@
-import 'package:fitness_workout_app_1/view/meal_planner/models/meal_schedule_entry.dart';
+import 'package:nutrifix/view/meal_planner/models/meal_schedule_entry.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

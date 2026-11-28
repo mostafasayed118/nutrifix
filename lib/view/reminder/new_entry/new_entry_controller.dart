@@ -1,5 +1,5 @@
-import 'package:fitness_workout_app_1/core/models/errors.dart';
-import 'package:fitness_workout_app_1/core/models/medicine_type.dart';
+import 'package:nutrifix/core/models/errors.dart';
+import 'package:nutrifix/core/models/medicine_type.dart';
 import 'package:get/get.dart';
 
 class NewEntryController extends GetxController {

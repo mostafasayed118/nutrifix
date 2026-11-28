@@ -1,7 +1,7 @@
-import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
-import 'package:fitness_workout_app_1/notification/local_notification_service.dart';
-import 'package:fitness_workout_app_1/view/home/notification_view.dart';
-import 'package:fitness_workout_app_1/widget/notification_row.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
+import 'package:nutrifix/notification/local_notification_service.dart';
+import 'package:nutrifix/view/home/notification_view.dart';
+import 'package:nutrifix/widget/notification_row.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_test/flutter_test.dart';

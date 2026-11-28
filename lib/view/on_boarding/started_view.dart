@@ -1,10 +1,10 @@
-import 'package:fitness_workout_app_1/app/app_routes.dart';
-import 'package:fitness_workout_app_1/core/cache/cache_helper.dart';
+import 'package:nutrifix/app/app_routes.dart';
+import 'package:nutrifix/core/cache/cache_helper.dart';
 
-import 'package:fitness_workout_app_1/core/utils/app_assets.dart';
-import 'package:fitness_workout_app_1/core/utils/app_colors.dart';
-import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
-import 'package:fitness_workout_app_1/widget/normal_button.dart';
+import 'package:nutrifix/core/utils/app_assets.dart';
+import 'package:nutrifix/core/utils/app_colors.dart';
+import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/widget/normal_button.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:slide_to_act/slide_to_act.dart';

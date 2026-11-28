@@ -1,5 +1,5 @@
-import 'package:fitness_workout_app_1/view/workout_tracker/models/workout_schedule_entry.dart';
-import 'package:fitness_workout_app_1/view/workout_tracker/workout_schedule_store.dart';
+import 'package:nutrifix/view/workout_tracker/models/workout_schedule_entry.dart';
+import 'package:nutrifix/view/workout_tracker/workout_schedule_store.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_storage/get_storage.dart';
 

@@ -1,6 +1,6 @@
-import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
-import 'package:fitness_workout_app_1/core/utils/responsive.dart';
-import 'package:fitness_workout_app_1/view/workout_tracker/workout_detail_view.dart';
+import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/core/utils/responsive.dart';
+import 'package:nutrifix/view/workout_tracker/workout_detail_view.dart';
 import 'package:flutter/material.dart';
 
 import '../core/utils/app_colors.dart';

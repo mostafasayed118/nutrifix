@@ -1,7 +1,7 @@
 import 'dart:convert';
 
-import 'package:fitness_workout_app_1/core/controller/medicine_controller.dart';
-import 'package:fitness_workout_app_1/core/models/medicine.dart';
+import 'package:nutrifix/core/controller/medicine_controller.dart';
+import 'package:nutrifix/core/models/medicine.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';

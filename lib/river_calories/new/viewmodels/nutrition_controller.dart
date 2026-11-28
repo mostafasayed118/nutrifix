@@ -1,5 +1,5 @@
-import 'package:fitness_workout_app_1/app/app_routes.dart';
-import 'package:fitness_workout_app_1/river_calories/new/widgets/error_dialog.dart';
+import 'package:nutrifix/app/app_routes.dart';
+import 'package:nutrifix/river_calories/new/widgets/error_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';

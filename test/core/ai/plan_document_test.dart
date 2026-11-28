@@ -1,4 +1,4 @@
-import 'package:fitness_workout_app_1/core/ai/plan_document.dart';
+import 'package:nutrifix/core/ai/plan_document.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Matcher _invalid(String message) => throwsA(

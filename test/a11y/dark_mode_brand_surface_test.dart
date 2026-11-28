@@ -1,8 +1,8 @@
 import 'dart:math' as math;
 
-import 'package:fitness_workout_app_1/core/utils/app_colors.dart';
-import 'package:fitness_workout_app_1/widget/normal_button.dart';
-import 'package:fitness_workout_app_1/widget/sec_btn.dart';
+import 'package:nutrifix/core/utils/app_colors.dart';
+import 'package:nutrifix/widget/normal_button.dart';
+import 'package:nutrifix/widget/sec_btn.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

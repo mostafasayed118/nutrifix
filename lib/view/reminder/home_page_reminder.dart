@@ -1,13 +1,13 @@
-import 'package:fitness_workout_app_1/core/constants.dart';
-import 'package:fitness_workout_app_1/core/utils/app_assets.dart';
-import 'package:fitness_workout_app_1/core/utils/app_colors.dart';
-import 'package:fitness_workout_app_1/core/utils/app_strings.dart';
-import 'package:fitness_workout_app_1/view/main_tab/select_view.dart';
-import 'package:fitness_workout_app_1/view/reminder/new_entry/new_entry_page.dart';
-import 'package:fitness_workout_app_1/widget/bottom_container.dart';
-import 'package:fitness_workout_app_1/widget/top_container.dart';
+import 'package:nutrifix/core/constants.dart';
+import 'package:nutrifix/core/utils/app_assets.dart';
+import 'package:nutrifix/core/utils/app_colors.dart';
+import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/view/main_tab/select_view.dart';
+import 'package:nutrifix/view/reminder/new_entry/new_entry_page.dart';
+import 'package:nutrifix/widget/bottom_container.dart';
+import 'package:nutrifix/widget/top_container.dart';
 import 'package:flutter/material.dart';
-import 'package:fitness_workout_app_1/core/utils/responsive.dart';
+import 'package:nutrifix/core/utils/responsive.dart';
 
 class HomePageReminder extends StatelessWidget {
   const HomePageReminder({super.key});
