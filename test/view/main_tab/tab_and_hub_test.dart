@@ -73,6 +73,24 @@ void main() {
   }
 
   List<String> hubLabels(WidgetTester tester, Type root) {
+    // Since W1 the hub is a grid of feature cards, not NormalButtons, so read
+    // the card titles. Each card renders a bold title above a gray
+    // description; filtering by the title style keeps descriptions out.
+    final texts = tester
+        .widgetList<Text>(
+          find.descendant(
+            of: find.byType(root),
+            matching: find.byType(Text),
+          ),
+        )
+        .where(
+          (text) =>
+              text.style?.fontWeight == FontWeight.w700 &&
+              text.style?.fontSize == 16,
+        )
+        .map((text) => text.data ?? '')
+        .toList();
+    if (texts.isNotEmpty) return texts;
     return tester
         .widgetList<NormalButton>(
           find.descendant(

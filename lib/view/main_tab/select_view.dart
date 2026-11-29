@@ -2,7 +2,6 @@ import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/core/utils/app_assets.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
-import 'package:nutrifix/widget/normal_button.dart';
 import 'package:nutrifix/core/utils/responsive.dart';
 import 'package:flutter/material.dart';
 
@@ -21,10 +20,53 @@ class SelectView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    var media = MediaQuery.of(context).size;
-    final buttonWidth = Responsive.of(context).isCompact
-        ? media.width * 0.8
-        : (media.width * 0.8 > 320 ? 320.0 : media.width * 0.8);
+    final responsive = Responsive.of(context);
+    final columns = responsive.isCompact ? 1 : (responsive.isMedium ? 2 : 3);
+
+    final features = <_Feature>[
+      _Feature(
+        icon: Icons.space_dashboard,
+        title: l10n.home,
+        description: l10n.selectViewHomeDesc,
+        route: AppRoutes.home,
+      ),
+      _Feature(
+        icon: Icons.fitness_center,
+        title: l10n.workoutTracker,
+        description: l10n.selectViewWorkoutDesc,
+        route: AppRoutes.workoutTracker,
+      ),
+      _Feature(
+        icon: Icons.restaurant_menu,
+        title: l10n.mealPlanner,
+        description: l10n.selectViewMealDesc,
+        route: AppRoutes.mealPlanner,
+      ),
+      _Feature(
+        icon: Icons.bedtime,
+        title: l10n.sleepTracker,
+        description: l10n.selectViewSleepDesc,
+        route: AppRoutes.sleepTracker,
+      ),
+      _Feature(
+        icon: Icons.insights,
+        title: l10n.progressTracker,
+        description: l10n.selectViewProgressDesc,
+        route: AppRoutes.photoProgress,
+      ),
+      _Feature(
+        icon: Icons.local_fire_department,
+        title: l10n.caloriesEstimation,
+        description: l10n.selectViewCaloriesDesc,
+        route: AppRoutes.caloriesEstimation,
+      ),
+      _Feature(
+        icon: Icons.notifications_active,
+        title: l10n.reminder,
+        description: l10n.selectViewReminderDesc,
+        route: AppRoutes.homeReminder,
+      ),
+    ];
 
     return Scaffold(
       appBar: AppBar(
@@ -57,7 +99,7 @@ class SelectView extends StatelessWidget {
           ),
         ),
         title: Text(
-          l10n.commonSelectPage, // this will be changed
+          l10n.selectViewExploreTitle,
           style: TextStyle(
             color: AppColor.black,
             fontSize: 20,
@@ -69,101 +111,121 @@ class SelectView extends StatelessWidget {
       body: SingleChildScrollView(
         child: CenteredContent(
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                NormalButton(
-                  textColor: AppColor.primaryText,
-                  text: AppStrings.home,
-                  onPressed: () {
-                    AppRoutes.navigate(context, AppRoutes.home);
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+            child: GridView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: features.length,
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: columns,
+                crossAxisSpacing: 12,
+                mainAxisSpacing: 12,
+                mainAxisExtent: responsive.isCompact ? 150 : 156,
+              ),
+              itemBuilder: (context, index) {
+                final feature = features[index];
+                return _FeatureCard(
+                  feature: feature,
+                  onTap: () {
+                    AppRoutes.navigate(context, feature.route);
                   },
-                  backgroundColor: AppColor.white,
-                  widthSize: buttonWidth,
-                  heightSize: media.height * 0.07,
-                  borderColor: AppColor.primaryText,
-                  fontSize: 20,
-                ),
-                const SizedBox(height: 15),
-                NormalButton(
-                  textColor: AppColor.primaryText,
-                  text: AppStrings.workoutTracker,
-                  onPressed: () {
-                    AppRoutes.navigate(context, AppRoutes.workoutTracker);
-                  },
-                  backgroundColor: AppColor.white,
-                  widthSize: buttonWidth,
-                  heightSize: media.height * 0.07,
-                  borderColor: AppColor.primaryText,
-                  fontSize: 20,
-                ),
-                const SizedBox(height: 15),
-                NormalButton(
-                  textColor: AppColor.primaryText,
-                  text: AppStrings.mealPlanner,
-                  onPressed: () {
-                    AppRoutes.navigate(context, AppRoutes.mealPlanner);
-                  },
-                  backgroundColor: AppColor.white,
-                  widthSize: buttonWidth,
-                  heightSize: media.height * 0.07,
-                  borderColor: AppColor.primaryText,
-                  fontSize: 20,
-                ),
-                const SizedBox(height: 15),
-                NormalButton(
-                  textColor: AppColor.primaryText,
-                  text: AppStrings.sleepTracker,
-                  onPressed: () {
-                    AppRoutes.navigate(context, AppRoutes.sleepTracker);
-                  },
-                  backgroundColor: AppColor.white,
-                  widthSize: buttonWidth,
-                  heightSize: media.height * 0.07,
-                  borderColor: AppColor.primaryText,
-                  fontSize: 20,
-                ),
-                const SizedBox(height: 15),
-                NormalButton(
-                  textColor: AppColor.primaryText,
-                  text: AppStrings.progressTracker,
-                  onPressed: () {
-                    AppRoutes.navigate(context, AppRoutes.photoProgress);
-                  },
-                  backgroundColor: AppColor.white,
-                  widthSize: buttonWidth,
-                  heightSize: media.height * 0.07,
-                  borderColor: AppColor.primaryText,
-                  fontSize: 20,
-                ),
-                const SizedBox(height: 15),
-                NormalButton(
-                  textColor: AppColor.primaryText,
-                  text: AppStrings.caloriesEstimation,
-                  onPressed: () {
-                    AppRoutes.navigate(context, AppRoutes.caloriesEstimation);
-                  },
-                  backgroundColor: AppColor.white,
-                  widthSize: buttonWidth,
-                  heightSize: media.height * 0.07,
-                  borderColor: AppColor.primaryText,
-                  fontSize: 20,
-                ),
-                const SizedBox(height: 15),
+                );
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
 
-                //HomePageReminder
-                NormalButton(
-                  textColor: AppColor.primaryText,
-                  text: AppStrings.reminder,
-                  onPressed: () {
-                    AppRoutes.navigate(context, AppRoutes.homeReminder);
-                  },
-                  backgroundColor: AppColor.white,
-                  widthSize: buttonWidth,
-                  heightSize: media.height * 0.07,
-                  borderColor: AppColor.primaryText,
-                  fontSize: 20,
+class _Feature {
+  const _Feature({
+    required this.icon,
+    required this.title,
+    required this.description,
+    required this.route,
+  });
+
+  final IconData icon;
+  final String title;
+  final String description;
+  final String route;
+}
+
+class _FeatureCard extends StatelessWidget {
+  const _FeatureCard({required this.feature, required this.onTap});
+
+  final _Feature feature;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColor.white,
+      borderRadius: BorderRadius.circular(16),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: AppColor.divider),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Row(
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: AppColor.backgroundColor,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(
+                    feature.icon,
+                    color: AppColor.primaryText,
+                    size: 24,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        feature.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: AppColor.black,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                          fontFamily: AppStrings.fontFamilyPoppins,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        feature.description,
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: AppColor.gray,
+                          fontSize: 12,
+                          fontFamily: AppStrings.fontFamilyHind,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 4),
+                Icon(
+                  Icons.arrow_forward_ios,
+                  size: 14,
+                  color: AppColor.primaryText,
                 ),
               ],
             ),
