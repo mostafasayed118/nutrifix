@@ -3553,6 +3553,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Dark Mode'**
   String get darkMode;
+
+  /// No description provided for @manualHealthEnterSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter Steps'**
+  String get manualHealthEnterSteps;
+
+  /// No description provided for @manualHealthEnterHeartRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter Heart Rate'**
+  String get manualHealthEnterHeartRate;
+
+  /// No description provided for @manualHealthValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Value'**
+  String get manualHealthValue;
+
+  /// No description provided for @manualHealthDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get manualHealthDate;
+
+  /// No description provided for @manualHealthInvalidSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a non-negative whole number'**
+  String get manualHealthInvalidSteps;
+
+  /// No description provided for @manualHealthInvalidHeartRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Heart rate must be between 30 and 250 bpm'**
+  String get manualHealthInvalidHeartRate;
+
+  /// No description provided for @manualHealthFutureDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date cannot be in the future'**
+  String get manualHealthFutureDate;
 }
 
 class _AppLocalizationsDelegate

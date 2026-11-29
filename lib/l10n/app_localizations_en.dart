@@ -1882,4 +1882,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get darkMode => 'Dark Mode';
+
+  @override
+  String get manualHealthEnterSteps => 'Enter Steps';
+
+  @override
+  String get manualHealthEnterHeartRate => 'Enter Heart Rate';
+
+  @override
+  String get manualHealthValue => 'Value';
+
+  @override
+  String get manualHealthDate => 'Date';
+
+  @override
+  String get manualHealthInvalidSteps => 'Enter a non-negative whole number';
+
+  @override
+  String get manualHealthInvalidHeartRate =>
+      'Heart rate must be between 30 and 250 bpm';
+
+  @override
+  String get manualHealthFutureDate => 'Date cannot be in the future';
 }

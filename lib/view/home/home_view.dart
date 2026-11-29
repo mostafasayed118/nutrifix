@@ -1,6 +1,7 @@
 import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/core/controller/bmi_controller.dart';
 import 'package:nutrifix/core/controller/water_controller.dart';
+import 'package:nutrifix/core/settings/manual_health_store.dart';
 import 'package:nutrifix/core/utils/app_assets.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
@@ -10,6 +11,7 @@ import 'package:nutrifix/view/home/dashboard_stats.dart';
 import 'package:nutrifix/view/home/widgets/water_intake_card.dart';
 import 'package:nutrifix/view/home/widgets/workout_progress_card.dart';
 import 'package:nutrifix/widget/normal_button.dart';
+import 'package:nutrifix/widget/manual_health_entry_dialog.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -28,6 +30,7 @@ class HomeView extends StatefulWidget {
 
 class HomeViewState extends State<HomeView> with WidgetsBindingObserver {
   final WaterController waterController = Get.find<WaterController>();
+  final ManualHealthStore manualHealthStore = ManualHealthStore();
   final TextEditingController textController = TextEditingController();
   late DashboardStats _stats;
 
@@ -172,9 +175,27 @@ class HomeViewState extends State<HomeView> with WidgetsBindingObserver {
     super.dispose();
   }
 
+  Future<void> openManualHealthEntry(
+    BuildContext context, {
+    required bool isSteps,
+  }) async {
+    final saved = await showDialog<bool>(
+      context: context,
+      builder: (_) => ManualHealthEntryDialog(
+        isSteps: isSteps,
+        store: manualHealthStore,
+        today: DateTime.now(),
+      ),
+    );
+    if (saved == true && mounted) setState(() {});
+  }
+
   @override
   Widget build(BuildContext context) {
     var media = MediaQuery.of(context).size;
+    final today = DateTime.now();
+    final stepsValue = manualHealthStore.stepsFor(today);
+    final heartRateValue = manualHealthStore.heartRateFor(today);
     final contentWidth = Responsive.of(context).contentMaxWidth.isFinite &&
             media.width > Responsive.of(context).contentMaxWidth
         ? Responsive.of(context).contentMaxWidth
@@ -401,60 +422,122 @@ class HomeViewState extends State<HomeView> with WidgetsBindingObserver {
                     ),
                   ),
                   SizedBox(height: contentWidth * 0.02),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(25),
-                    child: Container(
-                      height: (contentWidth * 0.4).clamp(200.0, 320.0),
-                      width: double.maxFinite,
-                      decoration: BoxDecoration(
-                        color: AppColor.primaryColor4.withValues(alpha: 0.2),
-                        borderRadius: BorderRadius.circular(25),
+                  InkWell(
+                    key: const Key('manualStepsCard'),
+                    onTap: () => openManualHealthEntry(context, isSteps: true),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(25),
+                      child: Container(
+                        height: (contentWidth * 0.4).clamp(200.0, 320.0),
+                        width: double.maxFinite,
+                        decoration: BoxDecoration(
+                          color: AppColor.primaryColor4.withValues(alpha: 0.2),
+                          borderRadius: BorderRadius.circular(25),
+                        ),
+                        child: Stack(
+                          alignment: Alignment.topLeft,
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                vertical: 20,
+                                horizontal: 20,
+                              ),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.start,
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    l10n.steps,
+                                    style: TextStyle(
+                                      color: AppColor.black,
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w600,
+                                      fontFamily: AppStrings.fontFamilyHind,
+                                    ),
+                                  ),
+                                  Text(
+                                    stepsValue?.toString() ?? '--',
+                                    style: TextStyle(
+                                      color: AppColor.primaryText,
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.w600,
+                                      fontFamily: AppStrings.fontFamilyPoppins,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Center(
+                              child: Icon(
+                                Icons.directions_walk,
+                                size: 46,
+                                color: AppColor.gray.withValues(alpha: 0.35),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                      child: Stack(
-                        alignment: Alignment.topLeft,
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.symmetric(
-                              vertical: 20,
-                              horizontal: 20,
-                            ),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.start,
-                              mainAxisSize: MainAxisSize.min,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  AppStrings.heartRate,
-                                  style: TextStyle(
-                                    color: AppColor.black,
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w600,
-                                    fontFamily: AppStrings.fontFamilyHind,
+                    ),
+                  ),
+                  SizedBox(height: contentWidth * 0.02),
+                  InkWell(
+                    key: const Key('manualHeartRateCard'),
+                    onTap: () => openManualHealthEntry(context, isSteps: false),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(25),
+                      child: Container(
+                        height: (contentWidth * 0.4).clamp(200.0, 320.0),
+                        width: double.maxFinite,
+                        decoration: BoxDecoration(
+                          color: AppColor.primaryColor4.withValues(alpha: 0.2),
+                          borderRadius: BorderRadius.circular(25),
+                        ),
+                        child: Stack(
+                          alignment: Alignment.topLeft,
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                vertical: 20,
+                                horizontal: 20,
+                              ),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.start,
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    AppStrings.heartRate,
+                                    style: TextStyle(
+                                      color: AppColor.black,
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w600,
+                                      fontFamily: AppStrings.fontFamilyHind,
+                                    ),
                                   ),
-                                ),
-                                Text(
-                                  // No heart-rate source is wired up yet, so the
-                                  // metric shows a placeholder instead of a
-                                  // fabricated value.
-                                  "-- BPM",
-                                  style: TextStyle(
-                                    color: AppColor.primaryText,
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.w600,
-                                    fontFamily: AppStrings.fontFamilyPoppins,
+                                  Text(
+                                    heartRateValue == null
+                                        ? '-- BPM'
+                                        : '$heartRateValue BPM',
+                                    style: TextStyle(
+                                      color: AppColor.primaryText,
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.w600,
+                                      fontFamily: AppStrings.fontFamilyPoppins,
+                                    ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
-                          ),
-                          Center(
-                            child: Icon(
-                              Icons.monitor_heart_outlined,
-                              size: 46,
-                              color: AppColor.gray.withValues(alpha: 0.35),
+                            Center(
+                              child: Icon(
+                                Icons.monitor_heart_outlined,
+                                size: 46,
+                                color: AppColor.gray.withValues(alpha: 0.35),
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),

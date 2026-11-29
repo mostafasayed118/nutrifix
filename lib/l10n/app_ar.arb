@@ -861,5 +861,12 @@
       }
     }
   },
-  "darkMode": "الوضع الليلي"
+  "darkMode": "الوضع الليلي",
+  "manualHealthEnterSteps": "أدخل الخطوات",
+  "manualHealthEnterHeartRate": "أدخل معدل ضربات القلب",
+  "manualHealthValue": "القيمة",
+  "manualHealthDate": "التاريخ",
+  "manualHealthInvalidSteps": "أدخل رقماً صحيحاً غير سالب",
+  "manualHealthInvalidHeartRate": "يجب أن يكون معدل ضربات القلب بين 30 و250 نبضة في الدقيقة",
+  "manualHealthFutureDate": "لا يمكن أن يكون التاريخ في المستقبل"
 }

@@ -863,5 +863,12 @@
       }
     }
   },
-  "darkMode": "Dark Mode"
+  "darkMode": "Dark Mode",
+  "manualHealthEnterSteps": "Enter Steps",
+  "manualHealthEnterHeartRate": "Enter Heart Rate",
+  "manualHealthValue": "Value",
+  "manualHealthDate": "Date",
+  "manualHealthInvalidSteps": "Enter a non-negative whole number",
+  "manualHealthInvalidHeartRate": "Heart rate must be between 30 and 250 bpm",
+  "manualHealthFutureDate": "Date cannot be in the future"
 }

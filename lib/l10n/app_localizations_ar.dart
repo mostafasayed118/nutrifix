@@ -1864,4 +1864,26 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get darkMode => 'الوضع الليلي';
+
+  @override
+  String get manualHealthEnterSteps => 'أدخل الخطوات';
+
+  @override
+  String get manualHealthEnterHeartRate => 'أدخل معدل ضربات القلب';
+
+  @override
+  String get manualHealthValue => 'القيمة';
+
+  @override
+  String get manualHealthDate => 'التاريخ';
+
+  @override
+  String get manualHealthInvalidSteps => 'أدخل رقماً صحيحاً غير سالب';
+
+  @override
+  String get manualHealthInvalidHeartRate =>
+      'يجب أن يكون معدل ضربات القلب بين 30 و250 نبضة في الدقيقة';
+
+  @override
+  String get manualHealthFutureDate => 'لا يمكن أن يكون التاريخ في المستقبل';
 }
