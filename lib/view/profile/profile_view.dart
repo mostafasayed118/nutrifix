@@ -1,7 +1,7 @@
 import 'package:animated_toggle_switch/animated_toggle_switch.dart';
 import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/core/data/repositories/authentication_repository.dart';
-import 'package:nutrifix/core/data/repositories/user_profile_repository.dart';
+import 'package:nutrifix/core/data/repositories/profile_sync_service.dart';
 import 'package:nutrifix/core/settings/local_profile.dart';
 import 'package:nutrifix/core/settings/locale_controller.dart';
 import 'package:nutrifix/core/settings/theme_controller.dart';
@@ -39,22 +39,23 @@ class _ProfileViewState extends State<ProfileView> {
   void initState() {
     super.initState();
     _profile = LocalProfile.read();
-    _hydrateRemoteProfile();
+    _syncRemoteProfile();
   }
 
-  /// Pulls the stored profile from the account so a new device or a fresh
-  /// sign-in does not show blank fields. Failures stay silent: the local cache
-  /// is still usable offline.
-  Future<void> _hydrateRemoteProfile() async {
+  /// Background re-fetch on every Profile open.
+  ///
+  /// The local copy is shown immediately; the sync rule only adopts a remote
+  /// profile when the local one is absent. Failures stay silent so the screen
+  /// keeps working offline.
+  Future<void> _syncRemoteProfile() async {
     try {
-      final hydrated =
-          await Get.find<UserProfileRepository>().hydrateLocalProfile();
-      if (!mounted || !hydrated) {
+      final result = await Get.find<ProfileSyncService>().sync();
+      if (!mounted || result.outcome != ProfileSyncOutcome.adoptedRemote) {
         return;
       }
       setState(() => _profile = LocalProfile.read());
     } catch (error) {
-      AppLogger.error('ProfileView.hydrateRemoteProfile', error);
+      AppLogger.error('ProfileView.syncRemoteProfile', error);
     }
   }
 

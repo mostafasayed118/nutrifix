@@ -2,6 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/core/cache/cache_helper.dart';
 import 'package:nutrifix/core/data/repositories/authentication_repository.dart';
+import 'package:nutrifix/core/data/repositories/profile_sync_service.dart';
 import 'package:nutrifix/core/helper/show_snack_bar.dart';
 import 'package:nutrifix/core/utils/app_assets.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
@@ -209,6 +210,11 @@ class _LoginViewState extends State<LoginView> {
                               l10n.loginSuccessToast,
                               AppColor.primaryColor1,
                             );
+                            // W7: adopt the remote profile before Profile is
+                            // first shown. Failures are silent and never block
+                            // the navigation.
+                            await Get.find<ProfileSyncService>().sync();
+                            if (!context.mounted) return;
                             Get.offNamed(AppRoutes.mainTab);
                           } on FirebaseAuthException catch (e) {
                             if (!context.mounted) return;

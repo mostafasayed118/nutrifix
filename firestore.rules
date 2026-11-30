@@ -22,24 +22,26 @@ service cloud.firestore {
     }
 
     function validAccount(data) {
-      return data.keys().hasAll(['fullName', 'phoneNumber', 'email', 'country', 'uid', 'createdAt'])
-        && data.keys().hasOnly(['fullName', 'phoneNumber', 'email', 'country', 'uid', 'createdAt'])
+      return data.keys().hasAll(['fullName', 'phoneNumber', 'email', 'country', 'uid', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['fullName', 'phoneNumber', 'email', 'country', 'uid', 'createdAt', 'updatedAt'])
         && data.uid == request.auth.uid
         && validString(data.fullName, 120)
         && validString(data.phoneNumber, 30)
         && validString(data.email, 320)
         && validString(data.country, 80)
-        && data.createdAt is timestamp;
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
     }
 
     function validExtraInfo(data) {
-      return data.keys().hasAll(['dateOfBirth', 'weight', 'height', 'uid', 'createdAt'])
-        && data.keys().hasOnly(['dateOfBirth', 'gender', 'weight', 'height', 'uid', 'createdAt'])
+      return data.keys().hasAll(['dateOfBirth', 'weight', 'height', 'uid', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['dateOfBirth', 'gender', 'weight', 'height', 'uid', 'createdAt', 'updatedAt'])
         && data.uid == request.auth.uid
         && validString(data.dateOfBirth, 40)
         && validString(data.weight, 10)
         && validString(data.height, 10)
         && data.createdAt is timestamp
+        && data.updatedAt is timestamp
         // `gender` stays optional so legacy documents without it remain updatable.
         && (!data.keys().hasAny(['gender']) || validString(data.gender, 20));
     }

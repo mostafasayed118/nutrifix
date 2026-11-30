@@ -59,6 +59,24 @@ void main() {
     expect(LocalProfile.read(), {'fullName': 'Nour', 'height': '170'});
   });
 
+  test('mergeSaved records a concrete ISO-8601 updatedAt', () async {
+    await LocalProfile.mergeSaved(
+      <String, dynamic>{'weight': '70'},
+      now: DateTime.utc(2026, 11, 25, 22, 26),
+    );
+
+    final profile = LocalProfile.read();
+    expect(profile['weight'], '70');
+    expect(profile['updatedAt'], '2026-11-25T22:26:00.000Z');
+    expect(DateTime.tryParse(profile['updatedAt'] as String), isNotNull);
+  });
+
+  test('merge does not invent an updatedAt', () async {
+    await LocalProfile.merge(<String, dynamic>{'weight': '70'});
+
+    expect(LocalProfile.read().containsKey('updatedAt'), isFalse);
+  });
+
   test('read ignores a non-map stored value', () async {
     await GetStorage().write(LocalProfile.storageKey, 'corrupt');
 

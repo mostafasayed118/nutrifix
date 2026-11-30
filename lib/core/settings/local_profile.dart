@@ -43,13 +43,35 @@ class LocalProfile {
   /// Writes only the non-empty values, so an edit form left blank does not
   /// erase data the user entered earlier.
   static Future<void> merge(Map<String, dynamic> values) {
-    final next = read();
+    return save(_withNonEmpty(read(), values));
+  }
+
+  /// Persists a user-initiated save and stamps the device save time.
+  ///
+  /// `updatedAt` is the local reporting timestamp: a concrete ISO-8601 string,
+  /// never the Firestore server-timestamp sentinel. It is written to both
+  /// Firestore documents and both rules allowlists, and is never used to
+  /// decide which profile copy wins.
+  static Future<void> mergeSaved(
+    Map<String, dynamic> values, {
+    DateTime? now,
+  }) {
+    final next = _withNonEmpty(read(), values);
+    next['updatedAt'] = (now ?? DateTime.now()).toIso8601String();
+    return save(next);
+  }
+
+  static Map<String, dynamic> _withNonEmpty(
+    Map<String, dynamic> base,
+    Map<String, dynamic> values,
+  ) {
+    final next = Map<String, dynamic>.from(base);
     values.forEach((key, value) {
       final text = value?.toString().trim() ?? '';
       if (text.isNotEmpty) {
         next[key] = text;
       }
     });
-    return save(next);
+    return next;
   }
 }
