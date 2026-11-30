@@ -1,8 +1,10 @@
 import 'dart:io';
 
+import 'package:nutrifix/core/controller/water_controller.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/meal_planner/meal_schedule_store.dart';
 import 'package:nutrifix/view/profile/achievements_view.dart';
+import 'package:nutrifix/view/sleep_tracker/models/sleep_alarm.dart';
 import 'package:nutrifix/view/sleep_tracker/sleep_alarm_store.dart';
 import 'package:nutrifix/view/workout_tracker/models/workout_schedule_entry.dart';
 import 'package:nutrifix/view/workout_tracker/workout_schedule_store.dart';
@@ -94,6 +96,88 @@ void main() {
 
     final tile = find.ancestor(
       of: find.text('First Workout'),
+      matching: find.byType(ListTile),
+    );
+    expect(
+      find.descendant(of: tile, matching: find.text('Unlocked')),
+      findsOneWidget,
+    );
+    expect(find.text('No achievements yet — keep going!'), findsNothing);
+  });
+
+  testWidgets('hydration unlocks at the 2000 ml daily goal', (tester) async {
+    await tester.runAsync(_loadStores);
+    final water = Get.put(WaterController());
+    water.waterIntake.value = 7; // 1750 ml, below the goal.
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        locale: Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: [Locale('en'), Locale('ar')],
+        home: AchievementsView(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final lockedTile = find.ancestor(
+      of: find.text('Hydration'),
+      matching: find.byType(ListTile),
+    );
+    expect(
+      find.descendant(of: lockedTile, matching: find.text('Locked')),
+      findsOneWidget,
+    );
+
+    water.waterIntake.value = 8; // 2000 ml, exactly the goal.
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: const [Locale('en'), Locale('ar')],
+        home: AchievementsView(key: UniqueKey()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final unlockedTile = find.ancestor(
+      of: find.text('Hydration'),
+      matching: find.byType(ListTile),
+    );
+    expect(
+      find.descendant(of: unlockedTile, matching: find.text('Unlocked')),
+      findsOneWidget,
+    );
+    expect(find.text('No achievements yet — keep going!'), findsNothing);
+  });
+
+  testWidgets('sleep planner unlocks for any saved alarm, even disabled', (
+    tester,
+  ) async {
+    await tester.runAsync(_loadStores);
+    await SleepAlarmStore.add(
+      SleepAlarm(
+        id: 1,
+        bedHour: 22,
+        bedMinute: 0,
+        wakeHour: 6,
+        wakeMinute: 0,
+        enabled: false,
+      ),
+    );
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        locale: Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: [Locale('en'), Locale('ar')],
+        home: AchievementsView(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final tile = find.ancestor(
+      of: find.text('Sleep Planner'),
       matching: find.byType(ListTile),
     );
     expect(

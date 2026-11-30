@@ -1,11 +1,13 @@
 import 'package:nutrifix/app/composition/app_dependencies.dart';
 import 'package:nutrifix/core/settings/local_profile.dart';
+import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/bmi/home_page_bmi.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../support/temp_storage.dart';
 
@@ -35,8 +37,33 @@ void main() {
 
   setUp(() async {
     await GetStorage().erase();
+    SharedPreferences.setMockInitialValues(<String, Object>{});
     Get.reset();
     registerAppDependencies();
+  });
+
+  testWidgets('renders the 100 cm height default in light and dark',
+      (tester) async {
+    addTearDown(() => AppColor.isDark = false);
+
+    await _pumpBmi(tester);
+    expect(
+      tester
+          .widget<Text>(
+            find.byKey(const ValueKey<String>('bmi-height-value')),
+          )
+          .data,
+      '100',
+    );
+
+    AppColor.isDark = true;
+    await _pumpBmi(tester);
+    final heightValue = tester.widget<Text>(
+      find.byKey(const ValueKey<String>('bmi-height-value')),
+    );
+    expect(heightValue.data, '100');
+    expect(heightValue.data, isNot('54'));
+    expect(heightValue.data, isNot('160'));
   });
 
   testWidgets('greets the stored profile name', (tester) async {
