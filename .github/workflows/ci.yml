@@ -53,6 +53,9 @@ jobs:
       - name: Verify the Android release build still compiles
         run: flutter build apk --release
       - uses: actions/upload-artifact@v4
+        # Coverage upload is optional: when the account artifact quota is full,
+        # the checks above must still pass. The coverage summary is in the logs.
+        continue-on-error: true
         with:
           name: coverage
           path: coverage/lcov.info
