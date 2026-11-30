@@ -91,7 +91,7 @@ class _HomePageReminderState extends State<HomePageReminder> {
             color: AppColor.black,
             fontSize: 20,
             fontWeight: FontWeight.w700,
-            fontFamily: 'Hind',
+            fontFamily: AppStrings.fontFamilyHind,
           ),
         ),
         actions: [

@@ -5,6 +5,7 @@ import 'package:nutrifix/core/data/repositories/authentication_repository.dart';
 import 'package:nutrifix/core/helper/show_snack_bar.dart';
 import 'package:nutrifix/core/utils/app_assets.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
+import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/core/utils/validators/validators.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/widget/normal_button.dart';
@@ -143,7 +144,7 @@ class _PasswordForgetEmailPageState extends State<PasswordForgetEmailPage> {
                             color: AppColor.primaryText,
                             fontSize: 24,
                             fontWeight: FontWeight.w700,
-                            fontFamily: 'Khand',
+                            fontFamily: AppStrings.fontFamilyKhand,
                           ),
                         ),
                         SizedBox(height: media.width * 0.08),

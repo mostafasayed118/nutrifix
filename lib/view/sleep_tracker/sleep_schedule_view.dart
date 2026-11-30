@@ -359,7 +359,7 @@ class _SleepScheduleViewState extends State<SleepScheduleView> {
             color: AppColor.black,
             fontSize: 16,
             fontWeight: FontWeight.w700,
-            fontFamily: 'Hind',
+            fontFamily: AppStrings.fontFamilyHind,
           ),
         ),
         actions: [

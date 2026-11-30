@@ -171,7 +171,7 @@ class _MealPlannerViewState extends State<MealPlannerView> {
             color: AppColor.black,
             fontSize: 20,
             fontWeight: FontWeight.w700,
-            fontFamily: 'Khand',
+            fontFamily: AppStrings.fontFamilyKhand,
           ),
         ),
         actions: [
@@ -222,7 +222,7 @@ class _MealPlannerViewState extends State<MealPlannerView> {
                       color: AppColor.black,
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
-                      fontFamily: 'Khand',
+                      fontFamily: AppStrings.fontFamilyKhand,
                     ),
                   ),
                   SizedBox(height: media.width * 0.05),

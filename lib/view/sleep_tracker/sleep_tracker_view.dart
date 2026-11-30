@@ -165,7 +165,7 @@ class _SleepTrackerViewState extends State<SleepTrackerView> {
                                 color: AppColor.onPrimary,
                                 fontSize: 16,
                                 fontWeight: FontWeight.w500,
-                                fontFamily: 'Khand',
+                                fontFamily: AppStrings.fontFamilyKhand,
                               ),
                             ),
                             SizedBox(width: media.width * 0.05),

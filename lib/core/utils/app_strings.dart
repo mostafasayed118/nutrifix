@@ -597,5 +597,6 @@ class AppStrings {
   // Technical identifiers: not display text, so they stay `const`.
   static const String fontFamilyPoppins = 'Poppins';
   static const String fontFamilyHind = 'Hind';
+  static const String fontFamilyKhand = 'Khand';
   static const String onBoardingkey = 'onBoarding';
 }

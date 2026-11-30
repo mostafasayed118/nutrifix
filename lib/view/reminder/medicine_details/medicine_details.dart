@@ -60,7 +60,7 @@ class _MedicineDetailsState extends State<MedicineDetails> {
             color: AppColor.black,
             fontSize: 20,
             fontWeight: FontWeight.w700,
-            fontFamily: 'Hind',
+            fontFamily: AppStrings.fontFamilyHind,
           ),
         ),
         actions: [

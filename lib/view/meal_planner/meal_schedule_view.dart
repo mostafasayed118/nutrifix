@@ -186,7 +186,7 @@ class _MealScheduleViewState extends State<MealScheduleView> {
             color: AppColor.black,
             fontSize: 20,
             fontWeight: FontWeight.w700,
-            fontFamily: 'Khand',
+            fontFamily: AppStrings.fontFamilyKhand,
           ),
         ),
         actions: [
