@@ -865,6 +865,7 @@
   },
   "darkMode": "Dark Mode",
   "selectViewExploreTitle": "Explore",
+  "selectViewExploreSubtitle": "NutriFix Modules / Features",
   "cameraNavChooseFeatureTitle": "Choose a Feature",
   "selectViewHomeDesc": "Your daily activity summary and metabolic overview",
   "selectViewWorkoutDesc": "Personalized training plans and exercise logging",

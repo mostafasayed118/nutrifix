@@ -1887,6 +1887,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get selectViewExploreTitle => 'Explore';
 
   @override
+  String get selectViewExploreSubtitle => 'NutriFix Modules / Features';
+
+  @override
   String get cameraNavChooseFeatureTitle => 'Choose a Feature';
 
   @override

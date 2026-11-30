@@ -168,6 +168,44 @@ void main() {
     }
   });
 
+  testWidgets('shows the N13 subtitle under the Explore title', (tester) async {
+    await pumpApp(tester);
+    await _openWorkoutHub(tester);
+
+    final title = find.text('Explore');
+    final subtitle = find.text('NutriFix Modules / Features');
+    expect(title, findsOneWidget);
+    expect(subtitle, findsOneWidget);
+    // The subtitle sits directly under the title: its top edge is below the
+    // title's bottom edge in the AppBar title column.
+    final titleRect = tester.getRect(title);
+    final subtitleRect = tester.getRect(subtitle);
+    expect(subtitleRect.top, greaterThanOrEqualTo(titleRect.bottom - 1));
+  });
+
+  testWidgets('subtitle resolves the English ARB value', (tester) async {
+    final l10n = AppLocalizationsEn();
+    expect(l10n.selectViewExploreSubtitle, 'NutriFix Modules / Features');
+    expect(l10n.selectViewExploreTitle, 'Explore');
+  });
+
+  testWidgets('subtitle resolves the Arabic ARB value (RTL)', (tester) async {
+    l10nHubWorkoutLabel = 'التمارين';
+    await pumpApp(tester, locale: const Locale('ar'));
+    await _openWorkoutHub(tester);
+
+    expect(find.text('وحدات وميزات NutriFix'), findsOneWidget);
+    expect(
+      Directionality.of(tester.element(find.byType(SelectView))),
+      TextDirection.rtl,
+    );
+    expect(
+      find.text('NutriFix Modules / Features'),
+      findsNothing,
+      reason: 'the Arabic locale must not show the English subtitle',
+    );
+  });
+
   testWidgets('every card navigates through the tab nested navigator',
       (tester) async {
     await pumpApp(tester);

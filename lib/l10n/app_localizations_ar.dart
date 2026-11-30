@@ -1869,6 +1869,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get selectViewExploreTitle => 'استكشف';
 
   @override
+  String get selectViewExploreSubtitle => 'وحدات وميزات NutriFix';
+
+  @override
   String get cameraNavChooseFeatureTitle => 'اختر ميزة';
 
   @override

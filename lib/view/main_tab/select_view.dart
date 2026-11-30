@@ -98,14 +98,27 @@ class SelectView extends StatelessWidget {
             ),
           ),
         ),
-        title: Text(
-          l10n.selectViewExploreTitle,
-          style: TextStyle(
-            color: AppColor.black,
-            fontSize: 20,
-            fontWeight: FontWeight.w700,
-            fontFamily: AppStrings.fontFamilyPoppins,
-          ),
+        title: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              l10n.selectViewExploreTitle,
+              style: TextStyle(
+                color: AppColor.black,
+                fontSize: 20,
+                fontWeight: FontWeight.w700,
+                fontFamily: AppStrings.fontFamilyPoppins,
+              ),
+            ),
+            Text(
+              l10n.selectViewExploreSubtitle,
+              style: TextStyle(
+                color: AppColor.gray,
+                fontSize: 12,
+                fontFamily: AppStrings.fontFamilyHind,
+              ),
+            ),
+          ],
         ),
       ),
       body: SingleChildScrollView(

@@ -3560,6 +3560,12 @@ abstract class AppLocalizations {
   /// **'Explore'**
   String get selectViewExploreTitle;
 
+  /// No description provided for @selectViewExploreSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'NutriFix Modules / Features'**
+  String get selectViewExploreSubtitle;
+
   /// No description provided for @cameraNavChooseFeatureTitle.
   ///
   /// In en, this message translates to:
