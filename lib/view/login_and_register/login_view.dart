@@ -9,7 +9,6 @@ import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/core/utils/responsive.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
-import 'package:nutrifix/view/login_and_register/verification_email_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:modal_progress_hud_nsn/modal_progress_hud_nsn.dart';
@@ -182,11 +181,8 @@ class _LoginViewState extends State<LoginView> {
                             );
                             if (!context.mounted) return;
                             if (needsVerification) {
-                              final resend = await showDialog<bool>(
-                                context: context,
-                                builder: (dialogContext) =>
-                                    VerificationEmailDialog(repository: auth),
-                              );
+                              final resend = await Get.toNamed<bool>(
+                                  AppRoutes.verifyEmail);
                               if (!context.mounted) return;
                               if (resend == true) {
                                 showSnackBar(

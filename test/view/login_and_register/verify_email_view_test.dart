@@ -1,0 +1,107 @@
+import 'package:nutrifix/core/data/repositories/authentication_repository.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
+import 'package:nutrifix/view/login_and_register/verify_email_view.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+class _FakeVerificationRepository extends AuthenticationRepository {
+  _FakeVerificationRepository({this.error});
+
+  final Object? error;
+  int resendCalls = 0;
+
+  @override
+  Future<void> resendVerificationEmail() async {
+    resendCalls++;
+    if (error != null) {
+      throw error!;
+    }
+  }
+}
+
+Future<void> _pump(
+  WidgetTester tester,
+  AuthenticationRepository repository, {
+  Locale locale = const Locale('en'),
+}) async {
+  tester.view.physicalSize = const Size(800, 1400);
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    MaterialApp(
+      locale: locale,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: const [Locale('en'), Locale('ar')],
+      home: VerifyEmailView(repository: repository),
+    ),
+  );
+  await tester.pump();
+}
+
+void main() {
+  testWidgets('renders the N11 verify email content', (tester) async {
+    await _pump(tester, _FakeVerificationRepository());
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Verify your email'), findsOneWidget);
+    expect(
+      find.text(
+        'Your email is not verified yet. Check your inbox or resend the '
+        'verification email.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('OK'), findsOneWidget);
+    expect(find.text('Resend email'), findsOneWidget);
+    expect(find.byIcon(Icons.mark_email_read_outlined), findsOneWidget);
+  });
+
+  testWidgets('resend sends once and shows the sent confirmation',
+      (tester) async {
+    final repository = _FakeVerificationRepository();
+    await _pump(tester, repository);
+
+    await tester.tap(find.text('Resend email'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(tester.takeException(), isNull);
+    expect(repository.resendCalls, 1);
+    expect(find.text('Verification email sent.'), findsOneWidget);
+    expect(find.byIcon(Icons.done_all), findsOneWidget);
+  });
+
+  testWidgets('resend failure shows the error message', (tester) async {
+    final repository = _FakeVerificationRepository(
+      error: StateError('offline'),
+    );
+    await _pump(tester, repository);
+
+    await tester.tap(find.text('Resend email'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(tester.takeException(), isNull);
+    expect(repository.resendCalls, 1);
+    expect(
+      find.text('Could not send the verification email. Please try again.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('Arabic locale renders the localized title in RTL',
+      (tester) async {
+    await _pump(
+      tester,
+      _FakeVerificationRepository(),
+      locale: const Locale('ar'),
+    );
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('تحقّق من بريدك الإلكتروني'), findsOneWidget);
+    expect(
+      Directionality.of(tester.element(find.byType(VerifyEmailView))),
+      TextDirection.rtl,
+    );
+  });
+}

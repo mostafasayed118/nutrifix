@@ -24,6 +24,7 @@ import '../view/home/home_view.dart' as dashboard_home;
 import '../view/home/notification_view.dart';
 import '../view/login_and_register/complete_profile_view.dart';
 import '../view/login_and_register/login_view.dart';
+import '../view/login_and_register/verify_email_view.dart';
 import '../view/login_and_register/register_view.dart';
 import '../view/login_and_register/welcome_view.dart';
 import '../view/login_and_register/what_your_goal_view.dart';
@@ -106,6 +107,7 @@ class AppRoutes {
   static const String welcome = '/welcome';
   static const String forgotPassword = '/forgotPassword';
   static const String createAccount = '/createAccount';
+  static const String verifyEmail = '/verifyEmail';
 
   // Destinations reached from the tab roots / hub.
   static const String selectView = '/selectView';
@@ -167,6 +169,7 @@ class AppRoutes {
     GetPage(name: welcome, page: () => const WelcomeView()),
     GetPage(name: forgotPassword, page: () => const PasswordForgetEmailPage()),
     GetPage(name: createAccount, page: () => const CreateAccount()),
+    GetPage(name: verifyEmail, page: () => const VerifyEmailView()),
     GetPage(name: selectView, page: () => const SelectView()),
     GetPage(name: workoutTracker, page: () => const WorkoutTrackerView()),
     GetPage(name: mealPlanner, page: () => const MealPlannerView()),

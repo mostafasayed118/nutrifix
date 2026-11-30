@@ -1,0 +1,205 @@
+import 'package:nutrifix/core/data/repositories/authentication_repository.dart';
+import 'package:nutrifix/core/utils/app_assets.dart';
+import 'package:nutrifix/core/utils/app_colors.dart';
+import 'package:nutrifix/core/utils/app_logger.dart';
+import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
+import 'package:nutrifix/widget/normal_button.dart';
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+
+/// The N11 "Verify your email" screen.
+///
+/// Pops `true` when a resend succeeded, `false` when it failed, and `null`
+/// when the user leaves without a resend. Kept as a full screen instead of a
+/// dialog so the flow matches the Stitch N11 frame.
+class VerifyEmailView extends StatefulWidget {
+  const VerifyEmailView({super.key, this.repository});
+
+  /// Injected in tests; resolved from the GetX container in the app.
+  final AuthenticationRepository? repository;
+
+  @override
+  State<VerifyEmailView> createState() => _VerifyEmailViewState();
+}
+
+class _VerifyEmailViewState extends State<VerifyEmailView> {
+  late final AuthenticationRepository _repository =
+      widget.repository ?? Get.find<AuthenticationRepository>();
+
+  bool _sending = false;
+  bool? _result;
+
+  Future<void> _resend() async {
+    if (_sending) {
+      return;
+    }
+    setState(() => _sending = true);
+    try {
+      await _repository.resendVerificationEmail();
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _sending = false;
+        _result = true;
+      });
+    } catch (error) {
+      AppLogger.error('VerifyEmailView.resend', error);
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _sending = false;
+        _result = false;
+      });
+    }
+  }
+
+  void _close() => Navigator.of(context).pop(_result);
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Scaffold(
+      backgroundColor: AppColor.backgroundColor,
+      appBar: AppBar(
+        backgroundColor: AppColor.backgroundColor,
+        centerTitle: true,
+        elevation: 0,
+        leading: InkWell(
+          key: const Key('verifyEmailBack'),
+          onTap: _close,
+          child: Container(
+            margin: const EdgeInsets.all(8),
+            height: 40,
+            width: 40,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(10)),
+            child: Image.asset(
+              AppAssets.leftArrowIcon,
+              width: 30,
+              height: 30,
+              fit: BoxFit.contain,
+            ),
+          ),
+        ),
+        title: Text(
+          l10n.verifyEmailTitle,
+          style: TextStyle(
+            color: AppColor.black,
+            fontSize: 20,
+            fontWeight: FontWeight.w700,
+            fontFamily: AppStrings.fontFamilyPoppins,
+          ),
+        ),
+      ),
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 420),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Container(
+                    width: 112,
+                    height: 112,
+                    decoration: BoxDecoration(
+                      color: AppColor.lightGray,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      Icons.mark_email_read_outlined,
+                      size: 52,
+                      color: AppColor.primaryText,
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  Text(
+                    l10n.verifyEmailMessage,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: AppColor.gray,
+                      fontSize: 14,
+                      height: 1.5,
+                      fontFamily: AppStrings.fontFamilyHind,
+                    ),
+                  ),
+                  if (_result == true) ...[
+                    const SizedBox(height: 14),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.done_all,
+                          size: 18,
+                          color: AppColor.primaryText,
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          l10n.verificationSent,
+                          style: TextStyle(
+                            color: AppColor.primaryText,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            fontFamily: AppStrings.fontFamilyHind,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                  if (_result == false) ...[
+                    const SizedBox(height: 14),
+                    Text(
+                      l10n.verificationCouldNotSend,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: AppColor.red,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        fontFamily: AppStrings.fontFamilyHind,
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 28),
+                  NormalButton(
+                    textColor: AppColor.onPrimary,
+                    text: l10n.ok,
+                    onPressed: _close,
+                    backgroundColor: AppColor.primarySurface,
+                    widthSize: 300,
+                    heightSize: 52,
+                    borderColor: AppColor.primarySurface,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  const SizedBox(height: 8),
+                  TextButton(
+                    onPressed: _sending ? null : _resend,
+                    child: _sending
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : Text(
+                            l10n.resendVerification,
+                            style: TextStyle(
+                              color: AppColor.primaryText,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                              fontFamily: AppStrings.fontFamilyHind,
+                            ),
+                          ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
