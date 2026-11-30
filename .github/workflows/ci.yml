@@ -30,6 +30,24 @@ jobs:
           TZ: Africa/Cairo
       - run: dart run tools/check_coverage.dart 70.0
       - run: node --test tools/river-proxy/worker.test.mjs
+      - name: Configure an ephemeral keystore for the release compile check
+        run: |
+          keytool -genkeypair -v \
+            -keystore android/app/ci-release.jks \
+            -storetype JKS \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 2 \
+            -alias ci \
+            -storepass ci-release-check \
+            -keypass ci-release-check \
+            -dname "CN=CI Release Check, OU=CI, O=NutriFix, L=Cairo, C=EG"
+          cat > android/key.properties <<'EOF'
+          storeFile=ci-release.jks
+          storePassword=ci-release-check
+          keyAlias=ci
+          keyPassword=ci-release-check
+          EOF
       - name: Verify the Android build still compiles
         run: flutter build apk --debug
       - name: Verify the Android release build still compiles
