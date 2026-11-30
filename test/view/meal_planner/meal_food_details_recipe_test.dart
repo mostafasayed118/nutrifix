@@ -1,9 +1,9 @@
-import 'package:fitness_workout_app_1/core/utils/app_colors.dart';
-import 'package:fitness_workout_app_1/l10n/app_localizations.dart';
-import 'package:fitness_workout_app_1/view/meal_planner/meal_food_details_view.dart';
+import 'package:nutrifix/core/utils/app_colors.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
+import 'package:nutrifix/view/meal_planner/meal_food_details_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fitness_workout_app_1/widget/meal_recommend_cell.dart';
+import 'package:nutrifix/widget/meal_recommend_cell.dart';
 
 void main() {
   setUp(() => AppColor.isDark = false);

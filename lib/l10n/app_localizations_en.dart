@@ -198,7 +198,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get whatYourGoalTitleTwo => 'Lean & Tone';
 
   @override
-  String get whatYourGoalTitleThree => 'Lose a Fat';
+  String get whatYourGoalTitleThree => 'Lose Fat';
 
   @override
   String get whatYourGoalSubTitleOne =>
@@ -206,7 +206,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get whatYourGoalSubTitleTwo =>
-      'I\'m Skinny fat. I look thin but have \n no shape. I want to add learn\n muscle in the right way';
+      'I\'m Skinny fat. I look thin but have \n no shape. I want to add lean\n muscle in the right way';
 
   @override
   String get whatYourGoalSubTitleThree =>
@@ -793,7 +793,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Put the egg and milk mixture into the dry ingredients, Stir until smooth and smooth';
 
   @override
-  String get mealScheduleTitle => 'Meal  Schedule';
+  String get mealScheduleTitle => 'Meal Schedule';
 
   @override
   String mealScheduleItemsCalories(int items, int calories) {
@@ -812,7 +812,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get mealScheduleBreakfastTitle => 'BreakFast';
+  String get mealScheduleBreakfastTitle => 'Breakfast';
 
   @override
   String get mealScheduleSnacksTitle => 'Snacks';
@@ -1011,7 +1011,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get workoutScheduleWorkout => 'Schedule Workout';
 
   @override
-  String get workoutDifficulty => 'Difficulity';
+  String get workoutDifficulty => 'Difficulty';
 
   @override
   String get workoutBeginner => 'Beginner';

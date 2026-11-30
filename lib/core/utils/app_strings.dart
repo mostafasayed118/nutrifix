@@ -41,11 +41,11 @@ class AppStrings {
     'completeProfileSubTitle': 'It will help us to know more about you!',
     'whatYourGoalTitleOne': 'Improve Shape',
     'whatYourGoalTitleTwo': 'Lean & Tone',
-    'whatYourGoalTitleThree': 'Lose a Fat',
+    'whatYourGoalTitleThree': 'Lose Fat',
     'whatYourGoalSubTitleOne':
         'I have a low amount of body fat \n and need or want to build more \n muscle',
     'whatYourGoalSubTitleTwo':
-        'I\'m Skinny fat. I look thin but have \n no shape. I want to add learn\n muscle in the right way',
+        'I\'m Skinny fat. I look thin but have \n no shape. I want to add lean\n muscle in the right way',
     'whatYourGoalSubTitleThree':
         'I have over 20 lbs to lose. I want to \n drop all this fat and gain muscle\n mass',
     'whatYourGoal': 'What is Your Goal ?',

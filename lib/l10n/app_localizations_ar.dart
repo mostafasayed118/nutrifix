@@ -787,7 +787,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'ضع خليط البيض والحليب في المكونات الجافة وحرّك حتى يصبح ناعمًا وسلسًا';
 
   @override
-  String get mealScheduleTitle => 'جدول  الوجبات';
+  String get mealScheduleTitle => 'جدول الوجبات';
 
   @override
   String mealScheduleItemsCalories(int items, int calories) {

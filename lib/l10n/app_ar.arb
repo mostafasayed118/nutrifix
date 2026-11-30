@@ -310,7 +310,7 @@
   "foodInfoStepMixDry": "اخلط الطحين والسكر والملح ومسحوق الخبز",
   "foodInfoStepMixEggsMilk": "في مكان آخر، اخلط البيض والحليب السائل حتى يتجانسان",
   "foodInfoStepCombine": "ضع خليط البيض والحليب في المكونات الجافة وحرّك حتى يصبح ناعمًا وسلسًا",
-  "mealScheduleTitle": "جدول  الوجبات",
+  "mealScheduleTitle": "جدول الوجبات",
   "mealScheduleItemsCalories": "{items} عناصر | {calories} سعرة",
   "@mealScheduleItemsCalories": {
     "placeholders": {

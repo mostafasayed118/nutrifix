@@ -461,7 +461,7 @@ abstract class AppLocalizations {
   /// No description provided for @whatYourGoalTitleThree.
   ///
   /// In en, this message translates to:
-  /// **'Lose a Fat'**
+  /// **'Lose Fat'**
   String get whatYourGoalTitleThree;
 
   /// No description provided for @whatYourGoalSubTitleOne.
@@ -473,7 +473,7 @@ abstract class AppLocalizations {
   /// No description provided for @whatYourGoalSubTitleTwo.
   ///
   /// In en, this message translates to:
-  /// **'I\'m Skinny fat. I look thin but have \n no shape. I want to add learn\n muscle in the right way'**
+  /// **'I\'m Skinny fat. I look thin but have \n no shape. I want to add lean\n muscle in the right way'**
   String get whatYourGoalSubTitleTwo;
 
   /// No description provided for @whatYourGoalSubTitleThree.
@@ -1583,7 +1583,7 @@ abstract class AppLocalizations {
   /// No description provided for @mealScheduleTitle.
   ///
   /// In en, this message translates to:
-  /// **'Meal  Schedule'**
+  /// **'Meal Schedule'**
   String get mealScheduleTitle;
 
   /// No description provided for @mealScheduleItemsCalories.
@@ -1613,7 +1613,7 @@ abstract class AppLocalizations {
   /// No description provided for @mealScheduleBreakfastTitle.
   ///
   /// In en, this message translates to:
-  /// **'BreakFast'**
+  /// **'Breakfast'**
   String get mealScheduleBreakfastTitle;
 
   /// No description provided for @mealScheduleSnacksTitle.
@@ -1979,7 +1979,7 @@ abstract class AppLocalizations {
   /// No description provided for @workoutDifficulty.
   ///
   /// In en, this message translates to:
-  /// **'Difficulity'**
+  /// **'Difficulty'**
   String get workoutDifficulty;
 
   /// No description provided for @workoutBeginner.

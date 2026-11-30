@@ -42,7 +42,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
 
     expect(tester.takeException(), isNull);
-    expect(find.text('Meal  Schedule'), findsOneWidget);
+    expect(find.text('Meal Schedule'), findsOneWidget);
     expect(find.text('0 Items | 0 calories'), findsNWidgets(4));
     expect(find.text('No meals added yet'), findsNWidgets(4));
     expect(find.text('Today Meal Nutrition'), findsOneWidget);
