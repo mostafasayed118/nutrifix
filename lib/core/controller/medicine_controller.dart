@@ -26,6 +26,14 @@ class MedicineController extends GetxController {
 
   final RxList<Medicine> medicines = <Medicine>[].obs;
 
+  /// Medicines whose exact alarm could not be rescheduled because the
+  /// exact-alarm permission is missing. The Reminder Home banner reads this.
+  final RxList<String> skippedRescheduleNames = <String>[].obs;
+
+  void setSkippedRescheduleNames(List<String> names) {
+    skippedRescheduleNames.assignAll(names);
+  }
+
   Future<void> _queue = Future<void>.value();
 
   @override
@@ -125,6 +133,7 @@ class MedicineController extends GetxController {
           (Medicine medicine) =>
               medicine.medicineName == tobeRemoved.medicineName,
         );
+        skippedRescheduleNames.remove(tobeRemoved.medicineName);
         await _cancelNotifications(tobeRemoved);
         return true;
       } catch (error) {

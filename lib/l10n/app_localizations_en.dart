@@ -1520,6 +1520,15 @@ class AppLocalizationsEn extends AppLocalizations {
       'Enable notifications in settings to receive reminders';
 
   @override
+  String get exactAlarmDenial =>
+      'Enable exact alarms in settings to receive medicine reminders on time.';
+
+  @override
+  String exactAlarmSkippedReminders(String names) {
+    return 'Reminders for $names were not scheduled because exact alarms are off. Enable exact alarms in settings.';
+  }
+
+  @override
   String get reminderErrorNameRequired => 'Please enter the medicine\'s name';
 
   @override

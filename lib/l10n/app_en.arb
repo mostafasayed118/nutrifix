@@ -681,6 +681,15 @@
   "reminderCouldNotSchedule": "Could not schedule reminder",
   "reminderCouldNotSave": "Could not save the medicine. Please try again.",
   "reminderEnableNotifications": "Enable notifications in settings to receive reminders",
+  "exactAlarmDenial": "Enable exact alarms in settings to receive medicine reminders on time.",
+  "exactAlarmSkippedReminders": "Reminders for {names} were not scheduled because exact alarms are off. Enable exact alarms in settings.",
+  "@exactAlarmSkippedReminders": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
   "reminderErrorNameRequired": "Please enter the medicine's name",
   "reminderErrorNameDuplicate": "Medicine name already exists",
   "reminderErrorDosageRequired": "Please enter the dosage required",

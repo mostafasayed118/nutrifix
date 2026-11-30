@@ -2912,6 +2912,18 @@ abstract class AppLocalizations {
   /// **'Enable notifications in settings to receive reminders'**
   String get reminderEnableNotifications;
 
+  /// No description provided for @exactAlarmDenial.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable exact alarms in settings to receive medicine reminders on time.'**
+  String get exactAlarmDenial;
+
+  /// No description provided for @exactAlarmSkippedReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders for {names} were not scheduled because exact alarms are off. Enable exact alarms in settings.'**
+  String exactAlarmSkippedReminders(String names);
+
   /// No description provided for @reminderErrorNameRequired.
   ///
   /// In en, this message translates to:

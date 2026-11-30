@@ -681,6 +681,8 @@
   "reminderCouldNotSchedule": "تعذّر جدولة التذكير",
   "reminderCouldNotSave": "تعذّر حفظ الدواء. حاول مرة أخرى.",
   "reminderEnableNotifications": "فعّل الإشعارات من الإعدادات لاستلام التذكيرات",
+  "exactAlarmDenial": "فعّل التنبيهات الدقيقة من الإعدادات عشان تذكيرات الأدوية توصلك في وقتها.",
+  "exactAlarmSkippedReminders": "تذكيرات {names} متجدولتش لأن التنبيهات الدقيقة مقفولة. فعّل التنبيهات الدقيقة من الإعدادات.",
   "reminderErrorNameRequired": "الرجاء إدخال اسم الدواء",
   "reminderErrorNameDuplicate": "اسم الدواء موجود بالفعل",
   "reminderErrorDosageRequired": "الرجاء إدخال الجرعة المطلوبة",

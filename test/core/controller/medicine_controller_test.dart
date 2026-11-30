@@ -231,4 +231,48 @@ void main() {
     final stored = prefs.getStringList(MedicineController.storageKey)!;
     expect(stored, isEmpty);
   });
+
+  test('removing a medicine clears it from skipped reschedule names', () async {
+    final controller = MedicineController();
+    await controller.updateMedicineList(_medicine('Aspirin'));
+    controller.setSkippedRescheduleNames(<String>['Aspirin', 'Ibuprofen']);
+
+    await controller.removeMedicine(_medicine('Aspirin'));
+
+    expect(controller.skippedRescheduleNames, <String>['Ibuprofen']);
+  });
+
+  test('delete cancels exactly floor(24 / interval) alarms', () async {
+    for (final entry in <(int, int)>[
+      (6, 4),
+      (8, 3),
+      (12, 2),
+      (24, 1),
+    ]) {
+      final interval = entry.$1;
+      final expectedCount = entry.$2;
+      SharedPreferences.setMockInitialValues(<String, Object>{});
+      final controller = MedicineController();
+      final ids = List<int>.generate(expectedCount + 2, (index) => 100 + index);
+      final medicine = Medicine(
+        notificationIDs: ids.map((id) => id.toString()).toList(),
+        medicineName: 'Med $interval',
+        dosage: 5,
+        medicineType: 'Bottle',
+        interval: interval,
+        startTime: '0800',
+      );
+      await controller.updateMedicineList(medicine);
+      final cancelled = <int>[];
+      MedicineController.cancelNotification = (int id) async {
+        cancelled.add(id);
+      };
+
+      await controller.removeMedicine(medicine);
+
+      expect(cancelled, ids.take(expectedCount).toList(),
+          reason: 'interval $interval');
+      MedicineController.resetNotificationCanceller();
+    }
+  });
 }
