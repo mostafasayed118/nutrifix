@@ -220,6 +220,7 @@ class _MealScheduleViewState extends State<MealScheduleView> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           WeekDateStrip(
+            weekStartsOn: DateTime.sunday,
             selectedDate: _selectedDate,
             onDateSelected: (date) => setState(() {
               _selectedDate = date;
