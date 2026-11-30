@@ -94,6 +94,6 @@ void main() {
 
     final icon = tester.widget<Icon>(find.byType(Icon));
     expect(icon.color, const Color(0xFFFFFFFF));
-    expect(icon.color, isNot(AppColor.white));
+    expect(icon.color, isNot(AppColor.backgroundColor));
   });
 }

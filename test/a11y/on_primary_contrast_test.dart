@@ -152,15 +152,14 @@ void main() {
     }
   });
 
-  test('the original brand green stays the documented baseline', () {
+  test('the DS00 primary accent clears body text under onPrimary', () {
     AppColor.isDark = false;
 
     final ratio = contrastRatio(AppColor.onPrimary, AppColor.primaryColor1);
     final ceiling = contrastRatio(Colors.white, AppColor.primaryColor1);
 
-    expect(ceiling, lessThan(3.0),
-        reason: '#4CAF50 is too light for any foreground to reach 3:1');
-    expect(ratio, lessThan(4.5));
+    expect(AppColor.primaryColor1, const Color(0xff016A70));
+    expect(ratio, greaterThanOrEqualTo(4.5));
     expect(
       ratio,
       greaterThanOrEqualTo(ceiling - 0.001),
@@ -335,16 +334,9 @@ void main() {
     );
   });
 
-  test('the surface twins stay too weak to carry a label', () {
+  test('the status fills stay too weak to carry a label', () {
     AppColor.isDark = false;
 
-    // The residual this pass removed: the bright brand hues are fills, and
-    // as ink they fall under the WCAG body-text floor on the light card.
-    expect(
-      contrastRatio(AppColor.primaryColor1, AppColor.white),
-      lessThan(4.5),
-      reason: 'primaryColor1 is the accent/fill, not label ink',
-    );
     expect(
       contrastRatio(AppColor.danger, AppColor.white),
       lessThan(4.5),

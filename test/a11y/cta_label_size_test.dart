@@ -94,14 +94,18 @@ void main() {
     }
   });
 
-  test('the light theme CTA surface stays below the body-text floor', () {
-    AppColor.isDark = false;
+  test('the CTA surface clears the body-text floor in both themes', () {
+    for (final dark in [false, true]) {
+      AppColor.isDark = dark;
+      final ratio = contrastRatio(AppColor.onPrimary, AppColor.primarySurface);
 
-    expect(
-      contrastRatio(AppColor.onPrimary, AppColor.primarySurface),
-      lessThan(4.5),
-      reason: 'the light theme CTA only clears 3:1, so the label must be '
-          'large text',
-    );
+      expect(
+        ratio,
+        greaterThanOrEqualTo(4.5),
+        reason:
+            'primarySurface under onPrimary is ${ratio.toStringAsFixed(3)}:1 '
+            'in the ${dark ? 'dark' : 'light'} theme, floor 4.5',
+      );
+    }
   });
 }

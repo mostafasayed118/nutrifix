@@ -9,7 +9,7 @@ class AppColor {
   /// light values (only lifted where the dark surface needs the contrast);
   /// surfaces and text are inverted.
   static const Map<String, Color> _dark = <String, Color>{
-    'primaryColor1': Color(0xff4CAF50),
+    'primaryColor1': Color(0xff2FA3AB),
     'primaryColor2': Color(0xff2FA3AB),
     'primaryColor3': Color(0xff45B3B8),
     'primaryColor4': Color(0xff3FA9DC),
@@ -24,30 +24,30 @@ class AppColor {
     'black': Color(0xfff2f2f4),
     'gray': Color(0xffB4AEB6),
     'lightGray': Color(0xff1E1E24),
-    'red': Color(0xffff0000),
+    'red': Color(0xffFFB4AB),
     'white': Color(0xff1C1C22),
     'backgroundColor': Color(0xff101014),
   };
 
   static Color get primaryColor1 =>
-      isDark ? _dark['primaryColor1']! : const Color(0xff4CAF50);
+      isDark ? _dark['primaryColor1']! : const Color(0xff016A70);
   static Color get primaryColor2 =>
       isDark ? _dark['primaryColor2']! : const Color(0xff016A70);
   static Color get primaryColor3 =>
       isDark ? _dark['primaryColor3']! : const Color(0xff349A9F);
   static Color get primaryColor4 =>
-      isDark ? _dark['primaryColor4']! : const Color(0xff007CB1);
+      isDark ? _dark['primaryColor4']! : const Color(0xff006692);
   static Color get primaryColor6 =>
-      isDark ? _dark['primaryColor6']! : const Color(0xff48AB5F);
+      isDark ? _dark['primaryColor6']! : const Color(0xff146D24);
   static Color get primaryColor7 =>
       isDark ? _dark['primaryColor7']! : const Color(0xff00FF0A);
   static Color get primaryColor8 =>
       isDark ? _dark['primaryColor8']! : const Color(0xffC58BF2);
   //
   static Color get secondaryColor1 =>
-      isDark ? _dark['secondaryColor1']! : const Color(0xffFAFAFB);
+      isDark ? _dark['secondaryColor1']! : const Color(0xffFFFFFF);
   static Color get secondaryColor2 =>
-      isDark ? _dark['secondaryColor2']! : const Color(0xffE2E1E1);
+      isDark ? _dark['secondaryColor2']! : const Color(0xffF9EAEB);
   static Color get secondaryColor3 =>
       isDark ? _dark['secondaryColor3']! : const Color(0xffE0855C);
   static Color get secondaryColor4 =>
@@ -75,14 +75,14 @@ class AppColor {
       ? const [Color(0xff357A3C), Color(0xff1A5F88)]
       : [primaryColor1, primaryColor4];
 
-  static Color get black => isDark ? _dark['black']! : const Color(0xff1D1617);
-  static Color get gray => isDark ? _dark['gray']! : const Color(0xff7B6F72);
+  static Color get black => isDark ? _dark['black']! : const Color(0xff211A1B);
+  static Color get gray => isDark ? _dark['gray']! : const Color(0xff3E4949);
   static Color get lightGray =>
-      isDark ? _dark['lightGray']! : const Color(0xffF7F8F8);
-  static Color get red => isDark ? _dark['red']! : const Color(0xffFF0000);
-  static Color get white => isDark ? _dark['white']! : const Color(0xffFAFAF8);
+      isDark ? _dark['lightGray']! : const Color(0xffFFF0F1);
+  static Color get red => isDark ? _dark['red']! : const Color(0xffBA1A1A);
+  static Color get white => isDark ? _dark['white']! : const Color(0xffFFFFFF);
   static Color get backgroundColor =>
-      isDark ? _dark['backgroundColor']! : const Color(0xffF5F5F5);
+      isDark ? _dark['backgroundColor']! : const Color(0xffFFF8F7);
 
   /// Foreground for content drawn ON a primary/brand surface (button label,
   /// icon, text on a brand card or gradient). Stays light in both themes so
@@ -101,11 +101,11 @@ class AppColor {
   /// ink in the dark theme and would drop to 1.55:1 on the amber surface.
   static Color get onStatus => isDark ? const Color(0xFF1D1617) : black;
 
-  /// Ink for content drawn ON [primarySurface] as body text. The light theme
-  /// needs the dark ink (4.52:1); the dark theme needs the light ink
-  /// (4.74:1), because [onPrimary] stays light while the surface gets
-  /// deeper. [onPrimary] alone only clears the large-text floor (3.94:1).
-  static Color get onPrimarySurface => isDark ? onPrimary : onStatus;
+  /// Ink for content drawn ON [primarySurface] as body text. The DS00 primary
+  /// is a deep teal in both themes, so the light theme needs the same light
+  /// ink as the dark one (9.3:1 light, 5.4:1 dark); the old dark-ink variant
+  /// only worked on the previous medium-green surface.
+  static Color get onPrimarySurface => onPrimary;
 
   /// Shadow tint for elevated surfaces. Replaces Colors.black12/black26 so
   /// shadows lift in dark mode instead of disappearing.
@@ -114,7 +114,7 @@ class AppColor {
 
   /// Hairline separator tint.
   static Color get divider =>
-      isDark ? const Color(0xFF2A2A31) : const Color(0xFFE2E1E1);
+      isDark ? const Color(0xFF2A2A31) : const Color(0xFFBEC8C9);
 
   /// Filled brand surface that carries a white foreground (primary CTAs,
   /// filled chips, brand badges). Deeper than [primaryColor1] so white text
@@ -122,7 +122,7 @@ class AppColor {
   /// 4.7:1 in dark mode (body-text AA). Keep [primaryColor1] for accents,
   /// gradients, icons on light surfaces and progress fills.
   static Color get primarySurface =>
-      isDark ? const Color(0xFF2F7D34) : const Color(0xFF3E9143);
+      isDark ? const Color(0xFF016A70) : const Color(0xFF005055);
 
   /// Dim layer behind modals and image overlays.
   static Color get scrim =>
@@ -149,7 +149,7 @@ class AppColor {
   /// This ink keeps the same green family and clears WCAG 2.2 body text:
   /// 4.90:1 on the light card, 10.09:1 on the dark one.
   static Color get primaryText =>
-      isDark ? const Color(0xFF8BD99B) : const Color(0xFF2F7D34);
+      isDark ? const Color(0xFF84D3DA) : const Color(0xFF005055);
 
   /// Brand green as a UI-COMPONENT BOUNDARY stroke: input borders, focused
   /// borders, text cursors. [primaryColor1] is a bright accent and only
@@ -158,7 +158,7 @@ class AppColor {
   /// (4.90:1 light / 10.09:1 dark on the card surface), kept as its own
   /// token so the role stays explicit at every call site.
   static Color get primaryBorder =>
-      isDark ? const Color(0xFF8BD99B) : const Color(0xFF2F7D34);
+      isDark ? const Color(0xFF84D3DA) : const Color(0xFF005055);
 
   /// Destructive red as TEXT ink. [danger] stays the fill for error
   /// surfaces; this variant clears body text on the light card (6.26:1)
