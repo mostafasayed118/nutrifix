@@ -21,7 +21,9 @@ void main() {
       final re = RegExp(r'\.sp\b');
       final bad = <String>[];
       for (final d in Directory('lib').listSync(recursive: true)) {
-        if (d is File && d.path.endsWith('.dart') && re.hasMatch(d.readAsStringSync())) {
+        if (d is File &&
+            d.path.endsWith('.dart') &&
+            re.hasMatch(d.readAsStringSync())) {
           bad.add(d.path);
         }
       }

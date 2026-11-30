@@ -141,7 +141,8 @@ class _MedicineDetailsState extends State<MedicineDetails> {
               bottomRight: Radius.circular(20.0),
             ),
           ),
-          contentPadding: EdgeInsets.only(top: (MediaQuery.of(context).size.height * 0.01)),
+          contentPadding:
+              EdgeInsets.only(top: (MediaQuery.of(context).size.height * 0.01)),
           title: Text(
             AppStrings.deleteThisReminder,
             textAlign: TextAlign.center,

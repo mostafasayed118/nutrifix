@@ -58,7 +58,9 @@ void main() {
       expect(textWidget.style?.fontSize, 16);
     });
 
-    test('grep: WhatTrainRow + GeneratePlans have no fixed-height outer SizedBox', () {
+    test(
+        'grep: WhatTrainRow + GeneratePlans have no fixed-height outer SizedBox',
+        () {
       for (final path in [
         'lib/widget/what_train_row.dart',
         'lib/widget/generate_plans.dart',

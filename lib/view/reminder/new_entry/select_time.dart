@@ -49,7 +49,8 @@ class _SelectTimeState extends State<SelectTime> {
       height: (MediaQuery.of(context).size.height * 0.07),
       width: (MediaQuery.of(context).size.width * 0.5),
       child: Padding(
-        padding: EdgeInsets.only(top: (MediaQuery.of(context).size.height * 0.02)),
+        padding:
+            EdgeInsets.only(top: (MediaQuery.of(context).size.height * 0.02)),
         child: Container(
           width: (MediaQuery.of(context).size.width * 0.4),
           decoration: BoxDecoration(

@@ -36,7 +36,8 @@ void main() {
   });
 
   group('builder orientation wiring (C1)', () {
-    testWidgets('Responsive.of works inside MaterialApp.builder (no crash above)',
+    testWidgets(
+        'Responsive.of works inside MaterialApp.builder (no crash above)',
         (tester) async {
       tester.view.physicalSize = const Size(360, 800);
       tester.view.devicePixelRatio = 1.0;
@@ -49,7 +50,8 @@ void main() {
               isWeb: false,
               sizeClass: Responsive.of(context).sizeClass,
             );
-            expect(current, [DeviceOrientation.portraitUp, DeviceOrientation.portraitDown]);
+            expect(current,
+                [DeviceOrientation.portraitUp, DeviceOrientation.portraitDown]);
             return child ?? const SizedBox.shrink();
           },
           home: const SizedBox(),

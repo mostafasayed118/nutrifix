@@ -53,8 +53,7 @@ class Responsive {
 
   /// `base * textScale` clamped to `0.85–1.3` so fixed-height widgets survive
   /// large system fonts without a `TextScaler(1.0)` lock.
-  double resolveFontSize(double base) =>
-      base * textScale.clamp(0.85, 1.3);
+  double resolveFontSize(double base) => base * textScale.clamp(0.85, 1.3);
 }
 
 /// Centers [child] and caps it at [maxWidth] (defaults to

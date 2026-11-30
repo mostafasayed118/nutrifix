@@ -35,7 +35,8 @@ class MedicineTypeColumn extends StatelessWidget {
             width: (MediaQuery.of(context).size.width * 0.2),
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular((MediaQuery.of(context).size.height * 0.02)),
+              borderRadius: BorderRadius.circular(
+                  (MediaQuery.of(context).size.height * 0.02)),
               color: isSelected ? AppColor.primarySurface : AppColor.white,
               boxShadow: [
                 BoxShadow(
@@ -48,7 +49,9 @@ class MedicineTypeColumn extends StatelessWidget {
             ),
             child: Center(
               child: Padding(
-                padding: EdgeInsets.only(top: (MediaQuery.of(context).size.height * 0.01), bottom: (MediaQuery.of(context).size.height * 0.01)),
+                padding: EdgeInsets.only(
+                    top: (MediaQuery.of(context).size.height * 0.01),
+                    bottom: (MediaQuery.of(context).size.height * 0.01)),
                 child: SvgPicture.asset(
                   iconPath,
                   height: (MediaQuery.of(context).size.height * 0.07),
@@ -61,7 +64,8 @@ class MedicineTypeColumn extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: EdgeInsets.only(top: (MediaQuery.of(context).size.height * 0.01)),
+            padding: EdgeInsets.only(
+                top: (MediaQuery.of(context).size.height * 0.01)),
             child: Container(
               width: (MediaQuery.of(context).size.width * 0.2),
               height: (MediaQuery.of(context).size.height * 0.04),

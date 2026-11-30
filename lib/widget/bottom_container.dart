@@ -31,7 +31,8 @@ class BottomContainer extends StatelessWidget {
           );
         } else {
           return GridView.builder(
-            padding: EdgeInsets.only(top: (MediaQuery.of(context).size.height * 0.01)),
+            padding: EdgeInsets.only(
+                top: (MediaQuery.of(context).size.height * 0.01)),
             gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: 2,
             ),

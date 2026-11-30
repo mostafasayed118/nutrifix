@@ -15,12 +15,14 @@ class ExtendedInfoTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.symmetric(vertical: (MediaQuery.of(context).size.height * 0.02)),
+      padding: EdgeInsets.symmetric(
+          vertical: (MediaQuery.of(context).size.height * 0.02)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: EdgeInsets.only(bottom: (MediaQuery.of(context).size.height * 0.01)),
+            padding: EdgeInsets.only(
+                bottom: (MediaQuery.of(context).size.height * 0.01)),
             child: Text(
               fieldTitle,
               style: Theme.of(context).textTheme.titleSmall!.copyWith(

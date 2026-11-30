@@ -305,7 +305,8 @@ void main() {
     expect(writes, containsAll(<String>['users', 'usersExtraInfo']));
   });
 
-  testWidgets('unparseable legacy date of birth falls back to the 20 year '
+  testWidgets(
+      'unparseable legacy date of birth falls back to the 20 year '
       'default', (tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1.0;

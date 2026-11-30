@@ -11,7 +11,8 @@ void main() {
           .listSync(recursive: true)
           .whereType<File>()
           .where((f) => f.path.endsWith('.dart'))
-          .where((f) => f.readAsStringSync().contains('TextScaler.linear(1.0)'));
+          .where(
+              (f) => f.readAsStringSync().contains('TextScaler.linear(1.0)'));
       expect(hits.map((f) => f.path), isEmpty);
     });
 

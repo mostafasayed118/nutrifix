@@ -102,7 +102,8 @@ class MedicineCard extends StatelessWidget {
         margin: EdgeInsets.all((MediaQuery.of(context).size.height * 0.01)),
         decoration: BoxDecoration(
           color: AppColor.white,
-          borderRadius: BorderRadius.circular((MediaQuery.of(context).size.height * 0.02)),
+          borderRadius: BorderRadius.circular(
+              (MediaQuery.of(context).size.height * 0.02)),
           boxShadow: [BoxShadow(blurRadius: 2, color: AppColor.primaryColor1)],
         ),
         child: Column(

@@ -17,7 +17,8 @@ class TopContainer extends StatelessWidget {
       children: [
         Container(
           alignment: Alignment.topLeft,
-          padding: EdgeInsets.only(bottom: (MediaQuery.of(context).size.height * 0.01)),
+          padding: EdgeInsets.only(
+              bottom: (MediaQuery.of(context).size.height * 0.01)),
           child: Text(
             AppStrings.worryLess,
             textAlign: TextAlign.start,
@@ -31,7 +32,8 @@ class TopContainer extends StatelessWidget {
         ),
         Container(
           alignment: Alignment.topLeft,
-          padding: EdgeInsets.only(bottom: (MediaQuery.of(context).size.height * 0.01)),
+          padding: EdgeInsets.only(
+              bottom: (MediaQuery.of(context).size.height * 0.01)),
           child: Text(
             AppStrings.welcomeToDailyDose,
             style: TextStyle(
@@ -47,7 +49,8 @@ class TopContainer extends StatelessWidget {
         Obx(
           () => Container(
             alignment: Alignment.center,
-            padding: EdgeInsets.only(bottom: (MediaQuery.of(context).size.height * 0.01)),
+            padding: EdgeInsets.only(
+                bottom: (MediaQuery.of(context).size.height * 0.01)),
             child: Text(
               medicineController.medicines.length.toString(),
               style: TextStyle(

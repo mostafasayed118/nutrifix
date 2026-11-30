@@ -397,105 +397,104 @@ class _WorkoutScheduleViewState extends State<WorkoutScheduleView> {
                 : SizedBox(
                     width: media.width,
                     child: ListView.separated(
-                        shrinkWrap: true,
-                        itemBuilder: (context, index) {
-                          var availWidth = (media.width - (80 + 40)).clamp(80.0, 520.0);
-                          var slotArr = dayEntries.where((entry) {
-                            return entry.hour == index;
-                          }).toList();
+                      shrinkWrap: true,
+                      itemBuilder: (context, index) {
+                        var availWidth =
+                            (media.width - (80 + 40)).clamp(80.0, 520.0);
+                        var slotArr = dayEntries.where((entry) {
+                          return entry.hour == index;
+                        }).toList();
 
-                          return Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 20),
-                            height: 40,
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.start,
-                              children: [
-                                SizedBox(
-                                  width: 80,
-                                  child: Text(
-                                    getTime(index * 60),
-                                    style: TextStyle(
-                                      color: AppColor.black,
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w500,
-                                    ),
+                        return Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 20),
+                          height: 40,
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.start,
+                            children: [
+                              SizedBox(
+                                width: 80,
+                                child: Text(
+                                  getTime(index * 60),
+                                  style: TextStyle(
+                                    color: AppColor.black,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w500,
                                   ),
                                 ),
-                                if (slotArr.isNotEmpty)
-                                  Expanded(
-                                    child: Stack(
-                                      alignment: Alignment.centerLeft,
-                                      children: slotArr.map((entry) {
-                                        var pos = (entry.minute / 60) * 2 - 1;
+                              ),
+                              if (slotArr.isNotEmpty)
+                                Expanded(
+                                  child: Stack(
+                                    alignment: Alignment.centerLeft,
+                                    children: slotArr.map((entry) {
+                                      var pos = (entry.minute / 60) * 2 - 1;
 
-                                        return Align(
-                                          alignment: Alignment(pos, 0),
-                                          child: InkWell(
-                                            onTap: () {
-                                              _showEntryDialog(entry);
-                                            },
-                                            child: Container(
-                                              height: 35,
-                                              width: availWidth * 0.6,
-                                              padding:
-                                                  const EdgeInsets.symmetric(
-                                                horizontal: 8,
-                                              ),
-                                              alignment: Alignment.centerLeft,
-                                              decoration: BoxDecoration(
-                                                color: AppColor.white,
-                                                borderRadius:
-                                                    BorderRadius.circular(17.5),
-                                                border: Border.all(
-                                                  color: AppColor.primaryText,
-                                                  width: 1,
-                                                ),
-                                              ),
-                                              child: Row(
-                                                children: [
-                                                  Expanded(
-                                                    child: Text(
-                                                      "${entry.title}, ${_timeLabel(entry)}",
-                                                      maxLines: 1,
-                                                      style: TextStyle(
-                                                        color: AppColor
-                                                            .primaryText,
-                                                        fontSize: 13,
-                                                        fontWeight:
-                                                            FontWeight.w500,
-                                                        fontFamily: AppStrings
-                                                            .fontFamilyPoppins,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                  if (entry.done)
-                                                    Icon(
-                                                      Icons.check_circle,
-                                                      size: 16,
-                                                      color:
-                                                          AppColor.primaryText,
-                                                    ),
-                                                ],
+                                      return Align(
+                                        alignment: Alignment(pos, 0),
+                                        child: InkWell(
+                                          onTap: () {
+                                            _showEntryDialog(entry);
+                                          },
+                                          child: Container(
+                                            height: 35,
+                                            width: availWidth * 0.6,
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 8,
+                                            ),
+                                            alignment: Alignment.centerLeft,
+                                            decoration: BoxDecoration(
+                                              color: AppColor.white,
+                                              borderRadius:
+                                                  BorderRadius.circular(17.5),
+                                              border: Border.all(
+                                                color: AppColor.primaryText,
+                                                width: 1,
                                               ),
                                             ),
+                                            child: Row(
+                                              children: [
+                                                Expanded(
+                                                  child: Text(
+                                                    "${entry.title}, ${_timeLabel(entry)}",
+                                                    maxLines: 1,
+                                                    style: TextStyle(
+                                                      color:
+                                                          AppColor.primaryText,
+                                                      fontSize: 13,
+                                                      fontWeight:
+                                                          FontWeight.w500,
+                                                      fontFamily: AppStrings
+                                                          .fontFamilyPoppins,
+                                                    ),
+                                                  ),
+                                                ),
+                                                if (entry.done)
+                                                  Icon(
+                                                    Icons.check_circle,
+                                                    size: 16,
+                                                    color: AppColor.primaryText,
+                                                  ),
+                                              ],
+                                            ),
                                           ),
-                                        );
-                                      }).toList(),
-                                    ),
+                                        ),
+                                      );
+                                    }).toList(),
                                   ),
-                              ],
-                            ),
-                          );
-                        },
-                        separatorBuilder: (context, index) {
-                          return Divider(
-                            color: AppColor.divider,
-                            height: 1,
-                          );
-                        },
-                        itemCount: 24,
-                      ),
+                                ),
+                            ],
+                          ),
+                        );
+                      },
+                      separatorBuilder: (context, index) {
+                        return Divider(
+                          color: AppColor.divider,
+                          height: 1,
+                        );
+                      },
+                      itemCount: 24,
                     ),
+                  ),
           ),
         ],
       ),

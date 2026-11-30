@@ -23,7 +23,8 @@ class _IntervalSelectionState extends State<IntervalSelection> {
     final l10n = AppLocalizations.of(context);
     final newEntryController = Get.find<NewEntryController>();
     return Padding(
-      padding: EdgeInsets.only(top: (MediaQuery.of(context).size.height * 0.01)),
+      padding:
+          EdgeInsets.only(top: (MediaQuery.of(context).size.height * 0.01)),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
