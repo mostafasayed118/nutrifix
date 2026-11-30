@@ -36,7 +36,7 @@ void main() {
     expect(find.text('Squats'), findsOneWidget);
     expect(
       find.text(
-        '${l10n.workoutRowCaloriesBurn('120')} | '
+        '120 kCal | '
         '${l10n.workoutRowDurationMinutes('10')}',
       ),
       findsOneWidget,

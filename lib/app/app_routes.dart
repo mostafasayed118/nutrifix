@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../core/models/medicine.dart';
+import '../view/workout_tracker/models/workout_schedule_entry.dart';
 import '../forget_password/password_forget_page_one.dart';
 import '../river_calories/new/views/home_view.dart' as river_home;
 import '../river_calories/new/views/nutrition_view.dart';
@@ -176,7 +177,14 @@ class AppRoutes {
       page: () => river_home.HomeViewNew(),
     ),
     GetPage(name: activityTracker, page: () => const ActivityTrackerView()),
-    GetPage(name: finishedWorkout, page: () => const FinishedWorkoutView()),
+    GetPage(
+      name: finishedWorkout,
+      page: () => FinishedWorkoutView(
+        entry: Get.arguments is WorkoutScheduleEntry
+            ? Get.arguments as WorkoutScheduleEntry
+            : null,
+      ),
+    ),
     GetPage(name: notifications, page: () => const NotificationView()),
     GetPage(
       name: addSchedule,

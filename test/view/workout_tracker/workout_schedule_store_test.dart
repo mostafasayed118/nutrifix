@@ -164,5 +164,58 @@ void main() {
         3,
       );
     });
+
+    test('legacy stored rows load with null metrics and survive an update',
+        () async {
+      await GetStorage().write(WorkoutScheduleStore.storageKey, <Object>[
+        <String, Object>{
+          'id': 2,
+          'date': '2026-10-21T00:00:00.000',
+          'hour': 9,
+          'minute': 0,
+          'title': 'Run',
+          'done': true,
+        },
+      ]);
+
+      await WorkoutScheduleStore.load();
+
+      final entry = WorkoutScheduleStore.entries.single;
+      expect(entry.title, 'Run');
+      expect(entry.done, isTrue);
+      expect(entry.caloriesKcal, isNull);
+      expect(entry.durationMinutes, isNull);
+
+      await WorkoutScheduleStore.update(entry.copyWith(title: 'Run 2'));
+
+      final stored = GetStorage().read<List>(WorkoutScheduleStore.storageKey)!;
+      final row = stored.single as Map;
+      expect(row['title'], 'Run 2');
+      expect(row['done'], isTrue);
+      expect(row.containsKey('caloriesKcal'), isFalse);
+      expect(row.containsKey('durationMinutes'), isFalse);
+    });
+
+    test('metrics save with the entry and reload after a fresh load', () async {
+      await WorkoutScheduleStore.load();
+      await WorkoutScheduleStore.add(
+        WorkoutScheduleEntry(
+          id: 1,
+          date: DateTime(2026, 10, 21),
+          hour: 9,
+          minute: 0,
+          title: 'Ride',
+          caloriesKcal: 210,
+          durationMinutes: 32,
+        ),
+      );
+
+      WorkoutScheduleStore.resetForTest();
+      await WorkoutScheduleStore.load();
+
+      final entry = WorkoutScheduleStore.entries.single;
+      expect(entry.caloriesKcal, 210);
+      expect(entry.durationMinutes, 32);
+    });
   });
 }

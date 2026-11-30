@@ -19,6 +19,8 @@ Future<void> _addEntry({
   required DateTime date,
   bool done = false,
   String title = 'Workout',
+  int? caloriesKcal,
+  int? durationMinutes,
 }) async {
   await WorkoutScheduleStore.add(
     WorkoutScheduleEntry(
@@ -28,6 +30,8 @@ Future<void> _addEntry({
       minute: 0,
       title: title,
       done: done,
+      caloriesKcal: caloriesKcal,
+      durationMinutes: durationMinutes,
     ),
   );
 }
@@ -227,6 +231,107 @@ void main() {
 
       final chart = tester.widget<BarChart>(find.byType(BarChart));
       expect(chart.data.barGroups.length, 4);
+    });
+
+    testWidgets('monthly bar values match the seeded schedule entries per week',
+        (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(800, 1600);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      final now = DateTime.now();
+      DateTime day(int daysAgo) =>
+          DateTime(now.year, now.month, now.day - daysAgo);
+      await tester.runAsync(() async {
+        // Bucket 0 (days 22-28 back): one completed workout.
+        await _addEntry(id: 1, date: day(21), done: true);
+        // Bucket 1 (days 15-21 back): two completed workouts.
+        await _addEntry(id: 2, date: day(20), done: true);
+        await _addEntry(id: 3, date: day(14), done: true);
+        // Bucket 2 (days 8-14 back): one completed workout.
+        await _addEntry(id: 4, date: day(7), done: true);
+        // Bucket 3 (last 7 days): three completed workouts.
+        await _addEntry(id: 5, date: day(0), done: true);
+        await _addEntry(id: 6, date: day(1), done: true);
+        await _addEntry(id: 7, date: day(2), done: true);
+      });
+
+      await tester.pumpWidget(
+        const MaterialApp(
+          locale: Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: [Locale('en'), Locale('ar')],
+          home: ActivityTrackerView(),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      await tester.tap(
+        find.byWidgetPredicate((widget) => widget is DropdownButton),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(find.text(AppStrings.monthly).last);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(tester.takeException(), isNull);
+      final chart = tester.widget<BarChart>(find.byType(BarChart));
+      final values =
+          chart.data.barGroups.map((group) => group.barRods.first.toY).toList();
+      // Oldest week first; each value is the completed count of the entries
+      // seeded above, so the bars cannot be fixed sample data.
+      expect(values, <double>[1, 2, 1, 3]);
+    });
+
+    testWidgets('latest workout rows show stored metrics or placeholders', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(800, 1600);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      final now = DateTime.now();
+      final today = DateTime(now.year, now.month, now.day);
+      final yesterday = DateTime(now.year, now.month, now.day - 1);
+      await tester.runAsync(() async {
+        await _addEntry(
+          id: 1,
+          date: today,
+          done: true,
+          title: 'Measured Ride',
+          caloriesKcal: 210,
+          durationMinutes: 32,
+        );
+        await _addEntry(
+          id: 2,
+          date: yesterday,
+          done: true,
+          title: 'Unmeasured Yoga',
+        );
+      });
+
+      await tester.pumpWidget(
+        const MaterialApp(
+          locale: Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: [Locale('en'), Locale('ar')],
+          home: ActivityTrackerView(),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('Measured Ride'), findsOneWidget);
+      expect(find.text('Unmeasured Yoga'), findsOneWidget);
+      expect(find.text('210 kCal | 32 minutes'), findsOneWidget);
+      expect(find.text('-- | -- minutes'), findsOneWidget);
+      expect(find.textContaining('kCal'), findsOneWidget);
+      expect(find.textContaining('mins ago'), findsNWidgets(2));
     });
 
     testWidgets('the add target button stores the daily target', (

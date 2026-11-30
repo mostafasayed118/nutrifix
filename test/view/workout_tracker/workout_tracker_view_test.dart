@@ -5,6 +5,7 @@ import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/workout_tracker/models/workout_schedule_entry.dart';
 import 'package:nutrifix/view/workout_tracker/workout_schedule_store.dart';
 import 'package:nutrifix/view/workout_tracker/workout_tracker_view.dart';
+import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -41,6 +42,7 @@ void main() {
   Future<void> pumpTracker(
     WidgetTester tester, {
     WorkoutScheduleEntry? entry,
+    List<WorkoutScheduleEntry> extraEntries = const [],
   }) async {
     tester.view.physicalSize = const Size(800, 1600);
     tester.view.devicePixelRatio = 1.0;
@@ -53,6 +55,9 @@ void main() {
     });
     if (entry != null) {
       await WorkoutScheduleStore.add(entry);
+    }
+    for (final extra in extraEntries) {
+      await WorkoutScheduleStore.add(extra);
     }
 
     await tester.pumpWidget(
@@ -120,5 +125,85 @@ void main() {
       AppStrings.sunday,
     ];
     expect(find.text(weekdayLabels[entryDate.weekday - 1]), findsOneWidget);
+  });
+
+  testWidgets('both chart lines count the stored entries per weekday', (
+    tester,
+  ) async {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final yesterday = DateTime(now.year, now.month, now.day - 1);
+    await pumpTracker(
+      tester,
+      extraEntries: [
+        WorkoutScheduleEntry(
+          id: 1,
+          date: yesterday,
+          hour: 8,
+          minute: 0,
+          title: 'Yesterday Run',
+          done: true,
+          caloriesKcal: 210,
+          durationMinutes: 32,
+        ),
+        WorkoutScheduleEntry(
+          id: 2,
+          date: today,
+          hour: 9,
+          minute: 0,
+          title: 'Today Ride',
+          done: true,
+        ),
+        WorkoutScheduleEntry(
+          id: 3,
+          date: today,
+          hour: 18,
+          minute: 0,
+          title: 'Today Yoga',
+        ),
+      ],
+    );
+
+    expect(tester.takeException(), isNull);
+    final chart = tester.widget<LineChart>(find.byType(LineChart));
+    expect(chart.data.lineBarsData, hasLength(2));
+
+    final all = chart.data.lineBarsData[0].spots;
+    final done = chart.data.lineBarsData[1].spots;
+    final todayIndex = today.weekday % 7;
+    final yesterdayIndex = yesterday.weekday % 7;
+
+    expect(all[todayIndex].y, 2);
+    expect(done[todayIndex].y, 1);
+    expect(all[yesterdayIndex].y, 1);
+    expect(done[yesterdayIndex].y, 1);
+  });
+
+  testWidgets('the detail metrics show the stored duration and calories', (
+    tester,
+  ) async {
+    final now = DateTime.now();
+    await pumpTracker(
+      tester,
+      entry: WorkoutScheduleEntry(
+        id: 1,
+        date: DateTime(now.year, now.month, now.day),
+        hour: 9,
+        minute: 0,
+        title: 'Measured Ride',
+        done: true,
+        caloriesKcal: 210,
+        durationMinutes: 32,
+      ),
+    );
+
+    await tester.tap(find.text('Measured Ride'));
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(
+      find.text('Today | 9:00 AM | 32 minutes | 210 Calories Burn'),
+      findsOneWidget,
+    );
   });
 }

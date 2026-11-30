@@ -6,6 +6,8 @@ class WorkoutScheduleEntry {
     required this.minute,
     required this.title,
     this.done = false,
+    this.caloriesKcal,
+    this.durationMinutes,
   });
 
   final int id;
@@ -15,6 +17,12 @@ class WorkoutScheduleEntry {
   final String title;
   final bool done;
 
+  /// Calories burned by the completed session, when a real value exists.
+  final int? caloriesKcal;
+
+  /// Length of the completed session in minutes, when it was measured.
+  final int? durationMinutes;
+
   WorkoutScheduleEntry copyWith({
     int? id,
     DateTime? date,
@@ -22,6 +30,8 @@ class WorkoutScheduleEntry {
     int? minute,
     String? title,
     bool? done,
+    int? caloriesKcal,
+    int? durationMinutes,
   }) {
     return WorkoutScheduleEntry(
       id: id ?? this.id,
@@ -30,6 +40,8 @@ class WorkoutScheduleEntry {
       minute: minute ?? this.minute,
       title: title ?? this.title,
       done: done ?? this.done,
+      caloriesKcal: caloriesKcal ?? this.caloriesKcal,
+      durationMinutes: durationMinutes ?? this.durationMinutes,
     );
   }
 
@@ -41,6 +53,10 @@ class WorkoutScheduleEntry {
       'minute': minute,
       'title': title,
       'done': done,
+      // Omitted when absent so entries written before these fields existed
+      // keep their original JSON shape.
+      if (caloriesKcal != null) 'caloriesKcal': caloriesKcal,
+      if (durationMinutes != null) 'durationMinutes': durationMinutes,
     };
   }
 
@@ -55,6 +71,9 @@ class WorkoutScheduleEntry {
       minute: (json['minute'] as num?)?.toInt() ?? 0,
       title: json['title']?.toString() ?? '',
       done: json['done'] as bool? ?? false,
+      // Entries stored before W6 have no metric fields; they load as null.
+      caloriesKcal: (json['caloriesKcal'] as num?)?.toInt(),
+      durationMinutes: (json['durationMinutes'] as num?)?.toInt(),
     );
   }
 }

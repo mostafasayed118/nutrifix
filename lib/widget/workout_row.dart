@@ -14,6 +14,9 @@ class WorkoutRow extends StatelessWidget {
     var media = MediaQuery.of(context).size;
     var isPortrait = media.height > media.width;
     final l10n = AppLocalizations.of(context);
+    final kcal = wObj["kcal"];
+    // "kCal" is a standard symbol: identical in EN and AR, never translated.
+    final kcalText = (kcal == null || kcal == '--') ? '--' : '$kcal kCal';
 
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 2),
@@ -51,7 +54,7 @@ class WorkoutRow extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  '${l10n.workoutRowCaloriesBurn(wObj["kcal"].toString())} | '
+                  '$kcalText | '
                   '${l10n.workoutRowDurationMinutes(wObj["time"].toString())}',
                   style: TextStyle(
                     color: AppColor.gray,

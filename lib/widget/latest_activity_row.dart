@@ -1,5 +1,6 @@
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/core/utils/responsive.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
 import '../core/utils/app_colors.dart';
@@ -14,6 +15,10 @@ class LatestActivityRow extends StatelessWidget {
     final double imageSize = isSmallScreen ? 40 : 50;
     final double titleFontSize = isSmallScreen ? 12 : 14;
     final double timeFontSize = isSmallScreen ? 10 : 12;
+    final l10n = AppLocalizations.of(context);
+    final kcal = wObj["kcal"];
+    // "kCal" is a standard symbol: identical in EN and AR, never translated.
+    final kcalText = (kcal == null || kcal == '--') ? '--' : '$kcal kCal';
 
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 8),
@@ -44,6 +49,15 @@ class LatestActivityRow extends StatelessWidget {
                 ),
                 Text(
                   wObj["time"].toString(),
+                  style: TextStyle(
+                    color: AppColor.gray,
+                    fontSize: timeFontSize,
+                    fontFamily: AppStrings.fontFamilyHind,
+                  ),
+                ),
+                Text(
+                  '$kcalText | '
+                  '${l10n.workoutRowDurationMinutes(wObj["duration"]?.toString() ?? '--')}',
                   style: TextStyle(
                     color: AppColor.gray,
                     fontSize: timeFontSize,

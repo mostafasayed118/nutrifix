@@ -119,4 +119,53 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text('Morning Stretch, 9:30 AM'), findsOneWidget);
   });
+
+  testWidgets('marking done keeps the stored kcal and duration',
+      (tester) async {
+    tester.view.physicalSize = const Size(800, 1200);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    Get.reset();
+    await tester.runAsync(WorkoutScheduleStore.load);
+    await WorkoutScheduleStore.add(
+      WorkoutScheduleEntry(
+        id: 1,
+        date: DateTime.now(),
+        hour: 9,
+        minute: 0,
+        title: 'Measured Ride',
+        caloriesKcal: 210,
+        durationMinutes: 32,
+      ),
+    );
+
+    await tester.pumpWidget(
+      const GetMaterialApp(
+        locale: Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: [Locale('en'), Locale('ar')],
+        home: WorkoutScheduleView(),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    await tester.tap(find.textContaining('Measured Ride'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Mark As Done'));
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    final entry = WorkoutScheduleStore.entries.single;
+    expect(entry.done, isTrue);
+    expect(entry.caloriesKcal, 210);
+    expect(entry.durationMinutes, 32);
+
+    final stored = GetStorage().read<List>(WorkoutScheduleStore.storageKey)!;
+    final row = stored.single as Map;
+    expect(row['done'], isTrue);
+    expect(row['caloriesKcal'], 210);
+    expect(row['durationMinutes'], 32);
+  });
 }
