@@ -7,6 +7,7 @@ import 'package:readmore/readmore.dart';
 
 import '../../core/helper/show_snack_bar.dart';
 import '../../core/utils/app_colors.dart';
+import '../../core/utils/responsive.dart';
 import '../main_tab/select_view.dart';
 import 'meal_schedule_store.dart';
 import 'meal_type_labels.dart';
@@ -54,6 +55,31 @@ class _FoodInfoDetailsViewState extends State<FoodInfoDetailsView> {
     add('proteins', 'assets/images/proteins.png');
     add('carbs', 'assets/images/carbo.png');
     return entries;
+  }
+
+  /// The recipe fields are optional food-map entries: only the two pancake
+  /// foods carry them, so the sections can never appear on another food.
+  List<_Ingredient> get ingredients {
+    final result = <_Ingredient>[];
+    for (var i = 1; i <= 4; i++) {
+      final name = _field('ingredientName$i');
+      final amount = _field('ingredientAmount$i');
+      if (name != null && amount != null) {
+        result.add(_Ingredient(name, amount));
+      }
+    }
+    return result;
+  }
+
+  List<String> get steps {
+    final result = <String>[];
+    for (var i = 1; i <= 4; i++) {
+      final step = _field('step$i');
+      if (step != null) {
+        result.add(step);
+      }
+    }
+    return result;
   }
 
   int get _caloriesValue {
@@ -174,6 +200,8 @@ class _FoodInfoDetailsViewState extends State<FoodInfoDetailsView> {
           ' · ',
         );
     final nutrition = nutritionArr;
+    final ingredientRows = ingredients;
+    final stepRows = steps;
     return Container(
       decoration: BoxDecoration(
         gradient: LinearGradient(colors: AppColor.primaryG1),
@@ -465,6 +493,159 @@ class _FoodInfoDetailsViewState extends State<FoodInfoDetailsView> {
                           ),
                         ),
                       ],
+                      if (ingredientRows.isNotEmpty) ...[
+                        SizedBox(height: media.width * 0.05),
+                        ResponsivePadding(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                l10n.foodInfoIngredientsTitle,
+                                style: TextStyle(
+                                  color: AppColor.black,
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w600,
+                                  fontFamily: AppStrings.fontFamilyPoppins,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                l10n.foodInfoIngredientsCount(
+                                  ingredientRows.length,
+                                ),
+                                style: TextStyle(
+                                  color: AppColor.gray,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              ...List.generate(ingredientRows.length, (index) {
+                                final item = ingredientRows[index];
+                                return Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 6,
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Container(
+                                        width: 32,
+                                        height: 32,
+                                        decoration: BoxDecoration(
+                                          color: AppColor.backgroundColor,
+                                          borderRadius:
+                                              BorderRadius.circular(8),
+                                        ),
+                                        child: Icon(
+                                          _ingredientIcons[
+                                              index % _ingredientIcons.length],
+                                          size: 16,
+                                          color: AppColor.primaryText,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 12),
+                                      Expanded(
+                                        child: Text(
+                                          item.name,
+                                          style: TextStyle(
+                                            color: AppColor.black,
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.w600,
+                                            fontFamily:
+                                                AppStrings.fontFamilyHind,
+                                          ),
+                                        ),
+                                      ),
+                                      Text(
+                                        item.amount,
+                                        style: TextStyle(
+                                          color: AppColor.gray,
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              }),
+                            ],
+                          ),
+                        ),
+                      ],
+                      if (stepRows.isNotEmpty) ...[
+                        SizedBox(height: media.width * 0.05),
+                        ResponsivePadding(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                l10n.foodInfoStepByStep,
+                                style: TextStyle(
+                                  color: AppColor.black,
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w600,
+                                  fontFamily: AppStrings.fontFamilyPoppins,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                l10n.foodInfoStepsCount(stepRows.length),
+                                style: TextStyle(
+                                  color: AppColor.gray,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              ...List.generate(stepRows.length, (index) {
+                                return Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 6,
+                                  ),
+                                  child: Row(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Container(
+                                        width: 24,
+                                        height: 24,
+                                        decoration: BoxDecoration(
+                                          color: AppColor.backgroundColor,
+                                          borderRadius:
+                                              BorderRadius.circular(12),
+                                        ),
+                                        child: Center(
+                                          child: Text(
+                                            '${index + 1}',
+                                            style: TextStyle(
+                                              color: AppColor.primaryText,
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 12),
+                                      Expanded(
+                                        child: Text(
+                                          stepRows[index],
+                                          style: TextStyle(
+                                            color: AppColor.gray,
+                                            fontSize: 13,
+                                            height: 1.4,
+                                            fontFamily:
+                                                AppStrings.fontFamilyHind,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              }),
+                            ],
+                          ),
+                        ),
+                      ],
                       SizedBox(height: media.width * 0.25),
                     ],
                   ),
@@ -503,3 +684,17 @@ class _FoodInfoDetailsViewState extends State<FoodInfoDetailsView> {
     );
   }
 }
+
+class _Ingredient {
+  const _Ingredient(this.name, this.amount);
+
+  final String name;
+  final String amount;
+}
+
+const List<IconData> _ingredientIcons = <IconData>[
+  Icons.grain,
+  Icons.cookie,
+  Icons.science,
+  Icons.egg,
+];
