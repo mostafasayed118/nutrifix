@@ -11,7 +11,7 @@ const _tap = NotificationResponse(
 void main() {
   setUpAll(() {
     tzdata.initializeTimeZones();
-    tz.setLocalLocation(tz.getLocation('UTC'));
+    tz.setLocalLocation(tz.UTC);
   });
 
   group('LocalNotificationService.history', () {

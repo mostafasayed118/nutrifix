@@ -67,7 +67,7 @@ class LocalNotificationService {
       iOS: DarwinInitializationSettings(),
     );
     await flutterLocalNotificationsPlugin.initialize(
-      settings,
+      settings: settings,
       onDidReceiveNotificationResponse: onTap,
       onDidReceiveBackgroundNotificationResponse: onBackgroundTap,
     );
@@ -152,10 +152,10 @@ class LocalNotificationService {
     NotificationDetails details = NotificationDetails(android: android);
 
     await flutterLocalNotificationsPlugin.show(
-      id,
-      title,
-      body,
-      details,
+      id: id,
+      title: title,
+      body: body,
+      notificationDetails: details,
       payload: payload,
     );
   }

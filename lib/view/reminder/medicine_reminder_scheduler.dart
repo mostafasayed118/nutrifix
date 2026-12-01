@@ -47,7 +47,7 @@ class MedicineReminderScheduler {
       await _android?.requestExactAlarmsPermission() ?? true;
 
   static Future<void> _cancelAlarm(int id) =>
-      LocalNotificationService.flutterLocalNotificationsPlugin.cancel(id);
+      LocalNotificationService.flutterLocalNotificationsPlugin.cancel(id: id);
 
   static Future<void> _scheduleAlarm({
     required int id,
@@ -59,17 +59,15 @@ class MedicineReminderScheduler {
   }) {
     return LocalNotificationService.flutterLocalNotificationsPlugin
         .zonedSchedule(
-      id,
-      title,
-      body,
-      scheduledDate,
-      NotificationDetails(
+      id: id,
+      title: title,
+      body: body,
+      scheduledDate: scheduledDate,
+      notificationDetails: NotificationDetails(
         android: details,
         iOS: const DarwinNotificationDetails(),
       ),
       androidScheduleMode: mode,
-      uiLocalNotificationDateInterpretation:
-          UILocalNotificationDateInterpretation.absoluteTime,
       matchDateTimeComponents: DateTimeComponents.time,
       payload: 'scheduled payload',
     );

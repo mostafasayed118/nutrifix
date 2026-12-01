@@ -8,7 +8,7 @@ import 'package:timezone/timezone.dart' as tz;
 void main() {
   setUpAll(() {
     tzdata.initializeTimeZones();
-    tz.setLocalLocation(tz.getLocation('UTC'));
+    tz.setLocalLocation(tz.UTC);
   });
 
   test('schedule refuses to run when the local time zone is unknown', () async {

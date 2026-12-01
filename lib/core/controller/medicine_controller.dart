@@ -17,7 +17,7 @@ class MedicineController extends GetxController {
       _cancelPlatformNotification;
 
   static Future<void> _cancelPlatformNotification(int id) =>
-      FlutterLocalNotificationsPlugin().cancel(id);
+      FlutterLocalNotificationsPlugin().cancel(id: id);
 
   @visibleForTesting
   static void resetNotificationCanceller() {

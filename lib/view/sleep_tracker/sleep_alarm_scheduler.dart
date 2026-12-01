@@ -98,9 +98,8 @@ class SleepAlarmScheduler {
     } catch (_) {
       for (final id in scheduledIds) {
         try {
-          await LocalNotificationService.flutterLocalNotificationsPlugin.cancel(
-            id,
-          );
+          await LocalNotificationService.flutterLocalNotificationsPlugin
+              .cancel(id: id);
         } catch (error) {
           AppLogger.error('SleepAlarmScheduler.schedule', error);
         }
@@ -111,12 +110,10 @@ class SleepAlarmScheduler {
 
   static Future<void> cancel(SleepAlarm alarm) async {
     for (final dayIndex in _dayIndexes(alarm)) {
-      await LocalNotificationService.flutterLocalNotificationsPlugin.cancel(
-        notificationId(alarm, dayIndex, wake: false),
-      );
-      await LocalNotificationService.flutterLocalNotificationsPlugin.cancel(
-        notificationId(alarm, dayIndex, wake: true),
-      );
+      await LocalNotificationService.flutterLocalNotificationsPlugin
+          .cancel(id: notificationId(alarm, dayIndex, wake: false));
+      await LocalNotificationService.flutterLocalNotificationsPlugin
+          .cancel(id: notificationId(alarm, dayIndex, wake: true));
     }
   }
 
@@ -136,14 +133,12 @@ class SleepAlarmScheduler {
   ) {
     return LocalNotificationService.flutterLocalNotificationsPlugin
         .zonedSchedule(
-      id,
-      title,
-      body,
-      when,
-      details,
+      id: id,
+      title: title,
+      body: body,
+      scheduledDate: when,
+      notificationDetails: details,
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-      uiLocalNotificationDateInterpretation:
-          UILocalNotificationDateInterpretation.absoluteTime,
       matchDateTimeComponents: DateTimeComponents.dayOfWeekAndTime,
     );
   }
