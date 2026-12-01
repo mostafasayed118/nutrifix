@@ -1,7 +1,7 @@
 import 'package:nutrifix/notification/local_notification_service.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:timezone/data/latest.dart' as tzdata;
+import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
 const _tap = NotificationResponse(
@@ -12,6 +12,23 @@ void main() {
   setUpAll(() {
     tzdata.initializeTimeZones();
     tz.setLocalLocation(tz.UTC);
+  });
+
+  test('the shipped database resolves real platform zone ids', () {
+    for (final name in <String>[
+      'Europe/Amsterdam',
+      'Europe/Copenhagen',
+      'Europe/Oslo',
+      'Europe/Stockholm',
+      'Atlantic/Reykjavik',
+      'Asia/Kuala_Lumpur',
+      'Africa/Accra',
+      'US/Eastern',
+      'UTC',
+      'GMT',
+    ]) {
+      expect(tz.getLocation(name).name, name);
+    }
   });
 
   group('LocalNotificationService.history', () {
