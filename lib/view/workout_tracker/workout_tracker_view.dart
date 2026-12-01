@@ -341,7 +341,7 @@ class _WorkoutTrackerViewState extends State<WorkoutTrackerView> {
                       ),
                       decoration: BoxDecoration(
                         color: AppColor.primaryColor4.withValues(alpha: 0.3),
-                        borderRadius: BorderRadius.circular(15),
+                        borderRadius: BorderRadius.circular(12),
                       ),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -352,7 +352,7 @@ class _WorkoutTrackerViewState extends State<WorkoutTrackerView> {
                               color: AppColor.black,
                               fontSize: 15,
                               fontWeight: FontWeight.w600,
-                              fontFamily: AppStrings.fontFamilyHind,
+                              fontFamily: AppStrings.fontFamilyBody,
                             ),
                           ),
                           SizedBox(
@@ -527,7 +527,7 @@ class _WorkoutTrackerViewState extends State<WorkoutTrackerView> {
       style: TextStyle(
         color: AppColor.white,
         fontSize: 12,
-        fontFamily: AppStrings.fontFamilyHind,
+        fontFamily: AppStrings.fontFamilyBody,
         fontWeight: FontWeight.w500,
       ),
       textAlign: TextAlign.center,
@@ -545,7 +545,7 @@ class _WorkoutTrackerViewState extends State<WorkoutTrackerView> {
     var style = TextStyle(
       color: AppColor.white,
       fontSize: 12,
-      fontFamily: AppStrings.fontFamilyHind,
+      fontFamily: AppStrings.fontFamilyBody,
       fontWeight: FontWeight.w500,
     );
     Widget text;

@@ -12,7 +12,7 @@ class TitleSubtitleCell extends StatelessWidget {
     required this.subtitle,
   });
 
-  static final borderRadius = BorderRadius.circular(15);
+  static final borderRadius = BorderRadius.circular(12);
   static final boxShadow = [BoxShadow(color: AppColor.shadow, blurRadius: 2)];
 
   @override
@@ -35,7 +35,7 @@ class TitleSubtitleCell extends StatelessWidget {
               color: AppColor.primaryColor4,
               fontWeight: FontWeight.w600,
               fontSize: 14,
-              fontFamily: AppStrings.fontFamilyHind,
+              fontFamily: AppStrings.fontFamilyBody,
             ),
           ),
           SizedBox(height: mediaQuery.size.height * 0.01),
@@ -44,7 +44,7 @@ class TitleSubtitleCell extends StatelessWidget {
             style: textTheme.bodyMedium?.copyWith(
               color: AppColor.gray,
               fontSize: 12,
-              fontFamily: AppStrings.fontFamilyHind,
+              fontFamily: AppStrings.fontFamilyBody,
               fontWeight: FontWeight.w500,
             ),
           ),

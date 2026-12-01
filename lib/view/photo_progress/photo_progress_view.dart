@@ -95,7 +95,7 @@ class _PhotoProgressViewState extends State<PhotoProgressView> {
                     sheetL10n.photoProgressCamera,
                     style: TextStyle(
                       color: AppColor.black,
-                      fontFamily: AppStrings.fontFamilyHind,
+                      fontFamily: AppStrings.fontFamilyBody,
                     ),
                   ),
                   onTap: () => Navigator.pop(context, ImageSource.camera),
@@ -110,7 +110,7 @@ class _PhotoProgressViewState extends State<PhotoProgressView> {
                     sheetL10n.photoProgressGallery,
                     style: TextStyle(
                       color: AppColor.black,
-                      fontFamily: AppStrings.fontFamilyHind,
+                      fontFamily: AppStrings.fontFamilyBody,
                     ),
                   ),
                   onTap: () => Navigator.pop(context, ImageSource.gallery),
@@ -397,7 +397,7 @@ class _PhotoProgressViewState extends State<PhotoProgressView> {
               style: TextStyle(
                 color: AppColor.gray,
                 fontSize: 13,
-                fontFamily: AppStrings.fontFamilyHind,
+                fontFamily: AppStrings.fontFamilyBody,
               ),
             ),
             const SizedBox(height: 22),
@@ -432,7 +432,7 @@ class _PhotoProgressViewState extends State<PhotoProgressView> {
             padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 15),
             decoration: BoxDecoration(
               color: AppColor.primaryColor7.withValues(alpha: 0.3),
-              borderRadius: BorderRadius.circular(15),
+              borderRadius: BorderRadius.circular(12),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -458,7 +458,7 @@ class _PhotoProgressViewState extends State<PhotoProgressView> {
                         style: TextStyle(
                           color: AppColor.gray,
                           fontSize: 11,
-                          fontFamily: AppStrings.fontFamilyHind,
+                          fontFamily: AppStrings.fontFamilyBody,
                         ),
                       ),
                     ],
@@ -641,7 +641,7 @@ class _PhotoProgressViewState extends State<PhotoProgressView> {
                         color: AppColor.black,
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
-                        fontFamily: AppStrings.fontFamilyHind,
+                        fontFamily: AppStrings.fontFamilyBody,
                       ),
                     ),
                   Text(
@@ -651,7 +651,7 @@ class _PhotoProgressViewState extends State<PhotoProgressView> {
                     style: TextStyle(
                       color: AppColor.gray,
                       fontSize: 10,
-                      fontFamily: AppStrings.fontFamilyHind,
+                      fontFamily: AppStrings.fontFamilyBody,
                     ),
                   ),
                 ],

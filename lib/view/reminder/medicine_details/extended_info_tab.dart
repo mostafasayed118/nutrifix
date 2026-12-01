@@ -28,7 +28,7 @@ class ExtendedInfoTab extends StatelessWidget {
               style: Theme.of(context).textTheme.titleSmall!.copyWith(
                     color: AppColor.primaryColor4,
                     fontWeight: FontWeight.w500,
-                    fontFamily: AppStrings.fontFamilyHind,
+                    fontFamily: AppStrings.fontFamilyBody,
                     fontSize: Responsive.of(context).resolveFontSize(12),
                   ),
             ),
@@ -38,7 +38,7 @@ class ExtendedInfoTab extends StatelessWidget {
             style: Theme.of(context).textTheme.bodySmall!.copyWith(
                   color: AppColor.primaryText,
                   fontWeight: FontWeight.w700,
-                  fontFamily: AppStrings.fontFamilyHind,
+                  fontFamily: AppStrings.fontFamilyBody,
                   fontSize: Responsive.of(context).resolveFontSize(12),
                 ),
           ),

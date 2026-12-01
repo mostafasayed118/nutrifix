@@ -13,7 +13,7 @@ class AgeSelector extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(15),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(15),
+        borderRadius: BorderRadius.circular(12),
         color: AppColor.white,
         boxShadow: [
           BoxShadow(

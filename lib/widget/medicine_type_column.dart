@@ -81,7 +81,7 @@ class MedicineTypeColumn extends StatelessWidget {
                         color: isSelected
                             ? AppColor.onPrimary
                             : AppColor.primaryText,
-                        fontFamily: AppStrings.fontFamilyHind,
+                        fontFamily: AppStrings.fontFamilyBody,
                         fontWeight: FontWeight.w600,
                         fontSize: Responsive.of(context).resolveFontSize(12),
                       ),

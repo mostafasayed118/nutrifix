@@ -35,7 +35,7 @@ class NutritionCardNew extends StatelessWidget {
 
     return Card(
       elevation: 10,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(25)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       color: AppColor.backgroundColor,
       margin: const EdgeInsets.all(10),
       child: Padding(
@@ -59,7 +59,7 @@ class NutritionCardNew extends StatelessWidget {
                   fontSize: 18,
                   fontWeight: FontWeight.w600,
                   color: AppColor.black,
-                  fontFamily: AppStrings.fontFamilyHind,
+                  fontFamily: AppStrings.fontFamilyBody,
                 ),
               ),
             if (macros.isNotEmpty)
@@ -89,7 +89,7 @@ class NutritionCardNew extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 16,
                     color: AppColor.gray,
-                    fontFamily: AppStrings.fontFamilyHind,
+                    fontFamily: AppStrings.fontFamilyBody,
                   ),
                 ),
               ),

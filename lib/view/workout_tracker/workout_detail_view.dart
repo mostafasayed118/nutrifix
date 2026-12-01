@@ -337,7 +337,7 @@ class _WorkoutDetailViewState extends State<WorkoutDetailView> {
                                     decoration: BoxDecoration(
                                       color:
                                           AppColor.gray.withValues(alpha: 0.05),
-                                      borderRadius: BorderRadius.circular(15),
+                                      borderRadius: BorderRadius.circular(12),
                                     ),
                                     alignment: Alignment.center,
                                     child: Image.asset(

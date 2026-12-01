@@ -44,7 +44,7 @@ class RoundTextfield extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColor.gray.withValues(alpha: 0.05),
         borderRadius: BorderRadius.circular(
-          (screenWidth * 0.04).clamp(8.0, 20.0),
+          (screenWidth * 0.04).clamp(8.0, 12.0),
         ),
       ),
       child: TextFormField(
@@ -58,7 +58,7 @@ class RoundTextfield extends StatelessWidget {
         validator: validator,
         decoration: InputDecoration(
           counterStyle: TextStyle(
-            fontFamily: AppStrings.fontFamilyHind,
+            fontFamily: AppStrings.fontFamilyBody,
             fontWeight: FontWeight.w700,
             color: AppColor.primaryColor4,
             fontSize: Responsive.of(context).resolveFontSize(14),
@@ -71,7 +71,7 @@ class RoundTextfield extends StatelessWidget {
           focusedBorder: InputBorder.none,
           hintText: hitText,
           hintStyle: TextStyle(
-            fontFamily: AppStrings.fontFamilyHind,
+            fontFamily: AppStrings.fontFamilyBody,
             fontWeight: FontWeight.w700,
             color: AppColor.primaryText,
           ),
@@ -91,7 +91,7 @@ class RoundTextfield extends StatelessWidget {
             color: AppColor.gray,
             fontSize: Responsive.of(context).resolveFontSize(11),
             fontWeight: FontWeight.w500,
-            fontFamily: AppStrings.fontFamilyHind,
+            fontFamily: AppStrings.fontFamilyBody,
           ),
         ),
       ),

@@ -14,7 +14,7 @@ class SecBtn extends StatelessWidget {
         padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
           color: AppColor.primarySurface,
-          borderRadius: BorderRadius.circular(15),
+          borderRadius: BorderRadius.circular(12),
         ),
         child: Icon(icon, color: AppColor.onPrimary, size: 23),
       ),

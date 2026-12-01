@@ -596,7 +596,11 @@ class AppStrings {
 
   // Technical identifiers: not display text, so they stay `const`.
   static const String fontFamilyPoppins = 'Poppins';
-  static const String fontFamilyHind = 'Hind';
+
+  /// Body text. DS00 uses Poppins for Latin; Arabic glyphs fall back to
+  /// [fontFamilyCairo] through the theme's fontFamilyFallback.
+  static const String fontFamilyBody = 'Poppins';
+  static const String fontFamilyCairo = 'Cairo';
   static const String fontFamilyKhand = 'Khand';
   static const String onBoardingkey = 'onBoarding';
 }

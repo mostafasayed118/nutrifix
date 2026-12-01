@@ -552,7 +552,7 @@ class _FoodInfoDetailsViewState extends State<FoodInfoDetailsView> {
                                             fontSize: 13,
                                             fontWeight: FontWeight.w600,
                                             fontFamily:
-                                                AppStrings.fontFamilyHind,
+                                                AppStrings.fontFamilyBody,
                                           ),
                                         ),
                                       ),
@@ -634,7 +634,7 @@ class _FoodInfoDetailsViewState extends State<FoodInfoDetailsView> {
                                             fontSize: 13,
                                             height: 1.4,
                                             fontFamily:
-                                                AppStrings.fontFamilyHind,
+                                                AppStrings.fontFamilyBody,
                                           ),
                                         ),
                                       ),

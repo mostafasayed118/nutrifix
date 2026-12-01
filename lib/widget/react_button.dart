@@ -21,7 +21,7 @@ class MyReactButton extends StatelessWidget {
         width: 320,
         padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(35),
+          borderRadius: BorderRadius.circular(14),
           color: AppColor.white,
           boxShadow: [
             BoxShadow(

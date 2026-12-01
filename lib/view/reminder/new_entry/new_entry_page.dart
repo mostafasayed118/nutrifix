@@ -95,7 +95,7 @@ class _NewEntryPageState extends State<NewEntryPage> {
             color: AppColor.black,
             fontSize: 20,
             fontWeight: FontWeight.w700,
-            fontFamily: AppStrings.fontFamilyHind,
+            fontFamily: AppStrings.fontFamilyBody,
           ),
         ),
         actions: [
@@ -153,7 +153,7 @@ class _NewEntryPageState extends State<NewEntryPage> {
                 ),
                 style: Theme.of(context).textTheme.titleSmall!.copyWith(
                       color: AppColor.primaryText,
-                      fontFamily: AppStrings.fontFamilyHind,
+                      fontFamily: AppStrings.fontFamilyBody,
                       fontWeight: FontWeight.w600,
                       fontSize: Responsive.of(context).resolveFontSize(10),
                     ),
@@ -180,7 +180,7 @@ class _NewEntryPageState extends State<NewEntryPage> {
                 ),
                 style: Theme.of(context).textTheme.titleSmall!.copyWith(
                       color: AppColor.primaryText,
-                      fontFamily: AppStrings.fontFamilyHind,
+                      fontFamily: AppStrings.fontFamilyBody,
                       fontWeight: FontWeight.w600,
                       fontSize: Responsive.of(context).resolveFontSize(10),
                     ),
@@ -262,7 +262,7 @@ class _NewEntryPageState extends State<NewEntryPage> {
                   child: Container(
                     decoration: BoxDecoration(
                       color: AppColor.white,
-                      borderRadius: BorderRadius.circular(35),
+                      borderRadius: BorderRadius.circular(12),
                       boxShadow: [
                         BoxShadow(
                           color: AppColor.primaryColor1,
@@ -282,7 +282,7 @@ class _NewEntryPageState extends State<NewEntryPage> {
                               .titleSmall!
                               .copyWith(
                                 color: AppColor.primaryText,
-                                fontFamily: AppStrings.fontFamilyHind,
+                                fontFamily: AppStrings.fontFamilyBody,
                                 fontWeight: FontWeight.w700,
                                 fontSize:
                                     Responsive.of(context).resolveFontSize(18),
@@ -469,7 +469,7 @@ class _NewEntryPageState extends State<NewEntryPage> {
           error,
           style: TextStyle(
             color: AppColor.onPrimary,
-            fontFamily: AppStrings.fontFamilyHind,
+            fontFamily: AppStrings.fontFamilyBody,
             fontWeight: FontWeight.w700,
           ),
         ),

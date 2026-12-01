@@ -30,7 +30,7 @@ class IconTitleNextRow extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 15),
         decoration: BoxDecoration(
           color: color.withValues(alpha: 0.2),
-          borderRadius: BorderRadius.circular(15),
+          borderRadius: BorderRadius.circular(12),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -54,7 +54,7 @@ class IconTitleNextRow extends StatelessWidget {
                   color: AppColor.gray,
                   fontSize: isSmallScreen ? 11 : 13,
                   fontWeight: FontWeight.w500,
-                  fontFamily: AppStrings.fontFamilyHind,
+                  fontFamily: AppStrings.fontFamilyBody,
                 ),
               ),
             ),
@@ -69,7 +69,7 @@ class IconTitleNextRow extends StatelessWidget {
                   color: AppColor.gray,
                   fontSize: isSmallScreen ? 10 : 12,
                   fontWeight: FontWeight.w500,
-                  fontFamily: AppStrings.fontFamilyHind,
+                  fontFamily: AppStrings.fontFamilyBody,
                 ),
               ),
             ),

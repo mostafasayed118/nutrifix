@@ -91,7 +91,7 @@ class _HomePageReminderState extends State<HomePageReminder> {
             color: AppColor.black,
             fontSize: 20,
             fontWeight: FontWeight.w700,
-            fontFamily: AppStrings.fontFamilyHind,
+            fontFamily: AppStrings.fontFamilyBody,
           ),
         ),
         actions: [
@@ -146,7 +146,7 @@ class _HomePageReminderState extends State<HomePageReminder> {
                     color: AppColor.red,
                     fontSize: Responsive.of(context).resolveFontSize(12),
                     fontWeight: FontWeight.w600,
-                    fontFamily: AppStrings.fontFamilyHind,
+                    fontFamily: AppStrings.fontFamilyBody,
                   ),
                 ),
               );

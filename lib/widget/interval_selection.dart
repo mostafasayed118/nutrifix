@@ -32,7 +32,7 @@ class _IntervalSelectionState extends State<IntervalSelection> {
             l10n.reminderIntervalPrompt,
             style: Theme.of(context).textTheme.titleSmall!.copyWith(
                   color: kTextColor,
-                  fontFamily: AppStrings.fontFamilyHind,
+                  fontFamily: AppStrings.fontFamilyBody,
                   fontWeight: FontWeight.w600,
                   fontSize: Responsive.of(context).resolveFontSize(12),
                 ),
@@ -45,7 +45,7 @@ class _IntervalSelectionState extends State<IntervalSelection> {
                 ? Text(
                     l10n.reminderIntervalHint,
                     style: Theme.of(context).textTheme.bodySmall!.copyWith(
-                          fontFamily: AppStrings.fontFamilyHind,
+                          fontFamily: AppStrings.fontFamilyBody,
                           fontWeight: FontWeight.w500,
                           fontSize: Responsive.of(context).resolveFontSize(11),
                           color: AppColor.primaryColor4,
@@ -61,7 +61,7 @@ class _IntervalSelectionState extends State<IntervalSelection> {
                   value.toString(),
                   style: Theme.of(context).textTheme.bodySmall!.copyWith(
                         color: AppColor.primaryText,
-                        fontFamily: AppStrings.fontFamilyHind,
+                        fontFamily: AppStrings.fontFamilyBody,
                         fontWeight: FontWeight.w700,
                         fontSize: Responsive.of(context).resolveFontSize(12),
                       ),
@@ -81,7 +81,7 @@ class _IntervalSelectionState extends State<IntervalSelection> {
                 : l10n.reminderIntervalHours,
             style: Theme.of(context).textTheme.titleSmall!.copyWith(
                   color: kTextColor,
-                  fontFamily: AppStrings.fontFamilyHind,
+                  fontFamily: AppStrings.fontFamilyBody,
                   fontWeight: FontWeight.w700,
                   fontSize: Responsive.of(context).resolveFontSize(12),
                 ),

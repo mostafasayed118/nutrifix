@@ -176,7 +176,7 @@ class _ActivityTrackerViewState extends State<ActivityTrackerView> {
               color: AppColor.black,
               fontSize: 18,
               fontWeight: FontWeight.w700,
-              fontFamily: AppStrings.fontFamilyHind,
+              fontFamily: AppStrings.fontFamilyBody,
             ),
           ),
           content: TextField(
@@ -187,7 +187,7 @@ class _ActivityTrackerViewState extends State<ActivityTrackerView> {
               hintText: '$_target',
               hintStyle: TextStyle(
                 color: AppColor.gray,
-                fontFamily: AppStrings.fontFamilyHind,
+                fontFamily: AppStrings.fontFamilyBody,
               ),
             ),
           ),
@@ -251,7 +251,7 @@ class _ActivityTrackerViewState extends State<ActivityTrackerView> {
             color: AppColor.black,
             fontSize: 20,
             fontWeight: FontWeight.w700,
-            fontFamily: AppStrings.fontFamilyHind,
+            fontFamily: AppStrings.fontFamilyBody,
           ),
         ),
         actions: [
@@ -293,7 +293,7 @@ class _ActivityTrackerViewState extends State<ActivityTrackerView> {
                 ),
                 decoration: BoxDecoration(
                   color: AppColor.primaryColor4.withValues(alpha: 0.3),
-                  borderRadius: BorderRadius.circular(15),
+                  borderRadius: BorderRadius.circular(12),
                 ),
                 child: Column(
                   children: [
@@ -306,7 +306,7 @@ class _ActivityTrackerViewState extends State<ActivityTrackerView> {
                             color: AppColor.black,
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
-                            fontFamily: AppStrings.fontFamilyHind,
+                            fontFamily: AppStrings.fontFamilyBody,
                           ),
                         ),
                         SizedBox(
@@ -322,7 +322,7 @@ class _ActivityTrackerViewState extends State<ActivityTrackerView> {
                               padding: EdgeInsets.zero,
                               height: 30,
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(25),
+                                borderRadius: BorderRadius.circular(20),
                               ),
                               textColor: AppColor.primaryText,
                               minWidth: double.maxFinite,
@@ -390,7 +390,7 @@ class _ActivityTrackerViewState extends State<ActivityTrackerView> {
                           color: AppColor.gray,
                           fontSize: 12,
                           fontWeight: FontWeight.w500,
-                          fontFamily: AppStrings.fontFamilyHind,
+                          fontFamily: AppStrings.fontFamilyBody,
                         ),
                       ),
                     ],
@@ -400,7 +400,7 @@ class _ActivityTrackerViewState extends State<ActivityTrackerView> {
                     padding: const EdgeInsets.symmetric(horizontal: 8),
                     decoration: BoxDecoration(
                       color: AppColor.white,
-                      borderRadius: BorderRadius.circular(15),
+                      borderRadius: BorderRadius.circular(12),
                       border: Border.all(color: AppColor.primaryBorder),
                     ),
                     child: DropdownButtonHideUnderline(
@@ -415,7 +415,7 @@ class _ActivityTrackerViewState extends State<ActivityTrackerView> {
                                     color: AppColor.gray,
                                     fontSize: 14,
                                     fontWeight: FontWeight.w500,
-                                    fontFamily: AppStrings.fontFamilyHind,
+                                    fontFamily: AppStrings.fontFamilyBody,
                                   ),
                                 ),
                               ),
@@ -441,7 +441,7 @@ class _ActivityTrackerViewState extends State<ActivityTrackerView> {
                             color: AppColor.primaryText,
                             fontSize: 14,
                             fontWeight: FontWeight.w500,
-                            fontFamily: AppStrings.fontFamilyHind,
+                            fontFamily: AppStrings.fontFamilyBody,
                           ),
                         ),
                       ),
@@ -458,7 +458,7 @@ class _ActivityTrackerViewState extends State<ActivityTrackerView> {
                 ),
                 decoration: BoxDecoration(
                   color: AppColor.white,
-                  borderRadius: BorderRadius.circular(15),
+                  borderRadius: BorderRadius.circular(12),
                   boxShadow: [
                     BoxShadow(color: AppColor.shadow, blurRadius: 3),
                   ],
@@ -588,7 +588,7 @@ class _ActivityTrackerViewState extends State<ActivityTrackerView> {
       color: AppColor.gray,
       fontWeight: FontWeight.w500,
       fontSize: 13,
-      fontFamily: AppStrings.fontFamilyHind,
+      fontFamily: AppStrings.fontFamilyBody,
     );
     final index = value.toInt();
     final labels = _trend.labels;

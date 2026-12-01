@@ -30,7 +30,7 @@ class WorkoutRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           ClipRRect(
-            borderRadius: BorderRadius.circular(30),
+            borderRadius: BorderRadius.circular(12),
             child: Image.asset(
               wObj["image"].toString(),
               width: isPortrait ? 60 : 80,
@@ -59,7 +59,7 @@ class WorkoutRow extends StatelessWidget {
                   style: TextStyle(
                     color: AppColor.gray,
                     fontSize: 12,
-                    fontFamily: AppStrings.fontFamilyHind,
+                    fontFamily: AppStrings.fontFamilyBody,
                     fontWeight: FontWeight.w500,
                   ),
                 ),

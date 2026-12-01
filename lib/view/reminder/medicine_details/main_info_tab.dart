@@ -25,7 +25,7 @@ class MainInfoTab extends StatelessWidget {
               style: Theme.of(context).textTheme.titleSmall!.copyWith(
                     color: AppColor.gray,
                     fontWeight: FontWeight.w500,
-                    fontFamily: AppStrings.fontFamilyHind,
+                    fontFamily: AppStrings.fontFamilyBody,
                     fontSize: Responsive.of(context).resolveFontSize(12),
                   ),
             ),
@@ -35,7 +35,7 @@ class MainInfoTab extends StatelessWidget {
               style: Theme.of(context).textTheme.headlineSmall!.copyWith(
                     color: AppColor.black,
                     fontWeight: FontWeight.w700,
-                    fontFamily: AppStrings.fontFamilyHind,
+                    fontFamily: AppStrings.fontFamilyBody,
                     fontSize: Responsive.of(context).resolveFontSize(14),
                   ),
             ),

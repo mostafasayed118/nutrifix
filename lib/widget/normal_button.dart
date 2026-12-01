@@ -35,7 +35,7 @@ class NormalButton extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: backgroundColor,
-        borderRadius: BorderRadius.circular(30),
+        borderRadius: BorderRadius.circular(14),
         border: Border.all(color: borderColor, width: 2),
         boxShadow: [
           BoxShadow(
@@ -49,6 +49,9 @@ class NormalButton extends StatelessWidget {
         onPressed: onPressed,
         minWidth: widthSize,
         elevation: 1,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+        ),
         child: ConstrainedBox(
           constraints: BoxConstraints(
             minWidth: widthSize,
@@ -63,7 +66,7 @@ class NormalButton extends StatelessWidget {
                   color: textColor,
                   fontSize: fontSize,
                   fontWeight: fontWeight ?? FontWeight.w700,
-                  fontFamily: AppStrings.fontFamilyHind,
+                  fontFamily: AppStrings.fontFamilyBody,
                 ),
                 textAlign: textAlign,
               ),

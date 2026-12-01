@@ -32,7 +32,7 @@ class WaterIntakeCard extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: AppColor.white,
-        borderRadius: BorderRadius.circular(25),
+        borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(color: AppColor.shadow, blurRadius: 2),
         ],
@@ -48,7 +48,7 @@ class WaterIntakeCard extends StatelessWidget {
             direction: Axis.vertical,
             curve: Curves.fastLinearToSlowEaseIn,
             duration: const Duration(seconds: 5),
-            borderRadius: BorderRadius.circular(15),
+            borderRadius: BorderRadius.circular(12),
             gradientColor: LinearGradient(
               colors: AppColor.primaryG4,
               begin: Alignment.bottomCenter,
@@ -74,7 +74,7 @@ class WaterIntakeCard extends StatelessWidget {
                           color: AppColor.black,
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
-                          fontFamily: AppStrings.fontFamilyHind,
+                          fontFamily: AppStrings.fontFamilyBody,
                         ),
                       ),
                       Obx(
@@ -159,7 +159,7 @@ class WaterIntakeCard extends StatelessWidget {
                                   color: AppColor.gray,
                                   fontSize: 10,
                                   fontWeight: FontWeight.w600,
-                                  fontFamily: AppStrings.fontFamilyHind,
+                                  fontFamily: AppStrings.fontFamilyBody,
                                 ),
                               ),
                               Text(
@@ -168,7 +168,7 @@ class WaterIntakeCard extends StatelessWidget {
                                   color: AppColor.primaryText,
                                   fontSize: 12,
                                   fontWeight: FontWeight.w700,
-                                  fontFamily: AppStrings.fontFamilyHind,
+                                  fontFamily: AppStrings.fontFamilyBody,
                                 ),
                               ),
                             ],
@@ -188,7 +188,7 @@ class WaterIntakeCard extends StatelessWidget {
                       color: AppColor.primaryText,
                       fontSize: 10,
                       fontWeight: FontWeight.w700,
-                      fontFamily: AppStrings.fontFamilyHind,
+                      fontFamily: AppStrings.fontFamilyBody,
                     ),
                     suffixIcon: IconButton(
                       icon: Image.asset(
@@ -223,7 +223,7 @@ class WaterIntakeCard extends StatelessWidget {
                     color: AppColor.primaryText,
                     fontSize: 10.3,
                     fontWeight: FontWeight.w700,
-                    fontFamily: AppStrings.fontFamilyHind,
+                    fontFamily: AppStrings.fontFamilyBody,
                   ),
                 ),
               ],

@@ -23,13 +23,13 @@ class WhatTrainRow extends StatelessWidget {
       margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 2),
       decoration: BoxDecoration(
         color: AppColor.white,
-        borderRadius: BorderRadius.circular(15),
+        borderRadius: BorderRadius.circular(12),
       ),
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 20),
         decoration: BoxDecoration(
           color: AppColor.primaryColor4.withValues(alpha: 0.3),
-          borderRadius: BorderRadius.circular(15),
+          borderRadius: BorderRadius.circular(12),
         ),
         child: Row(
           children: [
@@ -52,7 +52,7 @@ class WhatTrainRow extends StatelessWidget {
                     style: TextStyle(
                       color: AppColor.gray.withValues(alpha: 0.8),
                       fontSize: smallScreenSecondaryFontSize,
-                      fontFamily: AppStrings.fontFamilyHind,
+                      fontFamily: AppStrings.fontFamilyBody,
                       fontWeight: FontWeight.w500,
                     ),
                   ),

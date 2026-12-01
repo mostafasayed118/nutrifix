@@ -345,7 +345,7 @@ class _ProfileViewState extends State<ProfileView> {
                               color: AppColor.gray,
                               fontSize: 13,
                               fontWeight: FontWeight.w500,
-                              fontFamily: AppStrings.fontFamilyHind,
+                              fontFamily: AppStrings.fontFamilyBody,
                             ),
                           ),
                         ],
@@ -400,7 +400,7 @@ class _ProfileViewState extends State<ProfileView> {
                   ),
                   decoration: BoxDecoration(
                     color: AppColor.white,
-                    borderRadius: BorderRadius.circular(15),
+                    borderRadius: BorderRadius.circular(12),
                     boxShadow: [
                       BoxShadow(color: AppColor.shadow, blurRadius: 2),
                     ],
@@ -446,7 +446,7 @@ class _ProfileViewState extends State<ProfileView> {
                   ),
                   decoration: BoxDecoration(
                     color: AppColor.white,
-                    borderRadius: BorderRadius.circular(15),
+                    borderRadius: BorderRadius.circular(12),
                     boxShadow: [
                       BoxShadow(color: AppColor.shadow, blurRadius: 2),
                     ],
@@ -481,7 +481,7 @@ class _ProfileViewState extends State<ProfileView> {
                                 style: TextStyle(
                                   color: AppColor.black,
                                   fontSize: 12,
-                                  fontFamily: AppStrings.fontFamilyHind,
+                                  fontFamily: AppStrings.fontFamilyBody,
                                 ),
                               ),
                             ),
@@ -572,7 +572,7 @@ class _ProfileViewState extends State<ProfileView> {
                   ),
                   decoration: BoxDecoration(
                     color: AppColor.white,
-                    borderRadius: BorderRadius.circular(15),
+                    borderRadius: BorderRadius.circular(12),
                     boxShadow: [
                       BoxShadow(color: AppColor.shadow, blurRadius: 2),
                     ],
@@ -586,7 +586,7 @@ class _ProfileViewState extends State<ProfileView> {
                           color: AppColor.black,
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
-                          fontFamily: AppStrings.fontFamilyHind,
+                          fontFamily: AppStrings.fontFamilyBody,
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -635,7 +635,7 @@ class _ProfileViewState extends State<ProfileView> {
                                 style: TextStyle(
                                   color: AppColor.black,
                                   fontSize: 12,
-                                  fontFamily: AppStrings.fontFamilyHind,
+                                  fontFamily: AppStrings.fontFamilyBody,
                                 ),
                               ),
                             ),

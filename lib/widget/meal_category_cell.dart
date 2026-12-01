@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 
 import '../core/utils/app_colors.dart';
 
@@ -21,7 +21,7 @@ class MealCategoryCell extends StatelessWidget {
         color: isEvent
             ? AppColor.primaryColor4.withValues(alpha: 0.3)
             : AppColor.primaryColor7.withValues(alpha: 0.3),
-        borderRadius: BorderRadius.circular(15),
+        borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,

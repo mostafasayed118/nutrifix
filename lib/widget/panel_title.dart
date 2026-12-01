@@ -19,7 +19,7 @@ class PanelTitle extends StatelessWidget {
               text: title,
               style: Theme.of(context).textTheme.labelMedium!.copyWith(
                     color: AppColor.black,
-                    fontFamily: AppStrings.fontFamilyHind,
+                    fontFamily: AppStrings.fontFamilyBody,
                     fontWeight: FontWeight.w700,
                     fontSize: Responsive.of(context).resolveFontSize(13),
                   ),
@@ -28,7 +28,7 @@ class PanelTitle extends StatelessWidget {
               text: isRequired ? " *" : "",
               style: Theme.of(context).textTheme.labelMedium!.copyWith(
                     color: AppColor.red,
-                    fontFamily: AppStrings.fontFamilyHind,
+                    fontFamily: AppStrings.fontFamilyBody,
                     fontWeight: FontWeight.w700,
                     fontSize: Responsive.of(context).resolveFontSize(13),
                   ),

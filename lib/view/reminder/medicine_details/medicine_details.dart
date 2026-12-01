@@ -60,7 +60,7 @@ class _MedicineDetailsState extends State<MedicineDetails> {
             color: AppColor.black,
             fontSize: 20,
             fontWeight: FontWeight.w700,
-            fontFamily: AppStrings.fontFamilyHind,
+            fontFamily: AppStrings.fontFamilyBody,
           ),
         ),
         actions: [
@@ -157,7 +157,7 @@ class _MedicineDetailsState extends State<MedicineDetails> {
                 AppStrings.cancel,
                 style: Theme.of(context).textTheme.bodySmall!.copyWith(
                       fontWeight: FontWeight.w500,
-                      fontFamily: AppStrings.fontFamilyHind,
+                      fontFamily: AppStrings.fontFamilyBody,
                       fontSize: Responsive.of(context).resolveFontSize(12),
                     ),
               ),
@@ -193,7 +193,7 @@ class _MedicineDetailsState extends State<MedicineDetails> {
                 style: Theme.of(context).textTheme.bodySmall!.copyWith(
                       color: kSecondaryColor,
                       fontWeight: FontWeight.w500,
-                      fontFamily: AppStrings.fontFamilyHind,
+                      fontFamily: AppStrings.fontFamilyBody,
                       fontSize: Responsive.of(context).resolveFontSize(12),
                     ),
               ),

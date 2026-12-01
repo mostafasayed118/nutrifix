@@ -18,7 +18,7 @@ class NotificationRow extends StatelessWidget {
       child: Row(
         children: [
           ClipRRect(
-            borderRadius: BorderRadius.circular(30),
+            borderRadius: BorderRadius.circular(12),
             child: Image.asset(
               nObj["image"].toString(),
               width: isSmallScreen ? 30 : 40,
@@ -37,7 +37,7 @@ class NotificationRow extends StatelessWidget {
                     color: AppColor.black,
                     fontWeight: FontWeight.w500,
                     fontSize: isSmallScreen ? 12 : 14,
-                    fontFamily: AppStrings.fontFamilyHind,
+                    fontFamily: AppStrings.fontFamilyBody,
                   ),
                 ),
                 Text(
@@ -45,7 +45,7 @@ class NotificationRow extends StatelessWidget {
                   style: TextStyle(
                     color: AppColor.gray,
                     fontSize: isSmallScreen ? 10 : 12,
-                    fontFamily: AppStrings.fontFamilyHind,
+                    fontFamily: AppStrings.fontFamilyBody,
                   ),
                 ),
               ],

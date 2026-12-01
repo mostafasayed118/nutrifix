@@ -21,7 +21,7 @@ class OnBoardingPage extends StatelessWidget {
       color: AppColor.primaryText,
       fontSize: 15,
       fontWeight: FontWeight.w600,
-      fontFamily: AppStrings.fontFamilyHind,
+      fontFamily: AppStrings.fontFamilyBody,
     );
 
     return SizedBox(

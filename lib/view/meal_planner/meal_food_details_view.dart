@@ -175,7 +175,7 @@ class _MealFoodDetailsViewState extends State<MealFoodDetailsView> {
               padding: const EdgeInsets.symmetric(horizontal: 8),
               decoration: BoxDecoration(
                 color: AppColor.white,
-                borderRadius: BorderRadius.circular(15),
+                borderRadius: BorderRadius.circular(12),
                 boxShadow: [
                   BoxShadow(
                     color: AppColor.shadow,
@@ -290,7 +290,7 @@ class _MealFoodDetailsViewState extends State<MealFoodDetailsView> {
                   color: AppColor.black,
                   fontSize: 20,
                   fontWeight: FontWeight.w600,
-                  fontFamily: AppStrings.fontFamilyHind,
+                  fontFamily: AppStrings.fontFamilyBody,
                 ),
               ),
             ),

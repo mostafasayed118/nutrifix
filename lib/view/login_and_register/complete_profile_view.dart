@@ -213,14 +213,14 @@ class _CompleteProfileViewState extends State<CompleteProfileView> {
                                   gradient: LinearGradient(
                                     colors: AppColor.primaryG1,
                                   ),
-                                  borderRadius: BorderRadius.circular(15),
+                                  borderRadius: BorderRadius.circular(12),
                                 ),
                                 child: Text(
                                   AppStrings.kg,
                                   style: TextStyle(
                                     color: AppColor.onPrimary,
                                     fontSize: 12,
-                                    fontFamily: AppStrings.fontFamilyHind,
+                                    fontFamily: AppStrings.fontFamilyBody,
                                     fontWeight: FontWeight.w700,
                                   ),
                                 ),
@@ -249,14 +249,14 @@ class _CompleteProfileViewState extends State<CompleteProfileView> {
                                   gradient: LinearGradient(
                                     colors: AppColor.primaryG1,
                                   ),
-                                  borderRadius: BorderRadius.circular(15),
+                                  borderRadius: BorderRadius.circular(12),
                                 ),
                                 child: Text(
                                   AppStrings.cm,
                                   style: TextStyle(
                                     color: AppColor.onPrimary,
                                     fontSize: 12,
-                                    fontFamily: AppStrings.fontFamilyHind,
+                                    fontFamily: AppStrings.fontFamilyBody,
                                     fontWeight: FontWeight.w700,
                                   ),
                                 ),

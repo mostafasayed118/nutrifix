@@ -192,7 +192,7 @@ class _SleepTrackerViewState extends State<SleepTrackerView> {
                     ),
                     decoration: BoxDecoration(
                       color: AppColor.primaryColor4.withValues(alpha: 0.3),
-                      borderRadius: BorderRadius.circular(15),
+                      borderRadius: BorderRadius.circular(12),
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,

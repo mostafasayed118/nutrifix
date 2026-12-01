@@ -25,7 +25,7 @@ class LatestActivityRow extends StatelessWidget {
       child: Row(
         children: [
           ClipRRect(
-            borderRadius: BorderRadius.circular(30),
+            borderRadius: BorderRadius.circular(12),
             child: Image.asset(
               wObj["image"].toString(),
               width: imageSize,
@@ -52,7 +52,7 @@ class LatestActivityRow extends StatelessWidget {
                   style: TextStyle(
                     color: AppColor.gray,
                     fontSize: timeFontSize,
-                    fontFamily: AppStrings.fontFamilyHind,
+                    fontFamily: AppStrings.fontFamilyBody,
                   ),
                 ),
                 Text(
@@ -61,7 +61,7 @@ class LatestActivityRow extends StatelessWidget {
                   style: TextStyle(
                     color: AppColor.gray,
                     fontSize: timeFontSize,
-                    fontFamily: AppStrings.fontFamilyHind,
+                    fontFamily: AppStrings.fontFamilyBody,
                   ),
                 ),
               ],

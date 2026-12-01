@@ -115,7 +115,7 @@ class SelectView extends StatelessWidget {
               style: TextStyle(
                 color: AppColor.gray,
                 fontSize: 12,
-                fontFamily: AppStrings.fontFamilyHind,
+                fontFamily: AppStrings.fontFamilyBody,
               ),
             ),
           ],
@@ -176,14 +176,14 @@ class _FeatureCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: AppColor.white,
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(12),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(12),
         child: Container(
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(12),
             border: Border.all(color: AppColor.divider),
           ),
           child: Padding(
@@ -228,7 +228,7 @@ class _FeatureCard extends StatelessWidget {
                         style: TextStyle(
                           color: AppColor.gray,
                           fontSize: 12,
-                          fontFamily: AppStrings.fontFamilyHind,
+                          fontFamily: AppStrings.fontFamilyBody,
                         ),
                       ),
                     ],

@@ -97,7 +97,7 @@ class SavedRequestsMealPage extends StatelessWidget {
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
-                fontFamily: AppStrings.fontFamilyHind,
+                fontFamily: AppStrings.fontFamilyBody,
                 color: AppColor.primaryColor4,
               ),
             ),
@@ -106,7 +106,7 @@ class SavedRequestsMealPage extends StatelessWidget {
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w500,
-                fontFamily: AppStrings.fontFamilyHind,
+                fontFamily: AppStrings.fontFamilyBody,
                 color: AppColor.primaryText,
               ),
             ),
@@ -135,7 +135,7 @@ class SavedRequestsMealPage extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
-                      fontFamily: AppStrings.fontFamilyHind,
+                      fontFamily: AppStrings.fontFamilyBody,
                       color: AppColor.primaryColor4,
                     ),
                   ),
@@ -148,7 +148,7 @@ class SavedRequestsMealPage extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
-                            fontFamily: AppStrings.fontFamilyHind,
+                            fontFamily: AppStrings.fontFamilyBody,
                             color: AppColor.primaryText,
                           ),
                         ),
@@ -159,7 +159,7 @@ class SavedRequestsMealPage extends StatelessWidget {
                             fontSize: 16,
                             fontWeight: FontWeight.w500,
                             color: AppColor.black,
-                            fontFamily: AppStrings.fontFamilyHind,
+                            fontFamily: AppStrings.fontFamilyBody,
                           ),
                         ),
                       ],

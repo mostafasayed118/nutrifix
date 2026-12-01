@@ -25,13 +25,13 @@ class _UpcomingWorkoutRowState extends State<UpcomingWorkoutRow> {
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
         color: AppColor.white,
-        borderRadius: BorderRadius.circular(15),
+        borderRadius: BorderRadius.circular(12),
         boxShadow: [BoxShadow(color: AppColor.shadow, blurRadius: 2)],
       ),
       child: Row(
         children: [
           ClipRRect(
-            borderRadius: BorderRadius.circular(30),
+            borderRadius: BorderRadius.circular(12),
             child: Image.asset(
               widget.wObj["image"].toString(),
               width: isSmallScreen ? 40 : 50,
@@ -59,7 +59,7 @@ class _UpcomingWorkoutRowState extends State<UpcomingWorkoutRow> {
                     color: AppColor.gray.withValues(alpha: 0.7),
                     fontSize: isSmallScreen ? 9 : 11,
                     fontWeight: FontWeight.w500,
-                    fontFamily: AppStrings.fontFamilyHind,
+                    fontFamily: AppStrings.fontFamilyBody,
                   ),
                 ),
               ],

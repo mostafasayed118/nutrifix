@@ -17,7 +17,7 @@ class PopularMealRow extends StatelessWidget {
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
         color: AppColor.white,
-        borderRadius: BorderRadius.circular(15),
+        borderRadius: BorderRadius.circular(12),
         boxShadow: [BoxShadow(color: AppColor.shadow, blurRadius: 2)],
       ),
       child: Row(

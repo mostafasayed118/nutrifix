@@ -203,7 +203,7 @@ class _AddScheduleViewState extends State<AddScheduleView> {
                       color: AppColor.gray.withValues(alpha: 0.8),
                       fontSize: 14,
                       fontWeight: FontWeight.w500,
-                      fontFamily: AppStrings.fontFamilyHind,
+                      fontFamily: AppStrings.fontFamilyBody,
                     ),
                   ),
                 ],

@@ -172,7 +172,7 @@ class _SleepAddAlarmViewState extends State<SleepAddAlarmView> {
             color: selected ? AppColor.onPrimary : AppColor.gray,
             fontSize: 13,
             fontWeight: FontWeight.w600,
-            fontFamily: AppStrings.fontFamilyHind,
+            fontFamily: AppStrings.fontFamilyBody,
           ),
         ),
       ),
@@ -213,7 +213,7 @@ class _SleepAddAlarmViewState extends State<SleepAddAlarmView> {
             color: AppColor.black,
             fontSize: 16,
             fontWeight: FontWeight.w700,
-            fontFamily: AppStrings.fontFamilyHind,
+            fontFamily: AppStrings.fontFamilyBody,
           ),
         ),
         actions: [
@@ -292,7 +292,7 @@ class _SleepAddAlarmViewState extends State<SleepAddAlarmView> {
                       ),
                       decoration: BoxDecoration(
                         color: AppColor.lightGray,
-                        borderRadius: BorderRadius.circular(15),
+                        borderRadius: BorderRadius.circular(12),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -308,7 +308,7 @@ class _SleepAddAlarmViewState extends State<SleepAddAlarmView> {
                                 color: AppColor.gray,
                                 fontSize: 12,
                                 fontWeight: FontWeight.w500,
-                                fontFamily: AppStrings.fontFamilyHind,
+                                fontFamily: AppStrings.fontFamilyBody,
                               ),
                             ),
                           ),
@@ -328,7 +328,7 @@ class _SleepAddAlarmViewState extends State<SleepAddAlarmView> {
                       padding: const EdgeInsets.symmetric(vertical: 8),
                       decoration: BoxDecoration(
                         color: AppColor.lightGray,
-                        borderRadius: BorderRadius.circular(15),
+                        borderRadius: BorderRadius.circular(12),
                       ),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,

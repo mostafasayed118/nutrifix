@@ -78,7 +78,7 @@ class _WorkoutProgressCardState extends State<WorkoutProgressCard> {
               padding: const EdgeInsets.symmetric(horizontal: 8),
               decoration: BoxDecoration(
                 color: AppColor.white.withValues(alpha: 0.3),
-                borderRadius: BorderRadius.circular(15),
+                borderRadius: BorderRadius.circular(12),
                 border: Border.all(
                   color: AppColor.primaryColor1,
                   width: 2,
@@ -97,7 +97,7 @@ class _WorkoutProgressCardState extends State<WorkoutProgressCard> {
                             style: TextStyle(
                               color: AppColor.primaryColor4,
                               fontSize: 14,
-                              fontFamily: AppStrings.fontFamilyHind,
+                              fontFamily: AppStrings.fontFamilyBody,
                               fontWeight: FontWeight.w500,
                             ),
                           ),
@@ -123,7 +123,7 @@ class _WorkoutProgressCardState extends State<WorkoutProgressCard> {
                       color: AppColor.primaryText,
                       fontSize: 14,
                       fontWeight: FontWeight.w500,
-                      fontFamily: AppStrings.fontFamilyHind,
+                      fontFamily: AppStrings.fontFamilyBody,
                     ),
                   ),
                 ),
@@ -310,7 +310,7 @@ class _WorkoutProgressCardState extends State<WorkoutProgressCard> {
       color: AppColor.gray,
       fontSize: 12,
       fontWeight: FontWeight.w500,
-      fontFamily: AppStrings.fontFamilyHind,
+      fontFamily: AppStrings.fontFamilyBody,
     );
     final index = value.toInt();
     final labels = widget.trend.labels;

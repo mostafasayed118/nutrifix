@@ -227,7 +227,7 @@ class HomeViewState extends State<HomeView> with WidgetsBindingObserver {
                               style: TextStyle(
                                 color: AppColor.gray,
                                 fontSize: 12,
-                                fontFamily: AppStrings.fontFamilyHind,
+                                fontFamily: AppStrings.fontFamilyBody,
                               ),
                             ),
                             Text(
@@ -238,7 +238,7 @@ class HomeViewState extends State<HomeView> with WidgetsBindingObserver {
                                 color: AppColor.black,
                                 fontSize: 25,
                                 fontWeight: FontWeight.w700,
-                                fontFamily: AppStrings.fontFamilyHind,
+                                fontFamily: AppStrings.fontFamilyBody,
                               ),
                             ),
                           ],
@@ -292,7 +292,7 @@ class HomeViewState extends State<HomeView> with WidgetsBindingObserver {
                                         color: AppColor.onPrimary,
                                         fontSize: 14,
                                         fontWeight: FontWeight.w700,
-                                        fontFamily: AppStrings.fontFamilyHind,
+                                        fontFamily: AppStrings.fontFamilyBody,
                                       ),
                                     ),
                                     Text(
@@ -302,7 +302,7 @@ class HomeViewState extends State<HomeView> with WidgetsBindingObserver {
                                             .withValues(alpha: 0.7),
                                         fontSize: 12,
                                         fontWeight: FontWeight.w700,
-                                        fontFamily: AppStrings.fontFamilyHind,
+                                        fontFamily: AppStrings.fontFamilyBody,
                                       ),
                                     ),
                                     SizedBox(height: contentWidth * 0.05),
@@ -354,7 +354,7 @@ class HomeViewState extends State<HomeView> with WidgetsBindingObserver {
                                       _bmiValue?.toStringAsFixed(1) ?? '--',
                                       style: TextStyle(
                                         color: AppColor.primaryText,
-                                        fontFamily: AppStrings.fontFamilyHind,
+                                        fontFamily: AppStrings.fontFamilyBody,
                                         fontWeight: FontWeight.w700,
                                         fontSize: 16,
                                       ),
@@ -376,7 +376,7 @@ class HomeViewState extends State<HomeView> with WidgetsBindingObserver {
                     ),
                     decoration: BoxDecoration(
                       color: AppColor.primaryColor4.withValues(alpha: 0.2),
-                      borderRadius: BorderRadius.circular(15),
+                      borderRadius: BorderRadius.circular(12),
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -387,7 +387,7 @@ class HomeViewState extends State<HomeView> with WidgetsBindingObserver {
                             color: AppColor.black,
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
-                            fontFamily: AppStrings.fontFamilyHind,
+                            fontFamily: AppStrings.fontFamilyBody,
                           ),
                         ),
                         SizedBox(
@@ -419,7 +419,7 @@ class HomeViewState extends State<HomeView> with WidgetsBindingObserver {
                       color: AppColor.black,
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
-                      fontFamily: AppStrings.fontFamilyHind,
+                      fontFamily: AppStrings.fontFamilyBody,
                     ),
                   ),
                   SizedBox(height: contentWidth * 0.02),
@@ -427,13 +427,13 @@ class HomeViewState extends State<HomeView> with WidgetsBindingObserver {
                     key: const Key('manualStepsCard'),
                     onTap: () => openManualHealthEntry(context, isSteps: true),
                     child: ClipRRect(
-                      borderRadius: BorderRadius.circular(25),
+                      borderRadius: BorderRadius.circular(20),
                       child: Container(
                         height: (contentWidth * 0.4).clamp(200.0, 320.0),
                         width: double.maxFinite,
                         decoration: BoxDecoration(
                           color: AppColor.primaryColor4.withValues(alpha: 0.2),
-                          borderRadius: BorderRadius.circular(25),
+                          borderRadius: BorderRadius.circular(20),
                         ),
                         child: Stack(
                           alignment: Alignment.topLeft,
@@ -454,7 +454,7 @@ class HomeViewState extends State<HomeView> with WidgetsBindingObserver {
                                       color: AppColor.black,
                                       fontSize: 16,
                                       fontWeight: FontWeight.w600,
-                                      fontFamily: AppStrings.fontFamilyHind,
+                                      fontFamily: AppStrings.fontFamilyBody,
                                     ),
                                   ),
                                   Text(
@@ -486,13 +486,13 @@ class HomeViewState extends State<HomeView> with WidgetsBindingObserver {
                     key: const Key('manualHeartRateCard'),
                     onTap: () => openManualHealthEntry(context, isSteps: false),
                     child: ClipRRect(
-                      borderRadius: BorderRadius.circular(25),
+                      borderRadius: BorderRadius.circular(20),
                       child: Container(
                         height: (contentWidth * 0.4).clamp(200.0, 320.0),
                         width: double.maxFinite,
                         decoration: BoxDecoration(
                           color: AppColor.primaryColor4.withValues(alpha: 0.2),
-                          borderRadius: BorderRadius.circular(25),
+                          borderRadius: BorderRadius.circular(20),
                         ),
                         child: Stack(
                           alignment: Alignment.topLeft,
@@ -513,7 +513,7 @@ class HomeViewState extends State<HomeView> with WidgetsBindingObserver {
                                       color: AppColor.black,
                                       fontSize: 16,
                                       fontWeight: FontWeight.w600,
-                                      fontFamily: AppStrings.fontFamilyHind,
+                                      fontFamily: AppStrings.fontFamilyBody,
                                     ),
                                   ),
                                   Text(
@@ -567,7 +567,7 @@ class HomeViewState extends State<HomeView> with WidgetsBindingObserver {
                               height: (contentWidth * 0.47).clamp(200.0, 320.0),
                               decoration: BoxDecoration(
                                 color: AppColor.white,
-                                borderRadius: BorderRadius.circular(25),
+                                borderRadius: BorderRadius.circular(20),
                                 boxShadow: [
                                   BoxShadow(
                                       color: AppColor.shadow, blurRadius: 2),
@@ -591,7 +591,7 @@ class HomeViewState extends State<HomeView> with WidgetsBindingObserver {
                                       color: AppColor.primaryText,
                                       fontSize: 14,
                                       fontWeight: FontWeight.w700,
-                                      fontFamily: AppStrings.fontFamilyHind,
+                                      fontFamily: AppStrings.fontFamilyBody,
                                     ),
                                   ),
                                   const Spacer(),
@@ -613,7 +613,7 @@ class HomeViewState extends State<HomeView> with WidgetsBindingObserver {
                               height: (contentWidth * 0.45).clamp(200.0, 320.0),
                               decoration: BoxDecoration(
                                 color: AppColor.white,
-                                borderRadius: BorderRadius.circular(25),
+                                borderRadius: BorderRadius.circular(20),
                                 boxShadow: [
                                   BoxShadow(
                                       color: AppColor.shadow, blurRadius: 2),
@@ -637,7 +637,7 @@ class HomeViewState extends State<HomeView> with WidgetsBindingObserver {
                                       color: AppColor.primaryText,
                                       fontSize: 14,
                                       fontWeight: FontWeight.w700,
-                                      fontFamily: AppStrings.fontFamilyHind,
+                                      fontFamily: AppStrings.fontFamilyBody,
                                     ),
                                   ),
                                   const Spacer(),
@@ -675,7 +675,7 @@ class HomeViewState extends State<HomeView> with WidgetsBindingObserver {
                                                   fontSize: 11,
                                                   fontWeight: FontWeight.w500,
                                                   fontFamily:
-                                                      AppStrings.fontFamilyHind,
+                                                      AppStrings.fontFamilyBody,
                                                 ),
                                               ),
                                             ),

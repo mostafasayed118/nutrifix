@@ -47,7 +47,7 @@ class SettingRow extends StatelessWidget {
                     style: TextStyle(
                       color: AppColor.black,
                       fontSize: isSmallScreen ? 16 : 12,
-                      fontFamily: AppStrings.fontFamilyHind,
+                      fontFamily: AppStrings.fontFamilyBody,
                       fontWeight: FontWeight.w500,
                     ),
                   ),

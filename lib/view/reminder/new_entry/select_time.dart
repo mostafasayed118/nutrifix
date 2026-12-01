@@ -58,7 +58,7 @@ class _SelectTimeState extends State<SelectTime> {
             boxShadow: [
               BoxShadow(color: AppColor.primaryColor4, blurRadius: 4),
             ],
-            borderRadius: BorderRadius.circular(35),
+            borderRadius: BorderRadius.circular(12),
           ),
           child: TextButton(
             style: TextButton.styleFrom(
@@ -75,7 +75,7 @@ class _SelectTimeState extends State<SelectTime> {
                     : "${convertTime(_time.hour.toString())}:${convertTime(_time.minute.toString())}",
                 style: Theme.of(context).textTheme.titleSmall!.copyWith(
                       color: AppColor.primaryColor4,
-                      fontFamily: AppStrings.fontFamilyHind,
+                      fontFamily: AppStrings.fontFamilyBody,
                       fontWeight: FontWeight.w700,
                       fontSize: Responsive.of(context).resolveFontSize(13),
                     ),

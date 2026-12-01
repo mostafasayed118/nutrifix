@@ -66,7 +66,7 @@ class _AchievementsViewState extends State<AchievementsView> {
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
                     color: AppColor.white,
-                    borderRadius: BorderRadius.circular(15),
+                    borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
                     l10n.profileAchievementsEmpty,
@@ -82,7 +82,7 @@ class _AchievementsViewState extends State<AchievementsView> {
                   margin: const EdgeInsets.only(bottom: 10),
                   decoration: BoxDecoration(
                     color: AppColor.white,
-                    borderRadius: BorderRadius.circular(15),
+                    borderRadius: BorderRadius.circular(12),
                     boxShadow: [
                       BoxShadow(color: AppColor.shadow, blurRadius: 2),
                     ],

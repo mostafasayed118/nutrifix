@@ -25,7 +25,7 @@ class PrimaryButton extends StatelessWidget {
             height: 50,
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(35),
+              borderRadius: BorderRadius.circular(14),
               boxShadow: [
                 BoxShadow(
                   color: AppColor.primaryColor1,

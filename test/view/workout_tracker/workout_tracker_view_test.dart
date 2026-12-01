@@ -25,11 +25,9 @@ void main() {
   });
 
   tearDownAll(() {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-      const MethodChannel('plugins.flutter.io/path_provider'),
-      null,
-    );
+    // Keep the path_provider stub installed: GetStorage can still flush after
+    // the last test, and unstubbing turns that flush into a
+    // MissingPluginException reported after the test completed.
     try {
       storageDir.deleteSync(recursive: true);
     } catch (_) {

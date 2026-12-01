@@ -105,7 +105,7 @@ class NotificationView extends StatelessWidget {
                       style: TextStyle(
                         color: AppColor.gray,
                         fontSize: 14,
-                        fontFamily: AppStrings.fontFamilyHind,
+                        fontFamily: AppStrings.fontFamilyBody,
                       ),
                     ),
                   ],

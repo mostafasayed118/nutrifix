@@ -190,8 +190,19 @@ ThemeData _lightTheme() {
     scaffoldBackgroundColor: AppColor.backgroundColor,
     timePickerTheme: _timePickerTheme(),
   );
-  return base.copyWith(dialogTheme: _dialogTheme(base.textTheme));
+  final textTheme = _ds00TextTheme(base.textTheme);
+  return base.copyWith(
+    textTheme: textTheme,
+    primaryTextTheme: _ds00TextTheme(base.primaryTextTheme),
+    dialogTheme: _dialogTheme(textTheme),
+  );
 }
+
+/// DS00 typography: Poppins for Latin, Cairo for Arabic glyphs.
+TextTheme _ds00TextTheme(TextTheme base) => base.apply(
+      fontFamily: AppStrings.fontFamilyPoppins,
+      fontFamilyFallback: const <String>[AppStrings.fontFamilyCairo],
+    );
 
 ThemeData _darkTheme() {
   final base = ThemeData(
@@ -210,7 +221,12 @@ ThemeData _darkTheme() {
     scaffoldBackgroundColor: AppColor.backgroundColor,
     timePickerTheme: _timePickerTheme(),
   );
-  return base.copyWith(dialogTheme: _dialogTheme(base.textTheme));
+  final textTheme = _ds00TextTheme(base.textTheme);
+  return base.copyWith(
+    textTheme: textTheme,
+    primaryTextTheme: _ds00TextTheme(base.primaryTextTheme),
+    dialogTheme: _dialogTheme(textTheme),
+  );
 }
 
 DialogThemeData _dialogTheme(TextTheme textTheme) => DialogThemeData(
@@ -223,14 +239,14 @@ TimePickerThemeData _timePickerTheme() => TimePickerThemeData(
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(15),
+          borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide(
             width: 1.0,
             color: AppColor.primaryColor1,
           ),
         ),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(15),
+          borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide(
             width: 1.0,
             color: AppColor.primaryColor1,

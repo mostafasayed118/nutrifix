@@ -24,7 +24,7 @@ class MealRecommendCell extends StatelessWidget {
         color: isEvent
             ? AppColor.primaryColor4.withValues(alpha: 0.3)
             : AppColor.primaryColor7.withValues(alpha: 0.3),
-        borderRadius: BorderRadius.circular(25),
+        borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,

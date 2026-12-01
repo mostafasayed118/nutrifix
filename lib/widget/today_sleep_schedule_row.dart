@@ -27,14 +27,14 @@ class _TodaySleepScheduleRowState extends State<TodaySleepScheduleRow> {
       padding: const EdgeInsets.symmetric(vertical: 10),
       decoration: BoxDecoration(
         color: AppColor.white,
-        borderRadius: BorderRadius.circular(15),
+        borderRadius: BorderRadius.circular(12),
         boxShadow: [BoxShadow(color: AppColor.shadow, blurRadius: 2)],
       ),
       child: Row(
         children: [
           const SizedBox(width: 15),
           ClipRRect(
-            borderRadius: BorderRadius.circular(30),
+            borderRadius: BorderRadius.circular(12),
             child: Image.asset(
               widget.sObj["image"].toString(),
               width: 40,
@@ -55,7 +55,7 @@ class _TodaySleepScheduleRowState extends State<TodaySleepScheduleRow> {
                         color: AppColor.black,
                         fontSize: isSmallScreen ? 12 : 14,
                         fontWeight: FontWeight.w600,
-                        fontFamily: AppStrings.fontFamilyHind,
+                        fontFamily: AppStrings.fontFamilyBody,
                       ),
                     ),
                     Text(
@@ -64,7 +64,7 @@ class _TodaySleepScheduleRowState extends State<TodaySleepScheduleRow> {
                         color: AppColor.gray,
                         fontSize: isSmallScreen ? 10 : 12,
                         fontWeight: FontWeight.w500,
-                        fontFamily: AppStrings.fontFamilyHind,
+                        fontFamily: AppStrings.fontFamilyBody,
                       ),
                     ),
                   ],
@@ -76,7 +76,7 @@ class _TodaySleepScheduleRowState extends State<TodaySleepScheduleRow> {
                     color: AppColor.gray,
                     fontSize: isSmallScreen ? 12 : 14,
                     fontWeight: FontWeight.w500,
-                    fontFamily: AppStrings.fontFamilyHind,
+                    fontFamily: AppStrings.fontFamilyBody,
                   ),
                 ),
               ],

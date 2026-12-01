@@ -231,7 +231,7 @@ class _MealPlannerViewState extends State<MealPlannerView> {
                     padding: const EdgeInsets.all(20),
                     decoration: BoxDecoration(
                       color: AppColor.primaryColor4.withValues(alpha: 0.3),
-                      borderRadius: BorderRadius.circular(15),
+                      borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
                       l10n.mealPlannerNoNutritionData,
@@ -251,7 +251,7 @@ class _MealPlannerViewState extends State<MealPlannerView> {
                     ),
                     decoration: BoxDecoration(
                       color: AppColor.primaryColor4.withValues(alpha: 0.3),
-                      borderRadius: BorderRadius.circular(15),
+                      borderRadius: BorderRadius.circular(12),
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -313,7 +313,7 @@ class _MealPlannerViewState extends State<MealPlannerView> {
                             color: AppColor.primaryColor1,
                             width: 1.5,
                           ),
-                          borderRadius: BorderRadius.circular(15),
+                          borderRadius: BorderRadius.circular(12),
                         ),
                         child: DropdownButtonHideUnderline(
                           child: DropdownButton<String>(
@@ -363,7 +363,7 @@ class _MealPlannerViewState extends State<MealPlannerView> {
                     padding: const EdgeInsets.symmetric(horizontal: 8),
                     decoration: BoxDecoration(
                       color: AppColor.white,
-                      borderRadius: BorderRadius.circular(15),
+                      borderRadius: BorderRadius.circular(12),
                       boxShadow: [
                         BoxShadow(color: AppColor.shadow, blurRadius: 2),
                       ],
@@ -520,7 +520,7 @@ class _MealScheduleTile extends StatelessWidget {
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
         color: AppColor.white,
-        borderRadius: BorderRadius.circular(15),
+        borderRadius: BorderRadius.circular(12),
         boxShadow: [BoxShadow(color: AppColor.shadow, blurRadius: 2)],
       ),
       child: Row(

@@ -205,7 +205,7 @@ class _ComparisonViewState extends State<ComparisonView> {
               style: TextStyle(
                 color: AppColor.gray,
                 fontSize: 13,
-                fontFamily: AppStrings.fontFamilyHind,
+                fontFamily: AppStrings.fontFamilyBody,
               ),
             ),
             const SizedBox(height: 22),
@@ -281,7 +281,7 @@ class _ComparisonPhotoColumn extends StatelessWidget {
             color: AppColor.black,
             fontSize: 13,
             fontWeight: FontWeight.w600,
-            fontFamily: AppStrings.fontFamilyHind,
+            fontFamily: AppStrings.fontFamilyBody,
           ),
         ),
         if (photo.label.isNotEmpty) ...[
@@ -291,7 +291,7 @@ class _ComparisonPhotoColumn extends StatelessWidget {
             style: TextStyle(
               color: AppColor.gray,
               fontSize: 12,
-              fontFamily: AppStrings.fontFamilyHind,
+              fontFamily: AppStrings.fontFamilyBody,
             ),
           ),
         ],

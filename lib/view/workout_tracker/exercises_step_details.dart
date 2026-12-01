@@ -207,7 +207,7 @@ class _ExercisesStepDetailsState extends State<ExercisesStepDetails> {
                   style: TextStyle(
                     color: AppColor.gray,
                     fontSize: 13,
-                    fontFamily: AppStrings.fontFamilyHind,
+                    fontFamily: AppStrings.fontFamilyBody,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -234,7 +234,7 @@ class _ExercisesStepDetailsState extends State<ExercisesStepDetails> {
                   color: AppColor.gray,
                   fontSize: 13,
                   fontWeight: FontWeight.w500,
-                  fontFamily: AppStrings.fontFamilyHind,
+                  fontFamily: AppStrings.fontFamilyBody,
                 ),
                 moreStyle: TextStyle(
                   fontSize: 14,
@@ -261,7 +261,7 @@ class _ExercisesStepDetailsState extends State<ExercisesStepDetails> {
                       color: AppColor.gray,
                       fontSize: 13,
                       fontWeight: FontWeight.w500,
-                      fontFamily: AppStrings.fontFamilyHind,
+                      fontFamily: AppStrings.fontFamilyBody,
                     ),
                   ),
                 ],

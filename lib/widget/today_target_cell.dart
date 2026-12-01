@@ -26,7 +26,7 @@ class TodayTargetCell extends StatelessWidget {
       padding: const EdgeInsets.all(6),
       decoration: BoxDecoration(
         color: AppColor.white,
-        borderRadius: BorderRadius.circular(15),
+        borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
         children: [
@@ -48,7 +48,7 @@ class TodayTargetCell extends StatelessWidget {
                     color: AppColor.primaryColor4,
                     fontWeight: FontWeight.w600,
                     fontSize: isSmallScreen ? 20 : 16,
-                    fontFamily: AppStrings.fontFamilyHind,
+                    fontFamily: AppStrings.fontFamilyBody,
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -60,7 +60,7 @@ class TodayTargetCell extends StatelessWidget {
                     color: AppColor.black,
                     fontSize: isSmallScreen ? 16 : 12,
                     fontWeight: FontWeight.w500,
-                    fontFamily: AppStrings.fontFamilyHind,
+                    fontFamily: AppStrings.fontFamilyBody,
                   ),
                 ),
               ],

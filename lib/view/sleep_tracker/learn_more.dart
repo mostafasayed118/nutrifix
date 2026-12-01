@@ -104,7 +104,7 @@ class LearnMoreSleep extends StatelessWidget {
                   color: AppColor.primaryColor4,
                   fontSize: 15,
                   fontWeight: FontWeight.w500,
-                  fontFamily: AppStrings.fontFamilyHind,
+                  fontFamily: AppStrings.fontFamilyBody,
                 ),
               ),
               const SizedBox(height: 20),
