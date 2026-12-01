@@ -9,16 +9,29 @@ import '../../../l10n/app_localizations.dart';
 import '../../../widget/normal_button.dart';
 import '../viewmodels/workout_plan_viewmodel.dart';
 
-class SavedRequestsWorkoutPage extends StatelessWidget {
+class SavedRequestsWorkoutPage extends StatefulWidget {
+  const SavedRequestsWorkoutPage({super.key});
+
+  @override
+  State<SavedRequestsWorkoutPage> createState() =>
+      _SavedRequestsWorkoutPageState();
+}
+
+class _SavedRequestsWorkoutPageState extends State<SavedRequestsWorkoutPage> {
   final WorkoutPlanViewModel viewModelWorkout =
       Get.find<WorkoutPlanViewModel>();
 
-  SavedRequestsWorkoutPage({super.key});
+  /// The view model is not reactive, so the list lives in state: deleting the
+  /// last plan now flips the page to its empty state immediately.
+  late var savedPlans = viewModelWorkout.getSavedWorkoutPlans();
+
+  void _reload() {
+    setState(() => savedPlans = viewModelWorkout.getSavedWorkoutPlans());
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final savedPlans = viewModelWorkout.getSavedWorkoutPlans();
 
     return Scaffold(
       appBar: AppBar(
@@ -27,7 +40,7 @@ class SavedRequestsWorkoutPage extends StatelessWidget {
         elevation: 0,
         leading: InkWell(
           onTap: () {
-            Get.back();
+            AppRoutes.pop(context);
           },
           child: Container(
             margin: const EdgeInsets.all(8),
@@ -121,16 +134,10 @@ class SavedRequestsWorkoutPage extends StatelessWidget {
                     onPressed: () async {
                       final deleted =
                           await viewModelWorkout.deleteWorkoutPlan(index);
-                      if (!deleted) {
+                      if (!deleted || !mounted) {
                         return;
                       }
-                      if (!context.mounted) {
-                        return;
-                      }
-                      // Refresh the list of saved plans after deleting a plan.
-                      AppRoutes.replace(
-                          context, AppRoutes.workoutSavedRequests);
-                      Get.forceAppUpdate();
+                      _reload();
                     },
                   ),
                   onTap: () {

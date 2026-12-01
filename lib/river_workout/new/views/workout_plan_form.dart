@@ -80,7 +80,7 @@ class _WorkoutPlanFormState extends State<WorkoutPlanForm> {
         elevation: 0,
         leading: InkWell(
           onTap: () {
-            Get.back();
+            AppRoutes.pop(context);
           },
           child: Container(
             margin: const EdgeInsets.all(8),

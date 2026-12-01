@@ -10,15 +10,27 @@ import '../../../widget/normal_button.dart';
 import '../viewmodels/meal_plan_viewmodel.dart';
 
 // Page to display saved meal plans
-class SavedRequestsMealPage extends StatelessWidget {
+class SavedRequestsMealPage extends StatefulWidget {
+  const SavedRequestsMealPage({super.key});
+
+  @override
+  State<SavedRequestsMealPage> createState() => _SavedRequestsMealPageState();
+}
+
+class _SavedRequestsMealPageState extends State<SavedRequestsMealPage> {
   final MealPlanViewModel viewModelMeal = Get.find<MealPlanViewModel>();
 
-  SavedRequestsMealPage({super.key});
+  /// The view model is not reactive, so the list lives in state: deleting the
+  /// last plan now flips the page to its empty state immediately.
+  late var saveMealPlan = viewModelMeal.getSavedMealPlans();
+
+  void _reload() {
+    setState(() => saveMealPlan = viewModelMeal.getSavedMealPlans());
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final saveMealPlan = viewModelMeal.getSavedMealPlans();
     return Scaffold(
       appBar: AppBar(
         backgroundColor: AppColor.backgroundColor,
@@ -26,7 +38,7 @@ class SavedRequestsMealPage extends StatelessWidget {
         elevation: 0,
         leading: InkWell(
           onTap: () {
-            Get.back();
+            AppRoutes.pop(context);
           },
           child: Container(
             margin: const EdgeInsets.all(8),
@@ -119,15 +131,10 @@ class SavedRequestsMealPage extends StatelessWidget {
                         color: AppColor.dangerText, size: 30),
                     onPressed: () async {
                       final deleted = await viewModelMeal.deleteMealPlan(index);
-                      if (!deleted) {
+                      if (!deleted || !mounted) {
                         return;
                       }
-                      if (!context.mounted) {
-                        return;
-                      }
-                      // Refresh the list of saved plans after deleting a plan.
-                      AppRoutes.replace(context, AppRoutes.mealSavedRequests);
-                      Get.forceAppUpdate();
+                      _reload();
                     },
                   ),
                   onTap: () {

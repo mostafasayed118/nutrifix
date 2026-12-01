@@ -97,7 +97,7 @@ class _MealPlanFormState extends State<MealPlanForm> {
         elevation: 0,
         leading: InkWell(
           onTap: () {
-            Get.back();
+            AppRoutes.pop(context);
           },
           child: Container(
             margin: const EdgeInsets.all(8),

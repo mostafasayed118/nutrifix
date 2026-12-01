@@ -24,7 +24,7 @@ class SavedRequestsView extends StatelessWidget {
         elevation: 0,
         leading: InkWell(
           onTap: () {
-            Get.back();
+            AppRoutes.pop(context);
           },
           child: Container(
             margin: const EdgeInsets.all(8),

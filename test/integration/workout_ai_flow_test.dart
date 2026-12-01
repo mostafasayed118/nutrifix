@@ -172,7 +172,7 @@ void main() {
     expect(reloaded.workoutPlan.value, isNull);
     expect(reloaded.getSavedWorkoutPlans(), hasLength(1));
 
-    await tester.pumpWidget(_host(SavedRequestsWorkoutPage()));
+    await tester.pumpWidget(_host(const SavedRequestsWorkoutPage()));
     await tester.pump();
 
     expect(find.byType(SavedRequestsWorkoutPage), findsOneWidget);
@@ -192,7 +192,7 @@ void main() {
     );
     registerAppDependencies();
 
-    await tester.pumpWidget(_host(SavedRequestsWorkoutPage()));
+    await tester.pumpWidget(_host(const SavedRequestsWorkoutPage()));
     await tester.pump();
 
     expect(find.byType(SavedRequestsWorkoutPage), findsOneWidget);

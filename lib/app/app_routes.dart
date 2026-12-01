@@ -254,13 +254,13 @@ class AppRoutes {
     GetPage(name: mealHomePage, page: () => const MealHomePage()),
     GetPage(name: mealPlanForm, page: () => const MealPlanForm()),
     GetPage(name: mealPlanResult, page: () => MealPlanResult()),
-    GetPage(name: mealSavedRequests, page: () => SavedRequestsMealPage()),
+    GetPage(name: mealSavedRequests, page: () => const SavedRequestsMealPage()),
     GetPage(name: workoutHomePage, page: () => const HomePageWorkout()),
     GetPage(name: workoutPlanForm, page: () => const WorkoutPlanForm()),
     GetPage(name: workoutPlanResult, page: () => WorkoutPlanResult()),
     GetPage(
       name: workoutSavedRequests,
-      page: () => SavedRequestsWorkoutPage(),
+      page: () => const SavedRequestsWorkoutPage(),
     ),
     GetPage(name: nutritionView, page: () => NutritionViewNew()),
     GetPage(name: nutritionSavedRequests, page: () => SavedRequestsView()),
@@ -337,6 +337,14 @@ class AppRoutes {
       }
     }
     return null;
+  }
+
+  /// Pops the route that owns [context].
+  ///
+  /// The river screens live inside the tab navigators, so `Get.back()` popped
+  /// the root navigator and left the tab stack untouched.
+  static void pop(BuildContext context) {
+    Navigator.of(context).maybePop();
   }
 
   static Future<T?>? navigate<T>(

@@ -1,6 +1,5 @@
 import 'package:nutrifix/widget/normal_button.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 
 import '../../../app/app_routes.dart';
 import '../../../core/utils/app_assets.dart';
@@ -21,7 +20,7 @@ class HomePageWorkout extends StatelessWidget {
         elevation: 0,
         leading: InkWell(
           onTap: () {
-            Get.back();
+            AppRoutes.pop(context);
           },
           child: Container(
             margin: const EdgeInsets.all(8),
