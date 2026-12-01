@@ -132,19 +132,22 @@ fidelity, which needs the on-device visual pass in the backlog.
 
 ## Remaining backlog (priority order)
 
-1. **On-device visual sweep (P1, in progress).** The initial pass covered Home,
-   SelectView, Profile, dark mode and Arabic. The remaining screens still need
-   the same light/dark and 1.0/2.0 text-scale check.
+1. **On-device visual sweep (P1, in progress).** Home, SelectView, Profile and
+   Meal Planner are verified in dark/Arabic. The 2.0 text-scale pass found and
+   fixed four Home overflows (BMI hero, today-target row, next-alarm card, water
+   card) plus a heart-rate text/icon collision; Home is now clean at 2.0. Sleep,
+   Workout, BMI, Photo, Achievements and the AI screens still need the
+   light-mode and 2.0 pass.
 2. **Typography follow-up (P2, decided: Poppins + Cairo).** Done. Keep the
    Arabic fallback in the theme for every new screen.
 3. **Font token cleanup (P3, done).** Hardcoded `'Khand'`/`'Hind'` strings now
    come from `AppStrings`.
 4. **Radius and spacing (P4, decided: hybrid 12px).** Done for shared widgets
    and the common containers. A per-screen sweep can catch stragglers.
-5. **State sweep (P5, partially done).** Notifications, photo progress,
-   achievements and the three AI saved lists have empty states. The AI forms
-   have loading and error surfaces. The on-device state check still needs the
-   phone; the final notification delivery check is also pending the phone.
+5. **State sweep (P5, partially done).** Notifications (delivery confirmed on
+   device), photo progress, achievements and the three AI saved lists have empty
+   states. The AI forms have loading and error surfaces. The remaining on-device
+   state check is the light-mode sweep.
 6. **Canvas labels (P6, optional).** Add section header text nodes on the canvas
    for an even clearer read. Positions are already gridded.
 
@@ -155,8 +158,15 @@ fidelity, which needs the on-device visual pass in the backlog.
   `com.nutrifix.app` alarms; no notification was posted.
 - After the upgrade: eight alarms for two medicines appear under
   `com.nutrifix.app/com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver`,
-  and NutriFix is in the deviceidle whitelist. Delivery was not observed before
-  the phone disconnected; that last check remains open.
+  and NutriFix is in the deviceidle whitelist.
+- Delivery confirmed on device (Infinix X6882, Android 14): a medicine saved for
+  22:50 produced `RTC_WAKEUP origWhen=2026-12-01 22:50:00` and the shade showed
+  `تذكير: FgTest غرب` / `حان وقت تناول دوائك حسب الجدول` at 10:50 PM, backed by
+  `NotificationRecord(pkg=com.nutrifix.app, channel=repeatDailyAtTime channel id)`.
+- Device caveat: Transsion `Hiber/sceneManager` froze the app four seconds after
+  it went to the background in one run, and the 22:44 alarm was deferred until
+  the app resumed (the notification landed at 22:45:56). Battery whitelisting
+  alone does not stop Hiber; a user-facing note is warranted.
 
 
 

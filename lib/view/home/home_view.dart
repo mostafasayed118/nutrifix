@@ -204,6 +204,13 @@ class HomeViewState extends State<HomeView> with WidgetsBindingObserver {
     final l10n = AppLocalizations.of(context);
     final stats = _stats;
     final lastWorkoutArr = this.lastWorkoutArr();
+    // The BMI hero grows with the accessibility text scale instead of clipping
+    // its copy; the ring keeps its designed size so the card stays balanced.
+    final double bmiCardBase = (contentWidth * 0.4).clamp(200.0, 320.0);
+    final double bmiTextScale = MediaQuery.textScalerOf(context).scale(1.0);
+    final double bmiCardHeight =
+        bmiCardBase + (bmiTextScale - 1).clamp(0.0, 1.0) * 170;
+    final double bmiRingSize = bmiCardBase - 50;
 
     return Scaffold(
       resizeToAvoidBottomInset: false,
@@ -259,7 +266,7 @@ class HomeViewState extends State<HomeView> with WidgetsBindingObserver {
                   ),
                   SizedBox(height: contentWidth * 0.05),
                   Container(
-                    height: (contentWidth * 0.4).clamp(200.0, 320.0),
+                    height: bmiCardHeight,
                     decoration: BoxDecoration(
                       color: AppColor.primaryColor4,
                       borderRadius: BorderRadius.circular(contentWidth * 0.075),
@@ -269,9 +276,9 @@ class HomeViewState extends State<HomeView> with WidgetsBindingObserver {
                       children: [
                         Image.asset(
                           AppAssets.homeImageBackgroundDots,
-                          height: (contentWidth * 0.4).clamp(200.0, 320.0),
+                          height: bmiCardHeight,
                           width: double.maxFinite,
-                          fit: BoxFit.fitHeight,
+                          fit: BoxFit.cover,
                         ),
                         Padding(
                           padding: const EdgeInsets.symmetric(
@@ -306,32 +313,29 @@ class HomeViewState extends State<HomeView> with WidgetsBindingObserver {
                                       ),
                                     ),
                                     SizedBox(height: contentWidth * 0.05),
-                                    SizedBox(
-                                      width: 120,
-                                      height: 35,
-                                      child: NormalButton(
-                                        textColor: AppColor.primaryText,
-                                        text: AppStrings.viewMore,
-                                        onPressed: () {
-                                          AppRoutes.navigate(
-                                            context,
-                                            AppRoutes.homePageBmi,
-                                          );
-                                          //Function to go to BMI
-                                        },
-                                        backgroundColor: AppColor.white,
-                                        widthSize: 120,
-                                        heightSize: 30,
-                                        borderColor: AppColor.primaryText,
-                                        fontSize: 14,
-                                      ),
+                                    NormalButton(
+                                      textColor: AppColor.primaryText,
+                                      text: AppStrings.viewMore,
+                                      onPressed: () {
+                                        AppRoutes.navigate(
+                                          context,
+                                          AppRoutes.homePageBmi,
+                                        );
+                                        //Function to go to BMI
+                                      },
+                                      backgroundColor: AppColor.white,
+                                      widthSize: 120,
+                                      heightSize: 30,
+                                      borderColor: AppColor.primaryText,
+                                      fontSize: 14,
                                     ),
                                   ],
                                 ),
                               ),
                               const SizedBox(width: 12),
-                              AspectRatio(
-                                aspectRatio: 1,
+                              SizedBox(
+                                width: bmiRingSize,
+                                height: bmiRingSize,
                                 child: Stack(
                                   alignment: Alignment.center,
                                   children: [
@@ -398,33 +402,32 @@ class HomeViewState extends State<HomeView> with WidgetsBindingObserver {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
-                          AppStrings.todayTarget,
-                          style: TextStyle(
-                            color: AppColor.black,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                            fontFamily: AppStrings.fontFamilyBody,
+                        Expanded(
+                          child: Text(
+                            AppStrings.todayTarget,
+                            style: TextStyle(
+                              color: AppColor.black,
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                              fontFamily: AppStrings.fontFamilyBody,
+                            ),
                           ),
                         ),
-                        SizedBox(
-                          width: 80,
-                          height: 30,
-                          child: NormalButton(
-                            textColor: AppColor.primaryText,
-                            text: AppStrings.check,
-                            onPressed: () {
-                              AppRoutes.navigate(
-                                context,
-                                AppRoutes.activityTracker,
-                              );
-                            },
-                            backgroundColor: AppColor.white,
-                            widthSize: 80,
-                            heightSize: 30,
-                            borderColor: AppColor.primaryText,
-                            fontSize: 14,
-                          ),
+                        const SizedBox(width: 8),
+                        NormalButton(
+                          textColor: AppColor.primaryText,
+                          text: AppStrings.check,
+                          onPressed: () {
+                            AppRoutes.navigate(
+                              context,
+                              AppRoutes.activityTracker,
+                            );
+                          },
+                          backgroundColor: AppColor.white,
+                          widthSize: 80,
+                          heightSize: 30,
+                          borderColor: AppColor.primaryText,
+                          fontSize: 14,
                         ),
                       ],
                     ),
@@ -519,32 +522,39 @@ class HomeViewState extends State<HomeView> with WidgetsBindingObserver {
                                 vertical: 20,
                                 horizontal: 20,
                               ),
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.start,
-                                mainAxisSize: MainAxisSize.min,
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    AppStrings.heartRate,
-                                    style: TextStyle(
-                                      color: AppColor.black,
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w600,
-                                      fontFamily: AppStrings.fontFamilyBody,
+                              // Keep the copy clear of the centred heart icon when
+                              // the system text scale is enlarged.
+                              child: FractionallySizedBox(
+                                widthFactor: 0.68,
+                                alignment: AlignmentDirectional.topStart,
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.start,
+                                  mainAxisSize: MainAxisSize.min,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      AppStrings.heartRate,
+                                      style: TextStyle(
+                                        color: AppColor.black,
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w600,
+                                        fontFamily: AppStrings.fontFamilyBody,
+                                      ),
                                     ),
-                                  ),
-                                  Text(
-                                    heartRateValue == null
-                                        ? '-- BPM'
-                                        : '$heartRateValue BPM',
-                                    style: TextStyle(
-                                      color: AppColor.primaryText,
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.w600,
-                                      fontFamily: AppStrings.fontFamilyPoppins,
+                                    Text(
+                                      heartRateValue == null
+                                          ? '-- BPM'
+                                          : '$heartRateValue BPM',
+                                      style: TextStyle(
+                                        color: AppColor.primaryText,
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.w600,
+                                        fontFamily:
+                                            AppStrings.fontFamilyPoppins,
+                                      ),
                                     ),
-                                  ),
-                                ],
+                                  ],
+                                ),
                               ),
                             ),
                             Center(
@@ -611,11 +621,15 @@ class HomeViewState extends State<HomeView> with WidgetsBindingObserver {
                                       fontFamily: AppStrings.fontFamilyBody,
                                     ),
                                   ),
-                                  const Spacer(),
-                                  Image.asset(
-                                    AppAssets.homeImageTSleepGraph,
-                                    width: double.maxFinite,
-                                    fit: BoxFit.fitWidth,
+                                  // The illustration yields to the copy at large
+                                  // text scales instead of pushing past the card.
+                                  const SizedBox(height: 8),
+                                  Flexible(
+                                    child: Image.asset(
+                                      AppAssets.homeImageTSleepGraph,
+                                      width: double.maxFinite,
+                                      fit: BoxFit.fitWidth,
+                                    ),
                                   ),
                                 ],
                               ),

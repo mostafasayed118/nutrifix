@@ -24,8 +24,11 @@ class WaterIntakeCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    // The card grows with the accessibility text scale; the water timeline
+    // used to clip at 2.0.
+    final double textScale = MediaQuery.textScalerOf(context).scale(1.0);
     return Container(
-      height: width * 1.01,
+      height: width * 1.01 + (textScale - 1).clamp(0.0, 1.0) * 170,
       padding: const EdgeInsets.symmetric(
         horizontal: 20,
         vertical: 15,
@@ -149,29 +152,31 @@ class WaterIntakeCard extends StatelessWidget {
                             ],
                           ),
                           const SizedBox(width: 10),
-                          Column(
-                            mainAxisAlignment: MainAxisAlignment.start,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                waterObject['title'].toString(),
-                                style: TextStyle(
-                                  color: AppColor.gray,
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w600,
-                                  fontFamily: AppStrings.fontFamilyBody,
+                          Expanded(
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.start,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  waterObject['title'].toString(),
+                                  style: TextStyle(
+                                    color: AppColor.gray,
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w600,
+                                    fontFamily: AppStrings.fontFamilyBody,
+                                  ),
                                 ),
-                              ),
-                              Text(
-                                waterObject['subtitle'].toString(),
-                                style: TextStyle(
-                                  color: AppColor.primaryText,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w700,
-                                  fontFamily: AppStrings.fontFamilyBody,
+                                Text(
+                                  waterObject['subtitle'].toString(),
+                                  style: TextStyle(
+                                    color: AppColor.primaryText,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w700,
+                                    fontFamily: AppStrings.fontFamilyBody,
+                                  ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         ],
                       );

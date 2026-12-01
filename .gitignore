@@ -63,6 +63,9 @@ android/key.properties
 **/*.jks
 **/*.keystore
 
+# Local QA captures (device screenshots and uiautomator dumps)
+screenshots/
+
 # Generated build output and platform codegen
 android/build/
 linux/flutter/generated_plugin_registrant.cc
