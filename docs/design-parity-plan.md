@@ -31,6 +31,14 @@ Design system: DS00, primary teal `#005055`, secondary green `#146d24`, Poppins.
   containers.
 - Brand icons recolored from the old green to DS00 teal so the back buttons,
   chevrons and active tab icons follow the new primary.
+- Notification reliability: upgraded `flutter_local_notifications` to 21.0.0,
+  `timezone` to 0.11.0 and `desugar_jdk_libs` to 2.1.4. On the Infinix X6882,
+  the old plugin saved the medicine but registered zero OS alarms; the upgrade
+  registers the expected `ScheduledNotificationReceiver` alarms. The phone was
+  also added to the deviceidle whitelist for background delivery.
+- AI flow parity: the river calorie/meal/workout screens now navigate through
+  `AppRoutes` (tab nested navigators) instead of pushing a root `SelectView`,
+  and the three saved-list screens show an empty state when storage is empty.
 
 ## Visual pass (initial, on device)
 
@@ -133,11 +141,23 @@ fidelity, which needs the on-device visual pass in the backlog.
    come from `AppStrings`.
 4. **Radius and spacing (P4, decided: hybrid 12px).** Done for shared widgets
    and the common containers. A per-screen sweep can catch stragglers.
-5. **State sweep (P5).** Loading, error and empty states are present for
-   notifications, photo progress and achievements; verify the AI scanner, meal
-   and workout flows on device.
+5. **State sweep (P5, partially done).** Notifications, photo progress,
+   achievements and the three AI saved lists have empty states. The AI forms
+   have loading and error surfaces. The on-device state check still needs the
+   phone; the final notification delivery check is also pending the phone.
 6. **Canvas labels (P6, optional).** Add section header text nodes on the canvas
    for an even clearer read. Positions are already gridded.
+
+## Notification test evidence
+
+- Before the upgrade: one medicine persisted with four notification IDs and a
+  plugin cache with four schedules, but `dumpsys alarm` showed zero
+  `com.nutrifix.app` alarms; no notification was posted.
+- After the upgrade: eight alarms for two medicines appear under
+  `com.nutrifix.app/com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver`,
+  and NutriFix is in the deviceidle whitelist. Delivery was not observed before
+  the phone disconnected; that last check remains open.
+
 
 
 ## Evidence
