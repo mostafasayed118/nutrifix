@@ -64,38 +64,43 @@ class MainTabViewState extends State<MainTabView> {
               ],
             ),
             height: kToolbarHeight,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: [
-                TabButton(
-                  label: l10n.home,
-                  icon: AppAssets.homeTabIcon,
-                  selectIcon: AppAssets.homeActiveIcon,
-                  isSelected: selectTab == 0,
-                  onTap: () => _selectTab(0),
-                ),
-                TabButton(
-                  label: l10n.mainTabWorkout,
-                  icon: AppAssets.activityTabIcon,
-                  selectIcon: AppAssets.activityActiveIcon,
-                  isSelected: selectTab == 1,
-                  onTap: () => _selectTab(1),
-                ),
-                TabButton(
-                  label: l10n.calories,
-                  icon: AppAssets.cameraTabIcon,
-                  selectIcon: AppAssets.cameraActiveIcon,
-                  isSelected: selectTab == 2,
-                  onTap: () => _selectTab(2),
-                ),
-                TabButton(
-                  label: l10n.profile,
-                  icon: AppAssets.profileTabIcon,
-                  selectIcon: AppAssets.profileIconActive,
-                  isSelected: selectTab == 3,
-                  onTap: () => _selectTab(3),
-                ),
-              ],
+            // Navigation chrome keeps a capped text scale; at 2.0 the labels
+            // overflowed the 56px bar by 2px on every tab.
+            child: MediaQuery.withClampedTextScaling(
+              maxScaleFactor: 1.2,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                children: [
+                  TabButton(
+                    label: l10n.home,
+                    icon: AppAssets.homeTabIcon,
+                    selectIcon: AppAssets.homeActiveIcon,
+                    isSelected: selectTab == 0,
+                    onTap: () => _selectTab(0),
+                  ),
+                  TabButton(
+                    label: l10n.mainTabWorkout,
+                    icon: AppAssets.activityTabIcon,
+                    selectIcon: AppAssets.activityActiveIcon,
+                    isSelected: selectTab == 1,
+                    onTap: () => _selectTab(1),
+                  ),
+                  TabButton(
+                    label: l10n.calories,
+                    icon: AppAssets.cameraTabIcon,
+                    selectIcon: AppAssets.cameraActiveIcon,
+                    isSelected: selectTab == 2,
+                    onTap: () => _selectTab(2),
+                  ),
+                  TabButton(
+                    label: l10n.profile,
+                    icon: AppAssets.profileTabIcon,
+                    selectIcon: AppAssets.profileIconActive,
+                    isSelected: selectTab == 3,
+                    onTap: () => _selectTab(3),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

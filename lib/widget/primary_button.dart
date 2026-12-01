@@ -17,12 +17,15 @@ class PrimaryButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bmiConroller = Get.find<BMIController>();
+    // 50px is the design height; enlarged text needs the extra room or the row
+    // clips the label.
+    final double textScale = MediaQuery.textScalerOf(context).scale(1.0);
     return Expanded(
       child: InkWell(
         onTap: onPress,
         child: Obx(
           () => Container(
-            height: 50,
+            height: 50 + (textScale - 1).clamp(0.0, 1.0) * 34,
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(14),
@@ -48,15 +51,19 @@ class PrimaryButton extends StatelessWidget {
                       : AppColor.black,
                 ),
                 const SizedBox(width: 10),
-                Text(
-                  btnName,
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 1.5,
-                    color: bmiConroller.gender.value == btnName
-                        ? AppColor.onPrimary
-                        : AppColor.black,
+                Flexible(
+                  child: Text(
+                    btnName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: 1.5,
+                      color: bmiConroller.gender.value == btnName
+                          ? AppColor.onPrimary
+                          : AppColor.black,
+                    ),
                   ),
                 ),
               ],

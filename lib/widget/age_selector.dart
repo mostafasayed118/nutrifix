@@ -10,6 +10,9 @@ class AgeSelector extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bmiConroller = Get.find<BMIController>();
+    // The card is 160 tall by design; accessibility text scales need room for
+    // the 32px number and the +- row.
+    final double textScale = MediaQuery.textScalerOf(context).scale(1.0);
     return Container(
       padding: const EdgeInsets.all(15),
       decoration: BoxDecoration(
@@ -24,7 +27,7 @@ class AgeSelector extends StatelessWidget {
           ),
         ],
       ),
-      height: 160,
+      height: 160 + (textScale - 1).clamp(0.0, 1.0) * 90,
       child: Column(
         children: [
           const SizedBox(height: 20),
