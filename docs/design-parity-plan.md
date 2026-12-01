@@ -23,6 +23,41 @@ Design system: DS00, primary teal `#005055`, secondary green `#146d24`, Poppins.
   Implemented in `lib/core/utils/app_colors.dart` (commit `55eeec6`).
 - N11 Verify Email promoted from a dialog to a full screen with the N11 copy and
   its own route (`/verifyEmail`), commit `ab84d4b`.
+- P2 typography: **Poppins + Cairo** (option C). Cairo is bundled locally and
+  applied as the Arabic fallback through the theme; Poppins stays the Latin
+  family.
+- P4 radius: **hybrid 12px** (option C). Cards and inputs use 12px, buttons use
+  14px, chips stay pills. Implemented in the shared widgets and the screen
+  containers.
+- Brand icons recolored from the old green to DS00 teal so the back buttons,
+  chevrons and active tab icons follow the new primary.
+
+## Visual pass (initial, on device)
+
+Device: Infinix X6882, Android 14, 1080x2460. Debug APK. Captured at:
+`01-launch`, `02-home`, `03-selectview`, `04-profile`, `06-home-fixed`,
+`07-home-ring`, `08-profile-fixed`, `10-profile-teal`, `11-selectview-teal`,
+`12-profile-arabic`, `14-home-arabic`, `17-profile-dark-arabic`,
+`18-home-dark2`, `20-home-dark-arabic`, `21-home-dark-final`.
+
+Verified:
+- Poppins on Latin headings/body; Cairo on Arabic headings/body; RTL layout
+  correct on Home, SelectView and Profile.
+- 12px cards and inputs, 14px buttons; no clipped button labels after the
+  NormalButton padding fix.
+- Teal chevrons, back/ellipsis buttons and active tab icons; white-on-teal
+  buttons; dark theme uses deep teal surfaces and a deep-blue BMI hero.
+- BMI ring center is a clean white circle with the teal value, readable on both
+  pie sections.
+- The manual steps dialog renders correctly in Arabic (W5 flow).
+
+Still to do on device:
+- Sweep every N-screen in light and dark at text scale 1.0 and 2.0.
+- Verify the remaining AI scanner/meal/workout flows and their empty/error
+  states.
+- Confirm the release build keeps `FLAG_SECURE` (debug now allows screenshots
+  for QA; release does not).
+
 
 ## Screen parity matrix
 
@@ -89,23 +124,21 @@ fidelity, which needs the on-device visual pass in the backlog.
 
 ## Remaining backlog (priority order)
 
-1. **On-device visual pass (P1, blocked: no device).** Compare every N-screen to
-   the live app at light/dark and 1.0/2.0 text scale, then fix spacing, radii and
-   component sizing. This is the only way to prove pixel fidelity.
-2. **Typography decision (P2, owner).** DS00 specifies Poppins for every text
-   role. The app keeps Hind for Arabic body copy because Poppins has no Arabic
-   glyphs. Decide: Poppins for Latin headings + Hind for Arabic (current), or add
-   an Arabic Poppins-compatible family.
-3. **Font token cleanup (P3, safe).** Replace hardcoded `'Khand'`/`'Hind'`
-   strings with `AppStrings` constants so a future typography change is one edit.
-4. **Radius and spacing tokens (P4, owner).** DS00 roundness is 8px; the app uses
-   16px cards and 30px pill buttons. Aligning these changes the look of every
-   screen, so it needs a visual decision.
+1. **On-device visual sweep (P1, in progress).** The initial pass covered Home,
+   SelectView, Profile, dark mode and Arabic. The remaining screens still need
+   the same light/dark and 1.0/2.0 text-scale check.
+2. **Typography follow-up (P2, decided: Poppins + Cairo).** Done. Keep the
+   Arabic fallback in the theme for every new screen.
+3. **Font token cleanup (P3, done).** Hardcoded `'Khand'`/`'Hind'` strings now
+   come from `AppStrings`.
+4. **Radius and spacing (P4, decided: hybrid 12px).** Done for shared widgets
+   and the common containers. A per-screen sweep can catch stragglers.
 5. **State sweep (P5).** Loading, error and empty states are present for
    notifications, photo progress and achievements; verify the AI scanner, meal
-   and workout flows have the same coverage on device.
+   and workout flows on device.
 6. **Canvas labels (P6, optional).** Add section header text nodes on the canvas
    for an even clearer read. Positions are already gridded.
+
 
 ## Evidence
 

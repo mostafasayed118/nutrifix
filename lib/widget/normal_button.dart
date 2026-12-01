@@ -48,6 +48,8 @@ class NormalButton extends StatelessWidget {
       child: MaterialButton(
         onPressed: onPressed,
         minWidth: widthSize,
+        height: heightSize,
+        padding: EdgeInsets.zero,
         elevation: 1,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(14),
@@ -58,7 +60,7 @@ class NormalButton extends StatelessWidget {
             minHeight: heightSize,
           ),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 12),
             child: Center(
               child: Text(
                 text,

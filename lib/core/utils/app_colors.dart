@@ -12,7 +12,7 @@ class AppColor {
     'primaryColor1': Color(0xff2FA3AB),
     'primaryColor2': Color(0xff2FA3AB),
     'primaryColor3': Color(0xff45B3B8),
-    'primaryColor4': Color(0xff3FA9DC),
+    'primaryColor4': Color(0xff006692),
     'primaryColor6': Color(0xff48AB5F),
     'primaryColor7': Color(0xff00FF0A),
     'primaryColor8': Color(0xffC58BF2),

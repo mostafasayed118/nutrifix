@@ -350,13 +350,30 @@ class HomeViewState extends State<HomeView> with WidgetsBindingObserver {
                                         sections: showingSections(),
                                       ),
                                     ),
-                                    Text(
-                                      _bmiValue?.toStringAsFixed(1) ?? '--',
-                                      style: TextStyle(
-                                        color: AppColor.primaryText,
-                                        fontFamily: AppStrings.fontFamilyBody,
-                                        fontWeight: FontWeight.w700,
-                                        fontSize: 16,
+                                    FractionallySizedBox(
+                                      widthFactor: 0.56,
+                                      heightFactor: 0.56,
+                                      child: DecoratedBox(
+                                        decoration: BoxDecoration(
+                                          color: AppColor.white,
+                                          shape: BoxShape.circle,
+                                        ),
+                                        child: Center(
+                                          child: FittedBox(
+                                            fit: BoxFit.scaleDown,
+                                            child: Text(
+                                              _bmiValue?.toStringAsFixed(1) ??
+                                                  '--',
+                                              style: TextStyle(
+                                                color: AppColor.primaryText,
+                                                fontFamily:
+                                                    AppStrings.fontFamilyBody,
+                                                fontWeight: FontWeight.w700,
+                                                fontSize: 16,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
                                       ),
                                     ),
                                   ],
