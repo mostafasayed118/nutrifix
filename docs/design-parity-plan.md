@@ -132,14 +132,15 @@ fidelity, which needs the on-device visual pass in the backlog.
 
 ## Remaining backlog (priority order)
 
-1. **On-device visual sweep (P1, mostly done).** Home, Explore, Meal Planner,
-   Sleep, Workout, BMI, Photo progress, Achievements, the calorie scanner, the AI
-   workout home/form and the saved-list empty states are verified in dark and
-   light (Arabic) at 1.0 and 2.0. Fixed along the way: five Home overflows, the
-   2.0 nav-bar label clip, the BMI age card (78px) and its gender label, the AI
-   screen back buttons (root-navigator pop) and the saved-list empty-state
-   snapshot. The AI meal form/result and the photo capture sheet are the only
-   screens not re-checked at 2.0.
+1. **On-device visual sweep (P1, done).** Every screen the app exposes has now
+   been seen in dark and light (Arabic) at 1.0 and 2.0: Home, Explore, Profile,
+   Meal planner, Sleep, Workout, BMI, Photo progress, Achievements, the calorie
+   scanner, the AI workout home/form, the AI meal home/form and the photo
+   capture sheet. Fixed along the way: five Home overflows, the 2.0 nav-bar
+   labels, the BMI age card (78px) and its gender label, the meal planner's
+   daily-schedule row and its two fixed-height sections, the AI back buttons
+   (root-navigator pop), the theme toggle's restart requirement, the light
+   dialog indigo, the sleep gradient contrast and the achievements back icon.
 2. **Typography follow-up (P2, decided: Poppins + Cairo).** Done. Keep the
    Arabic fallback in the theme for every new screen.
 3. **Font token cleanup (P3, done).** Hardcoded `'Khand'`/`'Hind'` strings now
@@ -153,20 +154,24 @@ fidelity, which needs the on-device visual pass in the backlog.
 6. **Canvas labels (P6, optional).** Add section header text nodes on the canvas
    for an even clearer read. Positions are already gridded.
 
-## Light-mode findings (open)
+## Light-mode findings (resolved in this wave)
 
-Found during the light pass; not fixed in this wave:
-
-- The Profile theme toggle only repaints part of the tree, so the cards stay dark
-  until the app restarts. `AppColor` values are evaluated from the stored theme,
-  not from `Theme.of(context)`.
-- The manual health-entry dialog renders its actions in default Material indigo
-  in light mode instead of the brand teal.
-- The Sleep hero keeps white copy over the light end of its gradient; the hint
-  text drops below AA there.
-- The AI workout form uses blue icons on three of its eight fields while the rest
-  are teal.
-- The Achievements app bar uses a plain arrow instead of the shared chevron.
+- **Theme toggle needed a restart.** `MaterialApp` re-themed itself, but the
+  routes that read `AppColor` directly never became dirty. `setDark` now
+  schedules `Get.forceAppUpdate()` on the next frame (an inline call trips the
+  scheduler-phase assertion). Verified on device: flipping either way repaints
+  immediately (`#FFF8F7`/`#FFFFFF` light, `#101014`/`#1C1C22` dark).
+- **Dialog actions rendered Material indigo.** `_lightTheme()` had no
+  `colorScheme`, so every default control fell back to the Material purple;
+  it now mirrors the dark scheme with the teal primary.
+- **Sleep hero contrast.** The gradient ended on a pale blue under white copy;
+  it now uses `primaryG1` (both stops dark).
+- **Achievements app bar.** Swapped the Material arrow for the shared
+  `leftArrowIcon` inside a labelled `Semantics` wrapper.
+- **Checked and dismissed.** The AI workout form icons look mixed in
+  screenshots, but every asset is the same brand blue `#007CB1`.
+- **Residual:** the two meal-planner find-eat cells still log a debug-only
+  2px bottom overflow; it is not visible in the rendered screen.
 
 ## Notification test evidence
 
