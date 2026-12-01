@@ -184,6 +184,16 @@ class _MyAppState extends State<MyApp> {
 
 ThemeData _lightTheme() {
   final base = ThemeData(
+    // Without an explicit scheme the light theme fell back to the Material
+    // indigo, which leaked into every default control (dialog actions).
+    colorScheme: ColorScheme.light(
+      primary: AppColor.primaryColor1,
+      onPrimary: AppColor.onPrimary,
+      secondary: AppColor.primaryColor4,
+      onSecondary: AppColor.onSecondary,
+      surface: AppColor.white,
+      onSurface: AppColor.black,
+    ),
     visualDensity: VisualDensity.adaptivePlatformDensity,
     primaryColor: AppColor.primaryColor1,
     fontFamily: AppStrings.fontFamilyPoppins,

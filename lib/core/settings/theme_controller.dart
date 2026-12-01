@@ -1,5 +1,6 @@
 import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/core/utils/app_logger.dart';
+import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 
@@ -48,6 +49,23 @@ class ThemeController extends GetxController {
     AppColor.isDark = value;
     isDark.value = value;
     _fallbackDark = value;
+    // MaterialApp re-themes itself, but the routes that never depend on Theme
+    // (they read AppColor directly) are not marked dirty. Repaint them on the
+    // next frame so the palette applies without a restart; doing it inline
+    // breaks the current build phase.
+    try {
+      if (Get.context != null) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          try {
+            Get.forceAppUpdate();
+          } catch (error) {
+            AppLogger.error('ThemeController.setDark', error);
+          }
+        });
+      }
+    } catch (_) {
+      // A unit test has no MaterialApp and no frame scheduler: nothing to repaint.
+    }
     if (_storageReady) {
       try {
         await GetStorage().write(storageKey, value);
