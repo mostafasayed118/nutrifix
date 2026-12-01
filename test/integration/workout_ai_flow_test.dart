@@ -180,4 +180,23 @@ void main() {
     expect(find.text(_planTitle), findsOneWidget);
     expect(find.text(AppStrings.aiWorkoutGeneratedSubtitle), findsOneWidget);
   });
+
+  testWidgets('saved workout page shows the empty state when storage is empty',
+      (tester) async {
+    tester.view.physicalSize = const Size(900, 1800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    Get.put<WorkoutPlanViewModel>(
+      WorkoutPlanViewModel(aiService: _FakeRiverAiService(_aiResponse)),
+    );
+    registerAppDependencies();
+
+    await tester.pumpWidget(_host(SavedRequestsWorkoutPage()));
+    await tester.pump();
+
+    expect(find.byType(SavedRequestsWorkoutPage), findsOneWidget);
+    expect(find.text(l10n.aiNoSavedWorkoutPlans), findsOneWidget);
+    expect(find.byType(ListTile), findsNothing);
+  });
 }

@@ -6,7 +6,6 @@ import '../../../core/utils/app_assets.dart';
 import '../../../core/utils/app_colors.dart';
 import '../../../core/utils/app_strings.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../../view/main_tab/select_view.dart';
 import '../../../widget/normal_button.dart';
 import '../viewmodels/meal_plan_viewmodel.dart';
 
@@ -57,14 +56,7 @@ class MealPlanResult extends StatelessWidget {
         actions: [
           InkWell(
             onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) {
-                    return const SelectView();
-                  },
-                ),
-              );
+              AppRoutes.navigate(context, AppRoutes.selectView);
             },
             child: Container(
               margin: const EdgeInsets.all(8),

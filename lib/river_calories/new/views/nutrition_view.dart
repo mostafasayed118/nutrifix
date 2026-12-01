@@ -1,3 +1,4 @@
+import '../../../app/app_routes.dart';
 import 'package:nutrifix/river_calories/new/viewmodels/nutrition_controller.dart';
 import 'package:nutrifix/river_calories/new/widgets/nutrition_card.dart';
 import 'package:flutter/material.dart';
@@ -7,7 +8,6 @@ import '../../../core/utils/app_assets.dart';
 import '../../../core/utils/app_colors.dart';
 import '../../../core/utils/app_strings.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../../view/main_tab/select_view.dart';
 
 class NutritionViewNew extends StatelessWidget {
   final NutritionControllerNew controller = Get.find();
@@ -59,14 +59,7 @@ class NutritionViewNew extends StatelessWidget {
           ),
           InkWell(
             onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) {
-                    return const SelectView();
-                  },
-                ),
-              );
+              AppRoutes.navigate(context, AppRoutes.selectView);
             },
             child: Container(
               margin: const EdgeInsets.all(8),

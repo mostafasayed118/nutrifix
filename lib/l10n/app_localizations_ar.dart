@@ -1223,6 +1223,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get aiSavedRequestsButton => 'الطلبات المحفوظة';
 
   @override
+  String get aiNoSavedCalorieRequests => 'لا توجد طلبات سعرات محفوظة بعد';
+
+  @override
+  String get aiNoSavedMealPlans => 'لا توجد خطط وجبات محفوظة بعد';
+
+  @override
+  String get aiNoSavedWorkoutPlans => 'لا توجد خطط تمارين محفوظة بعد';
+
+  @override
   String get aiMealFieldGender => 'النوع';
 
   @override

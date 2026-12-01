@@ -1232,6 +1232,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiSavedRequestsButton => 'Saved Requests';
 
   @override
+  String get aiNoSavedCalorieRequests => 'No saved calorie requests yet';
+
+  @override
+  String get aiNoSavedMealPlans => 'No saved meal plans yet';
+
+  @override
+  String get aiNoSavedWorkoutPlans => 'No saved workout plans yet';
+
+  @override
   String get aiMealFieldGender => 'gender';
 
   @override

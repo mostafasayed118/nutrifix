@@ -1,3 +1,4 @@
+import '../../../app/app_routes.dart';
 import 'package:nutrifix/river_calories/new/viewmodels/nutrition_controller.dart';
 import 'package:nutrifix/river_calories/new/widgets/nutrition_card.dart';
 import 'package:flutter/material.dart';
@@ -7,7 +8,6 @@ import '../../../core/utils/app_assets.dart';
 import '../../../core/utils/app_colors.dart';
 import '../../../core/utils/app_strings.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../../view/main_tab/select_view.dart';
 
 class SavedRequestsView extends StatelessWidget {
   final NutritionControllerNew controller = Get.find();
@@ -55,14 +55,7 @@ class SavedRequestsView extends StatelessWidget {
         actions: [
           InkWell(
             onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) {
-                    return const SelectView();
-                  },
-                ),
-              );
+              AppRoutes.navigate(context, AppRoutes.selectView);
             },
             child: Container(
               margin: const EdgeInsets.all(8),
@@ -85,25 +78,37 @@ class SavedRequestsView extends StatelessWidget {
       ),
       backgroundColor: AppColor.backgroundColor,
       body: Obx(
-        () => ListView.builder(
-          itemCount: controller.savedRequests.length,
-          itemBuilder: (context, index) {
-            final request = controller.savedRequests[index];
-            return Dismissible(
-              key: UniqueKey(),
-              confirmDismiss: (direction) => controller.deleteRequest(index),
-              onDismissed: (direction) {},
-              child: NutritionCardNew(
-                title: request.title,
-                description: request.description,
-                sugar: request.sugar,
-                protein: request.protein,
-                fibers: request.fibers,
-                fats: request.fats,
+        () => controller.savedRequests.isEmpty
+            ? Center(
+                child: Text(
+                  l10n.aiNoSavedCalorieRequests,
+                  style: TextStyle(
+                    color: AppColor.gray,
+                    fontSize: 14,
+                    fontFamily: AppStrings.fontFamilyBody,
+                  ),
+                ),
+              )
+            : ListView.builder(
+                itemCount: controller.savedRequests.length,
+                itemBuilder: (context, index) {
+                  final request = controller.savedRequests[index];
+                  return Dismissible(
+                    key: UniqueKey(),
+                    confirmDismiss: (direction) =>
+                        controller.deleteRequest(index),
+                    onDismissed: (direction) {},
+                    child: NutritionCardNew(
+                      title: request.title,
+                      description: request.description,
+                      sugar: request.sugar,
+                      protein: request.protein,
+                      fibers: request.fibers,
+                      fats: request.fats,
+                    ),
+                  );
+                },
               ),
-            );
-          },
-        ),
       ),
     );
   }

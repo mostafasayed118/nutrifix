@@ -6,7 +6,6 @@ import '../../../core/utils/app_assets.dart';
 import '../../../core/utils/app_colors.dart';
 import '../../../core/utils/app_strings.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../../view/main_tab/select_view.dart';
 import '../../../widget/normal_button.dart';
 import '../viewmodels/meal_plan_viewmodel.dart';
 
@@ -58,14 +57,7 @@ class SavedRequestsMealPage extends StatelessWidget {
         actions: [
           InkWell(
             onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) {
-                    return const SelectView();
-                  },
-                ),
-              );
+              AppRoutes.navigate(context, AppRoutes.selectView);
             },
             child: Container(
               margin: const EdgeInsets.all(8),
@@ -87,49 +79,22 @@ class SavedRequestsMealPage extends StatelessWidget {
         ],
       ),
       backgroundColor: AppColor.backgroundColor,
-      body: ListView.builder(
-        itemCount: saveMealPlan.length,
-        itemBuilder: (context, index) {
-          final mealPlan = saveMealPlan[index];
-          return ListTile(
-            title: Text(
-              mealPlan.title,
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-                fontFamily: AppStrings.fontFamilyBody,
-                color: AppColor.primaryColor4,
+      body: saveMealPlan.isEmpty
+          ? Center(
+              child: Text(
+                l10n.aiNoSavedMealPlans,
+                style: TextStyle(
+                  color: AppColor.gray,
+                  fontSize: 14,
+                  fontFamily: AppStrings.fontFamilyBody,
+                ),
               ),
-            ),
-            subtitle: Text(
-              mealPlan.subtitle,
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w500,
-                fontFamily: AppStrings.fontFamilyBody,
-                color: AppColor.primaryText,
-              ),
-            ),
-            trailing: IconButton(
-              // tooltip: 'Delete',
-              icon: Icon(Icons.delete, color: AppColor.dangerText, size: 30),
-              onPressed: () async {
-                final deleted = await viewModelMeal.deleteMealPlan(index);
-                if (!deleted) {
-                  return;
-                }
-                if (!context.mounted) {
-                  return;
-                }
-                // Refresh the list of saved plans after deleting a plan.
-                AppRoutes.replace(context, AppRoutes.mealSavedRequests);
-                Get.forceAppUpdate();
-              },
-            ),
-            onTap: () {
-              Get.dialog(
-                AlertDialog(
-                  backgroundColor: AppColor.backgroundColor,
+            )
+          : ListView.builder(
+              itemCount: saveMealPlan.length,
+              itemBuilder: (context, index) {
+                final mealPlan = saveMealPlan[index];
+                return ListTile(
                   title: Text(
                     mealPlan.title,
                     style: TextStyle(
@@ -139,50 +104,89 @@ class SavedRequestsMealPage extends StatelessWidget {
                       color: AppColor.primaryColor4,
                     ),
                   ),
-                  content: SingleChildScrollView(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          mealPlan.subtitle,
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                            fontFamily: AppStrings.fontFamilyBody,
-                            color: AppColor.primaryText,
-                          ),
-                        ),
-                        const SizedBox(height: 10),
-                        Text(
-                          mealPlan.description,
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w500,
-                            color: AppColor.black,
-                            fontFamily: AppStrings.fontFamilyBody,
-                          ),
-                        ),
-                      ],
+                  subtitle: Text(
+                    mealPlan.subtitle,
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w500,
+                      fontFamily: AppStrings.fontFamilyBody,
+                      color: AppColor.primaryText,
                     ),
                   ),
-                  actions: [
-                    NormalButton(
-                      textColor: AppColor.primaryText,
-                      text: l10n.close,
-                      onPressed: () => Get.back(),
-                      backgroundColor: AppColor.white,
-                      widthSize: 60,
-                      heightSize: 20,
-                      borderColor: AppColor.primaryText,
-                      fontSize: 18,
-                    ),
-                  ],
-                ),
-              );
-            },
-          );
-        },
-      ),
+                  trailing: IconButton(
+                    // tooltip: 'Delete',
+                    icon: Icon(Icons.delete,
+                        color: AppColor.dangerText, size: 30),
+                    onPressed: () async {
+                      final deleted = await viewModelMeal.deleteMealPlan(index);
+                      if (!deleted) {
+                        return;
+                      }
+                      if (!context.mounted) {
+                        return;
+                      }
+                      // Refresh the list of saved plans after deleting a plan.
+                      AppRoutes.replace(context, AppRoutes.mealSavedRequests);
+                      Get.forceAppUpdate();
+                    },
+                  ),
+                  onTap: () {
+                    Get.dialog(
+                      AlertDialog(
+                        backgroundColor: AppColor.backgroundColor,
+                        title: Text(
+                          mealPlan.title,
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            fontFamily: AppStrings.fontFamilyBody,
+                            color: AppColor.primaryColor4,
+                          ),
+                        ),
+                        content: SingleChildScrollView(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                mealPlan.subtitle,
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w600,
+                                  fontFamily: AppStrings.fontFamilyBody,
+                                  color: AppColor.primaryText,
+                                ),
+                              ),
+                              const SizedBox(height: 10),
+                              Text(
+                                mealPlan.description,
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w500,
+                                  color: AppColor.black,
+                                  fontFamily: AppStrings.fontFamilyBody,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        actions: [
+                          NormalButton(
+                            textColor: AppColor.primaryText,
+                            text: l10n.close,
+                            onPressed: () => Get.back(),
+                            backgroundColor: AppColor.white,
+                            widthSize: 60,
+                            heightSize: 20,
+                            borderColor: AppColor.primaryText,
+                            fontSize: 18,
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                );
+              },
+            ),
     );
   }
 }

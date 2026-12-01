@@ -6,7 +6,6 @@ import '../../../core/utils/app_assets.dart';
 import '../../../core/utils/app_colors.dart';
 import '../../../core/utils/app_strings.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../../view/main_tab/select_view.dart';
 import '../../../widget/normal_button.dart';
 import '../viewmodels/workout_plan_viewmodel.dart';
 
@@ -59,14 +58,7 @@ class SavedRequestsWorkoutPage extends StatelessWidget {
         actions: [
           InkWell(
             onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) {
-                    return const SelectView();
-                  },
-                ),
-              );
+              AppRoutes.navigate(context, AppRoutes.selectView);
             },
             child: Container(
               margin: const EdgeInsets.all(8),
@@ -88,50 +80,22 @@ class SavedRequestsWorkoutPage extends StatelessWidget {
         ],
       ),
       backgroundColor: AppColor.backgroundColor,
-      body: ListView.builder(
-        itemCount: savedPlans.length,
-        itemBuilder: (context, index) {
-          final plan = savedPlans[index];
-          return ListTile(
-            title: Text(
-              plan.title,
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-                fontFamily: AppStrings.fontFamilyBody,
-                color: AppColor.primaryColor4,
+      body: savedPlans.isEmpty
+          ? Center(
+              child: Text(
+                l10n.aiNoSavedWorkoutPlans,
+                style: TextStyle(
+                  color: AppColor.gray,
+                  fontSize: 14,
+                  fontFamily: AppStrings.fontFamilyBody,
+                ),
               ),
-            ),
-            subtitle: Text(
-              plan.subtitle,
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w500,
-                fontFamily: AppStrings.fontFamilyBody,
-                color: AppColor.primaryText,
-              ),
-            ),
-            trailing: IconButton(
-              // tooltip: 'Delete',
-              icon: Icon(Icons.delete, color: AppColor.dangerText, size: 30),
-              onPressed: () async {
-                final deleted = await viewModelWorkout.deleteWorkoutPlan(index);
-                if (!deleted) {
-                  return;
-                }
-                if (!context.mounted) {
-                  return;
-                }
-                // Refresh the list of saved plans after deleting a plan.
-                AppRoutes.replace(context, AppRoutes.workoutSavedRequests);
-                Get.forceAppUpdate();
-              },
-            ),
-            onTap: () {
-              // Display full plan details
-              Get.dialog(
-                AlertDialog(
-                  backgroundColor: AppColor.backgroundColor,
+            )
+          : ListView.builder(
+              itemCount: savedPlans.length,
+              itemBuilder: (context, index) {
+                final plan = savedPlans[index];
+                return ListTile(
                   title: Text(
                     plan.title,
                     style: TextStyle(
@@ -141,50 +105,92 @@ class SavedRequestsWorkoutPage extends StatelessWidget {
                       color: AppColor.primaryColor4,
                     ),
                   ),
-                  content: SingleChildScrollView(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          plan.subtitle,
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                            fontFamily: AppStrings.fontFamilyBody,
-                            color: AppColor.primaryText,
-                          ),
-                        ),
-                        const SizedBox(height: 10),
-                        Text(
-                          plan.description,
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w500,
-                            color: AppColor.black,
-                            fontFamily: AppStrings.fontFamilyBody,
-                          ),
-                        ),
-                      ],
+                  subtitle: Text(
+                    plan.subtitle,
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w500,
+                      fontFamily: AppStrings.fontFamilyBody,
+                      color: AppColor.primaryText,
                     ),
                   ),
-                  actions: [
-                    NormalButton(
-                      textColor: AppColor.primaryText,
-                      text: l10n.close,
-                      onPressed: () => Get.back(),
-                      backgroundColor: AppColor.white,
-                      widthSize: 60,
-                      heightSize: 20,
-                      borderColor: AppColor.primaryText,
-                      fontSize: 18,
-                    ),
-                  ],
-                ),
-              );
-            },
-          );
-        },
-      ),
+                  trailing: IconButton(
+                    // tooltip: 'Delete',
+                    icon: Icon(Icons.delete,
+                        color: AppColor.dangerText, size: 30),
+                    onPressed: () async {
+                      final deleted =
+                          await viewModelWorkout.deleteWorkoutPlan(index);
+                      if (!deleted) {
+                        return;
+                      }
+                      if (!context.mounted) {
+                        return;
+                      }
+                      // Refresh the list of saved plans after deleting a plan.
+                      AppRoutes.replace(
+                          context, AppRoutes.workoutSavedRequests);
+                      Get.forceAppUpdate();
+                    },
+                  ),
+                  onTap: () {
+                    // Display full plan details
+                    Get.dialog(
+                      AlertDialog(
+                        backgroundColor: AppColor.backgroundColor,
+                        title: Text(
+                          plan.title,
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            fontFamily: AppStrings.fontFamilyBody,
+                            color: AppColor.primaryColor4,
+                          ),
+                        ),
+                        content: SingleChildScrollView(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                plan.subtitle,
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w600,
+                                  fontFamily: AppStrings.fontFamilyBody,
+                                  color: AppColor.primaryText,
+                                ),
+                              ),
+                              const SizedBox(height: 10),
+                              Text(
+                                plan.description,
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w500,
+                                  color: AppColor.black,
+                                  fontFamily: AppStrings.fontFamilyBody,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        actions: [
+                          NormalButton(
+                            textColor: AppColor.primaryText,
+                            text: l10n.close,
+                            onPressed: () => Get.back(),
+                            backgroundColor: AppColor.white,
+                            widthSize: 60,
+                            heightSize: 20,
+                            borderColor: AppColor.primaryText,
+                            fontSize: 18,
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                );
+              },
+            ),
     );
   }
 }

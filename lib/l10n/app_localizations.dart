@@ -2372,6 +2372,24 @@ abstract class AppLocalizations {
   /// **'Saved Requests'**
   String get aiSavedRequestsButton;
 
+  /// No description provided for @aiNoSavedCalorieRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved calorie requests yet'**
+  String get aiNoSavedCalorieRequests;
+
+  /// No description provided for @aiNoSavedMealPlans.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved meal plans yet'**
+  String get aiNoSavedMealPlans;
+
+  /// No description provided for @aiNoSavedWorkoutPlans.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved workout plans yet'**
+  String get aiNoSavedWorkoutPlans;
+
   /// No description provided for @aiMealFieldGender.
   ///
   /// In en, this message translates to:
