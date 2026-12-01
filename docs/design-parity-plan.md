@@ -132,24 +132,41 @@ fidelity, which needs the on-device visual pass in the backlog.
 
 ## Remaining backlog (priority order)
 
-1. **On-device visual sweep (P1, in progress).** Home, SelectView, Profile and
-   Meal Planner are verified in dark/Arabic. The 2.0 text-scale pass found and
-   fixed four Home overflows (BMI hero, today-target row, next-alarm card, water
-   card) plus a heart-rate text/icon collision; Home is now clean at 2.0. Sleep,
-   Workout, BMI, Photo, Achievements and the AI screens still need the
-   light-mode and 2.0 pass.
+1. **On-device visual sweep (P1, mostly done).** Home, Explore, Meal Planner,
+   Sleep, Workout, BMI, Photo progress, Achievements, the calorie scanner, the AI
+   workout home/form and the saved-list empty states are verified in dark and
+   light (Arabic) at 1.0 and 2.0. Fixed along the way: five Home overflows, the
+   2.0 nav-bar label clip, the BMI age card (78px) and its gender label, the AI
+   screen back buttons (root-navigator pop) and the saved-list empty-state
+   snapshot. The AI meal form/result and the photo capture sheet are the only
+   screens not re-checked at 2.0.
 2. **Typography follow-up (P2, decided: Poppins + Cairo).** Done. Keep the
    Arabic fallback in the theme for every new screen.
 3. **Font token cleanup (P3, done).** Hardcoded `'Khand'`/`'Hind'` strings now
    come from `AppStrings`.
 4. **Radius and spacing (P4, decided: hybrid 12px).** Done for shared widgets
    and the common containers. A per-screen sweep can catch stragglers.
-5. **State sweep (P5, partially done).** Notifications (delivery confirmed on
+5. **State sweep (P5, mostly done).** Notifications (delivery confirmed on
    device), photo progress, achievements and the three AI saved lists have empty
-   states. The AI forms have loading and error surfaces. The remaining on-device
-   state check is the light-mode sweep.
+   states, and the two saved lists now refresh in place instead of rebuilding the
+   route. The AI forms have loading and error surfaces.
 6. **Canvas labels (P6, optional).** Add section header text nodes on the canvas
    for an even clearer read. Positions are already gridded.
+
+## Light-mode findings (open)
+
+Found during the light pass; not fixed in this wave:
+
+- The Profile theme toggle only repaints part of the tree, so the cards stay dark
+  until the app restarts. `AppColor` values are evaluated from the stored theme,
+  not from `Theme.of(context)`.
+- The manual health-entry dialog renders its actions in default Material indigo
+  in light mode instead of the brand teal.
+- The Sleep hero keeps white copy over the light end of its gradient; the hint
+  text drops below AA there.
+- The AI workout form uses blue icons on three of its eight fields while the rest
+  are teal.
+- The Achievements app bar uses a plain arrow instead of the shared chevron.
 
 ## Notification test evidence
 
