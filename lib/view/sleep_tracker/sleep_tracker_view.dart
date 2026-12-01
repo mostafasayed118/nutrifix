@@ -151,7 +151,9 @@ class _SleepTrackerViewState extends State<SleepTrackerView> {
                     width: double.maxFinite,
                     padding: const EdgeInsets.all(20),
                     decoration: BoxDecoration(
-                      gradient: LinearGradient(colors: AppColor.primaryG4),
+                      // G4 ends on a pale blue, which drops the white copy below
+                      // AA in light mode; G1 keeps both stops dark.
+                      gradient: LinearGradient(colors: AppColor.primaryG1),
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Column(

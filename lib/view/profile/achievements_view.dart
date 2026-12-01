@@ -1,4 +1,5 @@
 import 'package:nutrifix/core/controller/water_controller.dart';
+import 'package:nutrifix/core/utils/app_assets.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/meal_planner/meal_schedule_store.dart';
@@ -34,10 +35,24 @@ class _AchievementsViewState extends State<AchievementsView> {
         backgroundColor: AppColor.backgroundColor,
         centerTitle: true,
         elevation: 0,
-        leading: IconButton(
-          tooltip: l10n.back,
-          icon: Icon(Icons.arrow_back, color: AppColor.black),
-          onPressed: () => Navigator.pop(context),
+        leading: Semantics(
+          button: true,
+          label: l10n.back,
+          child: InkWell(
+            onTap: () => Navigator.pop(context),
+            child: Container(
+              margin: const EdgeInsets.all(8),
+              height: 40,
+              width: 40,
+              alignment: Alignment.center,
+              child: Image.asset(
+                AppAssets.leftArrowIcon,
+                width: 30,
+                height: 30,
+                fit: BoxFit.contain,
+              ),
+            ),
+          ),
         ),
         title: Text(
           l10n.profileAchievementsTitle,

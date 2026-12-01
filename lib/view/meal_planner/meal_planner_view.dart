@@ -256,38 +256,36 @@ class _MealPlannerViewState extends State<MealPlannerView> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
-                          l10n.mealPlannerDailySchedule,
-                          style: TextStyle(
-                            color: AppColor.black,
-                            fontSize: 15,
-                            fontWeight: FontWeight.w600,
-                            fontFamily: AppStrings.fontFamilyPoppins,
+                        Expanded(
+                          child: Text(
+                            l10n.mealPlannerDailySchedule,
+                            style: TextStyle(
+                              color: AppColor.black,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w600,
+                              fontFamily: AppStrings.fontFamilyPoppins,
+                            ),
                           ),
                         ),
-                        SizedBox(
-                          width: 70,
-                          height: 30,
-                          child: NormalButton(
-                            textColor: AppColor.primaryText,
-                            text: l10n.check,
-                            onPressed: () {
-                              //Go to next page
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) =>
-                                      const MealScheduleView(),
-                                ),
-                              );
-                            },
-                            backgroundColor: AppColor.white,
-                            widthSize: 68,
-                            heightSize: 28,
-                            borderColor: AppColor.primaryText,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w500,
-                          ),
+                        const SizedBox(width: 8),
+                        NormalButton(
+                          textColor: AppColor.primaryText,
+                          text: l10n.check,
+                          onPressed: () {
+                            //Go to next page
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => const MealScheduleView(),
+                              ),
+                            );
+                          },
+                          backgroundColor: AppColor.white,
+                          widthSize: 68,
+                          heightSize: 28,
+                          borderColor: AppColor.primaryText,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w500,
                         ),
                       ],
                     ),
@@ -440,7 +438,12 @@ class _MealPlannerViewState extends State<MealPlannerView> {
               ),
             ),
             SizedBox(
-              height: media.width * 0.6,
+              // The cells are forced to the viewport height; at 2.0 their copy
+              // needs the extra room or the column clips.
+              height: media.width * 0.6 +
+                  (MediaQuery.textScalerOf(context).scale(1.0) - 1)
+                          .clamp(0.0, 1.0) *
+                      72,
               child: ListView.builder(
                 padding: const EdgeInsets.symmetric(horizontal: 15.0),
                 scrollDirection: Axis.horizontal,
@@ -476,7 +479,10 @@ class _MealPlannerViewState extends State<MealPlannerView> {
             Padding(
               padding: const EdgeInsets.all(8.0),
               child: SizedBox(
-                height: media.width * 0.37,
+                height: media.width * 0.37 +
+                    (MediaQuery.textScalerOf(context).scale(1.0) - 1)
+                            .clamp(0.0, 1.0) *
+                        82,
                 child: PlanGeneratorWidget(
                   titleText: l10n.mealPlannerPlanGenerator,
                   subTitleText: l10n.mealPlannerCustomizedPlans,

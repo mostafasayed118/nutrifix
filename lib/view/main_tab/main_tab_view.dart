@@ -64,10 +64,10 @@ class MainTabViewState extends State<MainTabView> {
               ],
             ),
             height: kToolbarHeight,
-            // Navigation chrome keeps a capped text scale; at 2.0 the labels
-            // overflowed the 56px bar by 2px on every tab.
+            // Navigation chrome keeps its designed text size; even a 1.2 cap
+            // left the 56px bar clipping the labels at 2.0.
             child: MediaQuery.withClampedTextScaling(
-              maxScaleFactor: 1.2,
+              maxScaleFactor: 1.0,
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceAround,
                 children: [
