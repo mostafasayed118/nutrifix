@@ -244,13 +244,60 @@ Third pass:
   and the rail only mounts one tab stack (the navigators keep their global
   keys).
 
+Fourth pass:
+
+- **Two-pane list-detail at >=700dp** for the saved AI plans: the list stays in
+  the left pane and the tapped plan opens beside it instead of pushing a route.
+  Below 700 it is still one pane, so the phone flow is unchanged.
+
+Fifth pass — text-scale overflow sweep (device, font_scale 2.0):
+
+Every screen was re-probed on the Infinix X6882 at 1080x2460 with
+`settings put system font_scale 2.0` and the real device log read for
+`overflowed by` after each navigation. Twelve files had a fixed width or height
+that clipped their content:
+
+- `week_date_strip.dart` — strip height was a constant; now scales with the
+  text scaler.
+- `sleep_schedule_view.dart` — hero card had a fixed height with a `Spacer`;
+  now `mainAxisSize.min` with a fixed gap.
+- `workout_tracker_view.dart` — daily-workout `Row` overflowed horizontally;
+  the trailing text is now `Expanded`, and the top inset uses `viewPadding`.
+- `add_schedule_view.dart` — date `Row` now gives the weekday label `Expanded`.
+- `home_page_bmi.dart` — the BMI form is scrollable instead of a fixed column.
+- `result_page.dart` — the BMI summary `Row` lets the value flex.
+- `bottom_container.dart` — the medicine grid derives its aspect ratio from the
+  text scale instead of a hard-coded one, which also un-clips the reminder-list
+  card (`medicine_card.dart`).
+- `medicine_details.dart` — the body scrolls.
+- `welcome_view.dart` / `login_view.dart` — the full-screen `height:` became a
+  `minHeight:` constraint under the existing `SingleChildScrollView`.
+- `login_view.dart` / `register_view.dart` — the "no account / register" and
+  "already have an account / login" pairs became `Wrap`s, and the
+  forgot-password link is an `Align`ed text instead of a `Row`.
+- `what_your_goal_view.dart` — header and CTA are anchored to the top and
+  bottom edges (`Align`) instead of sharing one full-height `Column` with a
+  `Spacer`.
+
+`test/a11y/auth_text_scale_test.dart` pins the six onboarding/auth screens at
+textScale 2.0 on a 360x640 canvas, with Poppins loaded so the test measures the
+real font metrics.
+
 Still open (product decision, not a defect):
 
-- No list-detail split (master/detail) anywhere; the rail plus the capped
-  column is the full extent of the wide-screen adaptation.
+- No adaptive split for the meal planner; the rail plus the capped column is the
+  extent of its wide-screen adaptation.
 
 ## Evidence
 
+- Text-scale fixes: `8b9479a fix(a11y): stop screens clipping at 2.0 text scale`.
+  Full suite 722 passed, 0 failed; `flutter analyze --fatal-infos`: 0 issues;
+  `dart format`: 0 changed.
+- Device re-probe at `font_scale 2.0` after the fixes: 0 overflows on Home,
+  Explore, workout tracker, add schedule, sleep tracker, sleep schedule, meal
+  planner, meal schedule, BMI calculator, BMI result, reminder list, medicine
+  details, water tracker, activity tracker, notifications, profile details,
+  privacy policy and the step-entry dialog.
 - Palette: `55eeec6 feat(theme): adopt the DS00 teal palette so the brand matches the Stitch design system`.
 - Verify email: `ab84d4b feat(auth): turn the verify-email dialog into the full N11 screen and route`.
 - Full suite after both: 713 passed, 0 failed; coverage 81.40%.
