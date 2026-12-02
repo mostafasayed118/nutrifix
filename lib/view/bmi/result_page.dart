@@ -155,11 +155,13 @@ class ResultPage extends StatelessWidget {
                       children: [
                         Row(
                           children: [
-                            Text(l10n.bmiYourBmiIs),
-                            Text(
-                              "${bmiController.bmi.value} ${l10n.bmiPerSquareMeter}",
-                              style: const TextStyle(
-                                fontWeight: FontWeight.bold,
+                            Flexible(child: Text(l10n.bmiYourBmiIs)),
+                            Flexible(
+                              child: Text(
+                                "${bmiController.bmi.value} ${l10n.bmiPerSquareMeter}",
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                ),
                               ),
                             ),
                           ],

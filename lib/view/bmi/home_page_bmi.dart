@@ -86,113 +86,128 @@ class HomePageBmi extends StatelessWidget {
         ],
       ),
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(10),
-          child: Column(
-            children: [
-              Row(
-                children: [
-                  Text(
-                    l10n.bmiWelcome,
-                    style:
-                        TextStyle(color: AppColor.gray.withValues(alpha: 0.9)),
-                  ),
-                ],
-              ),
-              if (profileName.isNotEmpty)
-                Row(
-                  children: [
-                    Text(
-                      profileName,
-                      style: TextStyle(
-                        fontSize: 30,
-                        fontWeight: FontWeight.bold,
-                        color: AppColor.primaryText,
-                      ),
-                    ),
-                  ],
-                ),
-              const SizedBox(height: 20),
-              Row(
-                children: [
-                  PrimaryButton(
-                    onPress: () {
-                      bmiConroller.genderHandle(AppStrings.male);
-                    },
-                    icon: Icons.male,
-                    btnName: AppStrings.male,
-                  ),
-                  const SizedBox(width: 20),
-                  PrimaryButton(
-                    onPress: () {
-                      bmiConroller.genderHandle(AppStrings.female);
-                    },
-                    icon: Icons.female,
-                    btnName: AppStrings.female,
-                  ),
-                ],
-              ),
-              const SizedBox(height: 20),
-              Expanded(
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const HeightSelector(),
-                    const SizedBox(width: 20),
-                    Expanded(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        child: LayoutBuilder(
+          builder: (context, viewport) {
+            final double scale = MediaQuery.textScalerOf(context).scale(1.0);
+            // The selector cards grow with the text scale, and the page has to
+            // keep its Expanded layout, so give it the extra height and scroll.
+            final double contentHeight =
+                viewport.maxHeight + (scale - 1).clamp(0.0, 1.0) * 260;
+            return SingleChildScrollView(
+              child: SizedBox(
+                height: contentHeight,
+                child: Padding(
+                  padding: const EdgeInsets.all(10),
+                  child: Column(
+                    children: [
+                      Row(
                         children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Text(
-                                '${l10n.weight} ',
-                                style: TextStyle(
-                                  fontSize: 15,
-                                  color: AppColor.black,
-                                ),
-                              ),
-                              Text(
-                                '(${l10n.kg})',
-                                style: TextStyle(
-                                  fontSize: 15,
-                                  color: AppColor.gray,
-                                ),
-                              ),
-                            ],
+                          Text(
+                            l10n.bmiWelcome,
+                            style: TextStyle(
+                                color: AppColor.gray.withValues(alpha: 0.9)),
                           ),
-                          const WeightSelector(),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Text(
-                                l10n.age,
-                                style: TextStyle(
-                                  fontSize: 15,
-                                  color: AppColor.black,
-                                ),
-                              ),
-                            ],
-                          ),
-                          const AgeSelector(),
                         ],
                       ),
-                    ),
-                  ],
+                      if (profileName.isNotEmpty)
+                        Row(
+                          children: [
+                            Text(
+                              profileName,
+                              style: TextStyle(
+                                fontSize: 30,
+                                fontWeight: FontWeight.bold,
+                                color: AppColor.primaryText,
+                              ),
+                            ),
+                          ],
+                        ),
+                      const SizedBox(height: 20),
+                      Row(
+                        children: [
+                          PrimaryButton(
+                            onPress: () {
+                              bmiConroller.genderHandle(AppStrings.male);
+                            },
+                            icon: Icons.male,
+                            btnName: AppStrings.male,
+                          ),
+                          const SizedBox(width: 20),
+                          PrimaryButton(
+                            onPress: () {
+                              bmiConroller.genderHandle(AppStrings.female);
+                            },
+                            icon: Icons.female,
+                            btnName: AppStrings.female,
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 20),
+                      Expanded(
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            const HeightSelector(),
+                            const SizedBox(width: 20),
+                            Expanded(
+                              child: Column(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Text(
+                                        '${l10n.weight} ',
+                                        style: TextStyle(
+                                          fontSize: 15,
+                                          color: AppColor.black,
+                                        ),
+                                      ),
+                                      Text(
+                                        '(${l10n.kg})',
+                                        style: TextStyle(
+                                          fontSize: 15,
+                                          color: AppColor.gray,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const WeightSelector(),
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Text(
+                                        l10n.age,
+                                        style: TextStyle(
+                                          fontSize: 15,
+                                          color: AppColor.black,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const AgeSelector(),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                      MyReactButton(
+                        onPress: () {
+                          bmiConroller.calculatorBMI();
+                          AppRoutes.navigate(context, AppRoutes.bmiResult);
+                        },
+                        btnName: AppStrings.calculate,
+                        icon: Icons.done_all_rounded,
+                      ),
+                    ],
+                  ),
                 ),
               ),
-              const SizedBox(height: 20),
-              MyReactButton(
-                onPress: () {
-                  bmiConroller.calculatorBMI();
-                  AppRoutes.navigate(context, AppRoutes.bmiResult);
-                },
-                btnName: AppStrings.calculate,
-                icon: Icons.done_all_rounded,
-              ),
-            ],
-          ),
+            );
+          },
         ),
       ),
     );

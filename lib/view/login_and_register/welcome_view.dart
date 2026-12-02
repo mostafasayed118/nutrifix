@@ -25,7 +25,11 @@ class WelcomeView extends StatelessWidget {
         child: SafeArea(
           bottom: false,
           child: Container(
-            height: media.height - MediaQuery.paddingOf(context).vertical,
+            // A minimum keeps the designed full-screen look, and the page
+            // scrolls instead of clipping when the text scale grows.
+            constraints: BoxConstraints(
+              minHeight: media.height - MediaQuery.paddingOf(context).vertical,
+            ),
             padding: const EdgeInsets.symmetric(vertical: 25, horizontal: 25),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.center,

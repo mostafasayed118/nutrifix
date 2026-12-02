@@ -410,41 +410,41 @@ class _SleepScheduleViewState extends State<SleepScheduleView> {
                   child: Container(
                     width: double.maxFinite,
                     padding: const EdgeInsets.all(20),
-                    height: media.width * 0.4,
                     decoration: BoxDecoration(
                       color: AppColor.primaryColor4.withValues(alpha: 0.3),
                       borderRadius: BorderRadius.circular(20),
                     ),
+                    // No fixed height: the copy wraps at large text scales and
+                    // the card grows with it instead of clipping.
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const SizedBox(height: 15),
-                            Text(
-                              l10n.sleepIdealHours,
-                              style: TextStyle(
-                                color: AppColor.black,
-                                fontSize: 18,
-                                fontWeight: FontWeight.w500,
-                                fontFamily: AppStrings.fontFamilyPoppins,
+                        Expanded(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const SizedBox(height: 15),
+                              Text(
+                                l10n.sleepIdealHours,
+                                style: TextStyle(
+                                  color: AppColor.black,
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w500,
+                                  fontFamily: AppStrings.fontFamilyPoppins,
+                                ),
                               ),
-                            ),
-                            Text(
-                              l10n.sleepDuration(8, 30),
-                              style: TextStyle(
-                                color: AppColor.primaryColor2,
-                                fontSize: 16,
-                                fontWeight: FontWeight.w500,
-                                fontFamily: AppStrings.fontFamilyBody,
+                              Text(
+                                l10n.sleepDuration(8, 30),
+                                style: TextStyle(
+                                  color: AppColor.primaryColor2,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w500,
+                                  fontFamily: AppStrings.fontFamilyBody,
+                                ),
                               ),
-                            ),
-                            const Spacer(),
-                            SizedBox(
-                              width: 110,
-                              height: 35,
-                              child: NormalButton(
+                              const SizedBox(height: 12),
+                              NormalButton(
                                 textColor: AppColor.primaryText,
                                 text: l10n.sleepLearnMore,
                                 onPressed: () {
@@ -462,9 +462,10 @@ class _SleepScheduleViewState extends State<SleepScheduleView> {
                                 borderColor: AppColor.primaryText,
                                 fontSize: 14,
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
+                        const SizedBox(width: 8),
                         Image.asset(
                           AppAssets.sleepImage,
                           width: media.width * 0.25,

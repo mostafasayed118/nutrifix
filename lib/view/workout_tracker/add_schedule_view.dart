@@ -197,13 +197,15 @@ class _AddScheduleViewState extends State<AddScheduleView> {
                     height: 20,
                   ),
                   const SizedBox(width: 8),
-                  Text(
-                    dateToString(_selectedDate, formatStr: "E, dd MMMM yyyy"),
-                    style: TextStyle(
-                      color: AppColor.gray.withValues(alpha: 0.8),
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                      fontFamily: AppStrings.fontFamilyBody,
+                  Expanded(
+                    child: Text(
+                      dateToString(_selectedDate, formatStr: "E, dd MMMM yyyy"),
+                      style: TextStyle(
+                        color: AppColor.gray.withValues(alpha: 0.8),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                        fontFamily: AppStrings.fontFamilyBody,
+                      ),
                     ),
                   ),
                 ],

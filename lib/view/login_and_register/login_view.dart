@@ -54,7 +54,12 @@ class _LoginViewState extends State<LoginView> {
             bottom: false,
             child: CenteredContent(
               child: Container(
-                height: media.height - MediaQuery.paddingOf(context).vertical,
+                // Pin the designed height as a minimum only, so the form can
+                // scroll when a large text scale makes it taller.
+                constraints: BoxConstraints(
+                  minHeight:
+                      media.height - MediaQuery.paddingOf(context).vertical,
+                ),
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: Form(
                   key: loginFormKey,
@@ -140,25 +145,24 @@ class _LoginViewState extends State<LoginView> {
                         ),
                       ),
                       SizedBox(height: media.width * 0.06),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: [
-                          GestureDetector(
-                            onTap: () {
-                              Get.toNamed(AppRoutes.forgotPassword);
-                            },
-                            child: Text(
-                              AppStrings.forgotPassword,
-                              style: TextStyle(
-                                color: AppColor.primaryColor2,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w500,
-                                fontFamily: AppStrings.fontFamilyBody,
-                                decoration: TextDecoration.underline,
-                              ),
+                      Align(
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: GestureDetector(
+                          onTap: () {
+                            Get.toNamed(AppRoutes.forgotPassword);
+                          },
+                          child: Text(
+                            AppStrings.forgotPassword,
+                            textAlign: TextAlign.end,
+                            style: TextStyle(
+                              color: AppColor.primaryColor2,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w500,
+                              fontFamily: AppStrings.fontFamilyBody,
+                              decoration: TextDecoration.underline,
                             ),
                           ),
-                        ],
+                        ),
                       ),
                       SizedBox(height: media.width * 0.1),
                       NormalButton(
@@ -250,8 +254,10 @@ class _LoginViewState extends State<LoginView> {
                         onPressed: () {
                           Get.toNamed(AppRoutes.register);
                         },
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
+                        child: Wrap(
+                          alignment: WrapAlignment.center,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          spacing: 4,
                           children: [
                             Text(
                               AppStrings.dontHaveAccount,

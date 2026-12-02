@@ -90,13 +90,15 @@ class _MedicineDetailsState extends State<MedicineDetails> {
           ),
         ],
       ),
-      body: Padding(
+      // Scroll instead of a Spacer: at large text scales the two sections are
+      // taller than the screen.
+      body: SingleChildScrollView(
         padding: EdgeInsets.all((MediaQuery.of(context).size.height * 0.02)),
         child: Column(
           children: [
             MainSection(medicine: widget.medicine),
             ExtendedSection(medicine: widget.medicine),
-            const Spacer(),
+            const SizedBox(height: 24),
             SizedBox(
               width: (MediaQuery.of(context).size.width * 1.0),
               height: (MediaQuery.of(context).size.height * 0.07),

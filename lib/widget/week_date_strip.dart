@@ -118,9 +118,14 @@ class _WeekDateStripState extends State<WeekDateStrip> {
     final weekdayFormat = DateFormat.E(locale);
     final fullDateFormat = DateFormat.yMMMMd(locale);
     final selectedIndex = _indexOf(widget.selectedDate);
+    // Each cell stacks the weekday over the day number; at 2.0 those two lines
+    // need ~28dp more than the designed height.
+    final double textScale = MediaQuery.textScalerOf(context).scale(1.0);
+    final double stripHeight =
+        widget.height + (textScale - 1).clamp(0.0, 1.0) * 30;
 
     return SizedBox(
-      height: widget.height,
+      height: stripHeight,
       child: ListView.builder(
         controller: _controller,
         scrollDirection: Axis.horizontal,

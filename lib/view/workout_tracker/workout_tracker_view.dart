@@ -351,38 +351,37 @@ class _WorkoutTrackerViewState extends State<WorkoutTrackerView> {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(
-                            AppStrings.dailyWorkout,
-                            style: TextStyle(
-                              color: AppColor.black,
-                              fontSize: 15,
-                              fontWeight: FontWeight.w600,
-                              fontFamily: AppStrings.fontFamilyBody,
+                          Expanded(
+                            child: Text(
+                              AppStrings.dailyWorkout,
+                              style: TextStyle(
+                                color: AppColor.black,
+                                fontSize: 15,
+                                fontWeight: FontWeight.w600,
+                                fontFamily: AppStrings.fontFamilyBody,
+                              ),
                             ),
                           ),
-                          SizedBox(
-                            width: 75,
-                            height: 30,
-                            child: NormalButton(
-                              textColor: AppColor.primaryText,
-                              text: AppStrings.check,
-                              onPressed: () async {
-                                await Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (context) =>
-                                        const WorkoutScheduleView(),
-                                  ),
-                                );
-                                await _loadEntries();
-                              },
-                              backgroundColor: AppColor.white,
-                              widthSize: 72,
-                              heightSize: 32,
-                              borderColor: AppColor.primaryText,
-                              fontSize: 14,
-                              fontWeight: FontWeight.w500,
-                            ),
+                          const SizedBox(width: 8),
+                          NormalButton(
+                            textColor: AppColor.primaryText,
+                            text: AppStrings.check,
+                            onPressed: () async {
+                              await Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) =>
+                                      const WorkoutScheduleView(),
+                                ),
+                              );
+                              await _loadEntries();
+                            },
+                            backgroundColor: AppColor.white,
+                            widthSize: 72,
+                            heightSize: 32,
+                            borderColor: AppColor.primaryText,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
                           ),
                         ],
                       ),

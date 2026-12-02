@@ -281,8 +281,10 @@ class RegisterViewState extends State<RegisterView> {
                         onPressed: () {
                           Get.offNamed(AppRoutes.login);
                         },
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
+                        child: Wrap(
+                          alignment: WrapAlignment.center,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          spacing: 4,
                           children: [
                             Text(
                               AppStrings.alreadyHaveAccount,

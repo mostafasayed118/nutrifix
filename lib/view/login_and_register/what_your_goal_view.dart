@@ -106,47 +106,66 @@ class WhatYourGoalView extends StatelessWidget {
                 ),
               ),
             ),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 25),
-              width: media.width,
-              child: Column(
-                children: [
-                  SizedBox(height: media.width * 0.03),
-                  Text(
-                    AppStrings.whatYourGoal,
-                    style: TextStyle(
-                      color: AppColor.primaryText,
+            // Header and CTA are anchored to the top and bottom edges instead
+            // of sharing one full-height Column with a Spacer, so a large text
+            // scale can never overflow the page.
+            Align(
+              alignment: Alignment.topCenter,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 25),
+                width: media.width,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    SizedBox(height: media.width * 0.03),
+                    Text(
+                      AppStrings.whatYourGoal,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: AppColor.primaryText,
+                        fontSize: 32,
+                        fontWeight: FontWeight.w700,
+                        fontFamily: AppStrings.fontFamilyPoppins,
+                      ),
+                    ),
+                    Text(
+                      AppStrings.whatYourGoalSub,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: AppColor.primaryColor2,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w500,
+                        fontFamily: AppStrings.fontFamilyBody,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            Align(
+              alignment: Alignment.bottomCenter,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 25),
+                width: media.width,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    SizedBox(height: media.width * 0.05),
+                    NormalButton(
+                      textColor: AppColor.onPrimary,
+                      text: AppStrings.confirm,
+                      onPressed: () {
+                        Get.offNamed(AppRoutes.welcome);
+                      },
+                      backgroundColor: AppColor.primarySurface,
+                      widthSize: 330,
+                      heightSize: 61,
+                      borderColor: AppColor.primarySurface,
                       fontSize: 32,
-                      fontWeight: FontWeight.w700,
-                      fontFamily: AppStrings.fontFamilyPoppins,
                     ),
-                  ),
-                  Text(
-                    AppStrings.whatYourGoalSub,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: AppColor.primaryColor2,
-                      fontSize: 15,
-                      fontWeight: FontWeight.w500,
-                      fontFamily: AppStrings.fontFamilyBody,
-                    ),
-                  ),
-                  const Spacer(),
-                  SizedBox(height: media.width * 0.05),
-                  NormalButton(
-                    textColor: AppColor.onPrimary,
-                    text: AppStrings.confirm,
-                    onPressed: () {
-                      Get.offNamed(AppRoutes.welcome);
-                    },
-                    backgroundColor: AppColor.primarySurface,
-                    widthSize: 330,
-                    heightSize: 61,
-                    borderColor: AppColor.primarySurface,
-                    fontSize: 32,
-                  ),
-                  SizedBox(height: media.width * 0.05),
-                ],
+                    SizedBox(height: media.width * 0.05),
+                  ],
+                ),
               ),
             ),
           ],

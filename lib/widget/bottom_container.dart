@@ -33,8 +33,14 @@ class BottomContainer extends StatelessWidget {
           return GridView.builder(
             padding: EdgeInsets.only(
                 top: (MediaQuery.of(context).size.height * 0.01)),
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            // Square cells fit the designed card; at large text scales the card
+            // needs more height, so the ratio shrinks with the text scale.
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: 2,
+              childAspectRatio: 1.0 -
+                  (MediaQuery.textScalerOf(context).scale(1.0) - 1)
+                          .clamp(0.0, 1.0) *
+                      0.28,
             ),
             itemCount: medicines.length,
             itemBuilder: (context, index) {
