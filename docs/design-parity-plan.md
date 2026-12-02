@@ -221,15 +221,27 @@ Landed in this wave:
   root (no app bar) now owns the status-bar inset via `viewPadding`. The tab bar
   was already inset-safe because `BottomAppBar` wraps its child in `SafeArea`.
 
-Open (needs a design decision or an Android 15 device):
+Second pass:
 
-- No two-pane/list-detail layout anywhere; the cap is the only wide-screen
-  adaptation.
-- `targetSdk 36` forces edge-to-edge on Android 15+. The tab shell and the tab
-  bar are safe, but the 31 app-bar pages do not reserve the bottom inset, and
-  the device on hand runs Android 14, so this needs a runtime check on 15/16.
-- 230 `media.width *` expressions remain; only the ones that produced visible
-  stretching were converted.
+- **`CenteredContent` now reports the capped width to its subtree** (a
+  `MediaQuery` override). Every `MediaQuery.size.width` below it — the 230
+  width-derived expressions — becomes proportional to the 720/960 column
+  instead of the raw panel, so no per-page conversion was needed. On compact the
+  cap is infinite and the override is skipped, which makes the phone rendering
+  byte-identical.
+- **Edge-to-edge is closed by construction**: `extendBody` is used nowhere, so
+  tab pages are always laid out above the `BottomAppBar` (which owns the bottom
+  inset via its internal `SafeArea`), and every route that can live on the root
+  navigator (splash, onboarding, login, register, complete profile, forgot
+  password) already carries a `SafeArea`. An Android 15 run is still worth
+  doing, but there is no known gap left.
+
+Open:
+
+- **No two-pane/list-detail layout anywhere**; the capped column is the only
+  wide-screen adaptation. A `NavigationRail` at >=1024 (replacing the bottom
+  bar) or a list-detail split for the saved lists would be the next step, and
+  both are UX decisions rather than fixes.
 
 ## Evidence
 

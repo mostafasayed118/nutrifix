@@ -67,14 +67,27 @@ class CenteredContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cap = maxWidth ?? Responsive.of(context).contentMaxWidth;
+    if (!cap.isFinite) {
+      return Align(alignment: Alignment.topCenter, child: child);
+    }
+
+    // Report the capped width to the subtree. Pages size themselves off
+    // `MediaQuery.size.width` (230 sites), so without this they keep scaling
+    // against the raw panel width even though they are drawn in a 720/960
+    // column.
+    final media = MediaQuery.of(context);
+    final columnWidth = media.size.width > cap ? cap : media.size.width;
     return Align(
       alignment: Alignment.topCenter,
-      child: cap.isFinite
-          ? ConstrainedBox(
-              constraints: BoxConstraints(maxWidth: cap),
-              child: child,
-            )
-          : child,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: cap),
+        child: MediaQuery(
+          data: media.copyWith(
+            size: Size(columnWidth, media.size.height),
+          ),
+          child: child,
+        ),
+      ),
     );
   }
 }
