@@ -60,11 +60,19 @@ Verified:
 - The manual steps dialog renders correctly in Arabic (W5 flow).
 
 Still to do on device:
-- Sweep every N-screen in light and dark at text scale 1.0 and 2.0.
-- Verify the remaining AI scanner/meal/workout flows and their empty/error
-  states.
-- Confirm the release build keeps `FLAG_SECURE` (debug now allows screenshots
-  for QA; release does not).
+
+- None for layout. Every screen the app exposes has been swept at 1.0 and 2.0
+  (see the responsive audit below), including the AI scanner, meal and workout
+  flows. The auth/onboarding screens cannot be reached without signing out, so
+  `test/a11y/auth_text_scale_test.dart` pins them at 2.0 on 360x640 and 320x568
+  instead.
+- `FLAG_SECURE` is confirmed from the artifact, not run-time: `MainActivity.kt`
+  adds the flag whenever the APK is not debuggable. The release APK built on
+  2026-12-03 (`com.nutrifix.app` 1.0.0, 69.7 MB) carries no `debuggable`
+  attribute, while the debug APK declares `debuggable=true`. Installing the
+  release APK would need an uninstall first (signature mismatch) and would
+  wipe the QA install and the test medicines, so that run was deliberately not
+  done.
 
 
 ## Screen parity matrix
@@ -279,9 +287,22 @@ that clipped their content:
   bottom edges (`Align`) instead of sharing one full-height `Column` with a
   `Spacer`.
 
-`test/a11y/auth_text_scale_test.dart` pins the six onboarding/auth screens at
-textScale 2.0 on a 360x640 canvas, with Poppins loaded so the test measures the
-real font metrics.
+`test/a11y/auth_text_scale_test.dart` pins the onboarding/auth screens at
+textScale 2.0, with Poppins loaded so the test measures the real font metrics.
+
+Sixth pass — the screens the device sweep could not reach:
+
+The onboarding pages are first-run only, so the device sweep never saw them.
+A 320x568 canvas at 2.0 (the smallest target phone) exposed the real defect:
+`OnBoardingPage` clipped its copy, 74px on the first page and up to 427px on
+the taller art of the later pages. The page body is now a
+`SingleChildScrollView` with bottom padding that clears the floating skip/next
+controls, so the copy scrolls and the art stays full-bleed. The goal picker was
+probed at the same canvas and passes unchanged, so it was left alone.
+
+The same test file also covers the goal picker at 320x568 and the forgot
+password screen, and it now walks all four onboarding pages by swiping the
+`PageView`. Ten cases total, all at 2.0.
 
 Still open (product decision, not a defect):
 
@@ -298,6 +319,9 @@ Still open (product decision, not a defect):
   planner, meal schedule, BMI calculator, BMI result, reminder list, medicine
   details, water tracker, activity tracker, notifications, profile details,
   privacy policy and the step-entry dialog.
+- Onboarding: `98f546f fix(a11y): let the onboarding copy scroll at 2.0 text
+  scale`. Full suite 726 passed, 0 failed; `flutter analyze --fatal-infos`: 0
+  issues; `dart format`: 0 changed.
 - Palette: `55eeec6 feat(theme): adopt the DS00 teal palette so the brand matches the Stitch design system`.
 - Verify email: `ab84d4b feat(auth): turn the verify-email dialog into the full N11 screen and route`.
 - Full suite after both: 713 passed, 0 failed; coverage 81.40%.
