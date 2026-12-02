@@ -138,9 +138,10 @@ fidelity, which needs the on-device visual pass in the backlog.
    scanner, the AI workout home/form, the AI meal home/form and the photo
    capture sheet. Fixed along the way: five Home overflows, the 2.0 nav-bar
    labels, the BMI age card (78px) and its gender label, the meal planner's
-   daily-schedule row and its two fixed-height sections, the AI back buttons
-   (root-navigator pop), the theme toggle's restart requirement, the light
-   dialog indigo, the sleep gradient contrast and the achievements back icon.
+   daily-schedule row and its two fixed-height sections, the Explore cards'
+   2px clip, the button-label fit, the AI back buttons (root-navigator pop),
+   the theme toggle's restart requirement, the light dialog indigo, the sleep
+   gradient contrast and the achievements back icon.
 2. **Typography follow-up (P2, decided: Poppins + Cairo).** Done. Keep the
    Arabic fallback in the theme for every new screen.
 3. **Font token cleanup (P3, done).** Hardcoded `'Khand'`/`'Hind'` strings now
@@ -170,8 +171,12 @@ fidelity, which needs the on-device visual pass in the backlog.
   `leftArrowIcon` inside a labelled `Semantics` wrapper.
 - **Checked and dismissed.** The AI workout form icons look mixed in
   screenshots, but every asset is the same brand blue `#007CB1`.
-- **Residual:** the two meal-planner find-eat cells still log a debug-only
-  2px bottom overflow; it is not visible in the rendered screen.
+- **The 4x2px overflow was the Explore cards, not the meal planner.** The
+  four N13 cards stayed alive under the pushed meal route and clipped their
+  description by 2px at 2.0; the description now takes the leftover height
+  (`Flexible`) and the cards are clean. `NormalButton` also scales its label
+  down (`FittedBox`) instead of clipping it when the text outgrows the button.
+  Confirmed on device: zero overflows on Explore and the meal planner at 2.0.
 
 ## Notification test evidence
 
