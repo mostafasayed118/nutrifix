@@ -1936,4 +1936,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get manualHealthFutureDate => 'لا يمكن أن يكون التاريخ في المستقبل';
+
+  @override
+  String get hiberNoteTitle => 'التذكيرات ممكن تتأخر على هذا الهاتف';
+
+  @override
+  String get hiberNoteBody =>
+      'اسمح لـNutriFix بالعمل في الخلفية من إعدادات البطارية أو Phone Master.';
+
+  @override
+  String get hiberNoteOpenSettings => 'افتح الإعدادات';
+
+  @override
+  String get hiberNoteDismiss => 'إخفاء';
 }

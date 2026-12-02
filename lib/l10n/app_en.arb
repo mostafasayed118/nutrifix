@@ -892,5 +892,9 @@
   "manualHealthDate": "Date",
   "manualHealthInvalidSteps": "Enter a non-negative whole number",
   "manualHealthInvalidHeartRate": "Heart rate must be between 30 and 250 bpm",
-  "manualHealthFutureDate": "Date cannot be in the future"
+  "manualHealthFutureDate": "Date cannot be in the future",
+  "hiberNoteTitle": "Reminders can arrive late on this phone",
+  "hiberNoteBody": "Allow NutriFix to run in the background from battery settings or Phone Master.",
+  "hiberNoteOpenSettings": "Open settings",
+  "hiberNoteDismiss": "Dismiss"
 }

@@ -1958,4 +1958,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get manualHealthFutureDate => 'Date cannot be in the future';
+
+  @override
+  String get hiberNoteTitle => 'Reminders can arrive late on this phone';
+
+  @override
+  String get hiberNoteBody =>
+      'Allow NutriFix to run in the background from battery settings or Phone Master.';
+
+  @override
+  String get hiberNoteOpenSettings => 'Open settings';
+
+  @override
+  String get hiberNoteDismiss => 'Dismiss';
 }

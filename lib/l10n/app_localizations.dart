@@ -3685,6 +3685,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Date cannot be in the future'**
   String get manualHealthFutureDate;
+
+  /// No description provided for @hiberNoteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders can arrive late on this phone'**
+  String get hiberNoteTitle;
+
+  /// No description provided for @hiberNoteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow NutriFix to run in the background from battery settings or Phone Master.'**
+  String get hiberNoteBody;
+
+  /// No description provided for @hiberNoteOpenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get hiberNoteOpenSettings;
+
+  /// No description provided for @hiberNoteDismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get hiberNoteDismiss;
 }
 
 class _AppLocalizationsDelegate

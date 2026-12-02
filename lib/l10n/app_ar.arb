@@ -883,5 +883,9 @@
   "manualHealthDate": "التاريخ",
   "manualHealthInvalidSteps": "أدخل رقماً صحيحاً غير سالب",
   "manualHealthInvalidHeartRate": "يجب أن يكون معدل ضربات القلب بين 30 و250 نبضة في الدقيقة",
-  "manualHealthFutureDate": "لا يمكن أن يكون التاريخ في المستقبل"
+  "manualHealthFutureDate": "لا يمكن أن يكون التاريخ في المستقبل",
+  "hiberNoteTitle": "التذكيرات ممكن تتأخر على هذا الهاتف",
+  "hiberNoteBody": "اسمح لـNutriFix بالعمل في الخلفية من إعدادات البطارية أو Phone Master.",
+  "hiberNoteOpenSettings": "افتح الإعدادات",
+  "hiberNoteDismiss": "إخفاء"
 }
