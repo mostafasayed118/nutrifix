@@ -61,16 +61,22 @@ class NormalButton extends StatelessWidget {
           ),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12),
+            // Scale the label down instead of clipping it when the system text
+            // scale outgrows the designed button height.
             child: Center(
-              child: Text(
-                text,
-                style: TextStyle(
-                  color: textColor,
-                  fontSize: fontSize,
-                  fontWeight: fontWeight ?? FontWeight.w700,
-                  fontFamily: AppStrings.fontFamilyBody,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  text,
+                  maxLines: 1,
+                  style: TextStyle(
+                    color: textColor,
+                    fontSize: fontSize,
+                    fontWeight: fontWeight ?? FontWeight.w700,
+                    fontFamily: AppStrings.fontFamilyBody,
+                  ),
+                  textAlign: textAlign,
                 ),
-                textAlign: textAlign,
               ),
             ),
           ),

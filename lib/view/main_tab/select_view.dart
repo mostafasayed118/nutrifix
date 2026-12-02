@@ -221,14 +221,19 @@ class _FeatureCard extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 4),
-                      Text(
-                        feature.description,
-                        maxLines: 3,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: AppColor.gray,
-                          fontSize: 12,
-                          fontFamily: AppStrings.fontFamilyBody,
+                      // The card has a fixed height; let the description take
+                      // what is left instead of overflowing at large text
+                      // scales.
+                      Flexible(
+                        child: Text(
+                          feature.description,
+                          maxLines: 3,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: AppColor.gray,
+                            fontSize: 12,
+                            fontFamily: AppStrings.fontFamilyBody,
+                          ),
                         ),
                       ),
                     ],
