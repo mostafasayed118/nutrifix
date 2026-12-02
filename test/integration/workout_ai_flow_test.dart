@@ -172,6 +172,11 @@ void main() {
     expect(reloaded.workoutPlan.value, isNull);
     expect(reloaded.getSavedWorkoutPlans(), hasLength(1));
 
+    // Phone width: the saved page keeps the single-pane list + dialog.
+    tester.view.physicalSize = const Size(400, 800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
     await tester.pumpWidget(_host(const SavedRequestsWorkoutPage()));
     await tester.pump();
 
@@ -179,6 +184,41 @@ void main() {
     expect(find.byType(ListTile), findsOneWidget);
     expect(find.text(_planTitle), findsOneWidget);
     expect(find.text(AppStrings.aiWorkoutGeneratedSubtitle), findsOneWidget);
+  });
+
+  testWidgets('saved workouts page becomes a two-pane list-detail when wide',
+      (tester) async {
+    tester.view.physicalSize = const Size(900, 1200);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    registerAppDependencies();
+    final viewModel = WorkoutPlanViewModel(
+      aiService: _FakeRiverAiService(_aiResponse),
+    );
+    Get.put<WorkoutPlanViewModel>(viewModel);
+
+    // The save path shows a snackbar, so the app must exist before saving.
+    await tester.pumpWidget(_host(const SavedRequestsWorkoutPage()));
+    await tester.pump();
+    await viewModel.generateWorkoutPlan(const {'Age': '30'});
+    await viewModel.saveWorkoutPlan();
+
+    // A fresh page instance reads the freshly saved list.
+    await tester.pumpWidget(_host(SavedRequestsWorkoutPage(key: UniqueKey())));
+    await tester.pump();
+
+    // The list and the detail pane render side by side: the plan text appears
+    // once in the tile and once in the detail, separated by the divider.
+    expect(find.byType(SavedRequestsWorkoutPage), findsOneWidget);
+    expect(find.byType(VerticalDivider), findsOneWidget);
+    expect(find.text(_planTitle), findsNWidgets(2));
+
+    // Leave storage empty for the next test: get_storage flushes queue behind
+    // the future, so the last write must be the removal.
+    await viewModel.deleteWorkoutPlan(0);
+    // Let the save/delete snackbar timers expire before the tree goes away.
+    await tester.pump(const Duration(seconds: 5));
   });
 
   testWidgets('saved workout page shows the empty state when storage is empty',
