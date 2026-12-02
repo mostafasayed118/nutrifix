@@ -197,6 +197,40 @@ fidelity, which needs the on-device visual pass in the backlog.
 
 
 
+## Responsive & adaptive audit
+
+Measured on device at 320x640, 393x873, 734x320 (landscape) and 800x1280 dp,
+each at textScale 1.0 and 2.0. The foundation is `lib/core/utils/responsive.dart`
+(breakpoints 600/1024, content cap 720/960) and the orientation policy in
+`main.dart` (compact locks portrait, medium/expanded allow both).
+
+Runtime result before the wave: zero overflows at every viewport, but the app
+was a single stretched column above 600dp.
+
+Landed in this wave:
+
+- **Tab shell caps every tab page** at 720/960 through `CenteredContent`
+  (`main_tab_view.dart`), so the phone layout no longer stretches across a
+  tablet; pages that already capped themselves are unaffected.
+- **Meal planner proportions follow the capped column** instead of the raw
+  panel width (`contentWidth`), so the find-eat strip is no longer ~480dp tall
+  on an 800dp screen.
+- **Photo grid columns by width**: 3 / 4 / 6 (`photo_progress_view.dart`).
+- **Bottom sheets cap at 640dp** instead of spanning a tablet.
+- **Insets**: the onboarding controls sit in a `SafeArea`, and the workout tab
+  root (no app bar) now owns the status-bar inset via `viewPadding`. The tab bar
+  was already inset-safe because `BottomAppBar` wraps its child in `SafeArea`.
+
+Open (needs a design decision or an Android 15 device):
+
+- No two-pane/list-detail layout anywhere; the cap is the only wide-screen
+  adaptation.
+- `targetSdk 36` forces edge-to-edge on Android 15+. The tab shell and the tab
+  bar are safe, but the 31 app-bar pages do not reserve the bottom inset, and
+  the device on hand runs Android 14, so this needs a runtime check on 15/16.
+- 230 `media.width *` expressions remain; only the ones that produced visible
+  stretching were converted.
+
 ## Evidence
 
 - Palette: `55eeec6 feat(theme): adopt the DS00 teal palette so the brand matches the Stitch design system`.
