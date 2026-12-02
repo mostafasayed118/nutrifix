@@ -8,7 +8,7 @@ jobs:
   checks:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Free runner disk space for the Android build
         run: |
           sudo rm -rf /usr/share/dotnet
@@ -52,7 +52,7 @@ jobs:
         run: flutter build apk --debug
       - name: Verify the Android release build still compiles
         run: flutter build apk --release
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         # Coverage upload is optional: when the account artifact quota is full,
         # the checks above must still pass. The coverage summary is in the logs.
         continue-on-error: true
