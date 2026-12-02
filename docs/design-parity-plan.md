@@ -304,10 +304,29 @@ The same test file also covers the goal picker at 320x568 and the forgot
 password screen, and it now walks all four onboarding pages by swiping the
 `PageView`. Ten cases total, all at 2.0.
 
-Still open (product decision, not a defect):
+Seventh pass — the Transsion reminder warning:
 
-- No adaptive split for the meal planner; the rail plus the capped column is the
-  extent of its wide-screen adaptation.
+Transsion builds (Infinix/Tecno/itel) freeze background apps through
+Hiber/sceneManager, so a scheduled reminder can land only when the app is
+opened again. The app reads `Build.MANUFACTURER` over a two-method channel
+(`com.nutrifix.app/device`) instead of adding a plugin dependency, and the
+notification screen shows a dismissible note only on those brands. The note
+has an action that opens the app's system settings page; dismissing it is
+stored in GetStorage, so it never comes back.
+
+Twelve widget tests cover it: the note appears for the three brands, stays
+hidden for other manufacturers and when the manufacturer cannot be read,
+dismissal survives a rebuild, the settings action reaches the platform, and
+the note plus the received history fit a 360x640 canvas at 1.0 and 2.0 with
+Poppins loaded so the measurement uses the real font metrics.
+
+Closed (product decision, not a defect):
+
+- The meal planner keeps one pane at wide sizes. Its body is a single
+  `SingleChildScrollView` column (`meal_planner_view.dart:221`) with no
+  master-detail pair, so a split would have to invent a second pane rather
+  than expose one. Revisit only if tablet usage or tablet-facing marketing
+  makes that redesign worth it.
 
 ## Evidence
 
@@ -322,6 +341,17 @@ Still open (product decision, not a defect):
 - Onboarding: `98f546f fix(a11y): let the onboarding copy scroll at 2.0 text
   scale`. Full suite 726 passed, 0 failed; `flutter analyze --fatal-infos`: 0
   issues; `dart format`: 0 changed.
+- Hiber note: `f52fc90 feat(settings): warn Transsion users when reminders can
+  be deferred`. Full suite 733 passed, 0 failed; `flutter analyze --fatal-infos`:
+  0 issues; `dart format`: 0 changed.
+- Hiber note on device (Infinix X6882, Arabic, 1080x2460): the banner appears
+  from the platform `Build.MANUFACTURER` read, "افتح الإعدادات" opens
+  `com.android.settings/.applications.InstalledAppDetails`, and the screen logs
+  0 `overflowed by` at `font_scale` 1.0 and 2.0. The device was restored to
+  `font_scale 1.0`, 1080x2460, density 480 afterwards.
+- CI hygiene: `3d0f003 ci: move the workflow off the deprecated Node 20
+  runtimes` bumps `actions/checkout` and `actions/upload-artifact` to v7. CI run
+  46987792483 passed with 0 annotations and no Node 20 deprecation warnings.
 - Palette: `55eeec6 feat(theme): adopt the DS00 teal palette so the brand matches the Stitch design system`.
 - Verify email: `ab84d4b feat(auth): turn the verify-email dialog into the full N11 screen and route`.
 - Full suite after both: 713 passed, 0 failed; coverage 81.40%.
