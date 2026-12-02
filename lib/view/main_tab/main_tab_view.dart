@@ -1,6 +1,7 @@
 import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/core/utils/app_assets.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
+import 'package:nutrifix/core/utils/responsive.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -35,19 +36,24 @@ class MainTabViewState extends State<MainTabView> {
       child: Scaffold(
         backgroundColor: AppColor.backgroundColor,
         // One nested Navigator per tab, all kept mounted by the IndexedStack.
-        body: IndexedStack(
-          index: selectTab,
-          children: <Widget>[
-            for (final int tabId in AppRoutes.tabOrder)
-              Navigator(
-                key: Get.nestedKey(tabId),
-                onGenerateRoute: (settings) => AppRoutes.routeForTab(
-                  settings,
-                  tabId,
-                  onTabRootBack: () => _selectTab(0),
+        // Capping here gives every tab page the same readable column on
+        // tablets (720 medium / 960 expanded) instead of stretching the phone
+        // layout across the whole panel.
+        body: CenteredContent(
+          child: IndexedStack(
+            index: selectTab,
+            children: <Widget>[
+              for (final int tabId in AppRoutes.tabOrder)
+                Navigator(
+                  key: Get.nestedKey(tabId),
+                  onGenerateRoute: (settings) => AppRoutes.routeForTab(
+                    settings,
+                    tabId,
+                    onTabRootBack: () => _selectTab(0),
+                  ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
         bottomNavigationBar: BottomAppBar(
           color: AppColor.white,

@@ -96,6 +96,8 @@ class _FoodInfoDetailsViewState extends State<FoodInfoDetailsView> {
       return;
     }
     final selectedMeal = await showModalBottomSheet<String>(
+      // Keep the sheet readable on tablets instead of stretching it full width.
+      constraints: const BoxConstraints(maxWidth: 640),
       context: context,
       backgroundColor: AppColor.white,
       shape: const RoundedRectangleBorder(

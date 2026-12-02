@@ -50,6 +50,8 @@ class _PhotoProgressViewState extends State<PhotoProgressView> {
 
   Future<void> _showAddSheet() async {
     final source = await showModalBottomSheet<ImageSource>(
+      // Keep the sheet readable on tablets instead of stretching it full width.
+      constraints: const BoxConstraints(maxWidth: 640),
       context: context,
       backgroundColor: AppColor.white,
       shape: const RoundedRectangleBorder(
@@ -518,8 +520,14 @@ class _PhotoProgressViewState extends State<PhotoProgressView> {
           physics: const NeverScrollableScrollPhysics(),
           shrinkWrap: true,
           itemCount: _photos.length,
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 3,
+          // Three tiles on a phone, four on a tablet and six on a wide panel;
+          // a fixed count left 260dp-wide tiles on an 800dp screen.
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: switch (MediaQuery.sizeOf(context).width) {
+              < 600 => 3,
+              < 1024 => 4,
+              _ => 6,
+            },
             mainAxisSpacing: 8,
             crossAxisSpacing: 8,
             childAspectRatio: 0.72,

@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/helper/show_snack_bar.dart';
 import '../../core/utils/app_colors.dart';
+import '../../core/utils/responsive.dart';
 import '../../river_meal/new/views/home_page_meal.dart';
 import '../../widget/find_eat_cell.dart';
 import '../../widget/normal_button.dart';
@@ -130,6 +131,16 @@ class _MealPlannerViewState extends State<MealPlannerView> {
   @override
   Widget build(BuildContext context) {
     var media = MediaQuery.of(context).size;
+    // Sizes below are proportional to the readable column, not the raw panel:
+    // on a tablet the shell caps the page at 720/960, so using the screen width
+    // stretched the find-eat strip to ~480dp tall.
+    final double cap = Responsive.of(context).contentMaxWidth;
+    final double contentWidth =
+        cap.isFinite && media.width > cap ? cap : media.width;
+    // Even inside the capped column the strips grew with the width, which left
+    // a tall card with its content pinned to the top on a tablet.
+    final double findEatStripBase = (contentWidth * 0.6).clamp(200.0, 320.0);
+    final double planGeneratorBase = (contentWidth * 0.37).clamp(160.0, 240.0);
     final l10n = AppLocalizations.of(context);
     final visibleEntries = _visibleEntries;
 
@@ -440,7 +451,7 @@ class _MealPlannerViewState extends State<MealPlannerView> {
             SizedBox(
               // The cells are forced to the viewport height; at 2.0 their copy
               // needs the extra room or the column clips.
-              height: media.width * 0.6 +
+              height: findEatStripBase +
                   (MediaQuery.textScalerOf(context).scale(1.0) - 1)
                           .clamp(0.0, 1.0) *
                       72,
@@ -479,7 +490,7 @@ class _MealPlannerViewState extends State<MealPlannerView> {
             Padding(
               padding: const EdgeInsets.all(8.0),
               child: SizedBox(
-                height: media.width * 0.37 +
+                height: planGeneratorBase +
                     (MediaQuery.textScalerOf(context).scale(1.0) - 1)
                             .clamp(0.0, 1.0) *
                         82,

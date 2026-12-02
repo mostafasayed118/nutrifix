@@ -195,6 +195,8 @@ class _ProfileViewState extends State<ProfileView> {
     final l10n = AppLocalizations.of(context);
     final current = LocaleController.to.locale.value.languageCode;
     await showModalBottomSheet<void>(
+      // Keep the sheet readable on tablets instead of stretching it full width.
+      constraints: const BoxConstraints(maxWidth: 640),
       context: context,
       builder: (sheetContext) {
         return SafeArea(

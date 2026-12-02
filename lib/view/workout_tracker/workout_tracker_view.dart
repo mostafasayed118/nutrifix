@@ -321,6 +321,11 @@ class _WorkoutTrackerViewState extends State<WorkoutTrackerView> {
           child: Scaffold(
             backgroundColor: Colors.transparent,
             body: SingleChildScrollView(
+              // This tab root has no app bar, so it owns the status-bar inset;
+              // the value is zero on non-edge-to-edge devices.
+              padding: EdgeInsets.only(
+                top: MediaQuery.viewPaddingOf(context).top,
+              ),
               child: CenteredContent(
                 child: Column(
                   children: [

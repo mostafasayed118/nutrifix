@@ -75,73 +75,78 @@ class _OnBoardingViewState extends State<OnBoardingView> {
               return OnBoardingPage(pageObject: pageObject);
             },
           ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: TextButton(
-                  child: Text(
-                    AppStrings.skip,
-                    style: TextStyle(
-                      fontFamily: AppStrings.fontFamilyPoppins,
-                      color: AppColor.black,
-                      fontWeight: FontWeight.w500,
-                      fontSize: 18,
+          // The page art stays full-bleed; the controls must clear the gesture
+          // bar on edge-to-edge devices.
+          SafeArea(
+            top: false,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(16.0),
+                  child: TextButton(
+                    child: Text(
+                      AppStrings.skip,
+                      style: TextStyle(
+                        fontFamily: AppStrings.fontFamilyPoppins,
+                        color: AppColor.black,
+                        fontWeight: FontWeight.w500,
+                        fontSize: 18,
+                      ),
                     ),
+                    onPressed: () {
+                      Get.toNamed(AppRoutes.createAccount);
+                    },
                   ),
-                  onPressed: () {
-                    Get.toNamed(AppRoutes.createAccount);
-                  },
                 ),
-              ),
-              SizedBox(
-                width: 120,
-                height: 120,
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    SizedBox(
-                      width: 70,
-                      height: 70,
-                      child: CircularProgressIndicator(
-                        color: AppColor.primaryColor1,
-                        value: (selectPage + 1) / 4,
-                        strokeWidth: 2,
+                SizedBox(
+                  width: 120,
+                  height: 120,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      SizedBox(
+                        width: 70,
+                        height: 70,
+                        child: CircularProgressIndicator(
+                          color: AppColor.primaryColor1,
+                          value: (selectPage + 1) / 4,
+                          strokeWidth: 2,
+                        ),
                       ),
-                    ),
-                    Container(
-                      margin: const EdgeInsets.symmetric(
-                        horizontal: 30,
-                        vertical: 30,
+                      Container(
+                        margin: const EdgeInsets.symmetric(
+                          horizontal: 30,
+                          vertical: 30,
+                        ),
+                        width: 60,
+                        height: 60,
+                        decoration: BoxDecoration(
+                          color: AppColor.primarySurface,
+                          borderRadius: BorderRadius.circular(35),
+                        ),
+                        child: IconButton(
+                          icon: Icon(Icons.navigate_next,
+                              color: AppColor.onPrimary),
+                          onPressed: () {
+                            if (selectPage < 3) {
+                              selectPage = selectPage + 1;
+                              controller.animateToPage(
+                                selectPage,
+                                duration: const Duration(milliseconds: 1000),
+                                curve: Curves.easeInOut,
+                              );
+                            } else {
+                              Get.toNamed(AppRoutes.createAccount);
+                            }
+                          },
+                        ),
                       ),
-                      width: 60,
-                      height: 60,
-                      decoration: BoxDecoration(
-                        color: AppColor.primarySurface,
-                        borderRadius: BorderRadius.circular(35),
-                      ),
-                      child: IconButton(
-                        icon: Icon(Icons.navigate_next,
-                            color: AppColor.onPrimary),
-                        onPressed: () {
-                          if (selectPage < 3) {
-                            selectPage = selectPage + 1;
-                            controller.animateToPage(
-                              selectPage,
-                              duration: const Duration(milliseconds: 1000),
-                              curve: Curves.easeInOut,
-                            );
-                          } else {
-                            Get.toNamed(AppRoutes.createAccount);
-                          }
-                        },
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ],
       ),
