@@ -26,34 +26,41 @@ class OnBoardingPage extends StatelessWidget {
 
     return SizedBox(
       width: media.width,
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.start,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Image.asset(
-            pageObject['image'].toString(),
-            width: imageWidth,
-            fit: BoxFit.fitWidth,
-          ),
-          SizedBox(height: imageWidth * 0.1),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 15),
-            child: Text(
-              // textAlign: TextAlign.center, // ask rahma for this feature
-              pageObject['title'].toString(),
-              style: titleStyle,
+      // The page art stays full-bleed, but the copy has to scroll: at 2.0 the
+      // image plus two wrapped lines are taller than a small screen.
+      child: SingleChildScrollView(
+        // The skip/next controls float over the page, so the last line must
+        // clear them.
+        padding: const EdgeInsets.only(bottom: 136),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Image.asset(
+              pageObject['image'].toString(),
+              width: imageWidth,
+              fit: BoxFit.fitWidth,
             ),
-          ),
-          const SizedBox(height: 8),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 15),
-            child: Text(
-              // textAlign: TextAlign.center, // ask rahma for this feature
-              pageObject['subtitle'].toString(),
-              style: subtitleStyle,
+            SizedBox(height: imageWidth * 0.1),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 15),
+              child: Text(
+                // textAlign: TextAlign.center, // ask rahma for this feature
+                pageObject['title'].toString(),
+                style: titleStyle,
+              ),
             ),
-          ),
-        ],
+            const SizedBox(height: 8),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 15),
+              child: Text(
+                // textAlign: TextAlign.center, // ask rahma for this feature
+                pageObject['subtitle'].toString(),
+                style: subtitleStyle,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
