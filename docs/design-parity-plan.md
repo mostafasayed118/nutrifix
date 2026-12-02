@@ -236,12 +236,18 @@ Second pass:
   password) already carries a `SafeArea`. An Android 15 run is still worth
   doing, but there is no known gap left.
 
-Open:
+Third pass:
 
-- **No two-pane/list-detail layout anywhere**; the capped column is the only
-  wide-screen adaptation. A `NavigationRail` at >=1024 (replacing the bottom
-  bar) or a list-detail split for the saved lists would be the next step, and
-  both are UX decisions rather than fixes.
+- **`NavigationRail` at >=1024** replaces the bottom bar: same four
+  destinations, RTL-correct side, localized labels, teal selection indicator.
+  Verified on device at 1024x1366; below that width the bottom bar is untouched,
+  and the rail only mounts one tab stack (the navigators keep their global
+  keys).
+
+Still open (product decision, not a defect):
+
+- No list-detail split (master/detail) anywhere; the rail plus the capped
+  column is the full extent of the wide-screen adaptation.
 
 ## Evidence
 
