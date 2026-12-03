@@ -3,6 +3,7 @@ import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/login_and_register/verify_email_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../../support/pump_app.dart';
 
 class _FakeVerificationRepository extends AuthenticationRepository {
   _FakeVerificationRepository({this.error});
@@ -27,7 +28,7 @@ Future<void> _pump(
   tester.view.physicalSize = const Size(800, 1400);
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.reset);
-  await tester.pumpWidget(
+  await tester.pumpApp(
     MaterialApp(
       locale: locale,
       localizationsDelegates: AppLocalizations.localizationsDelegates,

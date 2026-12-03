@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:nutrifix/widget/exercises_set_section.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../support/pump_app.dart';
 
 void main() {
   group('W4 RTL + text', () {
@@ -20,7 +21,7 @@ void main() {
       t.view.physicalSize = const Size(360, 800);
       t.view.devicePixelRatio = 1.0;
       addTearDown(t.view.reset);
-      await t.pumpWidget(
+      await t.pumpApp(
         const MaterialApp(
           home: Directionality(
             textDirection: TextDirection.rtl,

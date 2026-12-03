@@ -9,6 +9,7 @@ import 'package:nutrifix/view/login_and_register/login_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
+import '../support/pump_app.dart';
 
 class _FakeAuthRepository extends AuthenticationRepository {
   _FakeAuthRepository({this.error});
@@ -29,7 +30,7 @@ Future<void> _pumpPage(WidgetTester tester) async {
   tester.view.physicalSize = const Size(800, 1600);
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.reset);
-  await tester.pumpWidget(
+  await tester.pumpApp(
     GetMaterialApp(
       locale: const Locale('en'),
       localizationsDelegates: AppLocalizations.localizationsDelegates,

@@ -8,6 +8,7 @@ import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 
 import '../../support/temp_storage.dart';
+import '../../support/pump_app.dart';
 
 void main() {
   setUpAll(() async {
@@ -29,7 +30,7 @@ void main() {
     Get.reset();
     await tester.runAsync(WorkoutScheduleStore.load);
 
-    await tester.pumpWidget(
+    await tester.pumpApp(
       const GetMaterialApp(
         locale: Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -62,7 +63,7 @@ void main() {
       ),
     );
 
-    await tester.pumpWidget(
+    await tester.pumpApp(
       const GetMaterialApp(
         locale: Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -105,7 +106,7 @@ void main() {
       ),
     );
 
-    await tester.pumpWidget(
+    await tester.pumpApp(
       const GetMaterialApp(
         locale: Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -140,7 +141,7 @@ void main() {
       ),
     );
 
-    await tester.pumpWidget(
+    await tester.pumpApp(
       const GetMaterialApp(
         locale: Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,

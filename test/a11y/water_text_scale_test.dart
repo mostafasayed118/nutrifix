@@ -4,6 +4,7 @@ import 'package:nutrifix/view/water_tracker/water_tracker_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
+import '../support/pump_app.dart';
 
 void main() {
   setUp(registerAppDependencies);
@@ -14,7 +15,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(
+    await tester.pumpApp(
       GetMaterialApp(
         locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,

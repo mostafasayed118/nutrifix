@@ -21,6 +21,7 @@ import 'package:get_storage/get_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../support/temp_storage.dart';
+import '../../support/pump_app.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -64,7 +65,7 @@ void main() {
     registerAppDependencies();
     Get.put<NutritionControllerNew>(NutritionControllerNew());
 
-    await tester.pumpWidget(
+    await tester.pumpApp(
       GetMaterialApp(
         locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,

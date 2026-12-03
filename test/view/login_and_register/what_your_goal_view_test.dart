@@ -6,6 +6,7 @@ import 'package:nutrifix/view/login_and_register/what_your_goal_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
+import '../../support/pump_app.dart';
 
 void main() {
   testWidgets('confirming the goal replaces the goal route with welcome', (
@@ -16,7 +17,7 @@ void main() {
     addTearDown(tester.view.reset);
 
     final navigatorKey = GlobalKey<NavigatorState>();
-    await tester.pumpWidget(
+    await tester.pumpApp(
       GetMaterialApp(
         navigatorKey: navigatorKey,
         locale: const Locale('en'),

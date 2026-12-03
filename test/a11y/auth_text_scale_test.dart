@@ -20,6 +20,7 @@ import 'package:nutrifix/view/on_boarding/on_boarding_view.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/temp_storage.dart';
+import '../support/pump_app.dart';
 
 Future<void> _loadPoppins() async {
   final loader = FontLoader('Poppins');
@@ -48,7 +49,7 @@ Future<void> _pumpAt2x(
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.reset);
 
-  await tester.pumpWidget(
+  await tester.pumpApp(
     GetMaterialApp(
       locale: const Locale('en'),
       localizationsDelegates: AppLocalizations.localizationsDelegates,

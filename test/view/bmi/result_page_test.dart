@@ -5,6 +5,7 @@ import 'package:nutrifix/view/bmi/result_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
+import '../../support/pump_app.dart';
 
 void main() {
   testWidgets('ResultPage renders the calculated BMI without exceptions', (
@@ -22,7 +23,7 @@ void main() {
     controller.calculatorBMI();
     controller.findStatus();
 
-    await tester.pumpWidget(
+    await tester.pumpApp(
       const GetMaterialApp(
         locale: Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,

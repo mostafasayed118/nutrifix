@@ -4,6 +4,7 @@ import 'package:nutrifix/view/sleep_tracker/sleep_alarm_store.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
+import '../../support/pump_app.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -19,7 +20,7 @@ void main() {
     Get.reset();
     await tester.runAsync(SleepAlarmStore.load);
 
-    await tester.pumpWidget(
+    await tester.pumpApp(
       GetMaterialApp(
         locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,

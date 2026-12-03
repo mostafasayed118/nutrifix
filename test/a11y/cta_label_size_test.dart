@@ -7,6 +7,7 @@ import 'package:nutrifix/view/water_tracker/water_tracker_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
+import '../support/pump_app.dart';
 
 /// WCAG 2.2 relative luminance of an sRGB colour.
 double relativeLuminance(Color color) {
@@ -41,7 +42,7 @@ void main() {
   tearDown(() => AppColor.isDark = false);
 
   testWidgets('the water tracker CTA label is WCAG large text', (tester) async {
-    await tester.pumpWidget(
+    await tester.pumpApp(
       const GetMaterialApp(
         locale: Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,

@@ -4,6 +4,7 @@ import 'package:nutrifix/widget/setting_row.dart';
 import 'package:nutrifix/widget/today_target_cell.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../support/pump_app.dart';
 
 void main() {
   group('Review fixes C2/C3/C4/I1', () {
@@ -12,7 +13,7 @@ void main() {
       t.view.physicalSize = const Size(360, 800);
       t.view.devicePixelRatio = 1.0;
       addTearDown(t.view.reset);
-      await t.pumpWidget(
+      await t.pumpApp(
         const MaterialApp(
           home: Directionality(
             textDirection: TextDirection.rtl,
@@ -42,7 +43,7 @@ void main() {
       t.view.physicalSize = const Size(360, 800);
       t.view.devicePixelRatio = 1.0;
       addTearDown(t.view.reset);
-      await t.pumpWidget(
+      await t.pumpApp(
         MaterialApp(
           home: Scaffold(
             body: SettingRow(

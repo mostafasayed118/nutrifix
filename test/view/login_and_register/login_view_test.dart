@@ -12,6 +12,7 @@ import 'package:get_storage/get_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../support/temp_storage.dart';
+import '../../support/pump_app.dart';
 
 class _NoopAuthRepository extends AuthenticationRepository {
   int signInCalls = 0;
@@ -56,7 +57,7 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
-    await tester.pumpWidget(
+    await tester.pumpApp(
       const MaterialApp(
         locale: Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -87,7 +88,7 @@ void main() {
     Get.delete<ProfileSyncService>();
     Get.put<ProfileSyncService>(sync);
 
-    await tester.pumpWidget(
+    await tester.pumpApp(
       const MaterialApp(
         locale: Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -114,7 +115,7 @@ void main() {
 
     // Unmount the destination and drain its animations and the snackbar timer
     // so the test does not end with pending timers.
-    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpApp(const SizedBox.shrink());
     await tester.pump(const Duration(seconds: 10));
   });
 }

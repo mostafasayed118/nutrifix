@@ -16,6 +16,7 @@ import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 
 import '../support/temp_storage.dart';
+import '../support/pump_app.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -35,7 +36,7 @@ void main() {
     addTearDown(tester.view.reset);
 
     Get.put(MealPlanViewModel());
-    await tester.pumpWidget(
+    await tester.pumpApp(
       GetMaterialApp(
         locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -59,7 +60,7 @@ void main() {
     addTearDown(tester.view.reset);
 
     Get.put(MealPlanViewModel());
-    await tester.pumpWidget(
+    await tester.pumpApp(
       GetMaterialApp(
         locale: const Locale('ar'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -82,7 +83,7 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
-    await tester.pumpWidget(
+    await tester.pumpApp(
       const MaterialApp(
         locale: Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -112,7 +113,7 @@ void main() {
     addTearDown(tester.view.reset);
 
     await tester.runAsync(MealScheduleStore.load);
-    await tester.pumpWidget(
+    await tester.pumpApp(
       const MaterialApp(
         locale: Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -135,7 +136,7 @@ void main() {
     addTearDown(tester.view.reset);
 
     await tester.runAsync(MealScheduleStore.load);
-    await tester.pumpWidget(
+    await tester.pumpApp(
       const MaterialApp(
         locale: Locale('ar'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -160,7 +161,7 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
-    await tester.pumpWidget(
+    await tester.pumpApp(
       const MaterialApp(
         locale: Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -204,7 +205,7 @@ void main() {
     expect(view.goalArray[1]['subtitle'], fullSubtitle);
     expect(view.goalArray[2]['title'], 'Lose Fat');
 
-    await tester.pumpWidget(
+    await tester.pumpApp(
       MaterialApp(
         locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,

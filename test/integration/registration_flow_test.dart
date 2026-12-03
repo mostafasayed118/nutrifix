@@ -15,6 +15,7 @@ import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 
 import '../support/temp_storage.dart';
+import '../support/pump_app.dart';
 
 const String _fullName = 'Yara Hassan';
 const String _phone = '01012345678';
@@ -130,7 +131,7 @@ void main() {
 
     registerAppDependencies();
 
-    await tester.pumpWidget(_host(const RegisterView()));
+    await tester.pumpApp(_host(const RegisterView()));
     await tester.pump();
     expect(find.byType(RegisterView), findsOneWidget);
 
@@ -166,7 +167,7 @@ void main() {
     expect(Get.find<AuthenticationRepository>(), same(auth));
     expect(Get.find<UserProfileRepository>(), same(profile));
 
-    await tester.pumpWidget(_host(const RegisterView()));
+    await tester.pumpApp(_host(const RegisterView()));
     await tester.pump();
 
     await _fillValidForm(tester);

@@ -26,6 +26,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:get/get.dart';
 
 /// Portrait lock is compact-only; medium/expanded and web keep landscape.
@@ -49,6 +50,9 @@ Future<void> main() async {
     // Widgets Binding
     final WidgetsBinding widgetsBinding =
         WidgetsFlutterBinding.ensureInitialized();
+    // One container for the whole app: bootstrap reads providers from it and
+    // the widget tree is mounted under the same instance.
+    final ProviderContainer container = ProviderContainer();
     // Keep the native splash until the app is ready to render.
     FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
 
@@ -102,7 +106,12 @@ Future<void> main() async {
     } catch (error) {
       AppLogger.error('main.localizations', error);
     }
-    runApp(const MyApp());
+    runApp(
+      UncontrolledProviderScope(
+        container: container,
+        child: const MyApp(),
+      ),
+    );
   }, (error, stack) {
     AppLogger.error('main.uncaughtZoneError', error);
   });

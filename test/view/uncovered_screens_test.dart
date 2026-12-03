@@ -21,6 +21,7 @@ import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 
 import '../support/temp_storage.dart';
+import '../support/pump_app.dart';
 
 const MethodChannel _pathProviderChannel = MethodChannel(
   'plugins.flutter.io/path_provider',
@@ -62,7 +63,7 @@ void main() {
       addTearDown(tester.view.reset);
       final l10n = await AppLocalizations.delegate.load(const Locale('en'));
 
-      await tester.pumpWidget(
+      await tester.pumpApp(
         _app(
           ComparisonView(
             before: ProgressPhoto(
@@ -93,7 +94,7 @@ void main() {
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
 
-      await tester.pumpWidget(_app(const CompleteProfileView()));
+      await tester.pumpApp(_app(const CompleteProfileView()));
       await tester.pump();
 
       expect(tester.takeException(), isNull);
@@ -114,7 +115,7 @@ void main() {
         'gender': 'Female',
       });
 
-      await tester.pumpWidget(_app(const CompleteProfileView()));
+      await tester.pumpApp(_app(const CompleteProfileView()));
       await tester.pump();
 
       expect(tester.takeException(), isNull);
@@ -131,7 +132,7 @@ void main() {
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
 
-      await tester.pumpWidget(
+      await tester.pumpApp(
         _app(
           const MealFoodDetailsView(
             eObj: <String, String>{'name': 'Oatmeal'},
@@ -150,7 +151,7 @@ void main() {
       addTearDown(tester.view.reset);
       final l10n = await AppLocalizations.delegate.load(const Locale('en'));
 
-      await tester.pumpWidget(
+      await tester.pumpApp(
         _app(AddScheduleView(date: DateTime(2026, 10, 21))),
       );
       await tester.pump();
@@ -168,7 +169,7 @@ void main() {
       addTearDown(tester.view.reset);
       final l10n = await AppLocalizations.delegate.load(const Locale('en'));
 
-      await tester.pumpWidget(
+      await tester.pumpApp(
         _app(
           const ExercisesStepDetails(
             eObj: <String, String>{'title': 'Leg day'},
@@ -187,7 +188,7 @@ void main() {
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
 
-      await tester.pumpWidget(_app(const SelectView()));
+      await tester.pumpApp(_app(const SelectView()));
       await tester.pump();
 
       expect(tester.takeException(), isNull);
@@ -201,7 +202,7 @@ void main() {
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
 
-      await tester.pumpWidget(_app(const HomePageBmi()));
+      await tester.pumpApp(_app(const HomePageBmi()));
       await tester.pump();
 
       expect(tester.takeException(), isNull);

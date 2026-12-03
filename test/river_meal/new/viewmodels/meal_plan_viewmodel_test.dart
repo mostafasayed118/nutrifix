@@ -13,6 +13,7 @@ import 'package:get_storage/get_storage.dart';
 
 import '../../../support/fake_river.dart';
 import '../../../support/temp_storage.dart';
+import '../../../support/pump_app.dart';
 
 /// A [RiverAiService] whose reply is completed by the test, so the view-model
 /// can be logged out while the request is still in flight.
@@ -33,7 +34,7 @@ class _PendingRiverAiService extends RiverAiService {
 }
 
 Future<void> _pumpHost(WidgetTester tester) async {
-  await tester.pumpWidget(
+  await tester.pumpApp(
     const GetMaterialApp(home: Scaffold(body: SizedBox())),
   );
   await tester.pump();

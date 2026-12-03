@@ -3,10 +3,11 @@ import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
+import '../support/pump_app.dart';
 
 void main() {
   testWidgets('Arabic locale resolves to RTL', (tester) async {
-    await tester.pumpWidget(
+    await tester.pumpApp(
       GetMaterialApp(
         locale: const Locale('ar'),
         supportedLocales: const [Locale('en'), Locale('ar')],
@@ -26,7 +27,7 @@ void main() {
     Get.put(LocaleController());
     addTearDown(Get.reset);
 
-    await tester.pumpWidget(
+    await tester.pumpApp(
       const GetMaterialApp(
         supportedLocales: [Locale('en'), Locale('ar')],
         localizationsDelegates: AppLocalizations.localizationsDelegates,

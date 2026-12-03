@@ -20,6 +20,7 @@ import 'package:get_storage/get_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../support/temp_storage.dart';
+import '../../support/pump_app.dart';
 
 const _englishTitles = <String>[
   'Home',
@@ -136,7 +137,7 @@ void main() {
     tester.view.physicalSize = const Size(900, 1800);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(
+    await tester.pumpApp(
       GetMaterialApp(
         locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,

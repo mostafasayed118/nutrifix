@@ -7,6 +7,7 @@ import 'package:nutrifix/view/login_and_register/register_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
+import '../../support/pump_app.dart';
 
 void main() {
   setUp(() {
@@ -19,7 +20,7 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
-    await tester.pumpWidget(
+    await tester.pumpApp(
       const MaterialApp(
         locale: Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -44,7 +45,7 @@ void main() {
     addTearDown(tester.view.reset);
 
     final navigatorKey = GlobalKey<NavigatorState>();
-    await tester.pumpWidget(
+    await tester.pumpApp(
       GetMaterialApp(
         navigatorKey: navigatorKey,
         locale: const Locale('en'),

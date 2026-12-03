@@ -2,6 +2,7 @@ import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/widget/meal_food_schedule_row.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../support/pump_app.dart';
 
 const Map<String, String> _oats = <String, String>{
   'image': 'assets/images/logo_1.png',
@@ -30,7 +31,7 @@ void main() {
   testWidgets('renders the meal name and time at an even index', (
     tester,
   ) async {
-    await tester.pumpWidget(_row(0));
+    await tester.pumpApp(_row(0));
     await tester.pump();
 
     expect(tester.takeException(), isNull);
@@ -45,7 +46,7 @@ void main() {
   testWidgets('renders the meal name and time at an odd index', (
     tester,
   ) async {
-    await tester.pumpWidget(_row(1));
+    await tester.pumpApp(_row(1));
     await tester.pump();
 
     expect(tester.takeException(), isNull);

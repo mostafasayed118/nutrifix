@@ -15,6 +15,7 @@ import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 
 import '../../support/temp_storage.dart';
+import '../../support/pump_app.dart';
 
 const MethodChannel _pathProviderChannel = MethodChannel(
   'plugins.flutter.io/path_provider',
@@ -55,7 +56,7 @@ void main() {
   testWidgets('shows the empty state when nothing is unlocked', (tester) async {
     await tester.runAsync(_loadStores);
 
-    await tester.pumpWidget(
+    await tester.pumpApp(
       const MaterialApp(
         locale: Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -84,7 +85,7 @@ void main() {
       ),
     );
 
-    await tester.pumpWidget(
+    await tester.pumpApp(
       const MaterialApp(
         locale: Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -110,7 +111,7 @@ void main() {
     final water = Get.put(WaterController());
     water.waterIntake.value = 7; // 1750 ml, below the goal.
 
-    await tester.pumpWidget(
+    await tester.pumpApp(
       const MaterialApp(
         locale: Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -130,7 +131,7 @@ void main() {
     );
 
     water.waterIntake.value = 8; // 2000 ml, exactly the goal.
-    await tester.pumpWidget(
+    await tester.pumpApp(
       MaterialApp(
         locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -166,7 +167,7 @@ void main() {
       ),
     );
 
-    await tester.pumpWidget(
+    await tester.pumpApp(
       const MaterialApp(
         locale: Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,

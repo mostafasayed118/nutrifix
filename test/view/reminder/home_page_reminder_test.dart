@@ -11,6 +11,7 @@ import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
+import '../../support/pump_app.dart';
 
 Medicine _medicine(String name) {
   return Medicine(
@@ -72,7 +73,7 @@ void main() {
     final controller = Get.find<MedicineController>();
     expect(controller.medicines, hasLength(1));
 
-    await tester.pumpWidget(app());
+    await tester.pumpApp(app());
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     expect(controller.medicines, hasLength(1));
@@ -105,7 +106,7 @@ void main() {
       required AndroidScheduleMode mode,
     }) async {};
 
-    await tester.pumpWidget(app());
+    await tester.pumpApp(app());
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 

@@ -13,6 +13,7 @@ import 'package:nutrifix/view/home/notification_view.dart';
 import 'package:nutrifix/widget/notification_row.dart';
 
 import '../../support/temp_storage.dart';
+import '../../support/pump_app.dart';
 
 const _tap = NotificationResponse(
   notificationResponseType: NotificationResponseType.selectedNotification,
@@ -46,7 +47,7 @@ Future<void> _pumpNotificationView(
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.reset);
 
-  await tester.pumpWidget(
+  await tester.pumpApp(
     GetMaterialApp(
       locale: const Locale('en'),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -119,7 +120,7 @@ void main() {
     await tester.pump();
     expect(find.byType(NotificationRow), findsOneWidget);
 
-    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpApp(const SizedBox.shrink());
     await _pumpNotificationView(tester);
 
     expect(find.byType(NotificationRow), findsOneWidget);
@@ -176,7 +177,7 @@ void main() {
     expect(find.text(_hiberNote), findsNothing);
     expect(GetStorage().read<bool>(_hiberNoteKey), isTrue);
 
-    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpApp(const SizedBox.shrink());
     await _pumpNotificationView(tester);
     await tester.pumpAndSettle();
 

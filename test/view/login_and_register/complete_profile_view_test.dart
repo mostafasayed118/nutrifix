@@ -11,6 +11,7 @@ import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 
 import '../../support/temp_storage.dart';
+import '../../support/pump_app.dart';
 
 Future<void> _fillForm(WidgetTester tester) async {
   await tester.enterText(find.byType(TextFormField).at(0), 'Male');
@@ -46,7 +47,7 @@ void main() {
     addTearDown(tester.view.reset);
 
     final navigatorKey = GlobalKey<NavigatorState>();
-    await tester.pumpWidget(
+    await tester.pumpApp(
       MaterialApp(
         navigatorKey: navigatorKey,
         locale: const Locale('en'),
@@ -81,7 +82,7 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
-    await tester.pumpWidget(
+    await tester.pumpApp(
       const MaterialApp(
         locale: Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -114,7 +115,7 @@ void main() {
 
     final navigatorKey = GlobalKey<NavigatorState>();
     bool? popResult;
-    await tester.pumpWidget(
+    await tester.pumpApp(
       MaterialApp(
         navigatorKey: navigatorKey,
         locale: const Locale('en'),
@@ -154,7 +155,7 @@ void main() {
     addTearDown(tester.view.reset);
 
     final navigatorKey = GlobalKey<NavigatorState>();
-    await tester.pumpWidget(
+    await tester.pumpApp(
       GetMaterialApp(
         navigatorKey: navigatorKey,
         locale: const Locale('en'),

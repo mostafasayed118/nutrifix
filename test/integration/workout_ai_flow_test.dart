@@ -16,6 +16,7 @@ import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 
 import '../support/temp_storage.dart';
+import '../support/pump_app.dart';
 
 const String _aiResponse =
     'Title: Full body starter\nDescription: 3 sets of squats.';
@@ -115,7 +116,7 @@ void main() {
     registerAppDependencies();
     expect(Get.find<WorkoutPlanViewModel>(), same(viewModel));
 
-    await tester.pumpWidget(_host(const WorkoutPlanForm()));
+    await tester.pumpApp(_host(const WorkoutPlanForm()));
     await tester.pump();
     expect(find.byType(WorkoutPlanForm), findsOneWidget);
 
@@ -162,7 +163,7 @@ void main() {
 
     // Drop the whole flow, then read the plan through a brand-new view-model so
     // the saved page can only render what storage actually holds.
-    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpApp(const SizedBox.shrink());
     await tester.pump();
     Get.delete<WorkoutPlanViewModel>(force: true);
     Get.put<WorkoutPlanViewModel>(
@@ -177,7 +178,7 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
-    await tester.pumpWidget(_host(const SavedRequestsWorkoutPage()));
+    await tester.pumpApp(_host(const SavedRequestsWorkoutPage()));
     await tester.pump();
 
     expect(find.byType(SavedRequestsWorkoutPage), findsOneWidget);
@@ -199,13 +200,13 @@ void main() {
     Get.put<WorkoutPlanViewModel>(viewModel);
 
     // The save path shows a snackbar, so the app must exist before saving.
-    await tester.pumpWidget(_host(const SavedRequestsWorkoutPage()));
+    await tester.pumpApp(_host(const SavedRequestsWorkoutPage()));
     await tester.pump();
     await viewModel.generateWorkoutPlan(const {'Age': '30'});
     await viewModel.saveWorkoutPlan();
 
     // A fresh page instance reads the freshly saved list.
-    await tester.pumpWidget(_host(SavedRequestsWorkoutPage(key: UniqueKey())));
+    await tester.pumpApp(_host(SavedRequestsWorkoutPage(key: UniqueKey())));
     await tester.pump();
 
     // The list and the detail pane render side by side: the plan text appears
@@ -232,7 +233,7 @@ void main() {
     );
     registerAppDependencies();
 
-    await tester.pumpWidget(_host(const SavedRequestsWorkoutPage()));
+    await tester.pumpApp(_host(const SavedRequestsWorkoutPage()));
     await tester.pump();
 
     expect(find.byType(SavedRequestsWorkoutPage), findsOneWidget);

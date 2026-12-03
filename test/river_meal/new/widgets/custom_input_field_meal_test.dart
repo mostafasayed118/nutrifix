@@ -1,6 +1,7 @@
 import 'package:nutrifix/river_meal/new/widgets/custom_input_field_meal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../../../support/pump_app.dart';
 
 void main() {
   testWidgets('renders the label and drives the supplied validator',
@@ -9,7 +10,7 @@ void main() {
     final controller = TextEditingController();
     addTearDown(controller.dispose);
 
-    await tester.pumpWidget(
+    await tester.pumpApp(
       MaterialApp(
         home: Scaffold(
           body: Form(

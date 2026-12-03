@@ -13,6 +13,7 @@ import 'package:nutrifix/river_workout/new/views/workout_plan_result.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/temp_storage.dart';
+import 'support/pump_app.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -40,7 +41,7 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
-    await tester.pumpWidget(
+    await tester.pumpApp(
       GetMaterialApp(
         locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,

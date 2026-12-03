@@ -7,6 +7,7 @@ import 'package:nutrifix/view/water_tracker/water_tracker_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
+import '../support/pump_app.dart';
 
 void main() {
   setUp(() {
@@ -26,7 +27,7 @@ void main() {
       (tester) async {
     AppColor.isDark = true;
 
-    await tester.pumpWidget(
+    await tester.pumpApp(
       const GetMaterialApp(
         locale: Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -45,7 +46,7 @@ void main() {
   });
 
   testWidgets('keeps the light background by default', (tester) async {
-    await tester.pumpWidget(
+    await tester.pumpApp(
       const GetMaterialApp(
         locale: Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -63,7 +64,7 @@ void main() {
   testWidgets('the profile dark mode switch flips the palette', (tester) async {
     final theme = Get.find<ThemeController>();
 
-    await tester.pumpWidget(
+    await tester.pumpApp(
       const GetMaterialApp(
         locale: Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,

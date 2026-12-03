@@ -4,6 +4,7 @@ import 'package:nutrifix/view/meal_planner/meal_food_details_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nutrifix/widget/meal_recommend_cell.dart';
+import '../../support/pump_app.dart';
 
 void main() {
   setUp(() => AppColor.isDark = false);
@@ -17,7 +18,7 @@ void main() {
     addTearDown(tester.view.reset);
 
     final navigatorKey = GlobalKey<NavigatorState>();
-    await tester.pumpWidget(
+    await tester.pumpApp(
       MaterialApp(
         navigatorKey: navigatorKey,
         locale: const Locale('en'),

@@ -27,6 +27,7 @@ import 'package:get_storage/get_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../support/temp_storage.dart';
+import '../../support/pump_app.dart';
 
 const MethodChannel _pathProviderChannel = MethodChannel(
   'plugins.flutter.io/path_provider',
@@ -101,7 +102,7 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
-    await tester.pumpWidget(buildProfile());
+    await tester.pumpApp(buildProfile());
     await tester.pump();
 
     expect(tester.takeException(), isNull);
@@ -125,7 +126,7 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
-    await tester.pumpWidget(buildProfile());
+    await tester.pumpApp(buildProfile());
     await tester.pump();
 
     expect(find.text('180 Cm'), findsOneWidget);
@@ -148,7 +149,7 @@ void main() {
       return <String, dynamic>{'height': '170'};
     };
 
-    await tester.pumpWidget(buildProfile());
+    await tester.pumpApp(buildProfile());
     await tester.pump();
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 200)),
@@ -179,7 +180,7 @@ void main() {
           : <String, dynamic>{'weight': '99'};
     };
 
-    await tester.pumpWidget(buildProfile());
+    await tester.pumpApp(buildProfile());
     await tester.pump();
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 200)),
@@ -211,7 +212,7 @@ void main() {
           : <String, dynamic>{'weight': '99'};
     };
 
-    await tester.pumpWidget(buildProfile());
+    await tester.pumpApp(buildProfile());
     await tester.pump();
 
     expect(find.text('Local Nour'), findsOneWidget);
@@ -240,7 +241,7 @@ void main() {
     UserProfileRepository.readDocument =
         (collection, uid) async => throw StateError('offline');
 
-    await tester.pumpWidget(buildProfile());
+    await tester.pumpApp(buildProfile());
     await tester.pump();
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 200)),
@@ -258,7 +259,7 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
-    await tester.pumpWidget(buildProfile());
+    await tester.pumpApp(buildProfile());
     await tester.pump();
 
     expect(tester.takeException(), isNull);
@@ -294,7 +295,7 @@ void main() {
     };
     UserProfileRepository.readDocument = (collection, uid) async => null;
 
-    await tester.pumpWidget(buildProfile());
+    await tester.pumpApp(buildProfile());
     await tester.pump();
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 200)),
@@ -317,7 +318,7 @@ void main() {
       'dateOfBirth': '12 March 1994',
     });
 
-    await tester.pumpWidget(buildProfile());
+    await tester.pumpApp(buildProfile());
     await tester.pump();
 
     expect(find.text('20 Years'), findsOneWidget);
@@ -332,7 +333,7 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
-    await tester.pumpWidget(buildProfile());
+    await tester.pumpApp(buildProfile());
     await tester.pump();
 
     await tester.ensureVisible(find.text('Personal Data'));
@@ -354,7 +355,7 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
-    await tester.pumpWidget(buildProfile());
+    await tester.pumpApp(buildProfile());
     await tester.pump();
 
     final backIcon = find.byWidgetPredicate(
@@ -392,7 +393,7 @@ void main() {
     Get.delete<AuthenticationRepository>();
     Get.put<AuthenticationRepository>(_FailingSignOutRepository());
 
-    await tester.pumpWidget(buildProfile());
+    await tester.pumpApp(buildProfile());
     await tester.pump();
 
     await tester.ensureVisible(find.text('Log Out'));
@@ -423,7 +424,7 @@ void main() {
       throw PlatformException(code: 'unavailable');
     };
 
-    await tester.pumpWidget(buildProfile());
+    await tester.pumpApp(buildProfile());
     await tester.pump();
 
     await tester.ensureVisible(find.text('Log Out'));

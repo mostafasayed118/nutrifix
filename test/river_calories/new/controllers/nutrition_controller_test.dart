@@ -6,9 +6,10 @@ import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 
 import '../../../support/temp_storage.dart';
+import '../../../support/pump_app.dart';
 
 Future<void> _pumpHost(WidgetTester tester) async {
-  await tester.pumpWidget(
+  await tester.pumpApp(
     const GetMaterialApp(home: Scaffold(body: SizedBox())),
   );
   await tester.pump();

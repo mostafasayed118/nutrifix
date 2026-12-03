@@ -1,6 +1,7 @@
 import 'package:nutrifix/widget/on_boarding_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../../support/pump_app.dart';
 
 const Map<String, String> _page = <String, String>{
   'image': 'assets/images/on_1.png',
@@ -10,7 +11,7 @@ const Map<String, String> _page = <String, String>{
 
 void main() {
   testWidgets('renders the onboarding title and subtitle', (tester) async {
-    await tester.pumpWidget(
+    await tester.pumpApp(
       const MaterialApp(
         home: Scaffold(body: OnBoardingPage(pageObject: _page)),
       ),

@@ -2,6 +2,7 @@ import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/widget/week_date_strip.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../support/pump_app.dart';
 
 /// Fixed reference week used by the pinned cases: 22-28 November 2026, which
 /// is Sunday to Saturday. Tests never read the wall clock.
@@ -36,7 +37,7 @@ Future<void> _pump(WidgetTester tester, DateTime today) async {
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.reset);
 
-  await tester.pumpWidget(_host(today));
+  await tester.pumpApp(_host(today));
   await tester.pump();
 }
 

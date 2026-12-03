@@ -2,12 +2,13 @@ import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/profile/privacy_policy_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../../support/pump_app.dart';
 
 void main() {
   testWidgets('renders the privacy policy title and AI disclosure', (
     tester,
   ) async {
-    await tester.pumpWidget(
+    await tester.pumpApp(
       const MaterialApp(
         locale: Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,

@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get_storage/get_storage.dart';
 
 import '../../support/temp_storage.dart';
+import '../../support/pump_app.dart';
 
 Widget _app(Map<String, String> eObj, {int? entryId}) {
   return MaterialApp(
@@ -34,7 +35,7 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
-    await tester.pumpWidget(_app(const {'title': 'Leg day'}));
+    await tester.pumpApp(_app(const {'title': 'Leg day'}));
     await tester.pump();
 
     expect(tester.takeException(), isNull);
@@ -46,7 +47,7 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
-    await tester.pumpWidget(
+    await tester.pumpApp(
       _app(const {'title': 'Leg day', 'value': '05:00'}),
     );
     await tester.pump();
@@ -76,7 +77,7 @@ void main() {
     );
 
     final navigatorKey = GlobalKey<NavigatorState>();
-    await tester.pumpWidget(
+    await tester.pumpApp(
       MaterialApp(
         navigatorKey: navigatorKey,
         locale: const Locale('en'),

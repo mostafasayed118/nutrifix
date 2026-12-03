@@ -10,6 +10,7 @@ import 'package:get_storage/get_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../support/temp_storage.dart';
+import '../../support/pump_app.dart';
 
 Future<void> _pumpBmi(WidgetTester tester) async {
   tester.view.physicalSize = const Size(800, 1600);
@@ -17,7 +18,7 @@ Future<void> _pumpBmi(WidgetTester tester) async {
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
 
-  await tester.pumpWidget(
+  await tester.pumpApp(
     const GetMaterialApp(
       locale: Locale('en'),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
