@@ -1,6 +1,6 @@
 import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/app/composition/app_dependencies.dart';
-import 'package:nutrifix/core/cache/cache_helper.dart';
+import 'package:nutrifix/app/composition/service_providers.dart';
 import 'package:nutrifix/core/utils/app_assets.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/calorie_estimation/cam_nav.dart';
@@ -16,6 +16,7 @@ import 'package:nutrifix/view/reminder/new_entry/new_entry_page.dart';
 import 'package:nutrifix/view/reminder/success_screen/success_screen.dart';
 import 'package:nutrifix/view/workout_tracker/workout_tracker_view.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
@@ -47,7 +48,9 @@ void main() {
     addTearDown(tester.view.reset);
 
     registerAppDependencies();
-    await Get.find<CacheHelper>().init();
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    await tester.runAsync(() => container.read(cacheHelperProvider).init());
 
     await tester.pumpApp(
       GetMaterialApp(
@@ -58,6 +61,7 @@ void main() {
         routes: AppRoutes.legacyRoutes,
         initialRoute: AppRoutes.mainTab,
       ),
+      container: container,
     );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 150));

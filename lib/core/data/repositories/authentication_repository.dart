@@ -1,5 +1,4 @@
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:get/get.dart';
 
 import '../../auth/local_auth.dart';
 import '../../utils/app_logger.dart';
@@ -8,7 +7,7 @@ import '../../utils/app_logger.dart';
 ///
 /// Keeps the Firebase/local-auth switch out of the screens and makes the
 /// session source consistent across the app.
-class AuthenticationRepository extends GetxController {
+class AuthenticationRepository {
   FirebaseAuth get _auth => FirebaseAuth.instance;
 
   String? get currentEmail => LocalAuth.currentEmail;

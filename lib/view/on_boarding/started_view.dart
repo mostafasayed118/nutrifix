@@ -1,24 +1,26 @@
 import 'package:nutrifix/app/app_routes.dart';
-import 'package:nutrifix/core/cache/cache_helper.dart';
+import 'package:nutrifix/app/composition/service_providers.dart';
 
 import 'package:nutrifix/core/utils/app_assets.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/widget/normal_button.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:get/get.dart';
 import 'package:slide_to_act/slide_to_act.dart';
 
-class StartedView extends StatelessWidget {
+class StartedView extends ConsumerWidget {
   const StartedView({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final media = MediaQuery.of(context).size;
     final isPortrait = media.height > media.width;
     final double fontSize = isPortrait ? 40 : 30;
     bool isVisted =
-        Get.find<CacheHelper>().getData(key: AppStrings.onBoardingkey) ?? false;
+        ref.read(cacheHelperProvider).getData(key: AppStrings.onBoardingkey) ??
+            false;
 
     return Scaffold(
       backgroundColor: AppColor.backgroundColor,

@@ -1,4 +1,5 @@
 import 'package:nutrifix/app/app_routes.dart';
+import 'package:nutrifix/app/composition/service_providers.dart';
 import 'package:nutrifix/core/data/repositories/user_profile_repository.dart';
 import 'package:nutrifix/core/helper/show_snack_bar.dart';
 import 'package:nutrifix/core/settings/local_profile.dart';
@@ -9,6 +10,7 @@ import 'package:nutrifix/core/utils/responsive.dart';
 import 'package:nutrifix/core/utils/validators/validators.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:get/get.dart';
 
 import '../../widget/normal_button.dart';
@@ -16,7 +18,7 @@ import '../../widget/round_textfield.dart';
 
 enum CompleteProfileMode { onboarding, edit }
 
-class CompleteProfileView extends StatefulWidget {
+class CompleteProfileView extends ConsumerStatefulWidget {
   const CompleteProfileView({
     super.key,
     this.mode = CompleteProfileMode.onboarding,
@@ -25,10 +27,11 @@ class CompleteProfileView extends StatefulWidget {
   final CompleteProfileMode mode;
 
   @override
-  State<CompleteProfileView> createState() => _CompleteProfileViewState();
+  ConsumerState<CompleteProfileView> createState() =>
+      _CompleteProfileViewState();
 }
 
-class _CompleteProfileViewState extends State<CompleteProfileView> {
+class _CompleteProfileViewState extends ConsumerState<CompleteProfileView> {
   final completeFormKey = GlobalKey<FormState>();
   final dateOfBirthController = TextEditingController();
   final genderController = TextEditingController();
@@ -344,5 +347,5 @@ class _CompleteProfileViewState extends State<CompleteProfileView> {
   }
 
   UserProfileRepository _profileRepository() =>
-      Get.find<UserProfileRepository>();
+      ref.read(userProfileRepositoryProvider);
 }

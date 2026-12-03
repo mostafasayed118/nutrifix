@@ -1,5 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:nutrifix/app/app_routes.dart';
+import 'package:nutrifix/app/composition/service_providers.dart';
 import 'package:nutrifix/core/auth/local_auth.dart';
 import 'package:nutrifix/core/data/repositories/authentication_repository.dart';
 import 'package:nutrifix/core/helper/show_snack_bar.dart';
@@ -10,11 +11,12 @@ import 'package:nutrifix/core/utils/validators/validators.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/widget/normal_button.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:get/get.dart';
 
 import '../widget/round_textfield.dart';
 
-class PasswordForgetEmailPage extends StatefulWidget {
+class PasswordForgetEmailPage extends ConsumerStatefulWidget {
   const PasswordForgetEmailPage({super.key});
 
   /// Test seam so each test can inject its own repository.
@@ -22,11 +24,12 @@ class PasswordForgetEmailPage extends StatefulWidget {
   static AuthenticationRepository Function()? repositoryFactory;
 
   @override
-  State<PasswordForgetEmailPage> createState() =>
+  ConsumerState<PasswordForgetEmailPage> createState() =>
       _PasswordForgetEmailPageState();
 }
 
-class _PasswordForgetEmailPageState extends State<PasswordForgetEmailPage> {
+class _PasswordForgetEmailPageState
+    extends ConsumerState<PasswordForgetEmailPage> {
   //############ password forget page one API ########################
   final _emailController = TextEditingController();
   GlobalKey<FormState> resetPasswordFormKey = GlobalKey<FormState>();
@@ -86,7 +89,7 @@ class _PasswordForgetEmailPageState extends State<PasswordForgetEmailPage> {
     if (override != null) {
       return override();
     }
-    return Get.find<AuthenticationRepository>();
+    return ref.read(authenticationRepositoryProvider);
   }
 
   @override

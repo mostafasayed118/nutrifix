@@ -1,5 +1,6 @@
 import 'package:animated_toggle_switch/animated_toggle_switch.dart';
 import 'package:nutrifix/app/app_routes.dart';
+import 'package:nutrifix/app/composition/service_providers.dart';
 import 'package:nutrifix/core/data/repositories/authentication_repository.dart';
 import 'package:nutrifix/core/data/repositories/profile_sync_service.dart';
 import 'package:nutrifix/core/settings/local_profile.dart';
@@ -50,7 +51,7 @@ class _ProfileViewState extends ConsumerState<ProfileView> {
   /// keeps working offline.
   Future<void> _syncRemoteProfile() async {
     try {
-      final result = await Get.find<ProfileSyncService>().sync();
+      final result = await ref.read(profileSyncServiceProvider).sync();
       if (!mounted || result.outcome != ProfileSyncOutcome.adoptedRemote) {
         return;
       }
@@ -105,7 +106,7 @@ class _ProfileViewState extends ConsumerState<ProfileView> {
     },
   ];
 
-  List otherArr = [
+  late final List otherArr = [
     {
       "image": "assets/icons/Icon_Message.png",
       "label": (AppLocalizations l10n) => l10n.contactUs,
@@ -669,6 +670,6 @@ class _ProfileViewState extends ConsumerState<ProfileView> {
     );
   }
 
-  static AuthenticationRepository _authRepository() =>
-      Get.find<AuthenticationRepository>();
+  AuthenticationRepository _authRepository() =>
+      ref.read(authenticationRepositoryProvider);
 }

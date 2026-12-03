@@ -1,3 +1,4 @@
+import 'package:nutrifix/app/composition/service_providers.dart';
 import 'package:nutrifix/core/data/repositories/authentication_repository.dart';
 import 'package:nutrifix/core/utils/app_assets.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
@@ -6,26 +7,26 @@ import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/widget/normal_button.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The N11 "Verify your email" screen.
 ///
 /// Pops `true` when a resend succeeded, `false` when it failed, and `null`
 /// when the user leaves without a resend. Kept as a full screen instead of a
 /// dialog so the flow matches the Stitch N11 frame.
-class VerifyEmailView extends StatefulWidget {
+class VerifyEmailView extends ConsumerStatefulWidget {
   const VerifyEmailView({super.key, this.repository});
 
-  /// Injected in tests; resolved from the GetX container in the app.
+  /// Injected in tests; resolved from the provider container in the app.
   final AuthenticationRepository? repository;
 
   @override
-  State<VerifyEmailView> createState() => _VerifyEmailViewState();
+  ConsumerState<VerifyEmailView> createState() => _VerifyEmailViewState();
 }
 
-class _VerifyEmailViewState extends State<VerifyEmailView> {
-  late final AuthenticationRepository _repository =
-      widget.repository ?? Get.find<AuthenticationRepository>();
+class _VerifyEmailViewState extends ConsumerState<VerifyEmailView> {
+  AuthenticationRepository get _repository =>
+      widget.repository ?? ref.read(authenticationRepositoryProvider);
 
   bool _sending = false;
   bool? _result;

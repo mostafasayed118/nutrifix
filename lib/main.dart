@@ -5,7 +5,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/app/composition/account_data_registration.dart';
 import 'package:nutrifix/app/composition/app_dependencies.dart';
-import 'package:nutrifix/core/cache/cache_helper.dart';
+import 'package:nutrifix/app/composition/service_providers.dart';
 import 'package:nutrifix/core/services/app_check_service.dart';
 import 'package:nutrifix/core/settings/ai_model_store.dart';
 import 'package:nutrifix/core/settings/locale_controller.dart';
@@ -65,10 +65,12 @@ Future<void> main() async {
       return true;
     };
 
-    Get.put(CacheHelper());
     registerAccountDataScopes();
     await _safeInit('AiModelStore', AiModelStore.init);
-    await _safeInit('CacheHelper', () => Get.find<CacheHelper>().init());
+    await _safeInit(
+      'CacheHelper',
+      () => container.read(cacheHelperProvider).init(),
+    );
     // The GetStorage file exists by now: protect it, the SharedPreferences
     // plist and the progress photos from backup and from locked-device reads.
     await _safeInit('SensitiveStorage', () async {

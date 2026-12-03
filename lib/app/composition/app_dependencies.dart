@@ -1,24 +1,19 @@
 import 'package:get/get.dart';
 
-import '../../core/cache/cache_helper.dart';
 import '../../core/controller/bmi_controller.dart';
 import '../../core/controller/medicine_controller.dart';
 import '../../core/controller/water_controller.dart';
-import '../../core/data/repositories/authentication_repository.dart';
-import '../../core/data/repositories/profile_sync_service.dart';
-import '../../core/data/repositories/user_profile_repository.dart';
 import '../../river_meal/new/viewmodels/meal_plan_viewmodel.dart';
 import '../../river_workout/new/viewmodels/workout_plan_viewmodel.dart';
 import '../../view/reminder/new_entry/new_entry_controller.dart';
 
-/// Registers every application-level dependency exactly once.
+/// Registers the GetX dependencies that have not moved to Riverpod yet.
 ///
 /// Idempotent: `main()` calls it after Firebase starts and `MyApp` calls it
-/// again so widget tests that pump the app get the same container.
+/// again so widget tests that pump the app get the same container. Services
+/// live in `service_providers.dart`; this function shrinks every wave until it
+/// disappears.
 void registerAppDependencies() {
-  if (!Get.isRegistered<CacheHelper>()) {
-    Get.put(CacheHelper());
-  }
   if (!Get.isRegistered<BMIController>()) {
     Get.put(BMIController());
   }
@@ -27,15 +22,6 @@ void registerAppDependencies() {
   }
   if (!Get.isRegistered<MedicineController>()) {
     Get.put(MedicineController());
-  }
-  if (!Get.isRegistered<AuthenticationRepository>()) {
-    Get.put(AuthenticationRepository());
-  }
-  if (!Get.isRegistered<UserProfileRepository>()) {
-    Get.put(UserProfileRepository());
-  }
-  if (!Get.isRegistered<ProfileSyncService>()) {
-    Get.put(ProfileSyncService());
   }
   if (!Get.isRegistered<WorkoutPlanViewModel>()) {
     Get.lazyPut<WorkoutPlanViewModel>(

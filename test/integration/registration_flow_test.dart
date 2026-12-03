@@ -1,5 +1,6 @@
 import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/app/composition/app_dependencies.dart';
+import 'package:nutrifix/app/composition/service_providers.dart';
 import 'package:nutrifix/core/auth/local_auth.dart';
 import 'package:nutrifix/core/data/repositories/authentication_repository.dart';
 import 'package:nutrifix/core/data/repositories/user_profile_repository.dart';
@@ -160,14 +161,15 @@ void main() {
 
     final auth = _SpyAuthenticationRepository();
     final profile = _FailingUserProfileRepository();
-    // Registered before the app wiring so the root must not overwrite them.
-    Get.put<AuthenticationRepository>(auth);
-    Get.put<UserProfileRepository>(profile);
     registerAppDependencies();
-    expect(Get.find<AuthenticationRepository>(), same(auth));
-    expect(Get.find<UserProfileRepository>(), same(profile));
 
-    await tester.pumpApp(_host(const RegisterView()));
+    await tester.pumpApp(
+      _host(const RegisterView()),
+      overrides: [
+        authenticationRepositoryProvider.overrideWithValue(auth),
+        userProfileRepositoryProvider.overrideWithValue(profile),
+      ],
+    );
     await tester.pump();
 
     await _fillValidForm(tester);

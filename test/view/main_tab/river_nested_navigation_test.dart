@@ -1,5 +1,6 @@
 import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/app/composition/app_dependencies.dart';
+import 'package:nutrifix/app/composition/service_providers.dart';
 import 'package:nutrifix/core/auth/local_auth.dart';
 import 'package:nutrifix/core/controller/bmi_controller.dart';
 import 'package:nutrifix/core/controller/water_controller.dart';
@@ -32,6 +33,8 @@ import 'package:nutrifix/view/main_tab/select_view.dart';
 import 'package:nutrifix/view/water_tracker/water_tracker_view.dart';
 import 'package:nutrifix/widget/generate_plans.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
@@ -72,6 +75,7 @@ void main() {
   Future<void> pumpApp(
     WidgetTester tester, {
     Size size = const Size(900, 1800),
+    List<Override> overrides = const <Override>[],
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1.0;
@@ -79,6 +83,9 @@ void main() {
 
     registerAppDependencies();
     Get.put<NutritionControllerNew>(NutritionControllerNew());
+
+    final container = ProviderContainer(overrides: overrides);
+    addTearDown(container.dispose);
 
     await tester.pumpApp(
       GetMaterialApp(
@@ -89,6 +96,7 @@ void main() {
         routes: AppRoutes.legacyRoutes,
         initialRoute: AppRoutes.mainTab,
       ),
+      container: container,
     );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
@@ -525,9 +533,13 @@ void main() {
   testWidgets('logout still lands on LoginView in the root navigator', (
     tester,
   ) async {
-    await pumpApp(tester);
-    Get.delete<AuthenticationRepository>();
-    Get.put<AuthenticationRepository>(_NoopAuthRepository());
+    await pumpApp(
+      tester,
+      overrides: [
+        authenticationRepositoryProvider
+            .overrideWithValue(_NoopAuthRepository()),
+      ],
+    );
     UserDataReset.cancelNotifications = () async {};
 
     await tapTab(tester, 'Profile');

@@ -1,24 +1,25 @@
 import 'dart:async';
 
 import 'package:nutrifix/app/app_routes.dart';
+import 'package:nutrifix/app/composition/service_providers.dart';
 import 'package:nutrifix/core/auth/local_auth.dart';
-import 'package:nutrifix/core/cache/cache_helper.dart';
 import 'package:nutrifix/core/utils/app_assets.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:get/get.dart';
 
 import 'package:nutrifix/core/utils/app_colors.dart';
 
-class SplashScreen extends StatefulWidget {
+class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
 
   @override
-  State<SplashScreen> createState() => _SplashScreenState();
+  ConsumerState<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen>
+class _SplashScreenState extends ConsumerState<SplashScreen>
     with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _fadeAnimation;
@@ -36,9 +37,10 @@ class _SplashScreenState extends State<SplashScreen>
     Timer(const Duration(milliseconds: 700), () {
       FlutterNativeSplash.remove();
       if (!mounted) return;
-      bool isVisited =
-          Get.find<CacheHelper>().getData(key: AppStrings.onBoardingkey) ??
-              false;
+      bool isVisited = ref
+              .read(cacheHelperProvider)
+              .getData(key: AppStrings.onBoardingkey) ??
+          false;
       final String route = LocalAuth.hasSession
           ? AppRoutes.mainTab
           : isVisited

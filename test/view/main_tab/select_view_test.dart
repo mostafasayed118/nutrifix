@@ -1,6 +1,6 @@
 import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/app/composition/app_dependencies.dart';
-import 'package:nutrifix/core/cache/cache_helper.dart';
+import 'package:nutrifix/app/composition/service_providers.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/l10n/app_localizations_en.dart';
@@ -14,6 +14,7 @@ import 'package:nutrifix/view/reminder/home_page_reminder.dart';
 import 'package:nutrifix/view/sleep_tracker/sleep_tracker_view.dart';
 import 'package:nutrifix/view/workout_tracker/workout_tracker_view.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
@@ -120,7 +121,6 @@ void main() {
     await GetStorage().erase();
     Get.reset();
     registerAppDependencies();
-    await Get.find<CacheHelper>().init();
     Get.put<NutritionControllerNew>(NutritionControllerNew());
     AppColor.isDark = false;
     l10nHubWorkoutLabel = AppLocalizationsEn().mainTabWorkout;
@@ -137,6 +137,11 @@ void main() {
     tester.view.physicalSize = const Size(900, 1800);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
+
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    await tester.runAsync(() => container.read(cacheHelperProvider).init());
+
     await tester.pumpApp(
       GetMaterialApp(
         locale: locale,
@@ -146,6 +151,7 @@ void main() {
         routes: AppRoutes.legacyRoutes,
         initialRoute: AppRoutes.mainTab,
       ),
+      container: container,
     );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));

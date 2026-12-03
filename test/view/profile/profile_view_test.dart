@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/app/composition/account_data_registration.dart';
 import 'package:nutrifix/app/composition/app_dependencies.dart';
+import 'package:nutrifix/app/composition/service_providers.dart';
 import 'package:nutrifix/core/auth/local_auth.dart';
 import 'package:nutrifix/core/data/repositories/authentication_repository.dart';
 import 'package:nutrifix/core/data/repositories/user_profile_repository.dart';
@@ -390,10 +391,14 @@ void main() {
     await GetStorage().write(LocalProfile.storageKey, <String, dynamic>{
       'fullName': 'Keep Me',
     });
-    Get.delete<AuthenticationRepository>();
-    Get.put<AuthenticationRepository>(_FailingSignOutRepository());
 
-    await tester.pumpApp(buildProfile());
+    await tester.pumpApp(
+      buildProfile(),
+      overrides: [
+        authenticationRepositoryProvider
+            .overrideWithValue(_FailingSignOutRepository()),
+      ],
+    );
     await tester.pump();
 
     await tester.ensureVisible(find.text('Log Out'));
