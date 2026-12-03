@@ -15,6 +15,7 @@ import 'package:nutrifix/widget/ai_model_dropdown.dart';
 import 'package:nutrifix/widget/normal_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
@@ -57,13 +58,15 @@ void main() {
         .setMockMethodCallHandler(imagePickerChannel, null);
   });
 
-  Future<void> pumpApp(WidgetTester tester) async {
+  Future<ProviderContainer> pumpApp(WidgetTester tester) async {
     tester.view.physicalSize = const Size(900, 1800);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
     registerAppDependencies();
-    Get.put<NutritionControllerNew>(NutritionControllerNew());
+
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
 
     await tester.pumpApp(
       GetMaterialApp(
@@ -74,9 +77,11 @@ void main() {
         routes: AppRoutes.legacyRoutes,
         initialRoute: AppRoutes.mainTab,
       ),
+      container: container,
     );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
+    return container;
   }
 
   Future<void> pumpRoute(WidgetTester tester) async {
@@ -203,17 +208,17 @@ void main() {
   testWidgets('scanner loading state shows and hides the loader', (
     tester,
   ) async {
-    await pumpApp(tester);
+    final container = await pumpApp(tester);
     await openScanner(tester);
 
     expect(find.byType(LoaderNew), findsNothing);
-    final controller = Get.find<NutritionControllerNew>();
-    controller.isLoading.value = true;
+    final controller = container.read(nutritionProvider.notifier);
+    controller.setLoading(true);
     await tester.pump();
     expect(find.byType(LoaderNew), findsOneWidget);
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
 
-    controller.isLoading.value = false;
+    controller.setLoading(false);
     await tester.pump();
     expect(find.byType(LoaderNew), findsNothing);
   });

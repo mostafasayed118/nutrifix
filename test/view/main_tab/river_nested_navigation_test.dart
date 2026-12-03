@@ -82,7 +82,6 @@ void main() {
     addTearDown(tester.view.reset);
 
     registerAppDependencies();
-    Get.put<NutritionControllerNew>(NutritionControllerNew());
 
     final container = ProviderContainer(overrides: overrides);
     addTearDown(container.dispose);
@@ -389,8 +388,8 @@ void main() {
   testWidgets(
     'calories saved requests keep their scroll across a tab round trip',
     (tester) async {
-      await pumpApp(tester);
-      Get.find<NutritionControllerNew>().savedRequests.assignAll(
+      final container = await pumpApp(tester);
+      container.read(nutritionProvider.notifier).setSavedRequests(
             List<NutritionModelNew>.generate(
               14,
               (index) => NutritionModelNew(

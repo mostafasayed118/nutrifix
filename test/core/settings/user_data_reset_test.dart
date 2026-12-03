@@ -18,8 +18,8 @@ import 'package:nutrifix/view/sleep_tracker/sleep_alarm_store.dart';
 import 'package:nutrifix/view/workout_tracker/workout_schedule_store.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -38,6 +38,7 @@ void main() {
 
   late Directory documents;
   late Directory progress;
+  late ProviderContainer container;
 
   setUpAll(() async {
     await initIsolatedGetStorage('user_data_reset');
@@ -60,7 +61,9 @@ void main() {
   setUp(() async {
     await GetStorage().erase();
     AccountDataRegistry.resetForTest();
-    registerAccountDataScopes();
+    container = ProviderContainer();
+    addTearDown(container.dispose);
+    registerAccountDataScopes(container: container);
     UserDataReset.cancelNotifications = () async {};
     // These cases run signed out; Firebase is not initialized here, so the
     // real probe could not answer.
@@ -207,18 +210,18 @@ void main() {
     await box.write(NutritionControllerNew.requestsStorageKey, <Object>[
       NutritionModelNew(title: 'Oatmeal', description: 'A warm bowl.').toMap(),
     ]);
-    final nutrition = Get.put(NutritionControllerNew());
-    nutrition.savedRequests.assignAll(<NutritionModelNew>[
+    final nutrition = container.read(nutritionProvider.notifier);
+    nutrition.setSavedRequests(<NutritionModelNew>[
       NutritionModelNew(title: 'Oatmeal', description: 'A warm bowl.'),
     ]);
-    expect(nutrition.savedRequests, hasLength(1));
+    expect(container.read(nutritionProvider).savedRequests, hasLength(1));
 
     await UserDataReset.clear();
 
     expect(box.read(WorkoutPlanViewModel.storageKey), isNull);
     expect(box.read(MealPlanViewModel.storageKey), isNull);
     expect(box.read(NutritionControllerNew.requestsStorageKey), isNull);
-    expect(nutrition.savedRequests, isEmpty);
+    expect(container.read(nutritionProvider).savedRequests, isEmpty);
   });
 
   test('clear drops the notification history of the previous account',

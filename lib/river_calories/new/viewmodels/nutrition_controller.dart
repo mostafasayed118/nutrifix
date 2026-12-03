@@ -1,44 +1,77 @@
-import 'package:nutrifix/app/app_routes.dart';
-import 'package:nutrifix/river_calories/new/widgets/error_dialog.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../../app/app_routes.dart';
 import '../../../core/settings/ai_consent.dart';
 import '../../../core/utils/app_colors.dart';
 import '../../../core/utils/app_logger.dart';
 import '../../../core/utils/app_strings.dart';
 import '../models/nutrition_model.dart';
 import '../services/nutrition_ai_service.dart';
+import '../widgets/error_dialog.dart';
 
-class NutritionControllerNew extends GetxController {
+class NutritionState {
+  NutritionState({
+    this.isLoading = false,
+    NutritionModelNew? nutritionData,
+    this.savedRequests = const <NutritionModelNew>[],
+  }) : nutritionData = nutritionData ?? NutritionModelNew();
+
+  final bool isLoading;
+  final NutritionModelNew nutritionData;
+  final List<NutritionModelNew> savedRequests;
+
+  NutritionState copyWith({
+    bool? isLoading,
+    NutritionModelNew? nutritionData,
+    List<NutritionModelNew>? savedRequests,
+  }) {
+    return NutritionState(
+      isLoading: isLoading ?? this.isLoading,
+      nutritionData: nutritionData ?? this.nutritionData,
+      savedRequests: savedRequests ?? this.savedRequests,
+    );
+  }
+}
+
+final NotifierProvider<NutritionControllerNew, NutritionState>
+    nutritionProvider =
+    NotifierProvider<NutritionControllerNew, NutritionState>(
+  NutritionControllerNew.new,
+);
+
+class NutritionControllerNew extends Notifier<NutritionState> {
   static const String requestsStorageKey = 'nutritionRequests';
 
   /// Test seam for simulating storage write failures.
   @visibleForTesting
   static Future<void> Function(String key, Object value)? writeOverride;
 
-  var isLoading = false.obs;
-  var nutritionData = NutritionModelNew().obs;
-  var savedRequests = <NutritionModelNew>[].obs;
   final ImagePicker _picker = ImagePicker();
   final GetStorage _storage = GetStorage();
+
+  late NutritionAiService _aiService;
 
   /// Bumped by [clearAccountState] so work that started before a logout cannot
   /// write its result into the next account.
   int _accountEpoch = 0;
 
   @override
-  void onInit() {
-    super.onInit();
-    _loadSavedRequests();
+  NutritionState build() {
+    _aiService = ref.watch(nutritionAiServiceProvider);
+    _accountEpoch = 0;
+    return NutritionState(savedRequests: _readSavedRequests());
   }
 
   // Capture image using camera
-  Future<void> captureImage({int? navigatorId}) async {
-    final ctx = Get.context;
-    if (ctx == null || !await AiConsent.ensureAccepted(ctx)) return;
+  Future<void> captureImage(
+    BuildContext context, {
+    int? navigatorId,
+  }) async {
+    if (!await AiConsent.ensureAccepted(context)) return;
     try {
       final pickedFile = await _picker.pickImage(
         source: ImageSource.camera,
@@ -57,9 +90,11 @@ class NutritionControllerNew extends GetxController {
   }
 
   // Load image from gallery
-  Future<void> loadImage({int? navigatorId}) async {
-    final ctx = Get.context;
-    if (ctx == null || !await AiConsent.ensureAccepted(ctx)) return;
+  Future<void> loadImage(
+    BuildContext context, {
+    int? navigatorId,
+  }) async {
+    if (!await AiConsent.ensureAccepted(context)) return;
     try {
       final pickedFile = await _picker.pickImage(
         source: ImageSource.gallery,
@@ -82,24 +117,26 @@ class NutritionControllerNew extends GetxController {
     XFile file, {
     int? navigatorId,
   }) async {
-    if (isLoading.value) return;
-    isLoading.value = true;
+    if (state.isLoading) return;
+    state = state.copyWith(isLoading: true);
     final epoch = _accountEpoch;
     NutritionModelNew? parsed;
     try {
-      final result = await NutritionAiService().getNutritionValues(file);
-      if (epoch != _accountEpoch) {
+      final result = await _aiService.getNutritionValues(file);
+      if (epoch != _accountEpoch || !ref.mounted) {
         return;
       }
       parsed = NutritionModelNew.fromMap(result);
-      nutritionData.value = parsed;
+      state = state.copyWith(nutritionData: parsed);
     } catch (e) {
-      if (epoch != _accountEpoch) {
+      if (epoch != _accountEpoch || !ref.mounted) {
         return;
       }
       AppLogger.error('NutritionController.getNutritionValues', e);
     } finally {
-      isLoading.value = false;
+      if (epoch == _accountEpoch && ref.mounted) {
+        state = state.copyWith(isLoading: false);
+      }
     }
     if (parsed != null && !parsed.isEmpty) {
       Get.toNamed(AppRoutes.nutritionView, id: navigatorId);
@@ -110,11 +147,12 @@ class NutritionControllerNew extends GetxController {
 
   // Save request
   Future<bool> saveRequest() async {
-    final current = nutritionData.value;
+    final current = state.nutritionData;
     if (current.isEmpty) {
       return false;
     }
-    final alreadySaved = savedRequests.any(
+    final saved = state.savedRequests;
+    final alreadySaved = saved.any(
       (request) =>
           request.title == current.title &&
           request.description == current.description,
@@ -124,18 +162,22 @@ class NutritionControllerNew extends GetxController {
       return true;
     }
     final epoch = _accountEpoch;
-    final original = savedRequests.toList();
-    savedRequests.add(current);
-    if (!await _persistSavedRequests()) {
-      if (epoch != _accountEpoch) {
+    state = state.copyWith(
+      savedRequests: <NutritionModelNew>[...saved, current],
+    );
+    if (!await _persistSavedRequests(state.savedRequests)) {
+      if (epoch != _accountEpoch || !ref.mounted) {
         return false;
       }
-      savedRequests.assignAll(original);
+      state = state.copyWith(savedRequests: saved);
       _storage.writeInMemory(
         requestsStorageKey,
-        original.map((request) => request.toMap()).toList(),
+        saved.map((request) => request.toMap()).toList(),
       );
       _showFailure(AppStrings.aiSaveFailed);
+      return false;
+    }
+    if (!ref.mounted) {
       return false;
     }
     _showSuccess(AppStrings.aiCaloriesRequestSaved);
@@ -144,22 +186,27 @@ class NutritionControllerNew extends GetxController {
 
   // Delete request
   Future<bool> deleteRequest(int index) async {
-    if (index < 0 || index >= savedRequests.length) {
+    final saved = state.savedRequests;
+    if (index < 0 || index >= saved.length) {
       return false;
     }
     final epoch = _accountEpoch;
-    final original = savedRequests.toList();
-    savedRequests.removeAt(index);
-    if (!await _persistSavedRequests()) {
-      if (epoch != _accountEpoch) {
+    state = state.copyWith(
+      savedRequests: <NutritionModelNew>[...saved]..removeAt(index),
+    );
+    if (!await _persistSavedRequests(state.savedRequests)) {
+      if (epoch != _accountEpoch || !ref.mounted) {
         return false;
       }
-      savedRequests.assignAll(original);
+      state = state.copyWith(savedRequests: saved);
       _storage.writeInMemory(
         requestsStorageKey,
-        original.map((request) => request.toMap()).toList(),
+        saved.map((request) => request.toMap()).toList(),
       );
       _showFailure(AppStrings.aiDeleteFailed);
+      return false;
+    }
+    if (!ref.mounted) {
       return false;
     }
     _showSuccess(AppStrings.aiCaloriesRequestDeleted);
@@ -169,8 +216,25 @@ class NutritionControllerNew extends GetxController {
   /// Drops the in-memory account state after its storage was removed.
   void clearAccountState() {
     _accountEpoch++;
-    savedRequests.clear();
-    nutritionData.value = NutritionModelNew();
+    state = NutritionState();
+  }
+
+  /// Seeds the analysed nutrition values; the result page reads them back
+  /// through the provider.
+  void setNutritionData(NutritionModelNew nutritionData) {
+    state = state.copyWith(nutritionData: nutritionData);
+  }
+
+  /// Seeds the saved-requests list without touching storage.
+  @visibleForTesting
+  void setSavedRequests(List<NutritionModelNew> requests) {
+    state = state.copyWith(savedRequests: requests);
+  }
+
+  /// Forces the loader on or off without running the image-analysis pipeline.
+  @visibleForTesting
+  void setLoading(bool isLoading) {
+    state = state.copyWith(isLoading: isLoading);
   }
 
   void _showSuccess(String message) {
@@ -207,28 +271,29 @@ class NutritionControllerNew extends GetxController {
     );
   }
 
-  void _loadSavedRequests() {
+  List<NutritionModelNew> _readSavedRequests() {
     try {
       final stored = _storage.read<List>(requestsStorageKey) ?? const [];
-      savedRequests.assignAll(
-        stored
-            .map(NutritionModelNew.fromStoredMap)
-            .whereType<NutritionModelNew>(),
-      );
+      return stored
+          .map(NutritionModelNew.fromStoredMap)
+          .whereType<NutritionModelNew>()
+          .toList();
     } catch (error) {
       AppLogger.error('NutritionController.loadSavedRequests', error);
-      savedRequests.clear();
+      return <NutritionModelNew>[];
     }
   }
 
-  Future<bool> _persistSavedRequests() async {
+  Future<bool> _persistSavedRequests(
+    List<NutritionModelNew> requests,
+  ) async {
     try {
-      final requests = savedRequests.map((request) => request.toMap()).toList();
+      final entries = requests.map((request) => request.toMap()).toList();
       final override = writeOverride;
       if (override != null) {
-        await override(requestsStorageKey, requests);
+        await override(requestsStorageKey, entries);
       } else {
-        await _storage.write(requestsStorageKey, requests);
+        await _storage.write(requestsStorageKey, entries);
       }
       return true;
     } catch (error) {

@@ -1,5 +1,4 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:get/get.dart';
 
 import '../../core/controller/medicine_controller.dart';
 import '../../core/controller/water_controller.dart';
@@ -103,9 +102,7 @@ void registerAccountDataScopes({ProviderContainer? container}) {
       name: 'nutrition requests',
       storageKeys: const <String>{NutritionControllerNew.requestsStorageKey},
       clearMemory: () async {
-        if (Get.isRegistered<NutritionControllerNew>()) {
-          Get.find<NutritionControllerNew>().clearAccountState();
-        }
+        container?.read(nutritionProvider.notifier).clearAccountState();
       },
     ),
     AccountDataScope(

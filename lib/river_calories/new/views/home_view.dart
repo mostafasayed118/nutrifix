@@ -2,7 +2,7 @@ import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/river_calories/new/viewmodels/nutrition_controller.dart';
 import 'package:nutrifix/river_calories/new/widgets/loader.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/utils/app_assets.dart';
 import '../../../core/utils/app_colors.dart';
@@ -11,14 +11,13 @@ import '../../../l10n/app_localizations.dart';
 import '../../../widget/ai_model_dropdown.dart';
 import '../../../widget/normal_button.dart';
 
-class HomeViewNew extends StatelessWidget {
-  final NutritionControllerNew controller = Get.find();
-
-  HomeViewNew({super.key});
+class HomeViewNew extends ConsumerWidget {
+  const HomeViewNew({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final NutritionState state = ref.watch(nutritionProvider);
     return Scaffold(
       appBar: AppBar(
         backgroundColor: AppColor.backgroundColor,
@@ -94,9 +93,11 @@ class HomeViewNew extends StatelessWidget {
             NormalButton(
               textColor: AppColor.primaryText,
               text: l10n.aiCaloriesCaptureImage,
-              onPressed: () => controller.captureImage(
-                navigatorId: AppRoutes.navigatorIdOf(context),
-              ),
+              onPressed: () =>
+                  ref.read(nutritionProvider.notifier).captureImage(
+                        context,
+                        navigatorId: AppRoutes.navigatorIdOf(context),
+                      ),
               backgroundColor: AppColor.white,
               widthSize: 300,
               heightSize: 60,
@@ -107,9 +108,10 @@ class HomeViewNew extends StatelessWidget {
             NormalButton(
               textColor: AppColor.primaryText,
               text: l10n.aiCaloriesLoadGallery,
-              onPressed: () => controller.loadImage(
-                navigatorId: AppRoutes.navigatorIdOf(context),
-              ),
+              onPressed: () => ref.read(nutritionProvider.notifier).loadImage(
+                    context,
+                    navigatorId: AppRoutes.navigatorIdOf(context),
+                  ),
               backgroundColor: AppColor.white,
               widthSize: 300,
               heightSize: 60,
@@ -117,11 +119,7 @@ class HomeViewNew extends StatelessWidget {
               fontSize: 22,
             ),
             const SizedBox(height: 20),
-            Obx(
-              () => controller.isLoading.value
-                  ? const LoaderNew()
-                  : const SizedBox.shrink(),
-            ),
+            if (state.isLoading) const LoaderNew(),
           ],
         ),
       ),

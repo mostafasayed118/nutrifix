@@ -1,10 +1,9 @@
-import 'package:nutrifix/app/app_routes.dart';
+﻿import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/app/composition/app_dependencies.dart';
 import 'package:nutrifix/core/settings/ai_consent.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/l10n/app_localizations_en.dart';
-import 'package:nutrifix/river_calories/new/viewmodels/nutrition_controller.dart';
 import 'package:nutrifix/view/calorie_estimation/cam_nav.dart';
 import 'package:nutrifix/view/main_tab/main_tab_view.dart';
 import 'package:nutrifix/view/main_tab/select_view.dart';
@@ -45,7 +44,6 @@ void main() {
     addTearDown(tester.view.reset);
 
     registerAppDependencies();
-    Get.put<NutritionControllerNew>(NutritionControllerNew());
 
     await tester.pumpApp(
       GetMaterialApp(

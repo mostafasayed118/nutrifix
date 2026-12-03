@@ -177,7 +177,7 @@ class AppRoutes {
     GetPage(name: photoProgress, page: () => const PhotoProgressView()),
     GetPage(
       name: caloriesEstimation,
-      page: () => river_home.HomeViewNew(),
+      page: () => const river_home.HomeViewNew(),
     ),
     GetPage(name: activityTracker, page: () => const ActivityTrackerView()),
     GetPage(
@@ -262,8 +262,11 @@ class AppRoutes {
       name: workoutSavedRequests,
       page: () => const SavedRequestsWorkoutPage(),
     ),
-    GetPage(name: nutritionView, page: () => NutritionViewNew()),
-    GetPage(name: nutritionSavedRequests, page: () => SavedRequestsView()),
+    GetPage(name: nutritionView, page: () => const NutritionViewNew()),
+    GetPage(
+      name: nutritionSavedRequests,
+      page: () => const SavedRequestsView(),
+    ),
   ];
 
   /// Exact legacy-name route builders, kept alongside the GetPage table.

@@ -18,7 +18,6 @@ import 'package:nutrifix/core/utils/sensitive_storage.dart';
 import 'package:nutrifix/core/utils/system_ui_style.dart';
 import 'package:nutrifix/core/utils/responsive.dart';
 import 'package:nutrifix/firebase_options.dart';
-import 'package:nutrifix/river_calories/new/bindings/app_binding.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/notification/local_notification_service.dart';
 import 'package:nutrifix/view/on_boarding/splash_view.dart';
@@ -188,7 +187,6 @@ class _MyAppState extends ConsumerState<MyApp> {
       darkTheme: _darkTheme(),
       themeMode: theme.isDark ? ThemeMode.dark : ThemeMode.light,
       home: const SplashScreen(),
-      initialBinding: AppBindingNew(),
     );
   }
 }

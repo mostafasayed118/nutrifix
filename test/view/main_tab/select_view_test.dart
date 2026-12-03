@@ -1,10 +1,9 @@
-import 'package:nutrifix/app/app_routes.dart';
+﻿import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/app/composition/app_dependencies.dart';
 import 'package:nutrifix/app/composition/service_providers.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/l10n/app_localizations_en.dart';
-import 'package:nutrifix/river_calories/new/viewmodels/nutrition_controller.dart';
 import 'package:nutrifix/river_calories/new/views/home_view.dart';
 import 'package:nutrifix/view/home/home_view.dart';
 import 'package:nutrifix/view/main_tab/select_view.dart';
@@ -121,7 +120,6 @@ void main() {
     await GetStorage().erase();
     Get.reset();
     registerAppDependencies();
-    Get.put<NutritionControllerNew>(NutritionControllerNew());
     AppColor.isDark = false;
     l10nHubWorkoutLabel = AppLocalizationsEn().mainTabWorkout;
   });

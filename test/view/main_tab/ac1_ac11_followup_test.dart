@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
@@ -7,7 +7,6 @@ import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/app/composition/app_dependencies.dart';
 import 'package:nutrifix/app/composition/service_providers.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
-import 'package:nutrifix/river_calories/new/viewmodels/nutrition_controller.dart';
 import 'package:nutrifix/river_calories/new/views/home_view.dart' as river_home;
 import 'package:nutrifix/view/home/home_view.dart';
 import 'package:nutrifix/view/meal_planner/meal_planner_view.dart';
@@ -215,7 +214,6 @@ void main() {
   testWidgets('AC11 Calories Estimation retains state across tab switches', (
     tester,
   ) async {
-    Get.lazyPut<NutritionControllerNew>(() => NutritionControllerNew());
     await pumpApp(tester);
     await openDestination(tester, 'Calories Estimation');
     expectInWorkoutTab(tester, find.byType(river_home.HomeViewNew));
