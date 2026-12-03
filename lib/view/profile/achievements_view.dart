@@ -6,16 +6,16 @@ import 'package:nutrifix/view/meal_planner/meal_schedule_store.dart';
 import 'package:nutrifix/view/sleep_tracker/sleep_alarm_store.dart';
 import 'package:nutrifix/view/workout_tracker/workout_schedule_store.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class AchievementsView extends StatefulWidget {
+class AchievementsView extends ConsumerStatefulWidget {
   const AchievementsView({super.key});
 
   @override
-  State<AchievementsView> createState() => _AchievementsViewState();
+  ConsumerState<AchievementsView> createState() => _AchievementsViewState();
 }
 
-class _AchievementsViewState extends State<AchievementsView> {
+class _AchievementsViewState extends ConsumerState<AchievementsView> {
   late final Future<void> _loading = _loadData();
 
   Future<void> _loadData() async {
@@ -146,17 +146,14 @@ class _AchievementsViewState extends State<AchievementsView> {
     final today = DateTime.now();
     final workouts = WorkoutScheduleStore.byDate(today);
     final meals = MealScheduleStore.byDate(today);
-    final water = Get.isRegistered<WaterController>()
-        ? Get.find<WaterController>()
-        : null;
-    final waterMl = water?.totalMl ?? 0;
+    ref.watch(waterProvider);
+    final WaterController water = ref.read(waterProvider.notifier);
+    final waterMl = water.totalMl;
 
     return [
       _Achievement(
         title: l10n.profileAchievementHydration,
-        description: water == null
-            ? l10n.profileAchievementHydrationDesc
-            : l10n.profileAchievementHydrationProgress(water.litersText),
+        description: l10n.profileAchievementHydrationProgress(water.litersText),
         icon: Icons.water_drop,
         unlocked: waterMl >= WaterController.dailyGoalMl,
       ),

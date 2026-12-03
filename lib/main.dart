@@ -65,7 +65,7 @@ Future<void> main() async {
       return true;
     };
 
-    registerAccountDataScopes();
+    registerAccountDataScopes(container: container);
     await _safeInit('AiModelStore', AiModelStore.init);
     await _safeInit(
       'CacheHelper',
@@ -140,9 +140,11 @@ class _MyAppState extends ConsumerState<MyApp> {
 
   @override
   void initState() {
-    registerAccountDataScopes();
-    registerAppDependencies();
     super.initState();
+    registerAccountDataScopes(
+      container: ProviderScope.containerOf(context, listen: false),
+    );
+    registerAppDependencies();
   }
 
   @override

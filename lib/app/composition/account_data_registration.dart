@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:get/get.dart';
 
 import '../../core/controller/medicine_controller.dart';
@@ -23,7 +24,9 @@ bool _registered = false;
 /// `core` and the feature folders. `main()` calls it before the first frame and
 /// `MyApp.initState` calls it again on hot restart, while tests reset the
 /// registry between cases, so it re-registers whenever the registry is empty.
-void registerAccountDataScopes() {
+///
+/// [container] is only needed for the scopes whose state lives in Riverpod.
+void registerAccountDataScopes({ProviderContainer? container}) {
   if (_registered && AccountDataRegistry.scopes.isNotEmpty) {
     return;
   }
@@ -115,9 +118,7 @@ void registerAccountDataScopes() {
       name: 'water',
       storageKeys: const <String>{},
       clearMemory: () async {
-        if (Get.isRegistered<WaterController>()) {
-          Get.find<WaterController>().waterIntake.value = 0;
-        }
+        container?.read(waterProvider.notifier).resetToday();
       },
     ),
     AccountDataScope(

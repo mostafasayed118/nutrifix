@@ -508,9 +508,9 @@ void main() {
   testWidgets('water intake keeps its value across a tab round trip', (
     tester,
   ) async {
-    await pumpApp(tester);
+    final container = await pumpApp(tester);
 
-    final water = Get.find<WaterController>();
+    final WaterController water = container.read(waterProvider.notifier);
     final initial = water.litersText;
     final waterEntry = find.text(AppStrings.waterIntake);
     await tester.ensureVisible(waterEntry);

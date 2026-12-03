@@ -6,24 +6,32 @@ import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:get/get.dart';
 import 'package:simple_animation_progress_bar/simple_animation_progress_bar.dart';
 
-class WaterIntakeCard extends StatelessWidget {
+class WaterIntakeCard extends ConsumerWidget {
   const WaterIntakeCard({
     super.key,
-    required this.waterController,
     required this.textController,
     required this.width,
   });
 
-  final WaterController waterController;
   final TextEditingController textController;
   final double width;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    ref.watch(waterProvider);
+    final WaterController waterController = ref.read(waterProvider.notifier);
+    final List<Map<String, String>> waterTimeline = <Map<String, String>>[
+      {'title': l10n.water, 'subtitle': '${waterController.totalMl} ml'},
+      {
+        'title': AppStrings.todayTarget,
+        'subtitle': '${WaterController.dailyGoalMl} ml',
+      },
+    ];
     // The card grows with the accessibility text scale; the water timeline
     // used to clip at 2.0.
     final double textScale = MediaQuery.textScalerOf(context).scale(1.0);
@@ -80,15 +88,13 @@ class WaterIntakeCard extends StatelessWidget {
                           fontFamily: AppStrings.fontFamilyBody,
                         ),
                       ),
-                      Obx(
-                        () => Text(
-                          waterController.litersText,
-                          style: TextStyle(
-                            color: AppColor.primaryText,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w700,
-                            fontFamily: AppStrings.fontFamilyPoppins,
-                          ),
+                      Text(
+                        waterController.litersText,
+                        style: TextStyle(
+                          color: AppColor.primaryText,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                          fontFamily: AppStrings.fontFamilyPoppins,
                         ),
                       ),
                     ],
@@ -104,85 +110,73 @@ class WaterIntakeCard extends StatelessWidget {
                     fontFamily: AppStrings.fontFamilyPoppins,
                   ),
                 ),
-                Obx(() {
-                  final waterTimeline = <Map<String, String>>[
-                    {
-                      'title': l10n.water,
-                      'subtitle': '${waterController.totalMl} ml',
-                    },
-                    {
-                      'title': AppStrings.todayTarget,
-                      'subtitle': '${WaterController.dailyGoalMl} ml',
-                    },
-                  ];
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: waterTimeline.map((waterObject) {
-                      final isLast = waterObject == waterTimeline.last;
-                      return Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Column(
-                            mainAxisAlignment: MainAxisAlignment.start,
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            children: [
-                              Container(
-                                margin: const EdgeInsets.symmetric(
-                                  vertical: 4,
-                                ),
-                                width: 10,
-                                height: 7,
-                                decoration: BoxDecoration(
-                                  color: AppColor.primaryColor1
-                                      .withValues(alpha: 0.5),
-                                  borderRadius: BorderRadius.circular(
-                                    5,
-                                  ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: waterTimeline.map((waterObject) {
+                    final isLast = waterObject == waterTimeline.last;
+                    return Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Column(
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Container(
+                              margin: const EdgeInsets.symmetric(
+                                vertical: 4,
+                              ),
+                              width: 10,
+                              height: 7,
+                              decoration: BoxDecoration(
+                                color: AppColor.primaryColor1
+                                    .withValues(alpha: 0.5),
+                                borderRadius: BorderRadius.circular(
+                                  5,
                                 ),
                               ),
-                              if (!isLast)
-                                DottedDashedLine(
-                                  height: width * 0.078,
-                                  width: 0,
-                                  axis: Axis.vertical,
-                                  dashColor: AppColor.primaryColor1.withValues(
-                                    alpha: 0.5,
-                                  ),
+                            ),
+                            if (!isLast)
+                              DottedDashedLine(
+                                height: width * 0.078,
+                                width: 0,
+                                axis: Axis.vertical,
+                                dashColor: AppColor.primaryColor1.withValues(
+                                  alpha: 0.5,
                                 ),
+                              ),
+                          ],
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.start,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                waterObject['title'].toString(),
+                                style: TextStyle(
+                                  color: AppColor.gray,
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w600,
+                                  fontFamily: AppStrings.fontFamilyBody,
+                                ),
+                              ),
+                              Text(
+                                waterObject['subtitle'].toString(),
+                                style: TextStyle(
+                                  color: AppColor.primaryText,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                  fontFamily: AppStrings.fontFamilyBody,
+                                ),
+                              ),
                             ],
                           ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.start,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  waterObject['title'].toString(),
-                                  style: TextStyle(
-                                    color: AppColor.gray,
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.w600,
-                                    fontFamily: AppStrings.fontFamilyBody,
-                                  ),
-                                ),
-                                Text(
-                                  waterObject['subtitle'].toString(),
-                                  style: TextStyle(
-                                    color: AppColor.primaryText,
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w700,
-                                    fontFamily: AppStrings.fontFamilyBody,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      );
-                    }).toList(),
-                  );
-                }),
+                        ),
+                      ],
+                    );
+                  }).toList(),
+                ),
                 SizedBox(height: width * 0.001),
                 TextField(
                   controller: textController,

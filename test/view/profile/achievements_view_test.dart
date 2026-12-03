@@ -10,6 +10,7 @@ import 'package:nutrifix/view/workout_tracker/models/workout_schedule_entry.dart
 import 'package:nutrifix/view/workout_tracker/workout_schedule_store.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
@@ -108,8 +109,9 @@ void main() {
 
   testWidgets('hydration unlocks at the 2000 ml daily goal', (tester) async {
     await tester.runAsync(_loadStores);
-    final water = Get.put(WaterController());
-    water.waterIntake.value = 7; // 1750 ml, below the goal.
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    container.read(waterProvider.notifier).setWaterIntake(7); // 1750 ml.
 
     await tester.pumpApp(
       const MaterialApp(
@@ -118,6 +120,7 @@ void main() {
         supportedLocales: [Locale('en'), Locale('ar')],
         home: AchievementsView(),
       ),
+      container: container,
     );
     await tester.pumpAndSettle();
 
@@ -130,7 +133,7 @@ void main() {
       findsOneWidget,
     );
 
-    water.waterIntake.value = 8; // 2000 ml, exactly the goal.
+    container.read(waterProvider.notifier).setWaterIntake(8); // 2000 ml.
     await tester.pumpApp(
       MaterialApp(
         locale: const Locale('en'),
@@ -138,6 +141,7 @@ void main() {
         supportedLocales: const [Locale('en'), Locale('ar')],
         home: AchievementsView(key: UniqueKey()),
       ),
+      container: container,
     );
     await tester.pumpAndSettle();
 

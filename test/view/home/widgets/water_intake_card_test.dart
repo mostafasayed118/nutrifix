@@ -3,6 +3,7 @@ import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/home/widgets/water_intake_card.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
@@ -17,11 +18,9 @@ void main() {
 
   setUp(() async {
     await GetStorage().erase();
-    Get.reset();
   });
 
   tearDown(() async {
-    Get.reset();
     await GetStorage().erase();
   });
 
@@ -32,7 +31,8 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
-    final waterController = Get.put(WaterController());
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
     textController = TextEditingController();
     addTearDown(textController.dispose);
 
@@ -46,7 +46,6 @@ void main() {
             children: [
               Expanded(
                 child: WaterIntakeCard(
-                  waterController: waterController,
                   textController: textController,
                   width: 800,
                 ),
@@ -57,9 +56,10 @@ void main() {
           ),
         ),
       ),
+      container: container,
     );
     await tester.pump();
-    return waterController;
+    return container.read(waterProvider.notifier);
   }
 
   // The add button shows a Get snackbar for two seconds; let its timer fire so
