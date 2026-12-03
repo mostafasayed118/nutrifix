@@ -253,11 +253,11 @@ class AppRoutes {
     ),
     GetPage(name: mealHomePage, page: () => const MealHomePage()),
     GetPage(name: mealPlanForm, page: () => const MealPlanForm()),
-    GetPage(name: mealPlanResult, page: () => MealPlanResult()),
+    GetPage(name: mealPlanResult, page: () => const MealPlanResult()),
     GetPage(name: mealSavedRequests, page: () => const SavedRequestsMealPage()),
     GetPage(name: workoutHomePage, page: () => const HomePageWorkout()),
     GetPage(name: workoutPlanForm, page: () => const WorkoutPlanForm()),
-    GetPage(name: workoutPlanResult, page: () => WorkoutPlanResult()),
+    GetPage(name: workoutPlanResult, page: () => const WorkoutPlanResult()),
     GetPage(
       name: workoutSavedRequests,
       page: () => const SavedRequestsWorkoutPage(),

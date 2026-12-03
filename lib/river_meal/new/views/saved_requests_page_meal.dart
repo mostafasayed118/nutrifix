@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:get/get.dart';
 
 import '../../../app/app_routes.dart';
@@ -10,20 +11,21 @@ import '../../../widget/normal_button.dart';
 import '../viewmodels/meal_plan_viewmodel.dart';
 
 // Page to display saved meal plans
-class SavedRequestsMealPage extends StatefulWidget {
+class SavedRequestsMealPage extends ConsumerStatefulWidget {
   const SavedRequestsMealPage({super.key});
 
   @override
-  State<SavedRequestsMealPage> createState() => _SavedRequestsMealPageState();
+  ConsumerState<SavedRequestsMealPage> createState() =>
+      _SavedRequestsMealPageState();
 }
 
-class _SavedRequestsMealPageState extends State<SavedRequestsMealPage> {
+class _SavedRequestsMealPageState extends ConsumerState<SavedRequestsMealPage> {
   /// Above this drawn width the page becomes a two-pane list-detail; the tab
   /// shell caps the page at 720/960, so the threshold is on the column, not on
   /// the raw panel.
   static const double _twoPaneBreakpoint = 700;
 
-  final MealPlanViewModel viewModelMeal = Get.find<MealPlanViewModel>();
+  MealPlanViewModel get viewModelMeal => ref.read(mealPlanProvider.notifier);
 
   /// The view model is not reactive, so the list lives in state: deleting the
   /// last plan now flips the page to its empty state immediately.

@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:get/get.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:get_storage/get_storage.dart';
 
 import '../../../core/ai/ai_plan_messenger.dart';
@@ -39,27 +39,45 @@ String buildWorkoutPlanPrompt(
   return buffer.toString().trim();
 }
 
-class WorkoutPlanViewModel extends GetxController {
+class WorkoutPlanState {
+  const WorkoutPlanState({
+    this.isLoading = false,
+    this.plan,
+    this.errorMessage = '',
+  });
+
+  final bool isLoading;
+  final WorkoutPlan? plan;
+  final String errorMessage;
+}
+
+final NotifierProvider<WorkoutPlanViewModel, WorkoutPlanState>
+    workoutPlanProvider =
+    NotifierProvider<WorkoutPlanViewModel, WorkoutPlanState>(
+  WorkoutPlanViewModel.new,
+);
+
+class WorkoutPlanViewModel extends Notifier<WorkoutPlanState> {
   static const String storageKey = 'workoutPlans';
 
   /// Test seam for simulating storage write failures.
   @visibleForTesting
   static Future<void> Function(String key, Object value)? writeOverride;
 
-  var isLoading = false.obs;
-  var workoutPlan = Rxn<WorkoutPlan>();
-  var errorMessage = ''.obs;
-
-  final RiverAiService _aiService;
-
   final workoutPlanStorage = GetStorage();
+
+  late RiverAiService _aiService;
 
   /// Bumped by [clearAccountState] so a request that started before a logout
   /// cannot write its reply into the next account.
   int _accountEpoch = 0;
 
-  WorkoutPlanViewModel({RiverAiService? aiService})
-      : _aiService = aiService ?? RiverAiService();
+  @override
+  WorkoutPlanState build() {
+    _aiService = ref.watch(riverAiServiceProvider);
+    _accountEpoch = 0;
+    return const WorkoutPlanState();
+  }
 
   /// Reads [writeOverride] per call so the seam set in a test still applies.
   SavedPlanStore get _savedPlans => SavedPlanStore(
@@ -69,45 +87,46 @@ class WorkoutPlanViewModel extends GetxController {
       );
 
   Future<void> generateWorkoutPlan(Map<String, String> inputs) async {
-    if (isLoading.value) return;
-    isLoading.value = true;
-    errorMessage.value = '';
-    workoutPlan.value = null;
+    if (state.isLoading) return;
+    state = const WorkoutPlanState(isLoading: true);
     final epoch = _accountEpoch;
     try {
       final responseText = await _aiService.generateText(
         buildWorkoutPlanPrompt(inputs, languageCode: _activeLanguageCode()),
       );
-      if (epoch != _accountEpoch) {
+      if (epoch != _accountEpoch || !ref.mounted) {
         return;
       }
-      workoutPlan.value = WorkoutPlan.fromApiResponse(responseText);
+      state = WorkoutPlanState(
+        plan: WorkoutPlan.fromApiResponse(responseText),
+      );
     } catch (e) {
-      if (epoch != _accountEpoch) {
+      if (epoch != _accountEpoch || !ref.mounted) {
         return;
       }
       AppLogger.error('WorkoutPlanViewModel.generateWorkoutPlan', e);
-      workoutPlan.value = null;
-      errorMessage.value = AppStrings.aiWorkoutGenerateFailed;
-    } finally {
-      if (epoch == _accountEpoch) {
-        isLoading.value = false;
-      }
+      state = WorkoutPlanState(
+        errorMessage: AppStrings.aiWorkoutGenerateFailed,
+      );
     }
   }
 
   /// Drops the generated plan so a new account never sees the old one.
   void clearAccountState() {
     _accountEpoch++;
-    workoutPlan.value = null;
-    errorMessage.value = '';
-    isLoading.value = false;
+    state = const WorkoutPlanState();
+  }
+
+  /// Seeds the generated plan; the result page reads it back through the
+  /// provider.
+  void setWorkoutPlan(WorkoutPlan plan) {
+    state = WorkoutPlanState(plan: plan);
   }
 
   String _activeLanguageCode() => LocaleController.currentLanguageCode;
 
   Future<bool> saveWorkoutPlan() async {
-    final plan = workoutPlan.value;
+    final plan = state.plan;
     if (plan == null) {
       return false;
     }

@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:get/get.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:get_storage/get_storage.dart';
 
 import '../../../core/ai/ai_plan_messenger.dart';
@@ -37,28 +37,43 @@ String buildMealPlanPrompt(
   return buffer.toString().trim();
 }
 
+class MealPlanState {
+  const MealPlanState({
+    this.isLoading = false,
+    this.plan,
+    this.errorMessage = '',
+  });
+
+  final bool isLoading;
+  final MealPlan? plan;
+  final String errorMessage;
+}
+
+final NotifierProvider<MealPlanViewModel, MealPlanState> mealPlanProvider =
+    NotifierProvider<MealPlanViewModel, MealPlanState>(MealPlanViewModel.new);
+
 // ViewModel to handle the business logic for meal plan generation
-class MealPlanViewModel extends GetxController {
+class MealPlanViewModel extends Notifier<MealPlanState> {
   static const String storageKey = 'mealPlans';
 
   /// Test seam for simulating storage write failures.
   @visibleForTesting
   static Future<void> Function(String key, Object value)? writeOverride;
 
-  var isLoading = false.obs;
-  var mealPlans = Rxn<MealPlan>();
-  var errorMessage = ''.obs;
-
   final mealPlanStorage = GetStorage();
 
-  final RiverAiService _aiService;
+  late RiverAiService _aiService;
 
   /// Bumped by [clearAccountState] so a request that started before a logout
   /// cannot write its reply into the next account.
   int _accountEpoch = 0;
 
-  MealPlanViewModel({RiverAiService? aiService})
-      : _aiService = aiService ?? RiverAiService();
+  @override
+  MealPlanState build() {
+    _aiService = ref.watch(riverAiServiceProvider);
+    _accountEpoch = 0;
+    return const MealPlanState();
+  }
 
   /// Reads [writeOverride] per call so the seam set in a test still applies.
   SavedPlanStore get _savedPlans => SavedPlanStore(
@@ -68,45 +83,44 @@ class MealPlanViewModel extends GetxController {
       );
 
   Future<void> generateMealPlan(Map<String, String> inputs) async {
-    if (isLoading.value) return;
-    isLoading.value = true;
-    errorMessage.value = '';
-    mealPlans.value = null;
+    if (state.isLoading) return;
+    state = const MealPlanState(isLoading: true);
     final epoch = _accountEpoch;
     try {
       final responseText = await _aiService.generateText(
         buildMealPlanPrompt(inputs, languageCode: _activeLanguageCode()),
       );
-      if (epoch != _accountEpoch) {
+      if (epoch != _accountEpoch || !ref.mounted) {
         return;
       }
-      mealPlans.value = MealPlan.fromApiResponse(responseText);
+      state = MealPlanState(plan: MealPlan.fromApiResponse(responseText));
     } catch (e) {
-      if (epoch != _accountEpoch) {
+      if (epoch != _accountEpoch || !ref.mounted) {
         return;
       }
       AppLogger.error('MealPlanViewModel.generateMealPlan', e);
-      mealPlans.value = null;
-      errorMessage.value = AppStrings.aiMealGenerateFailed;
-    } finally {
-      if (epoch == _accountEpoch) {
-        isLoading.value = false;
-      }
+      state = MealPlanState(
+        errorMessage: AppStrings.aiMealGenerateFailed,
+      );
     }
   }
 
   /// Drops the generated plan so a new account never sees the old one.
   void clearAccountState() {
     _accountEpoch++;
-    mealPlans.value = null;
-    errorMessage.value = '';
-    isLoading.value = false;
+    state = const MealPlanState();
+  }
+
+  /// Seeds the generated plan; the result page reads it back through the
+  /// provider.
+  void setMealPlan(MealPlan plan) {
+    state = MealPlanState(plan: plan);
   }
 
   String _activeLanguageCode() => LocaleController.currentLanguageCode;
 
   Future<bool> saveMealPlan() async {
-    final plan = mealPlans.value;
+    final plan = state.plan;
     if (plan == null) {
       return false;
     }

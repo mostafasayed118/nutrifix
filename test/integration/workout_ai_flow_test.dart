@@ -1,5 +1,4 @@
 import 'package:nutrifix/app/app_routes.dart';
-import 'package:nutrifix/app/composition/app_dependencies.dart';
 import 'package:nutrifix/core/services/river_ai_service.dart';
 import 'package:nutrifix/core/settings/ai_consent.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
@@ -11,6 +10,7 @@ import 'package:nutrifix/river_workout/new/views/workout_plan_form.dart';
 import 'package:nutrifix/river_workout/new/views/workout_plan_result.dart';
 import 'package:nutrifix/river_workout/new/widgets/custom_input_field_workout.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
@@ -52,6 +52,14 @@ Widget _host(Widget home) {
   );
 }
 
+ProviderContainer _container(RiverAiService service) {
+  final container = ProviderContainer(
+    overrides: [riverAiServiceProvider.overrideWithValue(service)],
+  );
+  addTearDown(container.dispose);
+  return container;
+}
+
 /// The nine inputs `WorkoutPlanForm` validates, in the order it builds them.
 const List<String> _inputValues = <String>[
   '30', // Age
@@ -91,7 +99,6 @@ void main() {
     await GetStorage().erase();
     AiConsent.resetCache();
     WorkoutPlanViewModel.writeOverride = null;
-    Get.reset();
   });
 
   tearDown(() {
@@ -110,13 +117,9 @@ void main() {
     AiConsent.resetCache();
 
     final service = _FakeRiverAiService(_aiResponse);
-    final viewModel = WorkoutPlanViewModel(aiService: service);
-    // Registered before the app wiring so the root must not overwrite it.
-    Get.put<WorkoutPlanViewModel>(viewModel);
-    registerAppDependencies();
-    expect(Get.find<WorkoutPlanViewModel>(), same(viewModel));
+    final container = _container(service);
 
-    await tester.pumpApp(_host(const WorkoutPlanForm()));
+    await tester.pumpApp(_host(const WorkoutPlanForm()), container: container);
     await tester.pump();
     expect(find.byType(WorkoutPlanForm), findsOneWidget);
 
@@ -134,8 +137,9 @@ void main() {
     expect(find.byType(WorkoutPlanResult), findsOneWidget);
     expect(find.text(_planTitle), findsOneWidget);
 
-    // The generated plan landed on the injected view-model the form used.
-    expect(viewModel.workoutPlan.value?.title, _planTitle);
+    // The generated plan landed in the provider the form used.
+    final viewModel = container.read(workoutPlanProvider.notifier);
+    expect(container.read(workoutPlanProvider).plan?.title, _planTitle);
     expect(viewModel.getSavedWorkoutPlans(), isEmpty);
 
     final saveButton = find.widgetWithText(MaterialButton, l10n.save);
@@ -161,16 +165,13 @@ void main() {
     await tester.pump(const Duration(seconds: 3));
     await tester.pump(const Duration(milliseconds: 500));
 
-    // Drop the whole flow, then read the plan through a brand-new view-model so
+    // Drop the whole flow, then read the plan through a brand-new container so
     // the saved page can only render what storage actually holds.
     await tester.pumpApp(const SizedBox.shrink());
     await tester.pump();
-    Get.delete<WorkoutPlanViewModel>(force: true);
-    Get.put<WorkoutPlanViewModel>(
-      WorkoutPlanViewModel(aiService: _FakeRiverAiService(_aiResponse)),
-    );
-    final reloaded = Get.find<WorkoutPlanViewModel>();
-    expect(reloaded.workoutPlan.value, isNull);
+    final reloadedContainer = _container(_FakeRiverAiService(_aiResponse));
+    final reloaded = reloadedContainer.read(workoutPlanProvider.notifier);
+    expect(reloadedContainer.read(workoutPlanProvider).plan, isNull);
     expect(reloaded.getSavedWorkoutPlans(), hasLength(1));
 
     // Phone width: the saved page keeps the single-pane list + dialog.
@@ -178,7 +179,10 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
-    await tester.pumpApp(_host(const SavedRequestsWorkoutPage()));
+    await tester.pumpApp(
+      _host(const SavedRequestsWorkoutPage()),
+      container: reloadedContainer,
+    );
     await tester.pump();
 
     expect(find.byType(SavedRequestsWorkoutPage), findsOneWidget);
@@ -193,20 +197,23 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
-    registerAppDependencies();
-    final viewModel = WorkoutPlanViewModel(
-      aiService: _FakeRiverAiService(_aiResponse),
-    );
-    Get.put<WorkoutPlanViewModel>(viewModel);
+    final container = _container(_FakeRiverAiService(_aiResponse));
+    final viewModel = container.read(workoutPlanProvider.notifier);
 
     // The save path shows a snackbar, so the app must exist before saving.
-    await tester.pumpApp(_host(const SavedRequestsWorkoutPage()));
+    await tester.pumpApp(
+      _host(const SavedRequestsWorkoutPage()),
+      container: container,
+    );
     await tester.pump();
     await viewModel.generateWorkoutPlan(const {'Age': '30'});
     await viewModel.saveWorkoutPlan();
 
     // A fresh page instance reads the freshly saved list.
-    await tester.pumpApp(_host(SavedRequestsWorkoutPage(key: UniqueKey())));
+    await tester.pumpApp(
+      _host(SavedRequestsWorkoutPage(key: UniqueKey())),
+      container: container,
+    );
     await tester.pump();
 
     // The list and the detail pane render side by side: the plan text appears
@@ -228,12 +235,12 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
-    Get.put<WorkoutPlanViewModel>(
-      WorkoutPlanViewModel(aiService: _FakeRiverAiService(_aiResponse)),
-    );
-    registerAppDependencies();
+    final container = _container(_FakeRiverAiService(_aiResponse));
 
-    await tester.pumpApp(_host(const SavedRequestsWorkoutPage()));
+    await tester.pumpApp(
+      _host(const SavedRequestsWorkoutPage()),
+      container: container,
+    );
     await tester.pump();
 
     expect(find.byType(SavedRequestsWorkoutPage), findsOneWidget);

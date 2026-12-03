@@ -34,11 +34,38 @@ class _PendingRiverAiService extends RiverAiService {
   }
 }
 
-Future<void> _pumpHost(WidgetTester tester) async {
+ProviderContainer _container(RiverAiService service) {
+  final container = ProviderContainer(
+    overrides: [riverAiServiceProvider.overrideWithValue(service)],
+  );
+  addTearDown(container.dispose);
+  return container;
+}
+
+WorkoutPlanViewModel _viewModel(ProviderContainer container) =>
+    container.read(workoutPlanProvider.notifier);
+
+WorkoutPlanState _state(ProviderContainer container) =>
+    container.read(workoutPlanProvider);
+
+/// Get snackbars need a live `GetMaterialApp`, so the save/delete cases pump a
+/// bare host and reuse the container it was given.
+Future<ProviderContainer> _pumpHost(
+  WidgetTester tester, {
+  RiverAiService? service,
+}) async {
+  final container = ProviderContainer(
+    overrides: [
+      if (service != null) riverAiServiceProvider.overrideWithValue(service),
+    ],
+  );
+  addTearDown(container.dispose);
   await tester.pumpApp(
     const GetMaterialApp(home: Scaffold(body: SizedBox())),
+    container: container,
   );
   await tester.pump();
+  return container;
 }
 
 void main() {
@@ -82,33 +109,32 @@ void main() {
 
   testWidgets('generateWorkoutPlan parses the reply and clears loading',
       (tester) async {
-    await _pumpHost(tester);
-    final viewModel = WorkoutPlanViewModel(
-      aiService: riverReturning('# Push\n**3x10** bench'),
+    final container = await _pumpHost(
+      tester,
+      service: riverReturning('# Push\n**3x10** bench'),
     );
+    final viewModel = _viewModel(container);
 
     await tester.runAsync(
       () => viewModel.generateWorkoutPlan({'goal': 'build'}),
     );
 
-    expect(viewModel.isLoading.value, isFalse);
-    expect(viewModel.errorMessage.value, isEmpty);
-    expect(viewModel.workoutPlan.value, isNotNull);
-    expect(viewModel.workoutPlan.value!.description, contains('3x10 bench'));
-    expect(viewModel.workoutPlan.value!.description, isNot(contains('#')));
-    expect(viewModel.workoutPlan.value!.description, isNot(contains('*')));
-    expect(viewModel.workoutPlan.value!.title, 'Push');
-    expect(
-      viewModel.workoutPlan.value!.subtitle,
-      AppStrings.aiWorkoutGeneratedSubtitle,
-    );
+    final state = _state(container);
+    expect(state.isLoading, isFalse);
+    expect(state.errorMessage, isEmpty);
+    expect(state.plan, isNotNull);
+    expect(state.plan!.description, contains('3x10 bench'));
+    expect(state.plan!.description, isNot(contains('#')));
+    expect(state.plan!.description, isNot(contains('*')));
+    expect(state.plan!.title, 'Push');
+    expect(state.plan!.subtitle, AppStrings.aiWorkoutGeneratedSubtitle);
   });
 
   testWidgets('generateWorkoutPlan sends the explicit prompt to the service',
       (tester) async {
-    await _pumpHost(tester);
     final (service, adapter) = riverRecording('# Push\n**3x10** bench');
-    final viewModel = WorkoutPlanViewModel(aiService: service);
+    final container = await _pumpHost(tester, service: service);
+    final viewModel = _viewModel(container);
     const inputs = <String, String>{
       'Age': '30',
       'Goal': 'build muscle',
@@ -129,13 +155,10 @@ void main() {
 
   testWidgets('generateWorkoutPlan uses the active app language',
       (tester) async {
-    await _pumpHost(tester);
-    final container = ProviderScope.containerOf(
-      tester.element(find.byType(Scaffold)),
-    );
-    await container.read(localeProvider.notifier).setLocale(const Locale('ar'));
     final (service, adapter) = riverRecording('# Push\n**3x10** bench');
-    final viewModel = WorkoutPlanViewModel(aiService: service);
+    final container = await _pumpHost(tester, service: service);
+    await container.read(localeProvider.notifier).setLocale(const Locale('ar'));
+    final viewModel = _viewModel(container);
 
     await tester.runAsync(
       () => viewModel.generateWorkoutPlan({'Age': '30'}),
@@ -145,54 +168,62 @@ void main() {
   });
 
   testWidgets('generateWorkoutPlan rejects a refusal reply', (tester) async {
-    await _pumpHost(tester);
-    final viewModel = WorkoutPlanViewModel(
-      aiService: riverReturning('As an AI I cannot create that plan.'),
+    final container = await _pumpHost(
+      tester,
+      service: riverReturning('As an AI I cannot create that plan.'),
     );
+    final viewModel = _viewModel(container);
 
     await tester.runAsync(
       () => viewModel.generateWorkoutPlan({'goal': 'build'}),
     );
 
-    expect(viewModel.isLoading.value, isFalse);
-    expect(viewModel.errorMessage.value, AppStrings.aiWorkoutGenerateFailed);
-    expect(viewModel.workoutPlan.value, isNull);
+    final state = _state(container);
+    expect(state.isLoading, isFalse);
+    expect(state.errorMessage, AppStrings.aiWorkoutGenerateFailed);
+    expect(state.plan, isNull);
   });
 
   testWidgets('generateWorkoutPlan rejects an oversized reply', (tester) async {
-    await _pumpHost(tester);
-    final viewModel =
-        WorkoutPlanViewModel(aiService: riverReturning('x' * 20001));
+    final container = await _pumpHost(
+      tester,
+      service: riverReturning('x' * 20001),
+    );
+    final viewModel = _viewModel(container);
 
     await tester.runAsync(
       () => viewModel.generateWorkoutPlan({'goal': 'build'}),
     );
 
-    expect(viewModel.isLoading.value, isFalse);
-    expect(viewModel.errorMessage.value, AppStrings.aiWorkoutGenerateFailed);
-    expect(viewModel.workoutPlan.value, isNull);
+    final state = _state(container);
+    expect(state.isLoading, isFalse);
+    expect(state.errorMessage, AppStrings.aiWorkoutGenerateFailed);
+    expect(state.plan, isNull);
   });
 
   testWidgets(
       'generateWorkoutPlan reports the failure message and clears loading',
       (tester) async {
-    await _pumpHost(tester);
-    final viewModel = WorkoutPlanViewModel(aiService: riverWithNoChoices());
+    final container = await _pumpHost(
+      tester,
+      service: riverWithNoChoices(),
+    );
+    final viewModel = _viewModel(container);
 
     await tester.runAsync(
       () => viewModel.generateWorkoutPlan({'goal': 'build'}),
     );
 
-    expect(viewModel.isLoading.value, isFalse);
-    expect(viewModel.errorMessage.value, AppStrings.aiWorkoutGenerateFailed);
-    expect(viewModel.workoutPlan.value, isNull);
+    final state = _state(container);
+    expect(state.isLoading, isFalse);
+    expect(state.errorMessage, AppStrings.aiWorkoutGenerateFailed);
+    expect(state.plan, isNull);
   });
 
   test('a reply that lands after a logout is discarded', () async {
     final reply = Completer<String>();
-    final viewModel = WorkoutPlanViewModel(
-      aiService: _PendingRiverAiService(reply),
-    );
+    final container = _container(_PendingRiverAiService(reply));
+    final viewModel = _viewModel(container);
 
     final pending =
         viewModel.generateWorkoutPlan(<String, String>{'Age': '30'});
@@ -201,17 +232,23 @@ void main() {
 
     await pending;
 
-    expect(viewModel.workoutPlan.value, isNull);
-    expect(viewModel.errorMessage.value, isEmpty);
+    final state = _state(container);
+    expect(state.plan, isNull);
+    expect(state.errorMessage, isEmpty);
   });
 
   testWidgets('saveWorkoutPlan stores the same plan only once', (tester) async {
-    await _pumpHost(tester);
-    final viewModel = WorkoutPlanViewModel(aiService: riverReturning('x'));
-    viewModel.workoutPlan.value = WorkoutPlan(
-      title: 'Build',
-      subtitle: 'Week 1',
-      description: 'Day 1',
+    final container = await _pumpHost(
+      tester,
+      service: riverReturning('x'),
+    );
+    final viewModel = _viewModel(container);
+    viewModel.setWorkoutPlan(
+      WorkoutPlan(
+        title: 'Build',
+        subtitle: 'Week 1',
+        description: 'Day 1',
+      ),
     );
 
     expect(await viewModel.saveWorkoutPlan(), isTrue);
@@ -223,15 +260,20 @@ void main() {
 
   testWidgets('saveWorkoutPlan rolls back when the write fails',
       (tester) async {
-    await _pumpHost(tester);
-    final viewModel = WorkoutPlanViewModel(aiService: riverReturning('x'));
+    final container = await _pumpHost(
+      tester,
+      service: riverReturning('x'),
+    );
+    final viewModel = _viewModel(container);
     WorkoutPlanViewModel.writeOverride = (key, value) async {
       throw Exception('disk full');
     };
-    viewModel.workoutPlan.value = WorkoutPlan(
-      title: 'Build',
-      subtitle: 'Week 1',
-      description: 'Day 1',
+    viewModel.setWorkoutPlan(
+      WorkoutPlan(
+        title: 'Build',
+        subtitle: 'Week 1',
+        description: 'Day 1',
+      ),
     );
 
     expect(await viewModel.saveWorkoutPlan(), isFalse);
@@ -241,8 +283,11 @@ void main() {
 
   testWidgets('deleteWorkoutPlan rolls back when the write fails',
       (tester) async {
-    await _pumpHost(tester);
-    final viewModel = WorkoutPlanViewModel(aiService: riverReturning('x'));
+    final container = await _pumpHost(
+      tester,
+      service: riverReturning('x'),
+    );
+    final viewModel = _viewModel(container);
     viewModel.workoutPlanStorage.writeInMemory('workoutPlans', <Object>[
       {'title': 'Keep', 'subtitle': 'S', 'description': 'D'},
     ]);
@@ -256,8 +301,11 @@ void main() {
   });
 
   testWidgets('getSavedWorkoutPlans maps every stored entry', (tester) async {
-    await _pumpHost(tester);
-    final viewModel = WorkoutPlanViewModel(aiService: riverReturning('x'));
+    final container = await _pumpHost(
+      tester,
+      service: riverReturning('x'),
+    );
+    final viewModel = _viewModel(container);
     viewModel.workoutPlanStorage.write('workoutPlans', <Object>[
       {'title': 'One', 'subtitle': 'S1', 'description': 'D1'},
       {'title': 'Two', 'subtitle': 'S2', 'description': 'D2'},
@@ -272,8 +320,11 @@ void main() {
   });
 
   testWidgets('getSavedWorkoutPlans skips malformed entries', (tester) async {
-    await _pumpHost(tester);
-    final viewModel = WorkoutPlanViewModel(aiService: riverReturning('x'));
+    final container = await _pumpHost(
+      tester,
+      service: riverReturning('x'),
+    );
+    final viewModel = _viewModel(container);
     viewModel.workoutPlanStorage.write('workoutPlans', <Object>[
       {'title': 'One', 'subtitle': 'S1', 'description': 'D1'},
       {'title': 'Two'},
@@ -288,8 +339,11 @@ void main() {
 
   testWidgets('getSavedWorkoutPlans survives a corrupt storage container',
       (tester) async {
-    await _pumpHost(tester);
-    final viewModel = WorkoutPlanViewModel(aiService: riverReturning('x'));
+    final container = await _pumpHost(
+      tester,
+      service: riverReturning('x'),
+    );
+    final viewModel = _viewModel(container);
     viewModel.workoutPlanStorage.write('workoutPlans', 'not-a-list');
 
     expect(tester.takeException(), isNull);
@@ -298,8 +352,11 @@ void main() {
 
   testWidgets('getSavedWorkoutPlans is empty when nothing is stored',
       (tester) async {
-    await _pumpHost(tester);
-    final viewModel = WorkoutPlanViewModel(aiService: riverReturning('x'));
+    final container = await _pumpHost(
+      tester,
+      service: riverReturning('x'),
+    );
+    final viewModel = _viewModel(container);
 
     expect(viewModel.getSavedWorkoutPlans(), isEmpty);
   });
@@ -307,17 +364,22 @@ void main() {
   testWidgets(
       'a plan saved in English shows the Arabic subtitle after a locale change',
       (tester) async {
-    await _pumpHost(tester);
     final english = await AppLocalizations.delegate.load(const Locale('en'));
     final arabic = await AppLocalizations.delegate.load(const Locale('ar'));
     addTearDown(() => AppStrings.attach(english));
-    final viewModel = WorkoutPlanViewModel(aiService: riverReturning('x'));
+    final container = await _pumpHost(
+      tester,
+      service: riverReturning('x'),
+    );
+    final viewModel = _viewModel(container);
 
     AppStrings.attach(english);
-    viewModel.workoutPlan.value = WorkoutPlan(
-      title: 'Build',
-      subtitle: AppStrings.aiWorkoutGeneratedSubtitle,
-      description: 'Day 1',
+    viewModel.setWorkoutPlan(
+      WorkoutPlan(
+        title: 'Build',
+        subtitle: AppStrings.aiWorkoutGeneratedSubtitle,
+        description: 'Day 1',
+      ),
     );
     expect(await viewModel.saveWorkoutPlan(), isTrue);
     await tester.pumpAndSettle();

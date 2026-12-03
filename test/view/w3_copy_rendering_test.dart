@@ -2,7 +2,6 @@ import 'package:carousel_slider/carousel_slider.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/l10n/app_localizations_en.dart';
-import 'package:nutrifix/river_meal/new/viewmodels/meal_plan_viewmodel.dart';
 import 'package:nutrifix/river_meal/new/views/meal_plan_result.dart';
 import 'package:nutrifix/view/login_and_register/what_your_goal_view.dart';
 import 'package:nutrifix/view/meal_planner/meal_food_details_view.dart';
@@ -35,12 +34,11 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
-    Get.put(MealPlanViewModel());
     await tester.pumpApp(
-      GetMaterialApp(
-        locale: const Locale('en'),
+      const GetMaterialApp(
+        locale: Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: const [Locale('en'), Locale('ar')],
+        supportedLocales: [Locale('en'), Locale('ar')],
         home: MealPlanResult(),
       ),
     );
@@ -59,12 +57,11 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
-    Get.put(MealPlanViewModel());
     await tester.pumpApp(
-      GetMaterialApp(
-        locale: const Locale('ar'),
+      const GetMaterialApp(
+        locale: Locale('ar'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: const [Locale('en'), Locale('ar')],
+        supportedLocales: [Locale('en'), Locale('ar')],
         home: MealPlanResult(),
       ),
     );

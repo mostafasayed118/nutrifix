@@ -1,7 +1,5 @@
 import 'package:get/get.dart';
 
-import '../../river_meal/new/viewmodels/meal_plan_viewmodel.dart';
-import '../../river_workout/new/viewmodels/workout_plan_viewmodel.dart';
 import '../../view/reminder/new_entry/new_entry_controller.dart';
 
 /// Registers the GetX dependencies that have not moved to Riverpod yet.
@@ -11,20 +9,6 @@ import '../../view/reminder/new_entry/new_entry_controller.dart';
 /// live in `service_providers.dart`; this function shrinks every wave until it
 /// disappears.
 void registerAppDependencies() {
-  if (!Get.isRegistered<WorkoutPlanViewModel>()) {
-    Get.lazyPut<WorkoutPlanViewModel>(
-      () => WorkoutPlanViewModel(),
-      fenix: true,
-    );
-  }
-  if (!Get.isRegistered<MealPlanViewModel>()) {
-    Get.lazyPut<MealPlanViewModel>(
-      () => MealPlanViewModel(),
-      fenix: true,
-    );
-  }
-  // `NewEntryPage.dispose` deletes this controller, so it has to be
-  // re-creatable for the next visit to the reminder form.
   if (!Get.isRegistered<NewEntryController>()) {
     Get.lazyPut<NewEntryController>(
       () => NewEntryController(),

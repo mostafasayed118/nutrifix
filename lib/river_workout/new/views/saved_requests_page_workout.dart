@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:get/get.dart';
 
 import '../../../app/app_routes.dart';
@@ -9,22 +10,23 @@ import '../../../l10n/app_localizations.dart';
 import '../../../widget/normal_button.dart';
 import '../viewmodels/workout_plan_viewmodel.dart';
 
-class SavedRequestsWorkoutPage extends StatefulWidget {
+class SavedRequestsWorkoutPage extends ConsumerStatefulWidget {
   const SavedRequestsWorkoutPage({super.key});
 
   @override
-  State<SavedRequestsWorkoutPage> createState() =>
+  ConsumerState<SavedRequestsWorkoutPage> createState() =>
       _SavedRequestsWorkoutPageState();
 }
 
-class _SavedRequestsWorkoutPageState extends State<SavedRequestsWorkoutPage> {
+class _SavedRequestsWorkoutPageState
+    extends ConsumerState<SavedRequestsWorkoutPage> {
   /// Above this drawn width the page becomes a two-pane list-detail; the tab
   /// shell caps the page at 720/960, so the threshold is on the column, not on
   /// the raw panel.
   static const double _twoPaneBreakpoint = 700;
 
-  final WorkoutPlanViewModel viewModelWorkout =
-      Get.find<WorkoutPlanViewModel>();
+  WorkoutPlanViewModel get viewModelWorkout =>
+      ref.read(workoutPlanProvider.notifier);
 
   /// The view model is not reactive, so the list lives in state: deleting the
   /// last plan now flips the page to its empty state immediately.

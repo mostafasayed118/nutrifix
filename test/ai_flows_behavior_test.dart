@@ -57,13 +57,13 @@ void main() {
   testWidgets('meal result has its own empty state after the copy fix', (
     tester,
   ) async {
-    await pumpScreen(tester, MealPlanResult());
+    await pumpScreen(tester, const MealPlanResult());
 
     expect(find.text('No meal plan generated'), findsOneWidget);
   });
 
   testWidgets('workout result keeps the workout empty state', (tester) async {
-    await pumpScreen(tester, WorkoutPlanResult());
+    await pumpScreen(tester, const WorkoutPlanResult());
 
     expect(find.text('No workout plan generated'), findsOneWidget);
   });

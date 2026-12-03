@@ -1,7 +1,7 @@
 import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/utils/app_assets.dart';
 import '../../../core/utils/app_strings.dart';
@@ -9,14 +9,14 @@ import '../../../l10n/app_localizations.dart';
 import '../../../widget/normal_button.dart';
 import '../viewmodels/workout_plan_viewmodel.dart';
 
-class WorkoutPlanResult extends StatelessWidget {
-  final WorkoutPlanViewModel workoutPlanViewModel = Get.find();
-
-  WorkoutPlanResult({super.key});
+class WorkoutPlanResult extends ConsumerWidget {
+  const WorkoutPlanResult({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final WorkoutPlanState state = ref.watch(workoutPlanProvider);
+    final plan = state.plan;
     return Scaffold(
       appBar: AppBar(
         backgroundColor: AppColor.backgroundColor,
@@ -77,84 +77,86 @@ class WorkoutPlanResult extends StatelessWidget {
         ],
       ),
       backgroundColor: AppColor.backgroundColor,
-      body: Obx(() {
-        if (workoutPlanViewModel.workoutPlan.value == null) {
-          return Center(
-            child: Text(
-              l10n.aiWorkoutNoPlanGenerated,
-              style: TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-                color: AppColor.dangerText,
-                fontFamily: AppStrings.fontFamilyBody,
+      body: plan == null
+          ? Center(
+              child: Text(
+                l10n.aiWorkoutNoPlanGenerated,
+                style: TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.bold,
+                  color: AppColor.dangerText,
+                  fontFamily: AppStrings.fontFamilyBody,
+                ),
+              ),
+            )
+          : SingleChildScrollView(
+              child: Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Text(
+                      plan.title,
+                      style: TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold,
+                        color: AppColor.primaryText,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      plan.subtitle,
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w600,
+                        color: AppColor.primaryColor4,
+                        fontFamily: AppStrings.fontFamilyBody,
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    Text(
+                      plan.description,
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w500,
+                        color: AppColor.black,
+                        fontFamily: AppStrings.fontFamilyBody,
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    NormalButton(
+                      textColor: AppColor.primaryText,
+                      text: l10n.save,
+                      onPressed: () => ref
+                          .read(workoutPlanProvider.notifier)
+                          .saveWorkoutPlan(),
+                      backgroundColor: AppColor.white,
+                      widthSize: 300,
+                      heightSize: 60,
+                      borderColor: AppColor.primaryText,
+                      fontSize: 22,
+                    ),
+                    const SizedBox(height: 20),
+                    NormalButton(
+                      textColor: AppColor.primaryText,
+                      text: l10n.aiSavedRequestsButton,
+                      onPressed: () {
+                        // Navigate to saved requests page
+                        AppRoutes.navigate(
+                          context,
+                          AppRoutes.workoutSavedRequests,
+                        );
+                      },
+                      backgroundColor: AppColor.white,
+                      widthSize: 300,
+                      heightSize: 60,
+                      borderColor: AppColor.primaryText,
+                      fontSize: 22,
+                    ),
+                  ],
+                ),
               ),
             ),
-          );
-        }
-        return SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Text(
-                  workoutPlanViewModel.workoutPlan.value!.title,
-                  style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                    color: AppColor.primaryText,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                Text(
-                  workoutPlanViewModel.workoutPlan.value!.subtitle,
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w600,
-                    color: AppColor.primaryColor4,
-                    fontFamily: AppStrings.fontFamilyBody,
-                  ),
-                ),
-                const SizedBox(height: 20),
-                Text(
-                  workoutPlanViewModel.workoutPlan.value!.description,
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w500,
-                    color: AppColor.black,
-                    fontFamily: AppStrings.fontFamilyBody,
-                  ),
-                ),
-                const SizedBox(height: 20),
-                NormalButton(
-                  textColor: AppColor.primaryText,
-                  text: l10n.save,
-                  onPressed: workoutPlanViewModel.saveWorkoutPlan,
-                  backgroundColor: AppColor.white,
-                  widthSize: 300,
-                  heightSize: 60,
-                  borderColor: AppColor.primaryText,
-                  fontSize: 22,
-                ),
-                const SizedBox(height: 20),
-                NormalButton(
-                  textColor: AppColor.primaryText,
-                  text: l10n.aiSavedRequestsButton,
-                  onPressed: () {
-                    // Navigate to saved requests page
-                    AppRoutes.navigate(context, AppRoutes.workoutSavedRequests);
-                  },
-                  backgroundColor: AppColor.white,
-                  widthSize: 300,
-                  heightSize: 60,
-                  borderColor: AppColor.primaryText,
-                  fontSize: 22,
-                ),
-              ],
-            ),
-          ),
-        );
-      }),
     );
   }
 }

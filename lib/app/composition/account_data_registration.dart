@@ -89,18 +89,14 @@ void registerAccountDataScopes({ProviderContainer? container}) {
       name: 'workout plans',
       storageKeys: const <String>{WorkoutPlanViewModel.storageKey},
       clearMemory: () async {
-        if (Get.isRegistered<WorkoutPlanViewModel>()) {
-          Get.find<WorkoutPlanViewModel>().clearAccountState();
-        }
+        container?.read(workoutPlanProvider.notifier).clearAccountState();
       },
     ),
     AccountDataScope(
       name: 'meal plans',
       storageKeys: const <String>{MealPlanViewModel.storageKey},
       clearMemory: () async {
-        if (Get.isRegistered<MealPlanViewModel>()) {
-          Get.find<MealPlanViewModel>().clearAccountState();
-        }
+        container?.read(mealPlanProvider.notifier).clearAccountState();
       },
     ),
     AccountDataScope(
