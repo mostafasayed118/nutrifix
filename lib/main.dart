@@ -97,15 +97,14 @@ Future<void> main() async {
     await _safeInit('AppCheckService', AppCheckService.activate);
 
     registerAppDependencies();
-    await _safeInit('LocaleController', LocaleController.to.init);
-    await _safeInit('ThemeController', ThemeController.to.init);
-    try {
-      AppStrings.attach(
-        await AppLocalizations.delegate.load(LocaleController.to.locale.value),
-      );
-    } catch (error) {
-      AppLogger.error('main.localizations', error);
-    }
+    await _safeInit(
+      'LocaleController',
+      () => container.read(localeProvider.notifier).init(),
+    );
+    await _safeInit(
+      'ThemeController',
+      () => container.read(themeProvider.notifier).init(),
+    );
     runApp(
       UncontrolledProviderScope(
         container: container,
@@ -125,14 +124,14 @@ Future<void> _safeInit(String name, Future<dynamic> Function() init) async {
   }
 }
 
-class MyApp extends StatefulWidget {
+class MyApp extends ConsumerStatefulWidget {
   const MyApp({super.key});
 
   @override
-  State<MyApp> createState() => _MyAppState();
+  ConsumerState<MyApp> createState() => _MyAppState();
 }
 
-class _MyAppState extends State<MyApp> {
+class _MyAppState extends ConsumerState<MyApp> {
   static List<DeviceOrientation>? _lastOrientations;
 
   // This widget is the root of your application.
@@ -146,47 +145,46 @@ class _MyAppState extends State<MyApp> {
 
   @override
   Widget build(BuildContext context) {
-    return Obx(
-      () => GetMaterialApp(
-        title: AppStrings.nutrifix,
-        onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
-        debugShowCheckedModeBanner: false,
-        builder: (context, child) {
-          // MediaQuery exists only under MaterialApp — apply orientations here,
-          // not in _MyAppState.build (no MediaQuery ancestor, throws in debug).
-          final current = orientationsFor(
-            isWeb: kIsWeb,
-            sizeClass: Responsive.of(context).sizeClass,
-          );
-          final last = _lastOrientations;
-          final changed = last == null ||
-              last.length != current.length ||
-              !last.asMap().entries.every((e) => e.value == current[e.key]);
-          if (changed) {
-            _lastOrientations = current;
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              SystemChrome.setPreferredOrientations(current);
-            });
-          }
-          return AnnotatedRegion<SystemUiOverlayStyle>(
-            value: appSystemUiOverlayStyle(Theme.of(context).brightness),
-            child: child ?? const SizedBox.shrink(),
-          );
-        },
-        locale: LocaleController.to.locale.value,
-        supportedLocales: const [Locale('en'), Locale('ar')],
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        fallbackLocale: const Locale('en'),
-        getPages: AppRoutes.pages,
-        routes: AppRoutes.legacyRoutes,
-        initialRoute: AppRoutes.splash,
-        theme: _lightTheme(),
-        darkTheme: _darkTheme(),
-        themeMode:
-            ThemeController.to.isDark.value ? ThemeMode.dark : ThemeMode.light,
-        home: const SplashScreen(),
-        initialBinding: AppBindingNew(),
-      ),
+    final ThemeState theme = ref.watch(themeProvider);
+    final Locale locale = ref.watch(localeProvider);
+    return GetMaterialApp(
+      title: AppStrings.nutrifix,
+      onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
+      debugShowCheckedModeBanner: false,
+      builder: (context, child) {
+        // MediaQuery exists only under MaterialApp — apply orientations here,
+        // not in _MyAppState.build (no MediaQuery ancestor, throws in debug).
+        final current = orientationsFor(
+          isWeb: kIsWeb,
+          sizeClass: Responsive.of(context).sizeClass,
+        );
+        final last = _lastOrientations;
+        final changed = last == null ||
+            last.length != current.length ||
+            !last.asMap().entries.every((e) => e.value == current[e.key]);
+        if (changed) {
+          _lastOrientations = current;
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            SystemChrome.setPreferredOrientations(current);
+          });
+        }
+        return AnnotatedRegion<SystemUiOverlayStyle>(
+          value: appSystemUiOverlayStyle(Theme.of(context).brightness),
+          child: child ?? const SizedBox.shrink(),
+        );
+      },
+      locale: locale,
+      supportedLocales: const [Locale('en'), Locale('ar')],
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      fallbackLocale: const Locale('en'),
+      getPages: AppRoutes.pages,
+      routes: AppRoutes.legacyRoutes,
+      initialRoute: AppRoutes.splash,
+      theme: _lightTheme(),
+      darkTheme: _darkTheme(),
+      themeMode: theme.isDark ? ThemeMode.dark : ThemeMode.light,
+      home: const SplashScreen(),
+      initialBinding: AppBindingNew(),
     );
   }
 }

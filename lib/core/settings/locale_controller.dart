@@ -1,45 +1,84 @@
-import 'dart:async';
-
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:nutrifix/core/utils/app_logger.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/core/utils/ui_reassemble.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
 
-class LocaleController extends GetxController {
+final NotifierProvider<LocaleController, Locale> localeProvider =
+    NotifierProvider<LocaleController, Locale>(LocaleController.new);
+
+/// The runtime language choice.
+class LocaleController extends Notifier<Locale> {
   static const storageKey = 'appLocale';
+
   static bool _storageReady = false;
 
-  final Rx<Locale> locale = const Locale('en').obs;
+  /// In-memory mirror of the persisted value. It keeps the last decision alive
+  /// when GetStorage is unavailable (tests, first launch) and backs the small
+  /// legacy readers that have no provider access yet.
+  static Locale _fallback = const Locale('en');
 
-  static LocaleController get to => Get.find();
+  /// Language code of the last applied locale.
+  ///
+  /// Temporary seam for the plan view models, which are not providers yet.
+  /// They move to the provider in the plan wave and this getter disappears.
+  static String get currentLanguageCode => _fallback.languageCode;
+
+  @override
+  Locale build() => _fallback;
 
   Future<void> init() async {
     try {
       await GetStorage.init();
-      final stored = GetStorage().read<String>(storageKey);
-      if (stored == 'en' || stored == 'ar') {
-        locale.value = Locale(stored!);
-      }
       _storageReady = true;
     } catch (error) {
       AppLogger.error('LocaleController.init', error);
     }
+
+    var value = _fallback;
+    if (_storageReady) {
+      try {
+        final stored = GetStorage().read<String>(storageKey);
+        if (stored == 'en' || stored == 'ar') {
+          value = Locale(stored!);
+        }
+      } catch (error) {
+        AppLogger.error('LocaleController.init', error);
+      }
+    }
+    await _apply(value);
   }
 
   Future<void> setLocale(Locale value) async {
-    locale.value = value;
     if (_storageReady) {
       try {
-        GetStorage().write(storageKey, value.languageCode);
+        await GetStorage().write(storageKey, value.languageCode);
       } catch (error) {
         AppLogger.error('LocaleController.setLocale', error);
       }
     }
-    AppStrings.attach(await AppLocalizations.delegate.load(value));
-    // Not awaited: Get.updateLocale forces a full reassemble and waits for the
-    // next frame, which never arrives inside a widget test.
-    unawaited(Get.updateLocale(value));
+    await _apply(value);
+  }
+
+  /// Loads the strings before the locale reaches the tree, so no frame renders
+  /// the new language with the old [AppStrings] facade.
+  Future<void> _apply(Locale value) async {
+    _fallback = value;
+    try {
+      AppStrings.attach(await AppLocalizations.delegate.load(value));
+    } catch (error) {
+      AppLogger.error('LocaleController.load', error);
+    }
+    state = value;
+    // Widgets that read AppStrings statically (not through Theme/Localizations)
+    // are not dirtied by the locale change; repaint them from the root.
+    reassembleUi();
+  }
+
+  static void resetForTest() {
+    _storageReady = false;
+    _fallback = const Locale('en');
   }
 }

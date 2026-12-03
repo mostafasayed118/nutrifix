@@ -7,8 +7,6 @@ import '../../core/controller/water_controller.dart';
 import '../../core/data/repositories/authentication_repository.dart';
 import '../../core/data/repositories/profile_sync_service.dart';
 import '../../core/data/repositories/user_profile_repository.dart';
-import '../../core/settings/locale_controller.dart';
-import '../../core/settings/theme_controller.dart';
 import '../../river_meal/new/viewmodels/meal_plan_viewmodel.dart';
 import '../../river_workout/new/viewmodels/workout_plan_viewmodel.dart';
 import '../../view/reminder/new_entry/new_entry_controller.dart';
@@ -38,12 +36,6 @@ void registerAppDependencies() {
   }
   if (!Get.isRegistered<ProfileSyncService>()) {
     Get.put(ProfileSyncService());
-  }
-  if (!Get.isRegistered<LocaleController>()) {
-    Get.put(LocaleController());
-  }
-  if (!Get.isRegistered<ThemeController>()) {
-    Get.put(ThemeController());
   }
   if (!Get.isRegistered<WorkoutPlanViewModel>()) {
     Get.lazyPut<WorkoutPlanViewModel>(

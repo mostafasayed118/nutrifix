@@ -1,6 +1,7 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:nutrifix/core/settings/theme_controller.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   setUp(() {
@@ -14,40 +15,40 @@ void main() {
   });
 
   test('setDark flips the palette flag and the reactive flag', () async {
-    final controller = ThemeController();
+    final container = ProviderContainer.test();
 
     expect(AppColor.isDark, isFalse);
-    expect(controller.isDark.value, isFalse);
+    expect(container.read(themeProvider).isDark, isFalse);
 
-    await controller.setDark(true);
+    await container.read(themeProvider.notifier).setDark(true);
 
     expect(AppColor.isDark, isTrue);
-    expect(controller.isDark.value, isTrue);
+    expect(container.read(themeProvider).isDark, isTrue);
 
-    await controller.setDark(false);
+    await container.read(themeProvider.notifier).setDark(false);
 
     expect(AppColor.isDark, isFalse);
-    expect(controller.isDark.value, isFalse);
+    expect(container.read(themeProvider).isDark, isFalse);
   });
 
   test('the persisted value round-trips through the in-memory fallback',
       () async {
-    final first = ThemeController();
-    await first.init();
-    await first.setDark(true);
+    final first = ProviderContainer.test();
+    await first.read(themeProvider.notifier).init();
+    await first.read(themeProvider.notifier).setDark(true);
 
-    final second = ThemeController();
-    await second.init();
+    final second = ProviderContainer.test();
+    await second.read(themeProvider.notifier).init();
 
-    expect(second.isDark.value, isTrue);
+    expect(second.read(themeProvider).isDark, isTrue);
     expect(AppColor.isDark, isTrue);
   });
 
   test('a fresh controller starts in light mode', () async {
-    final controller = ThemeController();
-    await controller.init();
+    final container = ProviderContainer.test();
+    await container.read(themeProvider.notifier).init();
 
-    expect(controller.isDark.value, isFalse);
+    expect(container.read(themeProvider).isDark, isFalse);
     expect(AppColor.isDark, isFalse);
   });
 }

@@ -7,6 +7,7 @@ import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/river_workout/new/models/workout_plan_model.dart';
 import 'package:nutrifix/river_workout/new/viewmodels/workout_plan_viewmodel.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
@@ -49,6 +50,7 @@ void main() {
 
   setUp(() async {
     WorkoutPlanViewModel.writeOverride = null;
+    LocaleController.resetForTest();
     await GetStorage().erase();
     Get.reset();
   });
@@ -128,7 +130,10 @@ void main() {
   testWidgets('generateWorkoutPlan uses the active app language',
       (tester) async {
     await _pumpHost(tester);
-    Get.put(LocaleController()).locale.value = const Locale('ar');
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(Scaffold)),
+    );
+    await container.read(localeProvider.notifier).setLocale(const Locale('ar'));
     final (service, adapter) = riverRecording('# Push\n**3x10** bench');
     final viewModel = WorkoutPlanViewModel(aiService: service);
 

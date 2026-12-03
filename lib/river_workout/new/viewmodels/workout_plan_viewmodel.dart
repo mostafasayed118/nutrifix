@@ -104,12 +104,7 @@ class WorkoutPlanViewModel extends GetxController {
     isLoading.value = false;
   }
 
-  String _activeLanguageCode() {
-    if (Get.isRegistered<LocaleController>()) {
-      return LocaleController.to.locale.value.languageCode;
-    }
-    return 'en';
-  }
+  String _activeLanguageCode() => LocaleController.currentLanguageCode;
 
   Future<bool> saveWorkoutPlan() async {
     final plan = workoutPlan.value;

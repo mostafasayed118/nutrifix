@@ -17,6 +17,7 @@ import 'package:nutrifix/view/login_and_register/login_view.dart';
 import 'package:nutrifix/widget/normal_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:get/get.dart';
 
 import '../../core/helper/show_snack_bar.dart';
@@ -24,14 +25,14 @@ import '../../core/utils/app_colors.dart';
 import '../../widget/setting_row.dart';
 import '../../widget/title_subtitle_cell.dart';
 
-class ProfileView extends StatefulWidget {
+class ProfileView extends ConsumerStatefulWidget {
   const ProfileView({super.key});
 
   @override
-  State<ProfileView> createState() => _ProfileViewState();
+  ConsumerState<ProfileView> createState() => _ProfileViewState();
 }
 
-class _ProfileViewState extends State<ProfileView> {
+class _ProfileViewState extends ConsumerState<ProfileView> {
   bool positiveNotification = false;
   Map<String, dynamic> _profile = const <String, dynamic>{};
 
@@ -193,7 +194,7 @@ class _ProfileViewState extends State<ProfileView> {
 
   Future<void> _showLanguageSheet(BuildContext context) async {
     final l10n = AppLocalizations.of(context);
-    final current = LocaleController.to.locale.value.languageCode;
+    final current = ref.read(localeProvider).languageCode;
     await showModalBottomSheet<void>(
       // Keep the sheet readable on tablets instead of stretching it full width.
       constraints: const BoxConstraints(maxWidth: 640),
@@ -208,7 +209,9 @@ class _ProfileViewState extends State<ProfileView> {
                 trailing: current == 'en' ? const Icon(Icons.check) : null,
                 onTap: () async {
                   Navigator.of(sheetContext).pop();
-                  await LocaleController.to.setLocale(const Locale('en'));
+                  await ref
+                      .read(localeProvider.notifier)
+                      .setLocale(const Locale('en'));
                 },
               ),
               ListTile(
@@ -216,7 +219,9 @@ class _ProfileViewState extends State<ProfileView> {
                 trailing: current == 'ar' ? const Icon(Icons.check) : null,
                 onTap: () async {
                   Navigator.of(sheetContext).pop();
-                  await LocaleController.to.setLocale(const Locale('ar'));
+                  await ref
+                      .read(localeProvider.notifier)
+                      .setLocale(const Locale('ar'));
                 },
               ),
             ],
@@ -229,6 +234,8 @@ class _ProfileViewState extends State<ProfileView> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final locale = ref.watch(localeProvider);
+    final theme = ref.watch(themeProvider);
     final profile = _profile;
     final storedName = profile['fullName']?.toString().trim() ?? '';
     final email = _authRepository().currentEmail;
@@ -616,7 +623,7 @@ class _ProfileViewState extends State<ProfileView> {
                       SettingRow(
                         icon: 'assets/icons/country_icon.png',
                         title:
-                            '${l10n.language}: ${_languageLabel(l10n, LocaleController.to.locale.value.languageCode)}',
+                            '${l10n.language}: ${_languageLabel(l10n, locale.languageCode)}',
                         onPressed: () => _showLanguageSheet(context),
                       ),
                       SizedBox(
@@ -641,14 +648,12 @@ class _ProfileViewState extends State<ProfileView> {
                                 ),
                               ),
                             ),
-                            Obx(
-                              () => Switch(
-                                value: ThemeController.to.isDark.value,
-                                activeThumbColor: AppColor.primaryColor1,
-                                onChanged: (value) {
-                                  ThemeController.to.setDark(value);
-                                },
-                              ),
+                            Switch(
+                              value: theme.isDark,
+                              activeThumbColor: AppColor.primaryColor1,
+                              onChanged: (value) {
+                                ref.read(themeProvider.notifier).setDark(value);
+                              },
                             ),
                           ],
                         ),

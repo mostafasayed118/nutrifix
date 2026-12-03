@@ -5,6 +5,7 @@ import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/profile/profile_view.dart';
 import 'package:nutrifix/view/water_tracker/water_tracker_view.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import '../support/pump_app.dart';
@@ -62,8 +63,6 @@ void main() {
   });
 
   testWidgets('the profile dark mode switch flips the palette', (tester) async {
-    final theme = Get.find<ThemeController>();
-
     await tester.pumpApp(
       const GetMaterialApp(
         locale: Locale('en'),
@@ -74,6 +73,10 @@ void main() {
     );
     await tester.pump();
 
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(ProfileView)),
+    );
+
     expect(find.text('Dark Mode'), findsOneWidget);
 
     await tester.ensureVisible(find.text('Dark Mode'));
@@ -81,7 +84,7 @@ void main() {
     await tester.tap(find.byType(Switch));
     await tester.pump();
 
-    expect(theme.isDark.value, isTrue);
+    expect(container.read(themeProvider).isDark, isTrue);
     expect(AppColor.isDark, isTrue);
     await tester.pump(const Duration(seconds: 4));
   });
