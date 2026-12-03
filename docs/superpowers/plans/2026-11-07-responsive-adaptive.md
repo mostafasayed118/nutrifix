@@ -2,6 +2,10 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
+**Status:** implemented; the checkboxes below are the original execution script
+and are left as written. Results and device evidence live in
+`docs/design-parity-plan.md`.
+
 **Goal:** Replace the app's three competing fixed-size systems with one central `Responsive` core so the app renders without overflow at 360×800, 800×1280, 1280×800 × textScale 1.0/1.5 in EN/AR, portrait and landscape.
 
 **Architecture:** Keep `lib/core/utils/responsive.dart` as the single source of truth (compact <600, medium 600–1023, expanded ≥1024, `contentMaxWidth` 720/960, clamped textScale), keep the `Sizer` wrapper in `main.dart` only until migration ends, and migrate call-sites in risk-ordered waves: core → critical overflows → 12 `isSmallScreen` widgets → wide/adaptive layouts → RTL/text → Sizer cleanup.

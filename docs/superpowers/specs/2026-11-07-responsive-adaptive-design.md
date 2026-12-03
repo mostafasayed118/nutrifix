@@ -1,7 +1,7 @@
 # Design: 100% responsive & adaptive retrofit
 
 Date: 2026-11-07
-Status: awaiting user review (spec gate)
+Status: implemented; the live ledger is `docs/design-parity-plan.md`.
 Classification: **architectural** (whole-app retrofit, 174 lib files, 64 view files in 13 folders, 98 test files)
 Scope: **Full 100%** — small phones (320dp) → large phones → tablets → landscape → web/desktop + Arabic RTL + text scaling. User-confirmed 2026-11-07.
 
