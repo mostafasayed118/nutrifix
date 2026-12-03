@@ -212,6 +212,7 @@ void main() {
   testWidgets('the warning survives 2.0 text scale on a small phone',
       (tester) async {
     DeviceProfile.manufacturerLoader = () async => 'Infinix';
+    LocalNotificationService.onTap(_tap);
 
     await _pumpNotificationView(
       tester,
@@ -222,6 +223,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text(_hiberNote), findsOneWidget);
+    expect(find.byType(NotificationRow), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }
