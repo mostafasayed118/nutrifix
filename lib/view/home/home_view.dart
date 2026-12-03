@@ -14,6 +14,7 @@ import 'package:nutrifix/widget/normal_button.dart';
 import 'package:nutrifix/widget/manual_health_entry_dialog.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:get/get.dart';
 import 'package:simple_circular_progress_bar/simple_circular_progress_bar.dart';
 
@@ -21,14 +22,15 @@ import '../../widget/workout_row.dart';
 import '../workout_tracker/workout_schedule_store.dart';
 import 'workout_trend.dart';
 
-class HomeView extends StatefulWidget {
+class HomeView extends ConsumerStatefulWidget {
   const HomeView({super.key});
 
   @override
   HomeViewState createState() => HomeViewState();
 }
 
-class HomeViewState extends State<HomeView> with WidgetsBindingObserver {
+class HomeViewState extends ConsumerState<HomeView>
+    with WidgetsBindingObserver {
   final WaterController waterController = Get.find<WaterController>();
   final ManualHealthStore manualHealthStore = ManualHealthStore();
   final TextEditingController textController = TextEditingController();
@@ -77,11 +79,9 @@ class HomeViewState extends State<HomeView> with WidgetsBindingObserver {
   /// The BMI the card can honestly show: a value calculated in this session
   /// if one exists, otherwise the value derived from the saved profile.
   double? get _bmiValue {
-    if (Get.isRegistered<BMIController>()) {
-      final parsed = double.tryParse(Get.find<BMIController>().bmi.value);
-      if (parsed != null) {
-        return parsed;
-      }
+    final parsed = double.tryParse(ref.read(bmiProvider).bmi);
+    if (parsed != null) {
+      return parsed;
     }
     return _stats.bmi;
   }

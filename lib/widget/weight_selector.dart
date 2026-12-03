@@ -2,14 +2,15 @@ import 'package:nutrifix/core/controller/bmi_controller.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/widget/sec_btn.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class WeightSelector extends StatelessWidget {
+class WeightSelector extends ConsumerWidget {
   const WeightSelector({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final bmiConroller = Get.find<BMIController>();
+  Widget build(BuildContext context, WidgetRef ref) {
+    final BmiState bmi = ref.watch(bmiProvider);
+    final BMIController controller = ref.read(bmiProvider.notifier);
     return Container(
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
@@ -31,14 +32,12 @@ class WeightSelector extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Obx(
-                () => Text(
-                  "${bmiConroller.weight.value}",
-                  style: TextStyle(
-                    fontSize: 32,
-                    fontWeight: FontWeight.bold,
-                    color: AppColor.black,
-                  ),
+              Text(
+                "${bmi.weight}",
+                style: TextStyle(
+                  fontSize: 32,
+                  fontWeight: FontWeight.bold,
+                  color: AppColor.black,
                 ),
               ),
             ],
@@ -46,18 +45,8 @@ class WeightSelector extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              SecBtn(
-                onPress: () {
-                  bmiConroller.weight.value++;
-                },
-                icon: Icons.add,
-              ),
-              SecBtn(
-                onPress: () {
-                  bmiConroller.weight.value--;
-                },
-                icon: Icons.minimize,
-              ),
+              SecBtn(onPress: controller.incrementWeight, icon: Icons.add),
+              SecBtn(onPress: controller.decrementWeight, icon: Icons.minimize),
             ],
           ),
         ],

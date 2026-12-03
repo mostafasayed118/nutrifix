@@ -72,7 +72,7 @@ void main() {
     MainTabViewState.onExitOverride = null;
   });
 
-  Future<void> pumpApp(
+  Future<ProviderContainer> pumpApp(
     WidgetTester tester, {
     Size size = const Size(900, 1800),
     List<Override> overrides = const <Override>[],
@@ -100,6 +100,7 @@ void main() {
     );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
+    return container;
   }
 
   Future<void> pumpRoute(WidgetTester tester) async {
@@ -464,12 +465,12 @@ void main() {
   testWidgets(
     'BMI result keeps its state across a tab round trip',
     (tester) async {
-      await pumpApp(tester);
+      final container = await pumpApp(tester);
       await openBmiFlow(tester);
 
-      final bmi = Get.find<BMIController>();
-      final bmiBefore = bmi.bmi.value;
-      final statusBefore = bmi.bmiStatus.value;
+      final BmiState bmi = container.read(bmiProvider);
+      final bmiBefore = bmi.bmi;
+      final statusBefore = bmi.bmiStatus;
       final pageBefore = tester.element(find.byType(ResultPage));
 
       await tapTab(tester, 'Workout');
@@ -477,8 +478,8 @@ void main() {
 
       expectScreenInTab(tester, ResultPage, AppRoutes.homeTab);
       expect(tester.element(find.byType(ResultPage)), same(pageBefore));
-      expect(bmi.bmi.value, bmiBefore);
-      expect(bmi.bmiStatus.value, statusBefore);
+      expect(container.read(bmiProvider).bmi, bmiBefore);
+      expect(container.read(bmiProvider).bmiStatus, statusBefore);
     },
   );
 

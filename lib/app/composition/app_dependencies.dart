@@ -1,6 +1,5 @@
 import 'package:get/get.dart';
 
-import '../../core/controller/bmi_controller.dart';
 import '../../core/controller/medicine_controller.dart';
 import '../../core/controller/water_controller.dart';
 import '../../river_meal/new/viewmodels/meal_plan_viewmodel.dart';
@@ -14,9 +13,6 @@ import '../../view/reminder/new_entry/new_entry_controller.dart';
 /// live in `service_providers.dart`; this function shrinks every wave until it
 /// disappears.
 void registerAppDependencies() {
-  if (!Get.isRegistered<BMIController>()) {
-    Get.put(BMIController());
-  }
   if (!Get.isRegistered<WaterController>()) {
     Get.put(WaterController());
   }

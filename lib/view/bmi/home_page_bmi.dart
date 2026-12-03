@@ -12,14 +12,15 @@ import 'package:nutrifix/widget/primary_button.dart';
 import 'package:nutrifix/widget/react_button.dart';
 import 'package:nutrifix/widget/weight_selector.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class HomePageBmi extends StatelessWidget {
+class HomePageBmi extends ConsumerWidget {
   const HomePageBmi({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final bmiConroller = Get.find<BMIController>();
+  Widget build(BuildContext context, WidgetRef ref) {
+    final BmiState bmi = ref.watch(bmiProvider);
+    final BMIController bmiConroller = ref.read(bmiProvider.notifier);
     final l10n = AppLocalizations.of(context);
     final double screenWidth = MediaQuery.of(context).size.width;
     final profileName =
@@ -131,6 +132,7 @@ class HomePageBmi extends StatelessWidget {
                             },
                             icon: Icons.male,
                             btnName: AppStrings.male,
+                            selected: bmi.gender == AppStrings.male,
                           ),
                           const SizedBox(width: 20),
                           PrimaryButton(
@@ -139,6 +141,7 @@ class HomePageBmi extends StatelessWidget {
                             },
                             icon: Icons.female,
                             btnName: AppStrings.female,
+                            selected: bmi.gender == AppStrings.female,
                           ),
                         ],
                       ),

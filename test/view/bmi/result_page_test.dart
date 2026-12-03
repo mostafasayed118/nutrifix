@@ -1,8 +1,8 @@
-import 'package:nutrifix/app/composition/app_dependencies.dart';
 import 'package:nutrifix/core/controller/bmi_controller.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/bmi/result_page.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import '../../support/pump_app.dart';
@@ -16,12 +16,13 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    registerAppDependencies();
-    final controller = Get.put(BMIController());
-    controller.weight.value = 70;
-    controller.height.value = 175.0;
-    controller.calculatorBMI();
-    controller.findStatus();
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    final controller = container.read(bmiProvider.notifier);
+    controller
+      ..setWeight(70)
+      ..setHeight(175.0)
+      ..calculatorBMI();
 
     await tester.pumpApp(
       const GetMaterialApp(
@@ -30,6 +31,7 @@ void main() {
         supportedLocales: [Locale('en'), Locale('ar')],
         home: ResultPage(),
       ),
+      container: container,
     );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 10));
@@ -37,7 +39,5 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text('22.9%'), findsOneWidget);
     expect(find.text('Normal'), findsOneWidget);
-
-    Get.reset();
   });
 }

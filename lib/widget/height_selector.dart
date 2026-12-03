@@ -2,15 +2,16 @@ import 'package:nutrifix/core/controller/bmi_controller.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:syncfusion_flutter_sliders/sliders.dart';
 
-class HeightSelector extends StatelessWidget {
+class HeightSelector extends ConsumerWidget {
   const HeightSelector({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final bmiConroller = Get.find<BMIController>();
+  Widget build(BuildContext context, WidgetRef ref) {
+    final BmiState bmi = ref.watch(bmiProvider);
+    final BMIController controller = ref.read(bmiProvider.notifier);
     final l10n = AppLocalizations.of(context);
     return Expanded(
       child: Container(
@@ -40,34 +41,30 @@ class HeightSelector extends StatelessWidget {
             ),
             // The value is always visible so Light and Dark cannot disagree
             // about a slider whose handle is off-screen.
-            Obx(
-              () => Text(
-                '${bmiConroller.height.value.round()}',
-                key: const ValueKey<String>('bmi-height-value'),
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                  color: AppColor.primaryText,
-                ),
+            Text(
+              '${bmi.height.round()}',
+              key: const ValueKey<String>('bmi-height-value'),
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+                color: AppColor.primaryText,
               ),
             ),
             Expanded(
-              child: Obx(
-                () => SfSlider.vertical(
-                  min: 50,
-                  max: 250,
-                  value: bmiConroller.height.value,
-                  interval: 25,
-                  showTicks: true,
-                  showLabels: true,
-                  enableTooltip: true,
-                  minorTicksPerInterval: 5,
-                  activeColor: AppColor.primaryColor1,
-                  inactiveColor: AppColor.primaryColor1.withValues(alpha: 0.3),
-                  onChanged: (dynamic value) {
-                    bmiConroller.height.value = value;
-                  },
-                ),
+              child: SfSlider.vertical(
+                min: 50,
+                max: 250,
+                value: bmi.height,
+                interval: 25,
+                showTicks: true,
+                showLabels: true,
+                enableTooltip: true,
+                minorTicksPerInterval: 5,
+                activeColor: AppColor.primaryColor1,
+                inactiveColor: AppColor.primaryColor1.withValues(alpha: 0.3),
+                onChanged: (dynamic value) {
+                  controller.setHeight((value as num).toDouble());
+                },
               ),
             ),
           ],
