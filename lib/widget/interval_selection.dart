@@ -3,25 +3,24 @@ import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nutrifix/core/utils/responsive.dart';
 
 import '../view/reminder/new_entry/new_entry_controller.dart';
 
-class IntervalSelection extends StatefulWidget {
+class IntervalSelection extends ConsumerStatefulWidget {
   const IntervalSelection({super.key});
 
   @override
-  State<IntervalSelection> createState() => _IntervalSelectionState();
+  ConsumerState<IntervalSelection> createState() => _IntervalSelectionState();
 }
 
-class _IntervalSelectionState extends State<IntervalSelection> {
+class _IntervalSelectionState extends ConsumerState<IntervalSelection> {
   final _intervals = [6, 8, 12, 24];
   var _selected = 0;
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final newEntryController = Get.find<NewEntryController>();
     return Padding(
       padding:
           EdgeInsets.only(top: (MediaQuery.of(context).size.height * 0.01)),
@@ -71,7 +70,7 @@ class _IntervalSelectionState extends State<IntervalSelection> {
             onChanged: (newVal) {
               setState(() {
                 _selected = newVal!;
-                newEntryController.updateInterval(newVal);
+                ref.read(newEntryProvider.notifier).updateInterval(newVal);
               });
             },
           ),

@@ -1,4 +1,4 @@
-import 'package:nutrifix/app/composition/app_dependencies.dart';
+﻿import 'package:nutrifix/app/composition/app_dependencies.dart';
 import 'package:nutrifix/core/controller/medicine_controller.dart';
 import 'package:nutrifix/core/models/medicine_type.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
@@ -12,7 +12,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
@@ -34,7 +33,6 @@ void main() {
   setUp(() async {
     LocalNotificationService.requestPermissionOverride = null;
     SharedPreferences.setMockInitialValues(<String, Object>{});
-    Get.reset();
     registerAppDependencies();
     container = ProviderContainer();
     addTearDown(container.dispose);
@@ -54,7 +52,7 @@ void main() {
     addTearDown(tester.view.reset);
 
     await tester.pumpApp(
-      const GetMaterialApp(
+      const MaterialApp(
         locale: Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: [Locale('en'), Locale('ar')],
@@ -80,7 +78,7 @@ void main() {
     addTearDown(tester.view.reset);
 
     await tester.pumpApp(
-      const GetMaterialApp(
+      const MaterialApp(
         locale: Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: [Locale('en'), Locale('ar')],
@@ -98,7 +96,7 @@ void main() {
     expect(columns(), hasLength(4));
     expect(columns().every((column) => !column.isSelected), isTrue);
     expect(
-      Get.find<NewEntryController>().selectedMedicineType.value,
+      container.read(newEntryProvider).selectedMedicineType,
       MedicineType.None,
     );
 
@@ -109,7 +107,7 @@ void main() {
     expect(selected, hasLength(1));
     expect(selected.single.medicineType, MedicineType.Pill);
     expect(
-      Get.find<NewEntryController>().selectedMedicineType.value,
+      container.read(newEntryProvider).selectedMedicineType,
       MedicineType.Pill,
     );
   });
@@ -120,9 +118,6 @@ void main() {
     addTearDown(tester.view.reset);
 
     final medicineController = container.read(medicineProvider.notifier);
-    final newEntryController = Get.find<NewEntryController>()
-      ..updateInterval(8)
-      ..updateTime('0830');
 
     var scheduleCalls = 0;
     MedicineReminderScheduler.canScheduleExact = () async => false;
@@ -139,7 +134,7 @@ void main() {
     };
 
     await tester.pumpApp(
-      const GetMaterialApp(
+      const MaterialApp(
         locale: Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: [Locale('en'), Locale('ar')],
@@ -149,6 +144,10 @@ void main() {
     );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
+    container.read(newEntryProvider.notifier)
+      ..updateInterval(8)
+      ..updateTime('0830');
+    await tester.pump();
 
     await tester.enterText(find.byType(TextFormField).first, 'Aspirin');
     await tester.pump();
@@ -158,7 +157,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
 
     expect(tester.takeException(), isNull);
-    expect(newEntryController.selectedInterval.value, 8);
+    expect(container.read(newEntryProvider).selectedInterval, 8);
     expect(medicineController.medicines, isEmpty);
     expect(scheduleCalls, 0);
     expect(
@@ -181,9 +180,6 @@ void main() {
     addTearDown(tester.view.reset);
 
     final medicineController = container.read(medicineProvider.notifier);
-    Get.find<NewEntryController>()
-      ..updateInterval(8)
-      ..updateTime('0830');
 
     MedicineReminderScheduler.canScheduleExact = () async => true;
     MedicineReminderScheduler.scheduleAlarm = ({
@@ -199,7 +195,7 @@ void main() {
     LocalNotificationService.requestPermissionOverride = () async => true;
 
     await tester.pumpApp(
-      const GetMaterialApp(
+      const MaterialApp(
         locale: Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: [Locale('en'), Locale('ar')],
@@ -209,6 +205,10 @@ void main() {
     );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
+    container.read(newEntryProvider.notifier)
+      ..updateInterval(8)
+      ..updateTime('0830');
+    await tester.pump();
 
     await tester.enterText(find.byType(TextFormField).first, 'Aspirin');
     await tester.pump();

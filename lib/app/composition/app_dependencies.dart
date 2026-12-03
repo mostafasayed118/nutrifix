@@ -1,18 +1,6 @@
-import 'package:get/get.dart';
-
-import '../../view/reminder/new_entry/new_entry_controller.dart';
-
-/// Registers the GetX dependencies that have not moved to Riverpod yet.
+/// GetX registrations still used while the app finishes moving to Riverpod.
 ///
-/// Idempotent: `main()` calls it after Firebase starts and `MyApp` calls it
-/// again so widget tests that pump the app get the same container. Services
-/// live in `service_providers.dart`; this function shrinks every wave until it
-/// disappears.
-void registerAppDependencies() {
-  if (!Get.isRegistered<NewEntryController>()) {
-    Get.lazyPut<NewEntryController>(
-      () => NewEntryController(),
-      fenix: true,
-    );
-  }
-}
+/// Empty since the medicine form moved to a Riverpod notifier: the remaining
+/// GetX navigation, dialog and storage code does not need a registered
+/// controller. This function and its calls go away with the GetX dependency.
+void registerAppDependencies() {}

@@ -19,7 +19,6 @@ import 'package:nutrifix/widget/medicine_type_column.dart';
 import 'package:nutrifix/widget/panel_title.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:get/get.dart';
 import 'package:nutrifix/core/utils/responsive.dart';
 
 class NewEntryPage extends ConsumerStatefulWidget {
@@ -32,15 +31,11 @@ class NewEntryPage extends ConsumerStatefulWidget {
 class _NewEntryPageState extends ConsumerState<NewEntryPage> {
   late TextEditingController nameController;
   late TextEditingController dosageController;
-  late final NewEntryController _newEntryController;
   late GlobalKey<ScaffoldState> _scaffoldKey;
-  Worker? _errorWorker;
   bool _isSaving = false;
 
   @override
   void dispose() {
-    _errorWorker?.dispose();
-    Get.delete<NewEntryController>();
     nameController.dispose();
     dosageController.dispose();
     super.dispose();
@@ -51,16 +46,21 @@ class _NewEntryPageState extends ConsumerState<NewEntryPage> {
     super.initState();
     nameController = TextEditingController();
     dosageController = TextEditingController();
-    _newEntryController = Get.find<NewEntryController>();
     _scaffoldKey = GlobalKey<ScaffoldState>();
-    initializeErrorListen();
   }
 
   @override
   Widget build(BuildContext context) {
     final MedicineController medicineController =
         ref.read(medicineProvider.notifier);
+    final NewEntryState newEntry = ref.watch(newEntryProvider);
     final l10n = AppLocalizations.of(context);
+    ref.listen<NewEntryState>(newEntryProvider, (previous, next) {
+      final error = next.error;
+      if (error == null || error == previous?.error) return;
+      showEntryError(error, l10n);
+      ref.read(newEntryProvider.notifier).clearError();
+    });
     return Scaffold(
       backgroundColor: AppColor.backgroundColor,
       key: _scaffoldKey,
@@ -194,45 +194,39 @@ class _NewEntryPageState extends ConsumerState<NewEntryPage> {
               Padding(
                 padding: EdgeInsets.only(
                     top: (MediaQuery.of(context).size.height * 0.01)),
-                child: Obx(
-                  () {
-                    final selected =
-                        _newEntryController.selectedMedicineType.value;
-                    return Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        //not yet clickable?
-                        MedicineTypeColumn(
-                          medicineType: MedicineType.Bottle,
-                          name: l10n.bottle,
-                          iconPath: AppAssets.bottleIcon,
-                          isSelected:
-                              selected == MedicineType.Bottle ? true : false,
-                        ),
-                        MedicineTypeColumn(
-                          medicineType: MedicineType.Pill,
-                          name: l10n.pills,
-                          iconPath: AppAssets.pillIcon,
-                          isSelected:
-                              selected == MedicineType.Pill ? true : false,
-                        ),
-                        MedicineTypeColumn(
-                          medicineType: MedicineType.Syringe,
-                          name: l10n.syringe,
-                          iconPath: AppAssets.syringeIcon,
-                          isSelected:
-                              selected == MedicineType.Syringe ? true : false,
-                        ),
-                        MedicineTypeColumn(
-                          medicineType: MedicineType.Tablet,
-                          name: l10n.tablet,
-                          iconPath: AppAssets.tabletIcon,
-                          isSelected:
-                              selected == MedicineType.Tablet ? true : false,
-                        ),
-                      ],
-                    );
-                  },
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    //not yet clickable?
+                    MedicineTypeColumn(
+                      medicineType: MedicineType.Bottle,
+                      name: l10n.bottle,
+                      iconPath: AppAssets.bottleIcon,
+                      isSelected:
+                          newEntry.selectedMedicineType == MedicineType.Bottle,
+                    ),
+                    MedicineTypeColumn(
+                      medicineType: MedicineType.Pill,
+                      name: l10n.pills,
+                      iconPath: AppAssets.pillIcon,
+                      isSelected:
+                          newEntry.selectedMedicineType == MedicineType.Pill,
+                    ),
+                    MedicineTypeColumn(
+                      medicineType: MedicineType.Syringe,
+                      name: l10n.syringe,
+                      iconPath: AppAssets.syringeIcon,
+                      isSelected:
+                          newEntry.selectedMedicineType == MedicineType.Syringe,
+                    ),
+                    MedicineTypeColumn(
+                      medicineType: MedicineType.Tablet,
+                      name: l10n.tablet,
+                      iconPath: AppAssets.tabletIcon,
+                      isSelected:
+                          newEntry.selectedMedicineType == MedicineType.Tablet,
+                    ),
+                  ],
                 ),
               ),
               PanelTitle(
@@ -294,6 +288,10 @@ class _NewEntryPageState extends ConsumerState<NewEntryPage> {
                         if (_isSaving) return;
                         _isSaving = true;
                         try {
+                          final NewEntryController newEntryController =
+                              ref.read(newEntryProvider.notifier);
+                          final NewEntryState entry =
+                              ref.read(newEntryProvider);
                           //add medicine
                           //some validations
                           //go to success screen
@@ -303,7 +301,7 @@ class _NewEntryPageState extends ConsumerState<NewEntryPage> {
 
                           //medicineName
                           if (nameController.text == "") {
-                            _newEntryController.submitError(
+                            newEntryController.submitError(
                               EntryError.nameNull,
                             );
                             return;
@@ -320,38 +318,32 @@ class _NewEntryPageState extends ConsumerState<NewEntryPage> {
                           }
                           for (var medicine in medicineController.medicines) {
                             if (medicineName == medicine.medicineName) {
-                              _newEntryController.submitError(
+                              newEntryController.submitError(
                                 EntryError.nameDuplicate,
                               );
                               return;
                             }
                           }
-                          if (_newEntryController.selectedInterval.value == 0) {
-                            _newEntryController
-                                .submitError(EntryError.interval);
+                          if (entry.selectedInterval == 0) {
+                            newEntryController.submitError(EntryError.interval);
                             return;
                           }
-                          if (_newEntryController.selectedTimeOfDay.value
-                                  .toLowerCase() ==
-                              'none') {
-                            _newEntryController.submitError(
+                          if (entry.selectedTimeOfDay.toLowerCase() == 'none') {
+                            newEntryController.submitError(
                               EntryError.startTime,
                             );
                             return;
                           }
 
-                          String medicineType = _newEntryController
-                              .selectedMedicineType.value
+                          String medicineType = entry.selectedMedicineType
                               .toString()
                               .substring(13);
 
-                          int interval =
-                              _newEntryController.selectedInterval.value;
-                          String startTime =
-                              _newEntryController.selectedTimeOfDay.value;
+                          int interval = entry.selectedInterval;
+                          String startTime = entry.selectedTimeOfDay;
 
                           List<int> intIDs = makeIDs(
-                            24 / _newEntryController.selectedInterval.value,
+                            24 / entry.selectedInterval,
                           );
                           List<String> notificationIDs =
                               intIDs.map((i) => i.toString()).toList();
@@ -434,32 +426,27 @@ class _NewEntryPageState extends ConsumerState<NewEntryPage> {
     );
   }
 
-  void initializeErrorListen() {
-    _errorWorker = ever<EntryError?>(_newEntryController.error, (error) {
-      if (error == null || !mounted) return;
-      final l10n = AppLocalizations.of(context);
-      switch (error) {
-        case EntryError.nameNull:
-          displayError(l10n.reminderErrorNameRequired);
-          break;
+  void showEntryError(EntryError error, AppLocalizations l10n) {
+    if (!mounted) return;
+    switch (error) {
+      case EntryError.nameNull:
+        displayError(l10n.reminderErrorNameRequired);
+        break;
 
-        case EntryError.nameDuplicate:
-          displayError(l10n.reminderErrorNameDuplicate);
-          break;
-        case EntryError.dosage:
-          displayError(l10n.reminderErrorDosageRequired);
-          break;
-        case EntryError.interval:
-          displayError(l10n.reminderErrorIntervalRequired);
-          break;
-        case EntryError.startTime:
-          displayError(l10n.reminderErrorStartTimeRequired);
-          break;
-        default:
-      }
-      // reset so the same error can be reported again on the next submit
-      _newEntryController.error.value = null;
-    });
+      case EntryError.nameDuplicate:
+        displayError(l10n.reminderErrorNameDuplicate);
+        break;
+      case EntryError.dosage:
+        displayError(l10n.reminderErrorDosageRequired);
+        break;
+      case EntryError.interval:
+        displayError(l10n.reminderErrorIntervalRequired);
+        break;
+      case EntryError.startTime:
+        displayError(l10n.reminderErrorStartTimeRequired);
+        break;
+      default:
+    }
   }
 
   void displayError(String error) {

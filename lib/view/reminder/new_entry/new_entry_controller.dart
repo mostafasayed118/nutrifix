@@ -1,27 +1,66 @@
-import 'package:nutrifix/core/models/errors.dart';
-import 'package:nutrifix/core/models/medicine_type.dart';
-import 'package:get/get.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class NewEntryController extends GetxController {
-  final Rx<MedicineType> selectedMedicineType = MedicineType.None.obs;
-  final RxInt selectedInterval = 0.obs;
-  final RxString selectedTimeOfDay = 'none'.obs;
-  final Rxn<EntryError> error = Rxn<EntryError>();
+import '../../../core/models/errors.dart';
+import '../../../core/models/medicine_type.dart';
+
+class NewEntryState {
+  const NewEntryState({
+    this.selectedMedicineType = MedicineType.None,
+    this.selectedInterval = 0,
+    this.selectedTimeOfDay = 'none',
+    this.error,
+  });
+
+  final MedicineType selectedMedicineType;
+  final int selectedInterval;
+  final String selectedTimeOfDay;
+  final EntryError? error;
+
+  NewEntryState copyWith({
+    MedicineType? selectedMedicineType,
+    int? selectedInterval,
+    String? selectedTimeOfDay,
+    EntryError? error,
+    bool clearError = false,
+  }) {
+    return NewEntryState(
+      selectedMedicineType: selectedMedicineType ?? this.selectedMedicineType,
+      selectedInterval: selectedInterval ?? this.selectedInterval,
+      selectedTimeOfDay: selectedTimeOfDay ?? this.selectedTimeOfDay,
+      error: clearError ? null : (error ?? this.error),
+    );
+  }
+}
+
+final NotifierProvider<NewEntryController, NewEntryState> newEntryProvider =
+    NotifierProvider.autoDispose<NewEntryController, NewEntryState>(
+  NewEntryController.new,
+);
+
+class NewEntryController extends Notifier<NewEntryState> {
+  @override
+  NewEntryState build() => const NewEntryState();
 
   void submitError(EntryError error) {
-    this.error.value = error;
+    state = state.copyWith(error: error);
+  }
+
+  void clearError() {
+    state = state.copyWith(clearError: true);
   }
 
   void updateInterval(int interval) {
-    selectedInterval.value = interval;
+    state = state.copyWith(selectedInterval: interval);
   }
 
   void updateTime(String time) {
-    selectedTimeOfDay.value = time;
+    state = state.copyWith(selectedTimeOfDay: time);
   }
 
   void updateSelectedMedicine(MedicineType type) {
-    selectedMedicineType.value =
-        type == selectedMedicineType.value ? MedicineType.None : type;
+    state = state.copyWith(
+      selectedMedicineType:
+          type == state.selectedMedicineType ? MedicineType.None : type,
+    );
   }
 }
