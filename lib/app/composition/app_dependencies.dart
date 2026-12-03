@@ -1,6 +1,5 @@
 import 'package:get/get.dart';
 
-import '../../core/controller/medicine_controller.dart';
 import '../../river_meal/new/viewmodels/meal_plan_viewmodel.dart';
 import '../../river_workout/new/viewmodels/workout_plan_viewmodel.dart';
 import '../../view/reminder/new_entry/new_entry_controller.dart';
@@ -12,9 +11,6 @@ import '../../view/reminder/new_entry/new_entry_controller.dart';
 /// live in `service_providers.dart`; this function shrinks every wave until it
 /// disappears.
 void registerAppDependencies() {
-  if (!Get.isRegistered<MedicineController>()) {
-    Get.put(MedicineController());
-  }
   if (!Get.isRegistered<WorkoutPlanViewModel>()) {
     Get.lazyPut<WorkoutPlanViewModel>(
       () => WorkoutPlanViewModel(),

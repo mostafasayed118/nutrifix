@@ -1,4 +1,3 @@
-import 'package:nutrifix/core/controller/medicine_controller.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/reminder/home_page_reminder.dart';
 import 'package:nutrifix/view/reminder/success_screen/success_screen.dart';
@@ -18,7 +17,6 @@ void main() {
 
     SharedPreferences.setMockInitialValues({});
     Get.reset();
-    Get.put(MedicineController());
 
     await tester.pumpApp(
       const GetMaterialApp(

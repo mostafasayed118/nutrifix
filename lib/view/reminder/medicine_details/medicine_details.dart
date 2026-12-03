@@ -11,22 +11,22 @@ import 'package:nutrifix/view/reminder/home_page_reminder.dart';
 import 'package:nutrifix/view/reminder/medicine_details/extended_section.dart';
 import 'package:nutrifix/view/reminder/medicine_details/main_section.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nutrifix/core/utils/responsive.dart';
 
-class MedicineDetails extends StatefulWidget {
+class MedicineDetails extends ConsumerStatefulWidget {
   const MedicineDetails(this.medicine, {super.key});
   final Medicine medicine;
 
   @override
-  State<MedicineDetails> createState() => _MedicineDetailsState();
+  ConsumerState<MedicineDetails> createState() => _MedicineDetailsState();
 }
 
-class _MedicineDetailsState extends State<MedicineDetails> {
+class _MedicineDetailsState extends ConsumerState<MedicineDetails> {
   @override
   Widget build(BuildContext context) {
     final MedicineController medicineController =
-        Get.find<MedicineController>();
+        ref.read(medicineProvider.notifier);
     return Scaffold(
       backgroundColor: AppColor.backgroundColor,
       appBar: AppBar(

@@ -11,17 +11,17 @@ import 'package:nutrifix/view/reminder/new_entry/new_entry_page.dart';
 import 'package:nutrifix/widget/bottom_container.dart';
 import 'package:nutrifix/widget/top_container.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nutrifix/core/utils/responsive.dart';
-import 'package:get/get.dart';
 
-class HomePageReminder extends StatefulWidget {
+class HomePageReminder extends ConsumerStatefulWidget {
   const HomePageReminder({super.key});
 
   @override
-  State<HomePageReminder> createState() => _HomePageReminderState();
+  ConsumerState<HomePageReminder> createState() => _HomePageReminderState();
 }
 
-class _HomePageReminderState extends State<HomePageReminder> {
+class _HomePageReminderState extends ConsumerState<HomePageReminder> {
   @override
   void initState() {
     super.initState();
@@ -36,7 +36,7 @@ class _HomePageReminderState extends State<HomePageReminder> {
   /// permission leaves them unscheduled and surfaces their names below.
   Future<void> _rescheduleSavedMedicines() async {
     try {
-      final controller = Get.find<MedicineController>();
+      final controller = ref.read(medicineProvider.notifier);
       // The controller loads at app start; only pay for a reload when it has
       // not produced a list yet.
       if (controller.medicines.isEmpty) {
@@ -58,7 +58,8 @@ class _HomePageReminderState extends State<HomePageReminder> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final medicineController = Get.find<MedicineController>();
+    final List<String> skipped =
+        ref.watch(medicineProvider).skippedRescheduleNames;
     return Scaffold(
       appBar: AppBar(
         backgroundColor: AppColor.backgroundColor,
@@ -125,12 +126,8 @@ class _HomePageReminderState extends State<HomePageReminder> {
         padding: EdgeInsets.all((MediaQuery.of(context).size.height * 0.02)),
         child: Column(
           children: [
-            Obx(() {
-              final skipped = medicineController.skippedRescheduleNames;
-              if (skipped.isEmpty) {
-                return const SizedBox.shrink();
-              }
-              return Container(
+            if (skipped.isNotEmpty)
+              Container(
                 width: double.infinity,
                 margin: EdgeInsets.only(
                   bottom: MediaQuery.of(context).size.height * 0.02,
@@ -149,8 +146,7 @@ class _HomePageReminderState extends State<HomePageReminder> {
                     fontFamily: AppStrings.fontFamilyBody,
                   ),
                 ),
-              );
-            }),
+              ),
             const TopContainer(),
             SizedBox(height: (MediaQuery.of(context).size.height * 0.02)),
             //the widget take space as per need

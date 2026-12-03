@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:nutrifix/app/composition/app_dependencies.dart';
-import 'package:nutrifix/core/controller/medicine_controller.dart';
 import 'package:nutrifix/core/settings/manual_health_store.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/l10n/app_localizations_ar.dart';
@@ -28,7 +27,6 @@ void main() {
     await GetStorage().erase();
     Get.reset();
     registerAppDependencies();
-    Get.put(MedicineController());
   });
 
   Future<void> pumpHome(WidgetTester tester) async {

@@ -10,6 +10,7 @@ import 'package:nutrifix/view/reminder/new_entry/new_entry_page.dart';
 import 'package:nutrifix/widget/medicine_type_column.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -28,12 +29,18 @@ void main() {
     tz.setLocalLocation(tz.UTC);
   });
 
-  setUp(() {
+  late ProviderContainer container;
+
+  setUp(() async {
     LocalNotificationService.requestPermissionOverride = null;
     SharedPreferences.setMockInitialValues(<String, Object>{});
     Get.reset();
     registerAppDependencies();
-    Get.put(MedicineController());
+    container = ProviderContainer();
+    addTearDown(container.dispose);
+    // Load in the real zone, like the app does at start, so the notifier's
+    // write queue is empty before the test drives the form.
+    await container.read(medicineProvider.notifier).load();
   });
 
   tearDown(() {
@@ -53,6 +60,7 @@ void main() {
         supportedLocales: [Locale('en'), Locale('ar')],
         home: NewEntryPage(),
       ),
+      container: container,
     );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
@@ -71,11 +79,6 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
-    SharedPreferences.setMockInitialValues({});
-    Get.reset();
-    registerAppDependencies();
-    Get.put(MedicineController());
-
     await tester.pumpApp(
       const GetMaterialApp(
         locale: Locale('en'),
@@ -83,6 +86,7 @@ void main() {
         supportedLocales: [Locale('en'), Locale('ar')],
         home: NewEntryPage(),
       ),
+      container: container,
     );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
@@ -115,7 +119,7 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
-    final medicineController = Get.find<MedicineController>();
+    final medicineController = container.read(medicineProvider.notifier);
     final newEntryController = Get.find<NewEntryController>()
       ..updateInterval(8)
       ..updateTime('0830');
@@ -141,6 +145,7 @@ void main() {
         supportedLocales: [Locale('en'), Locale('ar')],
         home: NewEntryPage(),
       ),
+      container: container,
     );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
@@ -175,7 +180,7 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
-    final medicineController = Get.find<MedicineController>();
+    final medicineController = container.read(medicineProvider.notifier);
     Get.find<NewEntryController>()
       ..updateInterval(8)
       ..updateTime('0830');
@@ -200,6 +205,7 @@ void main() {
         supportedLocales: [Locale('en'), Locale('ar')],
         home: NewEntryPage(),
       ),
+      container: container,
     );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));

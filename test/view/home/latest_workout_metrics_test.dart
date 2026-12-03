@@ -1,6 +1,5 @@
 import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/app/composition/app_dependencies.dart';
-import 'package:nutrifix/core/controller/medicine_controller.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/home/finished_workout_view.dart';
@@ -76,7 +75,6 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     Get.reset();
     registerAppDependencies();
-    Get.put(MedicineController());
     WorkoutScheduleStore.resetForTest();
     await GetStorage().erase();
   });

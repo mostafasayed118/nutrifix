@@ -43,9 +43,7 @@ void registerAccountDataScopes({ProviderContainer? container}) {
       // is cleared here.
       storageKeys: const <String>{},
       clearMemory: () async {
-        if (Get.isRegistered<MedicineController>()) {
-          Get.find<MedicineController>().medicines.clear();
-        }
+        container?.read(medicineProvider.notifier).clearAccountState();
       },
     ),
     AccountDataScope(

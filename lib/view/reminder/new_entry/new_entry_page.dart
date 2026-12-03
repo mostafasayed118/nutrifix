@@ -18,17 +18,18 @@ import 'package:nutrifix/widget/interval_selection.dart';
 import 'package:nutrifix/widget/medicine_type_column.dart';
 import 'package:nutrifix/widget/panel_title.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:get/get.dart';
 import 'package:nutrifix/core/utils/responsive.dart';
 
-class NewEntryPage extends StatefulWidget {
+class NewEntryPage extends ConsumerStatefulWidget {
   const NewEntryPage({super.key});
 
   @override
-  State<NewEntryPage> createState() => _NewEntryPageState();
+  ConsumerState<NewEntryPage> createState() => _NewEntryPageState();
 }
 
-class _NewEntryPageState extends State<NewEntryPage> {
+class _NewEntryPageState extends ConsumerState<NewEntryPage> {
   late TextEditingController nameController;
   late TextEditingController dosageController;
   late final NewEntryController _newEntryController;
@@ -58,7 +59,7 @@ class _NewEntryPageState extends State<NewEntryPage> {
   @override
   Widget build(BuildContext context) {
     final MedicineController medicineController =
-        Get.find<MedicineController>();
+        ref.read(medicineProvider.notifier);
     final l10n = AppLocalizations.of(context);
     return Scaffold(
       backgroundColor: AppColor.backgroundColor,

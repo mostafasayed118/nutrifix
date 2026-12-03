@@ -1,5 +1,4 @@
 import 'package:nutrifix/app/composition/app_dependencies.dart';
-import 'package:nutrifix/core/controller/medicine_controller.dart';
 import 'package:nutrifix/core/controller/water_controller.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/home/home_view.dart';
@@ -21,7 +20,6 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     Get.reset();
     registerAppDependencies();
-    Get.put(MedicineController());
 
     await tester.pumpApp(
       const GetMaterialApp(
@@ -48,7 +46,6 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     Get.reset();
     registerAppDependencies();
-    Get.put(MedicineController());
     final container = ProviderContainer();
     addTearDown(container.dispose);
     container.read(waterProvider.notifier).setWaterIntake(3);
@@ -80,7 +77,6 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     Get.reset();
     registerAppDependencies();
-    Get.put(MedicineController());
 
     await tester.pumpApp(
       const GetMaterialApp(

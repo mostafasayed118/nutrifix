@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:nutrifix/core/controller/medicine_controller.dart';
 import 'package:nutrifix/core/models/medicine.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
@@ -32,6 +33,12 @@ Medicine _medicine(String name, {int interval = 24}) => Medicine(
 Medicine _decoded(String json) =>
     Medicine.fromJson(jsonDecode(json) as Map<String, dynamic>);
 
+MedicineController newController() {
+  final container = ProviderContainer();
+  addTearDown(container.dispose);
+  return container.read(medicineProvider.notifier);
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -40,7 +47,7 @@ void main() {
   });
 
   test('updateMedicineList adds the medicine and persists it', () async {
-    final controller = MedicineController();
+    final controller = newController();
     await controller.updateMedicineList(_medicine('Aspirin'));
 
     expect(controller.medicines.length, 1);
@@ -54,7 +61,7 @@ void main() {
   });
 
   test('updateMedicineList keeps the earlier persisted medicines', () async {
-    final controller = MedicineController();
+    final controller = newController();
     await controller.updateMedicineList(_medicine('Aspirin'));
     await controller.updateMedicineList(_medicine('Ibuprofen'));
 
@@ -80,7 +87,7 @@ void main() {
 
     test('a rejected save leaves memory untouched', () async {
       store.failWrites = true;
-      final controller = MedicineController();
+      final controller = newController();
 
       expect(
         await controller.updateMedicineList(_medicine('Aspirin')),
@@ -91,7 +98,7 @@ void main() {
 
     test('a rejected delete keeps the medicine in memory and storage',
         () async {
-      final controller = MedicineController();
+      final controller = newController();
       expect(
         await controller.updateMedicineList(_medicine('Aspirin')),
         isTrue,
@@ -112,7 +119,7 @@ void main() {
   });
 
   test('concurrent saves keep both medicines', () async {
-    final controller = MedicineController();
+    final controller = newController();
 
     final results = await Future.wait([
       controller.updateMedicineList(_medicine('Aspirin')),
@@ -136,7 +143,7 @@ void main() {
       jsonEncode(_medicine('Ibuprofen').toJson()),
     ]);
 
-    final controller = MedicineController();
+    final controller = newController();
     await controller.load();
 
     expect(controller.medicines.length, 2);
@@ -152,7 +159,7 @@ void main() {
       jsonEncode(_medicine('Aspirin').toJson()),
     ]);
 
-    final controller = MedicineController();
+    final controller = newController();
     await controller.load();
 
     expect(controller.medicines.length, 1);
@@ -169,7 +176,7 @@ void main() {
       jsonEncode(_medicine('Aspirin').toJson()),
     ]);
 
-    final controller = MedicineController();
+    final controller = newController();
     await controller.makeMedicineList();
 
     expect(controller.medicines.length, 1);
@@ -177,7 +184,7 @@ void main() {
   });
 
   test('load keeps an empty list when nothing was persisted', () async {
-    final controller = MedicineController();
+    final controller = newController();
     await controller.load();
 
     expect(controller.medicines, isEmpty);
@@ -185,7 +192,7 @@ void main() {
 
   test('removeMedicine drops the medicine and rewrites the persisted list',
       () async {
-    final controller = MedicineController();
+    final controller = newController();
     await controller.updateMedicineList(_medicine('Aspirin'));
     await controller.updateMedicineList(_medicine('Ibuprofen'));
 
@@ -202,7 +209,7 @@ void main() {
 
   test('removeMedicine keeps cancelling the remaining ids after a failure',
       () async {
-    final controller = MedicineController();
+    final controller = newController();
     final Medicine medicine = Medicine(
       notificationIDs: <dynamic>['1', '2', '3'],
       medicineName: 'Aspirin',
@@ -233,7 +240,7 @@ void main() {
   });
 
   test('removing a medicine clears it from skipped reschedule names', () async {
-    final controller = MedicineController();
+    final controller = newController();
     await controller.updateMedicineList(_medicine('Aspirin'));
     controller.setSkippedRescheduleNames(<String>['Aspirin', 'Ibuprofen']);
 
@@ -252,7 +259,7 @@ void main() {
       final interval = entry.$1;
       final expectedCount = entry.$2;
       SharedPreferences.setMockInitialValues(<String, Object>{});
-      final controller = MedicineController();
+      final controller = newController();
       final ids = List<int>.generate(expectedCount + 2, (index) => 100 + index);
       final medicine = Medicine(
         notificationIDs: ids.map((id) => id.toString()).toList(),
