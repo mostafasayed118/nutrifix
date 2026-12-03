@@ -349,6 +349,12 @@ Closed (product decision, not a defect):
   `com.android.settings/.applications.InstalledAppDetails`, and the screen logs
   0 `overflowed by` at `font_scale` 1.0 and 2.0. The device was restored to
   `font_scale 1.0`, 1080x2460, density 480 afterwards.
+- Hiber note dismissal, on device: "إخفاء" removes the banner, a cold restart
+  keeps it gone, and the dismissal flag was then cleared so the real app still
+  shows the note to the device owner.
+- Review: debate-review of `3d0f003..4aeddbc` returned P0=0, P1=0, P2=1. The
+  P2 (the 2.0 case measured the note over the empty state, not over a received
+  row) is closed by `2450437`, which seeds the row at 2.0 too.
 - CI hygiene: `3d0f003 ci: move the workflow off the deprecated Node 20
   runtimes` bumps `actions/checkout` and `actions/upload-artifact` to v7. CI run
   46987792483 passed with 0 annotations and no Node 20 deprecation warnings.
