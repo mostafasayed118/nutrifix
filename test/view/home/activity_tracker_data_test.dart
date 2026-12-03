@@ -9,8 +9,7 @@ import 'package:nutrifix/view/workout_tracker/workout_schedule_store.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 
 import '../../support/temp_storage.dart';
 import '../../support/pump_app.dart';
@@ -41,14 +40,13 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUpAll(() async {
-    await initIsolatedGetStorage('activity_tracker_data');
+    await initIsolatedAppStorage('activity_tracker_data');
   });
 
   setUp(() async {
-    Get.reset();
     registerAppDependencies();
     WorkoutScheduleStore.resetForTest();
-    await GetStorage().erase();
+    await AppStorage().erase();
     DailyTargetStore.resetForTest();
   });
 

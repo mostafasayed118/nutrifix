@@ -3,7 +3,7 @@ import 'package:nutrifix/core/utils/app_logger.dart';
 import 'package:nutrifix/core/utils/ui_reassemble.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:get_storage/get_storage.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 
 /// The runtime dark/light choice.
 class ThemeState {
@@ -32,7 +32,7 @@ class ThemeController extends Notifier<ThemeState> {
   static bool _storageReady = false;
 
   /// In-memory mirror of the persisted flag. It keeps the choice alive when
-  /// GetStorage is unavailable (tests, first launch before the container is
+  /// AppStorage is unavailable (tests, first launch before the container is
   /// ready) and lets a fresh controller read back the last decision.
   static bool _fallbackDark = false;
 
@@ -41,7 +41,7 @@ class ThemeController extends Notifier<ThemeState> {
 
   Future<void> init() async {
     try {
-      await GetStorage.init();
+      await AppStorage.init();
       _storageReady = true;
     } catch (error) {
       AppLogger.error('ThemeController.init', error);
@@ -50,7 +50,7 @@ class ThemeController extends Notifier<ThemeState> {
     var value = _fallbackDark;
     if (_storageReady) {
       try {
-        final stored = GetStorage().read<bool>(storageKey);
+        final stored = AppStorage().read<bool>(storageKey);
         if (stored != null) {
           value = stored;
         }
@@ -77,7 +77,7 @@ class ThemeController extends Notifier<ThemeState> {
     }
     if (_storageReady) {
       try {
-        await GetStorage().write(storageKey, value);
+        await AppStorage().write(storageKey, value);
       } catch (error) {
         AppLogger.error('ThemeController.setDark', error);
       }

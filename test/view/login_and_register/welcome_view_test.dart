@@ -2,8 +2,7 @@ import 'package:nutrifix/core/settings/local_profile.dart';
 import 'package:nutrifix/view/login_and_register/welcome_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 
 import '../../support/temp_storage.dart';
 import '../../support/pump_app.dart';
@@ -12,12 +11,11 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUpAll(() async {
-    await initIsolatedGetStorage('welcome_view');
+    await initIsolatedAppStorage('welcome_view');
   });
 
   setUp(() async {
-    Get.reset();
-    await GetStorage().erase();
+    await AppStorage().erase();
   });
 
   Future<void> pumpWelcome(WidgetTester tester) async {

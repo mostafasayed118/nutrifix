@@ -4,8 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 import 'package:nutrifix/core/services/device_profile.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/notification/local_notification_service.dart';
@@ -48,7 +47,7 @@ Future<void> _pumpNotificationView(
   addTearDown(tester.view.reset);
 
   await tester.pumpApp(
-    GetMaterialApp(
+    MaterialApp(
       locale: const Locale('en'),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: const [Locale('en'), Locale('ar')],
@@ -69,12 +68,12 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUpAll(() async {
-    await initIsolatedGetStorage('notification_view');
+    await initIsolatedAppStorage('notification_view');
     await _loadPoppins();
   });
 
   setUp(() async {
-    await GetStorage().erase();
+    await AppStorage().erase();
     DeviceProfile.manufacturerLoader = () async => null;
     DeviceProfile.settingsOpener = null;
     LocalNotificationService.clearHistory();
@@ -175,7 +174,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text(_hiberNote), findsNothing);
-    expect(GetStorage().read<bool>(_hiberNoteKey), isTrue);
+    expect(AppStorage().read<bool>(_hiberNoteKey), isTrue);
 
     await tester.pumpApp(const SizedBox.shrink());
     await _pumpNotificationView(tester);

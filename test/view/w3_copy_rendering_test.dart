@@ -11,8 +11,7 @@ import 'package:nutrifix/view/workout_tracker/workout_detail_view.dart';
 import 'package:nutrifix/widget/meal_category_cell.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 
 import '../support/temp_storage.dart';
 import '../support/pump_app.dart';
@@ -20,11 +19,10 @@ import '../support/pump_app.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  setUpAll(() => initIsolatedGetStorage('w3_copy_rendering'));
+  setUpAll(() => initIsolatedAppStorage('w3_copy_rendering'));
   setUp(() async {
-    Get.reset();
     MealScheduleStore.resetForTest();
-    await GetStorage().erase();
+    await AppStorage().erase();
   });
   tearDown(MealScheduleStore.resetForTest);
 
@@ -35,7 +33,7 @@ void main() {
     addTearDown(tester.view.reset);
 
     await tester.pumpApp(
-      const GetMaterialApp(
+      const MaterialApp(
         locale: Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: [Locale('en'), Locale('ar')],
@@ -58,7 +56,7 @@ void main() {
     addTearDown(tester.view.reset);
 
     await tester.pumpApp(
-      const GetMaterialApp(
+      const MaterialApp(
         locale: Locale('ar'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: [Locale('en'), Locale('ar')],

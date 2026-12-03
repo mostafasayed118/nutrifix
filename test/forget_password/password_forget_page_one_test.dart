@@ -1,4 +1,4 @@
-import 'package:firebase_auth/firebase_auth.dart';
+﻿import 'package:firebase_auth/firebase_auth.dart';
 import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/app/composition/app_dependencies.dart';
 import 'package:nutrifix/core/auth/local_auth.dart';
@@ -8,7 +8,6 @@ import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/login_and_register/login_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get/get.dart';
 import '../support/pump_app.dart';
 
 class _FakeAuthRepository extends AuthenticationRepository {
@@ -31,12 +30,12 @@ Future<void> _pumpPage(WidgetTester tester) async {
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.reset);
   await tester.pumpApp(
-    GetMaterialApp(
-      locale: const Locale('en'),
+    const MaterialApp(
+      locale: Locale('en'),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: const [Locale('en'), Locale('ar')],
-      getPages: AppRoutes.pages,
-      home: const PasswordForgetEmailPage(),
+      supportedLocales: [Locale('en'), Locale('ar')],
+      onGenerateRoute: AppRoutes.routeFor,
+      home: PasswordForgetEmailPage(),
     ),
   );
   await tester.pump();
@@ -51,14 +50,12 @@ Future<void> _submit(WidgetTester tester) async {
 void main() {
   setUp(() {
     PasswordForgetEmailPage.repositoryFactory = null;
-    Get.reset();
     registerAppDependencies();
     LocalAuth.enabled = false;
   });
 
   tearDown(() {
     PasswordForgetEmailPage.repositoryFactory = null;
-    Get.reset();
     LocalAuth.enabled = false;
   });
 

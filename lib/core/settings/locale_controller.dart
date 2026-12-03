@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:get_storage/get_storage.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 import 'package:nutrifix/core/utils/app_logger.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/core/utils/ui_reassemble.dart';
@@ -16,7 +16,7 @@ class LocaleController extends Notifier<Locale> {
   static bool _storageReady = false;
 
   /// In-memory mirror of the persisted value. It keeps the last decision alive
-  /// when GetStorage is unavailable (tests, first launch) and backs the small
+  /// when AppStorage is unavailable (tests, first launch) and backs the small
   /// legacy readers that have no provider access yet.
   static Locale _fallback = const Locale('en');
 
@@ -31,7 +31,7 @@ class LocaleController extends Notifier<Locale> {
 
   Future<void> init() async {
     try {
-      await GetStorage.init();
+      await AppStorage.init();
       _storageReady = true;
     } catch (error) {
       AppLogger.error('LocaleController.init', error);
@@ -40,7 +40,7 @@ class LocaleController extends Notifier<Locale> {
     var value = _fallback;
     if (_storageReady) {
       try {
-        final stored = GetStorage().read<String>(storageKey);
+        final stored = AppStorage().read<String>(storageKey);
         if (stored == 'en' || stored == 'ar') {
           value = Locale(stored!);
         }
@@ -54,7 +54,7 @@ class LocaleController extends Notifier<Locale> {
   Future<void> setLocale(Locale value) async {
     if (_storageReady) {
       try {
-        await GetStorage().write(storageKey, value.languageCode);
+        await AppStorage().write(storageKey, value.languageCode);
       } catch (error) {
         AppLogger.error('LocaleController.setLocale', error);
       }

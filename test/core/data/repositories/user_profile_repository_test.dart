@@ -3,7 +3,7 @@ import 'package:nutrifix/core/auth/local_auth.dart';
 import 'package:nutrifix/core/data/repositories/user_profile_repository.dart';
 import 'package:nutrifix/core/settings/local_profile.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get_storage/get_storage.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 
 import '../../../support/temp_storage.dart';
 
@@ -13,11 +13,11 @@ void main() {
   late UserProfileRepository repository;
 
   setUpAll(() async {
-    await initIsolatedGetStorage('user_profile_repository');
+    await initIsolatedAppStorage('user_profile_repository');
   });
 
   setUp(() async {
-    await GetStorage().erase();
+    await AppStorage().erase();
     LocalAuth.enabled = true;
     repository = UserProfileRepository();
   });
@@ -25,7 +25,7 @@ void main() {
   tearDown(() async {
     LocalAuth.enabled = false;
     UserProfileRepository.resetDocumentReader();
-    await GetStorage().erase();
+    await AppStorage().erase();
   });
 
   test('saveAccount trims and merges the account fields', () async {
@@ -86,7 +86,7 @@ void main() {
 
     expect(await repository.fetchProfile(), {'fullName': 'Nour'});
 
-    await GetStorage().erase();
+    await AppStorage().erase();
 
     expect(await repository.fetchProfile(), isNull);
   });

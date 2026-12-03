@@ -5,8 +5,7 @@ import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/bmi/home_page_bmi.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../support/temp_storage.dart';
@@ -19,7 +18,7 @@ Future<void> _pumpBmi(WidgetTester tester) async {
   addTearDown(tester.view.resetDevicePixelRatio);
 
   await tester.pumpApp(
-    const GetMaterialApp(
+    const MaterialApp(
       locale: Locale('en'),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: [Locale('en'), Locale('ar')],
@@ -33,13 +32,12 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUpAll(() async {
-    await initIsolatedGetStorage('bmi_home');
+    await initIsolatedAppStorage('bmi_home');
   });
 
   setUp(() async {
-    await GetStorage().erase();
+    await AppStorage().erase();
     SharedPreferences.setMockInitialValues(<String, Object>{});
-    Get.reset();
     registerAppDependencies();
   });
 
@@ -68,7 +66,7 @@ void main() {
   });
 
   testWidgets('greets the stored profile name', (tester) async {
-    await GetStorage().write(LocalProfile.storageKey, {'fullName': 'Sara'});
+    await AppStorage().write(LocalProfile.storageKey, {'fullName': 'Sara'});
 
     await _pumpBmi(tester);
 

@@ -5,8 +5,7 @@ import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/reminder/medicine_details/medicine_details.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../support/temp_storage.dart';
@@ -25,14 +24,13 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUpAll(() async {
-    await initIsolatedGetStorage('medicine_details_coverage');
+    await initIsolatedAppStorage('medicine_details_coverage');
   });
 
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
-    Get.reset();
     registerAppDependencies();
-    await GetStorage().erase();
+    await AppStorage().erase();
   });
 
   testWidgets('renders the saved medicine details', (tester) async {
@@ -42,7 +40,7 @@ void main() {
     final l10n = await AppLocalizations.delegate.load(const Locale('en'));
 
     await tester.pumpApp(
-      GetMaterialApp(
+      MaterialApp(
         locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: const [Locale('en'), Locale('ar')],
@@ -72,7 +70,7 @@ void main() {
     addTearDown(tester.view.reset);
 
     await tester.pumpApp(
-      GetMaterialApp(
+      MaterialApp(
         locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: const [Locale('en'), Locale('ar')],

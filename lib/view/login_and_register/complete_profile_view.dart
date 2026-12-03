@@ -11,7 +11,6 @@ import 'package:nutrifix/core/utils/validators/validators.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:get/get.dart';
 
 import '../../widget/normal_button.dart';
 import '../../widget/round_textfield.dart';
@@ -284,7 +283,8 @@ class _CompleteProfileViewState extends ConsumerState<CompleteProfileView> {
                                   Navigator.pop(context, true);
                                   return;
                                 }
-                                Get.offNamed(AppRoutes.whatYourGoal);
+                                AppRoutes.replace(
+                                    context, AppRoutes.whatYourGoal);
                               } catch (_) {
                                 if (!context.mounted) return;
                                 showSnackBar(

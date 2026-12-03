@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/app/composition/app_dependencies.dart';
 import 'package:nutrifix/core/settings/ai_consent.dart';
@@ -19,15 +18,14 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUpAll(() async {
-    await initIsolatedGetStorage('ai_flows_behavior');
+    await initIsolatedAppStorage('ai_flows_behavior');
   });
 
   setUp(() async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
-    await GetStorage().erase();
-    Get.reset();
+    await AppStorage().erase();
     AiConsent.resetCache();
-    await GetStorage().write(AiConsent.storageKey, true);
+    await AppStorage().write(AiConsent.storageKey, true);
     AiConsent.resetCache();
     registerAppDependencies();
   });
@@ -42,11 +40,11 @@ void main() {
     addTearDown(tester.view.reset);
 
     await tester.pumpApp(
-      GetMaterialApp(
+      MaterialApp(
         locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: const [Locale('en'), Locale('ar')],
-        getPages: AppRoutes.pages,
+        onGenerateRoute: AppRoutes.routeFor,
         home: screen,
       ),
     );

@@ -665,7 +665,7 @@
   "privacyDataWeCollect": "Data We Collect",
   "privacyDataWeCollectBody": "Profile details, fitness and meal plan inputs, calorie scanner photos, and medicine reminder times you enter in the app.",
   "privacyLocalStorage": "Local Storage",
-  "privacyLocalStorageBody": "Your history and settings are stored on this device using GetStorage and SharedPreferences. This data stays on the device unless a feature sends it to an external service.",
+  "privacyLocalStorageBody": "Your history and settings are stored locally on this device. This data stays on the device unless a feature sends it to an external service.",
   "privacyAiProcessing": "AI Processing",
   "privacyAiProcessingBody": "Text inputs and photos are sent to River AI to generate workout plans, meal plans, and nutrition results. Avoid sharing sensitive data you do not want processed by a third-party AI provider.",
   "privacyFirebase": "Firebase",

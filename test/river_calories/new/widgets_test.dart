@@ -1,14 +1,13 @@
-import 'package:nutrifix/river_calories/new/widgets/error_dialog.dart';
+﻿import 'package:nutrifix/river_calories/new/widgets/error_dialog.dart';
 import 'package:nutrifix/river_calories/new/widgets/loader.dart';
 import 'package:nutrifix/river_calories/new/widgets/nutrition_card.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get/get.dart';
 import '../../support/pump_app.dart';
 
 Widget _host(Widget child) {
-  return GetMaterialApp(
+  return MaterialApp(
     locale: const Locale('en'),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: const [Locale('en'), Locale('ar')],

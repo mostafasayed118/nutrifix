@@ -5,23 +5,22 @@ import 'package:nutrifix/view/home/widgets/water_intake_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 
 import '../../../support/temp_storage.dart';
 import '../../../support/pump_app.dart';
 
 void main() {
   setUpAll(() async {
-    await initIsolatedGetStorage('water_intake_card');
+    await initIsolatedAppStorage('water_intake_card');
   });
 
   setUp(() async {
-    await GetStorage().erase();
+    await AppStorage().erase();
   });
 
   tearDown(() async {
-    await GetStorage().erase();
+    await AppStorage().erase();
   });
 
   late TextEditingController textController;
@@ -37,7 +36,7 @@ void main() {
     addTearDown(textController.dispose);
 
     await tester.pumpApp(
-      GetMaterialApp(
+      MaterialApp(
         locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: const [Locale('en'), Locale('ar')],

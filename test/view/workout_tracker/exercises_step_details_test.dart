@@ -4,7 +4,7 @@ import 'package:nutrifix/view/workout_tracker/models/workout_schedule_entry.dart
 import 'package:nutrifix/view/workout_tracker/workout_schedule_store.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get_storage/get_storage.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 
 import '../../support/temp_storage.dart';
 import '../../support/pump_app.dart';
@@ -20,12 +20,12 @@ Widget _app(Map<String, String> eObj, {int? entryId}) {
 
 void main() {
   setUpAll(() async {
-    await initIsolatedGetStorage('exercises_step_details');
+    await initIsolatedAppStorage('exercises_step_details');
   });
 
   setUp(() async {
     WorkoutScheduleStore.resetForTest();
-    await GetStorage().erase();
+    await AppStorage().erase();
   });
 
   tearDown(WorkoutScheduleStore.resetForTest);

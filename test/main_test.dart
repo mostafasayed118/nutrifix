@@ -1,6 +1,6 @@
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get/get.dart';
 import 'package:nutrifix/app/composition/app_dependencies.dart';
 import 'package:nutrifix/app/composition/service_providers.dart';
 import 'package:nutrifix/main.dart';
@@ -26,7 +26,7 @@ void main() {
     await tester.pump();
 
     expect(find.byType(SplashScreen), findsOneWidget);
-    expect(find.byType(GetMaterialApp), findsOneWidget);
+    expect(find.byType(MaterialApp), findsOneWidget);
 
     await tester.pump(const Duration(milliseconds: 2100));
     await tester.pump(const Duration(milliseconds: 400));

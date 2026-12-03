@@ -12,8 +12,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 
 import '../../support/temp_storage.dart';
 import '../../support/pump_app.dart';
@@ -37,12 +36,11 @@ void main() {
       _pathProviderChannel,
       (call) async => Directory.systemTemp.path,
     );
-    await initIsolatedGetStorage('achievements_view');
+    await initIsolatedAppStorage('achievements_view');
   });
 
   setUp(() async {
-    await GetStorage().erase();
-    Get.reset();
+    await AppStorage().erase();
     WorkoutScheduleStore.resetForTest();
     MealScheduleStore.resetForTest();
     SleepAlarmStore.resetForTest();

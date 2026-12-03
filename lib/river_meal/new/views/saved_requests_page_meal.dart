@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:get/get.dart';
 
 import '../../../app/app_routes.dart';
+import '../../../core/ui/app_feedback.dart';
 import '../../../core/utils/app_assets.dart';
 import '../../../core/utils/app_colors.dart';
 import '../../../core/utils/app_strings.dart';
@@ -233,7 +233,7 @@ class _SavedRequestsMealPageState extends ConsumerState<SavedRequestsMealPage> {
   void _showPlanDialog(BuildContext context, int index) {
     final l10n = AppLocalizations.of(context);
     final plan = saveMealPlan[index];
-    Get.dialog(
+    showAppDialog(
       AlertDialog(
         backgroundColor: AppColor.backgroundColor,
         title: Text(
@@ -275,7 +275,7 @@ class _SavedRequestsMealPageState extends ConsumerState<SavedRequestsMealPage> {
           NormalButton(
             textColor: AppColor.primaryText,
             text: l10n.close,
-            onPressed: () => Get.back(),
+            onPressed: () => Navigator.of(context).pop(),
             backgroundColor: AppColor.white,
             widthSize: 60,
             heightSize: 20,

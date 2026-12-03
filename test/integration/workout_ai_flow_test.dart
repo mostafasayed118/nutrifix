@@ -12,8 +12,7 @@ import 'package:nutrifix/river_workout/new/widgets/custom_input_field_workout.da
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 
 import '../support/temp_storage.dart';
 import '../support/pump_app.dart';
@@ -43,11 +42,11 @@ class _FakeRiverAiService extends RiverAiService {
 }
 
 Widget _host(Widget home) {
-  return GetMaterialApp(
+  return MaterialApp(
     locale: const Locale('en'),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: const [Locale('en'), Locale('ar')],
-    getPages: AppRoutes.pages,
+    onGenerateRoute: AppRoutes.routeFor,
     home: home,
   );
 }
@@ -92,11 +91,11 @@ void main() {
   final l10n = AppLocalizationsEn();
 
   setUpAll(() async {
-    await initIsolatedGetStorage('workout_ai_flow');
+    await initIsolatedAppStorage('workout_ai_flow');
   });
 
   setUp(() async {
-    await GetStorage().erase();
+    await AppStorage().erase();
     AiConsent.resetCache();
     WorkoutPlanViewModel.writeOverride = null;
   });
@@ -113,7 +112,7 @@ void main() {
     addTearDown(tester.view.reset);
 
     // Consent is pre-accepted, so the form must not open the consent dialog.
-    await GetStorage().write(AiConsent.storageKey, true);
+    await AppStorage().write(AiConsent.storageKey, true);
     AiConsent.resetCache();
 
     final service = _FakeRiverAiService(_aiResponse);
@@ -153,7 +152,7 @@ void main() {
     expect(saved.single.title, _planTitle);
     expect(saved.single.description, _planDescription);
 
-    final stored = GetStorage().read(WorkoutPlanViewModel.storageKey);
+    final stored = AppStorage().read(WorkoutPlanViewModel.storageKey);
     expect(stored, isNotNull);
     expect(stored, isA<List<dynamic>>());
     final storedEntries = stored as List<dynamic>;
@@ -222,7 +221,7 @@ void main() {
     expect(find.byType(VerticalDivider), findsOneWidget);
     expect(find.text(_planTitle), findsNWidgets(2));
 
-    // Leave storage empty for the next test: get_storage flushes queue behind
+    // Leave storage empty for the next test: AppStorage flushes queue behind
     // the future, so the last write must be the removal.
     await viewModel.deleteWorkoutPlan(0);
     // Let the save/delete snackbar timers expire before the tree goes away.

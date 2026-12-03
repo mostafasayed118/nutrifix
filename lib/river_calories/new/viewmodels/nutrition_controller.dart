@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../app/app_routes.dart';
 import '../../../core/settings/ai_consent.dart';
-import '../../../core/utils/app_colors.dart';
+import '../../../core/ui/app_feedback.dart';
 import '../../../core/utils/app_logger.dart';
 import '../../../core/utils/app_strings.dart';
 import '../models/nutrition_model.dart';
@@ -51,7 +50,7 @@ class NutritionControllerNew extends Notifier<NutritionState> {
   static Future<void> Function(String key, Object value)? writeOverride;
 
   final ImagePicker _picker = ImagePicker();
-  final GetStorage _storage = GetStorage();
+  final AppStorage _storage = AppStorage();
 
   late NutritionAiService _aiService;
 
@@ -139,7 +138,7 @@ class NutritionControllerNew extends Notifier<NutritionState> {
       }
     }
     if (parsed != null && !parsed.isEmpty) {
-      Get.toNamed(AppRoutes.nutritionView, id: navigatorId);
+      AppRoutes.navigateOnTab(navigatorId, AppRoutes.nutritionView);
     } else {
       _showAnalysisFailed();
     }
@@ -238,37 +237,11 @@ class NutritionControllerNew extends Notifier<NutritionState> {
   }
 
   void _showSuccess(String message) {
-    Get.snackbar(
-      AppStrings.commonSuccess,
-      message,
-      snackPosition: SnackPosition.BOTTOM,
-      duration: const Duration(seconds: 2),
-      backgroundColor: AppColor.primarySurface,
-      colorText: AppColor.onPrimary,
-      borderRadius: 10,
-      margin: const EdgeInsets.all(10),
-      isDismissible: true,
-      shouldIconPulse: true,
-      dismissDirection: DismissDirection.horizontal,
-      icon: Icon(Icons.check, color: AppColor.onPrimary),
-    );
+    showAppSnackBar(AppStrings.commonSuccess, message);
   }
 
   void _showFailure(String message) {
-    Get.snackbar(
-      AppStrings.commonError,
-      message,
-      snackPosition: SnackPosition.BOTTOM,
-      duration: const Duration(seconds: 3),
-      backgroundColor: AppColor.red,
-      colorText: AppColor.onPrimary,
-      borderRadius: 10,
-      margin: const EdgeInsets.all(10),
-      isDismissible: true,
-      shouldIconPulse: true,
-      dismissDirection: DismissDirection.horizontal,
-      icon: Icon(Icons.error, color: AppColor.onPrimary),
-    );
+    showAppSnackBar(AppStrings.commonError, message, success: false);
   }
 
   List<NutritionModelNew> _readSavedRequests() {
@@ -303,29 +276,17 @@ class NutritionControllerNew extends Notifier<NutritionState> {
   }
 
   void _showNoImageSelected() {
-    Get.snackbar(
+    showAppSnackBar(
       AppStrings.commonError,
       AppStrings.aiCaloriesNoImageSelected,
-      snackPosition: SnackPosition.BOTTOM,
-      backgroundColor: AppColor.red,
-      colorText: AppColor.onPrimary,
+      success: false,
       duration: const Duration(seconds: 4),
-      isDismissible: true,
-      shouldIconPulse: true,
-      borderRadius: 15,
-      dismissDirection: DismissDirection.horizontal,
-      margin: const EdgeInsets.all(20),
-      animationDuration: const Duration(seconds: 1),
-      forwardAnimationCurve: Curves.easeOutBack,
-      icon: Icon(Icons.error, color: AppColor.onPrimary, size: 30),
+      margin: 20,
     );
   }
 
   void _showAnalysisFailed() {
-    if (Get.context == null) {
-      return;
-    }
-    Get.dialog(
+    showAppDialog(
       ErrorDialogNew(message: AppStrings.aiCaloriesAnalysisFailed),
     );
   }

@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 import 'package:nutrifix/app/composition/app_dependencies.dart';
 import 'package:nutrifix/app/composition/service_providers.dart';
 import 'package:nutrifix/core/data/repositories/authentication_repository.dart';
@@ -43,13 +42,12 @@ class _RecordingSyncService extends ProfileSyncService {
 
 void main() {
   setUpAll(() async {
-    await initIsolatedGetStorage('login_view');
+    await initIsolatedAppStorage('login_view');
   });
 
   setUp(() async {
-    await GetStorage().erase();
+    await AppStorage().erase();
     SharedPreferences.setMockInitialValues(<String, Object>{});
-    Get.reset();
     registerAppDependencies();
   });
 
@@ -107,7 +105,7 @@ void main() {
     );
     await tester.enterText(find.byType(TextFormField).at(1), 'Secret123');
     await tester.ensureVisible(find.text(AppStrings.login));
-    // The login path awaits a real GetStorage write before the sync hook, so
+    // The login path awaits a real AppStorage write before the sync hook, so
     // the event loop has to run the handler.
     await tester.runAsync(() async {
       await tester.tap(find.text(AppStrings.login));

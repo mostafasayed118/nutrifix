@@ -1,4 +1,4 @@
-import 'package:firebase_auth/firebase_auth.dart';
+﻿import 'package:firebase_auth/firebase_auth.dart';
 import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/app/composition/service_providers.dart';
 import 'package:nutrifix/core/auth/local_auth.dart';
@@ -12,7 +12,6 @@ import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/widget/normal_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:get/get.dart';
 
 import '../widget/round_textfield.dart';
 
@@ -168,7 +167,7 @@ class _PasswordForgetEmailPageState
                               if (!context.mounted || !sent) {
                                 return;
                               }
-                              Get.toNamed(AppRoutes.login);
+                              AppRoutes.navigate(context, AppRoutes.login);
                             } else {
                               showSnackBar(
                                 context,

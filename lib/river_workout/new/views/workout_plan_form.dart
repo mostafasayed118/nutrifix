@@ -2,9 +2,9 @@ import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/core/utils/app_assets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:get/get.dart';
 
 import '../../../core/settings/ai_consent.dart';
+import '../../../core/ui/app_feedback.dart';
 import '../../../core/utils/app_colors.dart';
 import '../../../core/utils/app_strings.dart';
 import '../../../l10n/app_localizations.dart';
@@ -191,25 +191,12 @@ class _WorkoutPlanFormState extends ConsumerState<WorkoutPlanForm> {
                           AppRoutes.navigate(
                               context, AppRoutes.workoutPlanResult);
                         } else if (result.errorMessage.isNotEmpty) {
-                          Get.snackbar(
+                          showAppSnackBar(
                             l10n.commonError,
                             result.errorMessage,
-                            snackPosition: SnackPosition.BOTTOM,
-                            backgroundColor: AppColor.red,
-                            colorText: AppColor.onPrimary,
+                            success: false,
                             duration: const Duration(seconds: 4),
-                            isDismissible: true,
-                            shouldIconPulse: true,
-                            borderRadius: 15,
-                            dismissDirection: DismissDirection.horizontal,
-                            margin: const EdgeInsets.all(20),
-                            animationDuration: const Duration(seconds: 1),
-                            forwardAnimationCurve: Curves.easeOutBack,
-                            icon: Icon(
-                              Icons.error,
-                              color: AppColor.onPrimary,
-                              size: 30,
-                            ),
+                            margin: 20,
                           );
                         }
                       },

@@ -23,8 +23,7 @@ import 'package:nutrifix/view/profile/profile_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../support/temp_storage.dart';
@@ -46,7 +45,7 @@ void main() {
   late Directory documents;
 
   setUpAll(() async {
-    await initIsolatedGetStorage('profile_view');
+    await initIsolatedAppStorage('profile_view');
     documents = Directory(
       '${Directory.systemTemp.path}${Platform.pathSeparator}'
       'nutrifix_profile_view_docs',
@@ -63,9 +62,8 @@ void main() {
   });
 
   setUp(() async {
-    await GetStorage().erase();
+    await AppStorage().erase();
     LocalAuth.enabled = true;
-    Get.reset();
     AccountDataRegistry.resetForTest();
     registerAppDependencies();
     registerAccountDataScopes();
@@ -83,15 +81,16 @@ void main() {
     UserDataReset.resetConsentCache = AiConsent.resetCache;
     AiConsent.resetCache();
     AccountDataRegistry.resetForTest();
-    await GetStorage().erase();
+    await AppStorage().erase();
   });
 
   Widget buildProfile() {
-    return GetMaterialApp(
+    return MaterialApp(
+      navigatorKey: AppRoutes.rootNavigatorKey,
       locale: const Locale('en'),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: const [Locale('en'), Locale('ar')],
-      getPages: AppRoutes.pages,
+      onGenerateRoute: AppRoutes.routeFor,
       home: const ProfileView(),
     );
   }
@@ -314,7 +313,7 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
-    await GetStorage().write('localProfile', <String, dynamic>{
+    await AppStorage().write('localProfile', <String, dynamic>{
       'fullName': 'Legacy User',
       'dateOfBirth': '12 March 1994',
     });
@@ -388,7 +387,7 @@ void main() {
     UserDataReset.cancelNotifications = () async {
       wipeStarted = true;
     };
-    await GetStorage().write(LocalProfile.storageKey, <String, dynamic>{
+    await AppStorage().write(LocalProfile.storageKey, <String, dynamic>{
       'fullName': 'Keep Me',
     });
 
@@ -408,7 +407,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
 
     expect(wipeStarted, isFalse);
-    expect(GetStorage().read(LocalProfile.storageKey), isNotNull);
+    expect(AppStorage().read(LocalProfile.storageKey), isNotNull);
     expect(find.byType(LoginView), findsNothing);
     expect(
       find.text('Could not clear your data. Please try again.'),

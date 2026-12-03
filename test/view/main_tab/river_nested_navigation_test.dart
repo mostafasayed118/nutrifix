@@ -36,8 +36,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../support/temp_storage.dart';
@@ -54,13 +53,12 @@ void main() {
   final l10n = AppLocalizationsEn();
 
   setUpAll(() async {
-    await initIsolatedGetStorage('river_nested_navigation');
+    await initIsolatedAppStorage('river_nested_navigation');
   });
 
   setUp(() async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
-    await GetStorage().erase();
-    Get.reset();
+    await AppStorage().erase();
     AiConsent.resetCache();
   });
 
@@ -87,11 +85,12 @@ void main() {
     addTearDown(container.dispose);
 
     await tester.pumpApp(
-      GetMaterialApp(
+      MaterialApp(
+        navigatorKey: AppRoutes.rootNavigatorKey,
         locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: const [Locale('en'), Locale('ar')],
-        getPages: AppRoutes.pages,
+        onGenerateRoute: AppRoutes.routeFor,
         routes: AppRoutes.legacyRoutes,
         initialRoute: AppRoutes.mainTab,
       ),
@@ -133,7 +132,7 @@ void main() {
     expect(finder, findsOneWidget, reason: '$type is not on screen');
     expect(
       Navigator.of(tester.element(finder)),
-      same(Get.nestedKey(tabId)!.currentState),
+      same(AppRoutes.nestedKey(tabId)!.currentState),
       reason: '$type is not in tab $tabId',
     );
     expect(find.byType(BottomAppBar), findsOneWidget);
@@ -146,7 +145,7 @@ void main() {
     expect(pushed, findsOneWidget);
     expect(
       Navigator.of(tester.element(pushed)),
-      same(Get.nestedKey(tabId)!.currentState),
+      same(AppRoutes.nestedKey(tabId)!.currentState),
       reason: 'pushed SelectView is not in tab $tabId',
     );
     expect(find.byType(BottomAppBar), findsOneWidget);
@@ -278,18 +277,18 @@ void main() {
 
     await openSelectViewFrom(tester, MealPlanForm);
     expectPushedSelectViewInTab(tester, AppRoutes.workoutTab);
-    Get.back();
+    AppRoutes.nestedKey(AppRoutes.workoutTab)?.currentState?.pop();
     await pumpRoute(tester);
 
-    Get.toNamed(AppRoutes.mealPlanResult, id: AppRoutes.workoutTab);
+    AppRoutes.navigateOnTab(AppRoutes.workoutTab, AppRoutes.mealPlanResult);
     await pumpRoute(tester);
     expectScreenInTab(tester, MealPlanResult, AppRoutes.workoutTab);
     await openSelectViewFrom(tester, MealPlanResult);
     expectPushedSelectViewInTab(tester, AppRoutes.workoutTab);
-    Get.back();
+    AppRoutes.nestedKey(AppRoutes.workoutTab)?.currentState?.pop();
     await pumpRoute(tester);
 
-    Get.toNamed(AppRoutes.mealSavedRequests, id: AppRoutes.workoutTab);
+    AppRoutes.navigateOnTab(AppRoutes.workoutTab, AppRoutes.mealSavedRequests);
     await pumpRoute(tester);
     expectScreenInTab(tester, SavedRequestsMealPage, AppRoutes.workoutTab);
     await openSelectViewFrom(tester, SavedRequestsMealPage);
@@ -350,18 +349,22 @@ void main() {
 
       await openSelectViewFrom(tester, WorkoutPlanForm);
       expectPushedSelectViewInTab(tester, AppRoutes.workoutTab);
-      Get.back();
+      AppRoutes.nestedKey(AppRoutes.workoutTab)?.currentState?.pop();
       await pumpRoute(tester);
 
-      Get.toNamed(AppRoutes.workoutPlanResult, id: AppRoutes.workoutTab);
+      AppRoutes.navigateOnTab(
+          AppRoutes.workoutTab, AppRoutes.workoutPlanResult);
       await pumpRoute(tester);
       expectScreenInTab(tester, WorkoutPlanResult, AppRoutes.workoutTab);
       await openSelectViewFrom(tester, WorkoutPlanResult);
       expectPushedSelectViewInTab(tester, AppRoutes.workoutTab);
-      Get.back();
+      AppRoutes.nestedKey(AppRoutes.workoutTab)?.currentState?.pop();
       await pumpRoute(tester);
 
-      Get.toNamed(AppRoutes.workoutSavedRequests, id: AppRoutes.workoutTab);
+      AppRoutes.navigateOnTab(
+        AppRoutes.workoutTab,
+        AppRoutes.workoutSavedRequests,
+      );
       await pumpRoute(tester);
       expectScreenInTab(
         tester,
@@ -441,12 +444,12 @@ void main() {
       await pumpRoute(tester);
       await openSelectViewFrom(tester, SavedRequestsView);
       expectPushedSelectViewInTab(tester, AppRoutes.caloriesTab);
-      Get.back();
+      AppRoutes.nestedKey(AppRoutes.caloriesTab)?.currentState?.pop();
       await pumpRoute(tester);
-      Get.back();
+      AppRoutes.nestedKey(AppRoutes.caloriesTab)?.currentState?.pop();
       await pumpRoute(tester);
 
-      Get.toNamed(AppRoutes.nutritionView, id: AppRoutes.caloriesTab);
+      AppRoutes.navigateOnTab(AppRoutes.caloriesTab, AppRoutes.nutritionView);
       await pumpRoute(tester);
       expectScreenInTab(tester, NutritionViewNew, AppRoutes.caloriesTab);
       await openSelectViewFrom(tester, NutritionViewNew);
@@ -554,7 +557,7 @@ void main() {
     expect(find.byType(MainTabView), findsNothing);
     expect(
       Navigator.of(tester.element(find.byType(LoginView))),
-      same(Get.key.currentState),
+      same(AppRoutes.rootNavigatorKey.currentState),
     );
   });
 }

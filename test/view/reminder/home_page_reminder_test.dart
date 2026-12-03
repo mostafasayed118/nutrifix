@@ -1,4 +1,4 @@
-import 'package:nutrifix/app/composition/app_dependencies.dart';
+﻿import 'package:nutrifix/app/composition/app_dependencies.dart';
 import 'package:nutrifix/core/controller/medicine_controller.dart';
 import 'package:nutrifix/core/models/medicine.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
@@ -8,7 +8,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
@@ -37,7 +36,6 @@ void main() {
 
   setUp(() async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
-    Get.reset();
     registerAppDependencies();
     container = ProviderContainer();
     addTearDown(container.dispose);

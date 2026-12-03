@@ -6,8 +6,7 @@ import 'package:nutrifix/view/meal_planner/food_info_details_view.dart';
 import 'package:nutrifix/view/meal_planner/meal_schedule_store.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 
 import '../../support/temp_storage.dart';
 import '../../support/pump_app.dart';
@@ -76,12 +75,11 @@ Future<void> _pump(
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  setUpAll(() => initIsolatedGetStorage('food_info_details'));
+  setUpAll(() => initIsolatedAppStorage('food_info_details'));
   setUp(() async {
     AppColor.isDark = false;
     MealScheduleStore.resetForTest();
-    Get.reset();
-    await GetStorage().erase();
+    await AppStorage().erase();
   });
   tearDown(() {
     AppColor.isDark = false;

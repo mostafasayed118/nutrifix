@@ -3,8 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 import 'package:nutrifix/app/composition/app_dependencies.dart';
 import 'package:nutrifix/core/data/repositories/authentication_repository.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
@@ -50,7 +49,7 @@ Future<void> _pumpAt2x(
   addTearDown(tester.view.reset);
 
   await tester.pumpApp(
-    GetMaterialApp(
+    MaterialApp(
       locale: const Locale('en'),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: const [Locale('en'), Locale('ar')],
@@ -71,14 +70,13 @@ Future<void> _pumpAt2x(
 
 void main() {
   setUpAll(() async {
-    await initIsolatedGetStorage('auth_text_scale');
+    await initIsolatedAppStorage('auth_text_scale');
     await _loadPoppins();
   });
 
   setUp(() async {
-    await GetStorage().erase();
+    await AppStorage().erase();
     SharedPreferences.setMockInitialValues(<String, Object>{});
-    Get.reset();
     registerAppDependencies();
   });
 

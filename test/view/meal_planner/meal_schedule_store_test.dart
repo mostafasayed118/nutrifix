@@ -1,7 +1,7 @@
 import 'package:nutrifix/view/meal_planner/meal_schedule_store.dart';
 import 'package:nutrifix/view/meal_planner/models/meal_schedule_entry.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get_storage/get_storage.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 
 import '../../support/temp_storage.dart';
 
@@ -25,12 +25,12 @@ MealScheduleEntry _entry(
 
 void main() {
   setUpAll(() async {
-    await initIsolatedGetStorage('meal_schedule_store');
+    await initIsolatedAppStorage('meal_schedule_store');
   });
 
   setUp(() async {
     MealScheduleStore.resetForTest();
-    await GetStorage().erase();
+    await AppStorage().erase();
   });
   tearDown(MealScheduleStore.resetForTest);
 
@@ -68,14 +68,14 @@ void main() {
       await MealScheduleStore.add(_entry(1, date: DateTime(2026, 10, 21)));
 
       MealScheduleStore.writeOverride = (key, value) async {
-        // Mirrors `GetStorage.write`: the container map is filled before the
+        // Mirrors `AppStorage.write`: the container map is filled before the
         // flush can fail.
-        GetStorage().writeInMemory(key, value);
+        AppStorage().writeInMemory(key, value);
         throw StateError('write failed');
       };
 
       void expectSeededStorage() {
-        final stored = GetStorage().read<List>(MealScheduleStore.storageKey);
+        final stored = AppStorage().read<List>(MealScheduleStore.storageKey);
         expect(stored, hasLength(1));
         expect((stored!.single as Map)['foodName'], 'Oatmeal');
       }
@@ -109,7 +109,7 @@ void main() {
 
     test('a corrupt stored item is skipped without blocking valid entries',
         () async {
-      await GetStorage().write(MealScheduleStore.storageKey, <Object>[
+      await AppStorage().write(MealScheduleStore.storageKey, <Object>[
         <String, Object>{'id': 'broken'},
         <String, Object>{
           'id': 2,

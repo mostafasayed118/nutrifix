@@ -1455,7 +1455,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get privacyLocalStorageBody =>
-      'يُحفظ سجلّك وإعداداتك على هذا الجهاز باستخدام GetStorage وSharedPreferences. تبقى هذه البيانات على الجهاز ما لم ترسلها某一 ميزة إلى خدمة خارجية.';
+      'يُحفظ سجلّك وإعداداتك على هذا الجهاز باستخدام التخزين المحلي على الجهاز. تبقى هذه البيانات على الجهاز ما لم ترسلها某一 ميزة إلى خدمة خارجية.';
 
   @override
   String get privacyAiProcessing => 'معالجة الذكاء الاصطناعي';

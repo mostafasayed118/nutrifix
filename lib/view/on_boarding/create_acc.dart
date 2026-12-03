@@ -1,5 +1,4 @@
-import 'package:nutrifix/app/app_routes.dart';
-import 'package:get/get.dart';
+﻿import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/core/utils/app_assets.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
@@ -39,7 +38,7 @@ class CreateAccount extends StatelessWidget {
                         textColor: AppColor.onPrimary,
                         text: AppStrings.createAccount,
                         onPressed: () {
-                          Get.toNamed(AppRoutes.register);
+                          AppRoutes.navigate(context, AppRoutes.register);
                         },
                         backgroundColor: AppColor.primarySurface,
                         widthSize: media.width * 0.9,
@@ -52,7 +51,7 @@ class CreateAccount extends StatelessWidget {
                         textColor: AppColor.primaryText,
                         text: AppStrings.login,
                         onPressed: () {
-                          Get.toNamed(AppRoutes.login);
+                          AppRoutes.navigate(context, AppRoutes.login);
                         },
                         backgroundColor: AppColor.white,
                         widthSize: media.width * 0.9,

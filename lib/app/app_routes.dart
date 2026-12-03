@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 
 import '../core/models/medicine.dart';
 import '../view/workout_tracker/models/workout_schedule_entry.dart';
@@ -58,6 +57,17 @@ import '../view/workout_tracker/workout_detail_view.dart';
 import '../view/workout_tracker/workout_schedule_view.dart';
 import '../view/workout_tracker/workout_tracker_view.dart';
 
+/// One route in the central table.
+///
+/// [builder] receives the route settings, so a screen that needs arguments
+/// reads them from `settings.arguments` instead of a navigation singleton.
+class AppPage {
+  const AppPage({required this.name, required this.builder});
+
+  final String name;
+  final Widget Function(RouteSettings settings) builder;
+}
+
 /// One central route table for the app.
 ///
 /// The seven original names stay exactly as the old `routes:` map declared
@@ -78,8 +88,27 @@ class AppRoutes {
     profileTab,
   ];
 
-  // Original names are preserved as exact aliases; GetX's GetPage requires a
-  // leading slash, so the canonical names are the legacy name prefixed.
+  /// The root navigator. Feedback helpers use it when they have no context of
+  /// their own; tests host their app on it so dialogs and snackbars resolve.
+  static final GlobalKey<NavigatorState> rootNavigatorKey =
+      GlobalKey<NavigatorState>(debugLabel: 'rootNavigator');
+
+  /// One navigator key per tab, mounted by `MainTabView`.
+  static final Map<int, GlobalKey<NavigatorState>> _tabNavigatorKeys =
+      <int, GlobalKey<NavigatorState>>{
+    for (final int id in tabOrder)
+      id: GlobalKey<NavigatorState>(debugLabel: 'tabNavigator$id'),
+  };
+
+  static GlobalKey<NavigatorState>? nestedKey(int? tabId) {
+    if (tabId == null) {
+      return null;
+    }
+    return _tabNavigatorKeys[tabId];
+  }
+
+  /// Original names are preserved as exact aliases, so a caller that still
+  /// holds a bare name resolves to the same screen as the canonical name.
   static const Map<String, String> legacyAliases = <String, String>{
     'splash': '/splash',
     'onBoarding': '/onBoarding',
@@ -153,86 +182,92 @@ class AppRoutes {
   static const String nutritionView = '/nutritionView';
   static const String nutritionSavedRequests = '/nutritionSavedRequests';
 
-  static final List<GetPage> pages = <GetPage>[
-    GetPage(name: splash, page: () => const SplashScreen()),
-    GetPage(name: onBoarding, page: () => const OnBoardingView()),
-    GetPage(name: started, page: () => const StartedView()),
-    GetPage(name: home, page: () => const dashboard_home.HomeView()),
-    GetPage(name: newEntry, page: () => const NewEntryPage()),
-    GetPage(name: success, page: () => const SuccessScreen()),
-    GetPage(name: homeReminder, page: () => const HomePageReminder()),
-    GetPage(name: mainTab, page: () => const MainTabView()),
-    GetPage(name: login, page: () => const LoginView()),
-    GetPage(name: register, page: () => const RegisterView()),
-    GetPage(name: completeProfile, page: () => const CompleteProfileView()),
-    GetPage(name: whatYourGoal, page: () => WhatYourGoalView()),
-    GetPage(name: welcome, page: () => const WelcomeView()),
-    GetPage(name: forgotPassword, page: () => const PasswordForgetEmailPage()),
-    GetPage(name: createAccount, page: () => const CreateAccount()),
-    GetPage(name: verifyEmail, page: () => const VerifyEmailView()),
-    GetPage(name: selectView, page: () => const SelectView()),
-    GetPage(name: workoutTracker, page: () => const WorkoutTrackerView()),
-    GetPage(name: mealPlanner, page: () => const MealPlannerView()),
-    GetPage(name: sleepTracker, page: () => const SleepTrackerView()),
-    GetPage(name: photoProgress, page: () => const PhotoProgressView()),
-    GetPage(
+  static final List<AppPage> pages = <AppPage>[
+    AppPage(name: splash, builder: (_) => const SplashScreen()),
+    AppPage(name: onBoarding, builder: (_) => const OnBoardingView()),
+    AppPage(name: started, builder: (_) => const StartedView()),
+    AppPage(name: home, builder: (_) => const dashboard_home.HomeView()),
+    AppPage(name: newEntry, builder: (_) => const NewEntryPage()),
+    AppPage(name: success, builder: (_) => const SuccessScreen()),
+    AppPage(name: homeReminder, builder: (_) => const HomePageReminder()),
+    AppPage(name: mainTab, builder: (_) => const MainTabView()),
+    AppPage(name: login, builder: (_) => const LoginView()),
+    AppPage(name: register, builder: (_) => const RegisterView()),
+    AppPage(name: completeProfile, builder: (_) => const CompleteProfileView()),
+    AppPage(name: whatYourGoal, builder: (_) => WhatYourGoalView()),
+    AppPage(name: welcome, builder: (_) => const WelcomeView()),
+    AppPage(
+      name: forgotPassword,
+      builder: (_) => const PasswordForgetEmailPage(),
+    ),
+    AppPage(name: createAccount, builder: (_) => const CreateAccount()),
+    AppPage(name: verifyEmail, builder: (_) => const VerifyEmailView()),
+    AppPage(name: selectView, builder: (_) => const SelectView()),
+    AppPage(name: workoutTracker, builder: (_) => const WorkoutTrackerView()),
+    AppPage(name: mealPlanner, builder: (_) => const MealPlannerView()),
+    AppPage(name: sleepTracker, builder: (_) => const SleepTrackerView()),
+    AppPage(name: photoProgress, builder: (_) => const PhotoProgressView()),
+    AppPage(
       name: caloriesEstimation,
-      page: () => const river_home.HomeViewNew(),
+      builder: (_) => const river_home.HomeViewNew(),
     ),
-    GetPage(name: activityTracker, page: () => const ActivityTrackerView()),
-    GetPage(
+    AppPage(name: activityTracker, builder: (_) => const ActivityTrackerView()),
+    AppPage(
       name: finishedWorkout,
-      page: () => FinishedWorkoutView(
-        entry: Get.arguments is WorkoutScheduleEntry
-            ? Get.arguments as WorkoutScheduleEntry
-            : null,
-      ),
+      builder: (settings) {
+        final args = settings.arguments;
+        return FinishedWorkoutView(
+          entry: args is WorkoutScheduleEntry ? args : null,
+        );
+      },
     ),
-    GetPage(name: notifications, page: () => const NotificationView()),
-    GetPage(
+    AppPage(name: notifications, builder: (_) => const NotificationView()),
+    AppPage(
       name: addSchedule,
-      page: () => AddScheduleView(date: Get.arguments as DateTime),
+      builder: (settings) =>
+          AddScheduleView(date: settings.arguments! as DateTime),
     ),
-    GetPage(name: workoutSchedule, page: () => const WorkoutScheduleView()),
-    GetPage(
+    AppPage(name: workoutSchedule, builder: (_) => const WorkoutScheduleView()),
+    AppPage(
       name: workoutDetail,
-      page: () => WorkoutDetailView(
-        dObj: Map<String, dynamic>.from(Get.arguments as Map),
+      builder: (settings) => WorkoutDetailView(
+        dObj: Map<String, dynamic>.from(settings.arguments! as Map),
       ),
     ),
-    GetPage(
+    AppPage(
       name: exercisesStepDetails,
-      page: () => ExercisesStepDetails(
-        eObj: Map<String, dynamic>.from(Get.arguments as Map),
+      builder: (settings) => ExercisesStepDetails(
+        eObj: Map<String, dynamic>.from(settings.arguments! as Map),
       ),
     ),
-    GetPage(name: mealSchedule, page: () => const MealScheduleView()),
-    GetPage(
+    AppPage(name: mealSchedule, builder: (_) => const MealScheduleView()),
+    AppPage(
       name: mealFoodDetails,
-      page: () => MealFoodDetailsView(
-        eObj: Map<String, dynamic>.from(Get.arguments as Map),
+      builder: (settings) => MealFoodDetailsView(
+        eObj: Map<String, dynamic>.from(settings.arguments! as Map),
       ),
     ),
-    GetPage(
+    AppPage(
       name: foodInfoDetails,
-      page: () {
-        final args = Map<String, dynamic>.from(Get.arguments as Map);
+      builder: (settings) {
+        final args = Map<String, dynamic>.from(settings.arguments! as Map);
         return FoodInfoDetailsView(
           mObj: Map<String, dynamic>.from(args['mObj'] as Map),
           dObj: Map<String, dynamic>.from(args['dObj'] as Map),
         );
       },
     ),
-    GetPage(name: sleepSchedule, page: () => const SleepScheduleView()),
-    GetPage(
+    AppPage(name: sleepSchedule, builder: (_) => const SleepScheduleView()),
+    AppPage(
       name: sleepAddAlarm,
-      page: () => SleepAddAlarmView(date: Get.arguments as DateTime),
+      builder: (settings) =>
+          SleepAddAlarmView(date: settings.arguments! as DateTime),
     ),
-    GetPage(name: learnMoreSleep, page: () => const LearnMoreSleep()),
-    GetPage(
+    AppPage(name: learnMoreSleep, builder: (_) => const LearnMoreSleep()),
+    AppPage(
       name: comparison,
-      page: () {
-        final args = Get.arguments;
+      builder: (settings) {
+        final args = settings.arguments;
         if (args is Map) {
           return ComparisonView(
             before: args['before'] as dynamic,
@@ -242,41 +277,45 @@ class AppRoutes {
         return const ComparisonView();
       },
     ),
-    GetPage(name: achievements, page: () => const AchievementsView()),
-    GetPage(name: privacyPolicy, page: () => const PrivacyPolicyView()),
-    GetPage(name: homePageBmi, page: () => const HomePageBmi()),
-    GetPage(name: bmiResult, page: () => const ResultPage()),
-    GetPage(name: waterTracker, page: () => const WaterTrackerView()),
-    GetPage(
+    AppPage(name: achievements, builder: (_) => const AchievementsView()),
+    AppPage(name: privacyPolicy, builder: (_) => const PrivacyPolicyView()),
+    AppPage(name: homePageBmi, builder: (_) => const HomePageBmi()),
+    AppPage(name: bmiResult, builder: (_) => const ResultPage()),
+    AppPage(name: waterTracker, builder: (_) => const WaterTrackerView()),
+    AppPage(
       name: medicineDetails,
-      page: () => MedicineDetails(Get.arguments as Medicine),
+      builder: (settings) => MedicineDetails(settings.arguments! as Medicine),
     ),
-    GetPage(name: mealHomePage, page: () => const MealHomePage()),
-    GetPage(name: mealPlanForm, page: () => const MealPlanForm()),
-    GetPage(name: mealPlanResult, page: () => const MealPlanResult()),
-    GetPage(name: mealSavedRequests, page: () => const SavedRequestsMealPage()),
-    GetPage(name: workoutHomePage, page: () => const HomePageWorkout()),
-    GetPage(name: workoutPlanForm, page: () => const WorkoutPlanForm()),
-    GetPage(name: workoutPlanResult, page: () => const WorkoutPlanResult()),
-    GetPage(
+    AppPage(name: mealHomePage, builder: (_) => const MealHomePage()),
+    AppPage(name: mealPlanForm, builder: (_) => const MealPlanForm()),
+    AppPage(name: mealPlanResult, builder: (_) => const MealPlanResult()),
+    AppPage(
+      name: mealSavedRequests,
+      builder: (_) => const SavedRequestsMealPage(),
+    ),
+    AppPage(name: workoutHomePage, builder: (_) => const HomePageWorkout()),
+    AppPage(name: workoutPlanForm, builder: (_) => const WorkoutPlanForm()),
+    AppPage(name: workoutPlanResult, builder: (_) => const WorkoutPlanResult()),
+    AppPage(
       name: workoutSavedRequests,
-      page: () => const SavedRequestsWorkoutPage(),
+      builder: (_) => const SavedRequestsWorkoutPage(),
     ),
-    GetPage(name: nutritionView, page: () => const NutritionViewNew()),
-    GetPage(
+    AppPage(name: nutritionView, builder: (_) => const NutritionViewNew()),
+    AppPage(
       name: nutritionSavedRequests,
-      page: () => const SavedRequestsView(),
+      builder: (_) => const SavedRequestsView(),
     ),
   ];
 
-  /// Exact legacy-name route builders, kept alongside the GetPage table.
+  /// Exact legacy-name route builders, kept for the bare-name aliases.
   static final Map<String, WidgetBuilder> legacyRoutes =
       <String, WidgetBuilder>{
     for (final entry in legacyAliases.entries)
-      entry.key: (_) => pageFor(entry.key)!.page(),
+      entry.key: (_) =>
+          pageFor(entry.key)!.builder(RouteSettings(name: entry.key)),
   };
 
-  static GetPage? pageFor(String? name) {
+  static AppPage? pageFor(String? name) {
     final canonical = legacyAliases[name] ?? name;
     for (final page in pages) {
       if (page.name == canonical) {
@@ -286,7 +325,7 @@ class AppRoutes {
     return null;
   }
 
-  /// Builds a route for a nested navigator from the central table.
+  /// Builds a route for the root navigator from the central table.
   static Route<dynamic>? routeFor(RouteSettings settings) {
     final page = pageFor(settings.name);
     if (page == null) {
@@ -294,7 +333,7 @@ class AppRoutes {
     }
     return MaterialPageRoute<dynamic>(
       settings: settings,
-      builder: (_) => page.page(),
+      builder: (_) => page.builder(settings),
     );
   }
 
@@ -335,7 +374,7 @@ class AppRoutes {
   static int? navigatorIdOf(BuildContext context) {
     final navigator = Navigator.of(context);
     for (final id in tabOrder) {
-      if (Get.nestedKey(id)?.currentState == navigator) {
+      if (_tabNavigatorKeys[id]?.currentState == navigator) {
         return id;
       }
     }
@@ -344,32 +383,68 @@ class AppRoutes {
 
   /// Pops the route that owns [context].
   ///
-  /// The river screens live inside the tab navigators, so `Get.back()` popped
-  /// the root navigator and left the tab stack untouched.
+  /// The river screens live inside the tab navigators, so this pops the tab
+  /// stack, not the root one.
   static void pop(BuildContext context) {
     Navigator.of(context).maybePop();
   }
 
+  /// Pushes [name] on the navigator that owns [context].
   static Future<T?>? navigate<T>(
     BuildContext context,
     String name, {
-    dynamic arguments,
+    Object? arguments,
   }) {
-    return Get.toNamed<T>(
+    return Navigator.of(context).pushNamed<T>(name, arguments: arguments);
+  }
+
+  /// Pushes [name] in [tabId]'s navigator regardless of [context].
+  ///
+  /// Used by controllers that navigate after an async call, when the widget
+  /// that started the call may already be gone.
+  static Future<T?>? navigateOnTab<T>(
+    int? tabId,
+    String name, {
+    Object? arguments,
+  }) {
+    final navigator =
+        nestedKey(tabId)?.currentState ?? rootNavigatorKey.currentState;
+    return navigator?.pushNamed<T>(name, arguments: arguments);
+  }
+
+  /// Replaces the route that owns [context] with [name].
+  static Future<T?>? replace<T>(
+    BuildContext context,
+    String name, {
+    Object? arguments,
+  }) {
+    return Navigator.of(context).pushReplacementNamed<T, dynamic>(
       name,
-      id: navigatorIdOf(context),
       arguments: arguments,
     );
   }
 
-  static Future<T?>? replace<T>(
+  /// Clears the whole stack that owns [context] and pushes [name] as its root.
+  static Future<T?>? restart<T>(
     BuildContext context,
     String name, {
-    dynamic arguments,
+    Object? arguments,
   }) {
-    return Get.offNamed<T>(
+    return Navigator.of(context).pushNamedAndRemoveUntil<T>(
       name,
-      id: navigatorIdOf(context),
+      (route) => false,
+      arguments: arguments,
+    );
+  }
+
+  /// Clears the root stack and pushes [name] as its new root.
+  ///
+  /// Logout uses this: the auth screens live on the root navigator, while the
+  /// tab navigators are torn down with the `MainTabView` route.
+  static Future<T?>? restartRoot<T>(String name, {Object? arguments}) {
+    return rootNavigatorKey.currentState?.pushNamedAndRemoveUntil<T>(
+      name,
+      (route) => false,
       arguments: arguments,
     );
   }

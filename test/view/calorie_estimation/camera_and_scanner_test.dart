@@ -17,8 +17,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../support/temp_storage.dart';
@@ -33,13 +32,12 @@ void main() {
   );
 
   setUpAll(() async {
-    await initIsolatedGetStorage('camera_and_scanner');
+    await initIsolatedAppStorage('camera_and_scanner');
   });
 
   setUp(() async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
-    await GetStorage().erase();
-    Get.reset();
+    await AppStorage().erase();
     AiConsent.resetCache();
 
     // No real image picker: a cancelled pick returns null by default.
@@ -47,7 +45,7 @@ void main() {
         .setMockMethodCallHandler(imagePickerChannel, (call) async => null);
 
     // Pre-accept consent so no consent dialog intercepts the button taps.
-    await GetStorage().write(AiConsent.storageKey, true);
+    await AppStorage().write(AiConsent.storageKey, true);
     AiConsent.resetCache();
   });
 
@@ -69,11 +67,12 @@ void main() {
     addTearDown(container.dispose);
 
     await tester.pumpApp(
-      GetMaterialApp(
+      MaterialApp(
+        navigatorKey: AppRoutes.rootNavigatorKey,
         locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: const [Locale('en'), Locale('ar')],
-        getPages: AppRoutes.pages,
+        onGenerateRoute: AppRoutes.routeFor,
         routes: AppRoutes.legacyRoutes,
         initialRoute: AppRoutes.mainTab,
       ),
@@ -94,7 +93,7 @@ void main() {
     expect(finder, findsOneWidget, reason: '$type is not on screen');
     expect(
       Navigator.of(tester.element(finder)),
-      same(Get.nestedKey(tabId)!.currentState),
+      same(AppRoutes.nestedKey(tabId)!.currentState),
       reason: '$type is not in tab $tabId',
     );
     expect(find.byType(BottomAppBar), findsOneWidget);

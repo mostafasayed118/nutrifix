@@ -1,7 +1,7 @@
 import 'package:nutrifix/view/photo_progress/models/progress_photo.dart';
 import 'package:nutrifix/view/photo_progress/progress_photo_store.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get_storage/get_storage.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 
 import '../../support/temp_storage.dart';
 
@@ -16,12 +16,12 @@ ProgressPhoto _photo(int id, {String label = ''}) {
 
 void main() {
   setUpAll(() async {
-    await initIsolatedGetStorage('progress_photo_store');
+    await initIsolatedAppStorage('progress_photo_store');
   });
 
   setUp(() async {
     ProgressPhotoStore.resetForTest();
-    await GetStorage().erase();
+    await AppStorage().erase();
   });
   tearDown(ProgressPhotoStore.resetForTest);
 
@@ -39,7 +39,7 @@ void main() {
 
     test('a corrupt stored item is skipped without blocking valid entries',
         () async {
-      await GetStorage().write(ProgressPhotoStore.storageKey, <Object>[
+      await AppStorage().write(ProgressPhotoStore.storageKey, <Object>[
         <String, Object>{'id': 'broken'},
         <String, Object>{
           'id': 2,
@@ -85,14 +85,14 @@ void main() {
       await ProgressPhotoStore.add(_photo(1, label: 'Front'));
 
       ProgressPhotoStore.writeOverride = (key, value) async {
-        // Mirrors `GetStorage.write`: the container map is filled before the
+        // Mirrors `AppStorage.write`: the container map is filled before the
         // flush can fail.
-        GetStorage().writeInMemory(key, value);
+        AppStorage().writeInMemory(key, value);
         throw StateError('write failed');
       };
 
       void expectSeededStorage() {
-        final stored = GetStorage().read<List>(ProgressPhotoStore.storageKey);
+        final stored = AppStorage().read<List>(ProgressPhotoStore.storageKey);
         expect(stored, hasLength(1));
         expect((stored!.single as Map)['label'], 'Front');
       }

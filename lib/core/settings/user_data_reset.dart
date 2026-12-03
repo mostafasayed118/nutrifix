@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
-import 'package:get_storage/get_storage.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -22,7 +22,7 @@ import 'ai_consent.dart';
 class UserDataReset {
   UserDataReset._();
 
-  /// `GetStorage` key recording that a wipe started and may not have finished.
+  /// `AppStorage` key recording that a wipe started and may not have finished.
   ///
   /// Device-level on purpose: it must survive the wipe it describes, so it is
   /// never declared inside an account scope and never removed by the scope
@@ -64,7 +64,7 @@ class UserDataReset {
     }
 
     final failures = <String>[];
-    final box = GetStorage();
+    final box = AppStorage();
 
     // Record the intent before the first destructive step: a wipe that dies
     // half-way must be retried on the next launch. Failing to record it only
@@ -89,7 +89,7 @@ class UserDataReset {
       failures.add('ai consent');
     }
 
-    // Medicines live in SharedPreferences, not GetStorage, so their key is not
+    // Medicines live in SharedPreferences, not AppStorage, so their key is not
     // part of a scope. Remove it before any scope clears memory, for the same
     // reason the loop below removes keys before `clearMemory`.
     try {
@@ -162,7 +162,7 @@ class UserDataReset {
   /// it belongs to, so retrying it then would delete the new data of whoever
   /// signed in afterwards.
   static Future<void> resumePendingWipe() async {
-    final box = GetStorage();
+    final box = AppStorage();
     final bool pending;
     try {
       pending = box.read(pendingWipeKey) == true;

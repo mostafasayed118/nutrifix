@@ -26,7 +26,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:get/get.dart';
 
 /// Portrait lock is compact-only; medium/expanded and web keep landscape.
 List<DeviceOrientation> orientationsFor({
@@ -70,8 +69,8 @@ Future<void> main() async {
       'CacheHelper',
       () => container.read(cacheHelperProvider).init(),
     );
-    // The GetStorage file exists by now: protect it, the SharedPreferences
-    // plist and the progress photos from backup and from locked-device reads.
+    // The SharedPreferences file exists by now: protect it, the progress
+    // photos and the other local files from backup and locked-device reads.
     await _safeInit('SensitiveStorage', () async {
       if (!await SensitiveStorage.harden()) {
         throw StateError('Could not protect local health data on this device.');
@@ -150,7 +149,8 @@ class _MyAppState extends ConsumerState<MyApp> {
   Widget build(BuildContext context) {
     final ThemeState theme = ref.watch(themeProvider);
     final Locale locale = ref.watch(localeProvider);
-    return GetMaterialApp(
+    return MaterialApp(
+      navigatorKey: AppRoutes.rootNavigatorKey,
       title: AppStrings.nutrifix,
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       debugShowCheckedModeBanner: false,
@@ -179,10 +179,7 @@ class _MyAppState extends ConsumerState<MyApp> {
       locale: locale,
       supportedLocales: const [Locale('en'), Locale('ar')],
       localizationsDelegates: AppLocalizations.localizationsDelegates,
-      fallbackLocale: const Locale('en'),
-      getPages: AppRoutes.pages,
-      routes: AppRoutes.legacyRoutes,
-      initialRoute: AppRoutes.splash,
+      onGenerateRoute: AppRoutes.routeFor,
       theme: _lightTheme(),
       darkTheme: _darkTheme(),
       themeMode: theme.isDark ? ThemeMode.dark : ThemeMode.light,

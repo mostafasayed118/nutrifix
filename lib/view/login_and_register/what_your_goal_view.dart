@@ -1,6 +1,5 @@
-import 'package:carousel_slider/carousel_slider.dart';
+﻿import 'package:carousel_slider/carousel_slider.dart';
 import 'package:nutrifix/app/app_routes.dart';
-import 'package:get/get.dart';
 import 'package:nutrifix/core/utils/app_assets.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
@@ -155,7 +154,7 @@ class WhatYourGoalView extends StatelessWidget {
                       textColor: AppColor.onPrimary,
                       text: AppStrings.confirm,
                       onPressed: () {
-                        Get.offNamed(AppRoutes.welcome);
+                        AppRoutes.replace(context, AppRoutes.welcome);
                       },
                       backgroundColor: AppColor.primarySurface,
                       widthSize: 330,

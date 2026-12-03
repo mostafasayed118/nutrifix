@@ -3,14 +3,13 @@ import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/sleep_tracker/learn_more.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get/get.dart';
 
 import '../../support/temp_storage.dart';
 import '../../support/pump_app.dart';
 
 void main() {
   setUpAll(() async {
-    await initIsolatedGetStorage('learn_more_view');
+    await initIsolatedAppStorage('learn_more_view');
   });
 
   testWidgets('renders the learn more content without layout exceptions', (
@@ -20,10 +19,8 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
-    Get.reset();
-
     await tester.pumpApp(
-      const GetMaterialApp(
+      const MaterialApp(
         locale: Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: [Locale('en'), Locale('ar')],

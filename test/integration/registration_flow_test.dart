@@ -12,8 +12,7 @@ import 'package:nutrifix/view/login_and_register/complete_profile_view.dart';
 import 'package:nutrifix/view/login_and_register/register_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 
 import '../support/temp_storage.dart';
 import '../support/pump_app.dart';
@@ -53,11 +52,11 @@ class _FailingUserProfileRepository extends UserProfileRepository {
 }
 
 Widget _host(Widget home) {
-  return GetMaterialApp(
+  return MaterialApp(
     locale: const Locale('en'),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: const [Locale('en'), Locale('ar')],
-    getPages: AppRoutes.pages,
+    onGenerateRoute: AppRoutes.routeFor,
     home: home,
   );
 }
@@ -109,14 +108,13 @@ void main() {
   late bool initialLocalAuthEnabled;
 
   setUpAll(() async {
-    await initIsolatedGetStorage('registration_flow');
+    await initIsolatedAppStorage('registration_flow');
   });
 
   setUp(() async {
     initialLocalAuthEnabled = LocalAuth.enabled;
     LocalAuth.enabled = true;
-    await GetStorage().erase();
-    Get.reset();
+    await AppStorage().erase();
   });
 
   tearDown(() {

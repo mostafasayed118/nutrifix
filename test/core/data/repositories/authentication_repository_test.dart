@@ -1,7 +1,7 @@
 import 'package:nutrifix/core/auth/local_auth.dart';
 import 'package:nutrifix/core/data/repositories/authentication_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get_storage/get_storage.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 
 import '../../../support/temp_storage.dart';
 
@@ -11,18 +11,18 @@ void main() {
   late AuthenticationRepository repository;
 
   setUpAll(() async {
-    await initIsolatedGetStorage('authentication_repository');
+    await initIsolatedAppStorage('authentication_repository');
   });
 
   setUp(() async {
-    await GetStorage().erase();
+    await AppStorage().erase();
     LocalAuth.enabled = true;
     repository = AuthenticationRepository();
   });
 
   tearDown(() async {
     LocalAuth.enabled = false;
-    await GetStorage().erase();
+    await AppStorage().erase();
   });
 
   test('register stores a local user and starts a session', () async {

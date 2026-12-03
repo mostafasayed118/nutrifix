@@ -1,5 +1,5 @@
 import 'package:nutrifix/core/utils/app_logger.dart';
-import 'package:get_storage/get_storage.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 
 import '../models/river_ai_model.dart';
 
@@ -10,7 +10,7 @@ class AiModelStore {
   static bool _storageReady = false;
 
   static Future<void> init() async {
-    await GetStorage.init();
+    await AppStorage.init();
     _storageReady = true;
   }
 
@@ -23,7 +23,7 @@ class AiModelStore {
       return RiverAiModel.defaultModel;
     }
     try {
-      final stored = GetStorage().read<String>(storageKey);
+      final stored = AppStorage().read<String>(storageKey);
       _cachedId = stored;
       return RiverAiModel.fromId(stored);
     } catch (_) {
@@ -37,7 +37,7 @@ class AiModelStore {
       return;
     }
     try {
-      GetStorage().write(storageKey, model.id);
+      AppStorage().write(storageKey, model.id);
     } catch (error) {
       AppLogger.error('AiModelStore.select', error);
     }

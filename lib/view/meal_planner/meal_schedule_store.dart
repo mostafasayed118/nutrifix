@@ -1,6 +1,6 @@
 import 'package:nutrifix/core/utils/app_logger.dart';
 import 'package:flutter/foundation.dart';
-import 'package:get_storage/get_storage.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 
 import 'models/meal_schedule_entry.dart';
 
@@ -35,11 +35,11 @@ class MealScheduleStore {
   static Future<void> _doLoad() async {
     final generation = _generation;
     try {
-      await GetStorage.init();
+      await AppStorage.init();
       if (generation != _generation) {
         return;
       }
-      final stored = GetStorage().read(storageKey);
+      final stored = AppStorage().read(storageKey);
       if (stored is List) {
         final parsed = <MealScheduleEntry>[];
         for (final item in stored) {
@@ -85,7 +85,7 @@ class MealScheduleStore {
         ..addAll(snapshot);
       _nextId = previousNextId;
       // `write` already put the failed payload in the container map.
-      GetStorage().writeInMemory(
+      AppStorage().writeInMemory(
         storageKey,
         snapshot.map((entry) => entry.toJson()).toList(),
       );
@@ -110,7 +110,7 @@ class MealScheduleStore {
         ..addAll(snapshot);
       _nextId = previousNextId;
       // `write` already put the failed payload in the container map.
-      GetStorage().writeInMemory(
+      AppStorage().writeInMemory(
         storageKey,
         snapshot.map((entry) => entry.toJson()).toList(),
       );
@@ -131,7 +131,7 @@ class MealScheduleStore {
         ..addAll(snapshot);
       _nextId = previousNextId;
       // `write` already put the failed payload in the container map.
-      GetStorage().writeInMemory(
+      AppStorage().writeInMemory(
         storageKey,
         snapshot.map((entry) => entry.toJson()).toList(),
       );
@@ -205,7 +205,7 @@ class MealScheduleStore {
         await override(storageKey, payload);
         return;
       }
-      await GetStorage().write(storageKey, payload);
+      await AppStorage().write(storageKey, payload);
     } catch (error) {
       AppLogger.error('MealScheduleStore._persist', error);
       rethrow;

@@ -1,4 +1,4 @@
-﻿import 'package:nutrifix/app/app_routes.dart';
+import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/app/composition/app_dependencies.dart';
 import 'package:nutrifix/core/settings/ai_consent.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
@@ -11,8 +11,7 @@ import 'package:nutrifix/widget/normal_button.dart';
 import 'package:nutrifix/widget/tab_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../support/temp_storage.dart';
@@ -24,13 +23,12 @@ void main() {
   final l10n = AppLocalizationsEn();
 
   setUpAll(() async {
-    await initIsolatedGetStorage('tab_and_hub');
+    await initIsolatedAppStorage('tab_and_hub');
   });
 
   setUp(() async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
-    await GetStorage().erase();
-    Get.reset();
+    await AppStorage().erase();
     AiConsent.resetCache();
   });
 
@@ -46,11 +44,11 @@ void main() {
     registerAppDependencies();
 
     await tester.pumpApp(
-      GetMaterialApp(
+      MaterialApp(
         locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: const [Locale('en'), Locale('ar')],
-        getPages: AppRoutes.pages,
+        onGenerateRoute: AppRoutes.routeFor,
         routes: AppRoutes.legacyRoutes,
         initialRoute: AppRoutes.mainTab,
       ),

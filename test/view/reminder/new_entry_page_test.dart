@@ -1,4 +1,4 @@
-﻿import 'package:nutrifix/app/composition/app_dependencies.dart';
+import 'package:nutrifix/app/composition/app_dependencies.dart';
 import 'package:nutrifix/core/controller/medicine_controller.dart';
 import 'package:nutrifix/core/models/medicine_type.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
@@ -23,7 +23,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUpAll(() async {
-    await initIsolatedGetStorage('new_entry_page');
+    await initIsolatedAppStorage('new_entry_page');
     tzdata.initializeTimeZones();
     tz.setLocalLocation(tz.UTC);
   });

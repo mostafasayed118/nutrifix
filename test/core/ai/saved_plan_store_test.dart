@@ -1,6 +1,6 @@
 import 'package:nutrifix/core/ai/saved_plan_store.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get_storage/get_storage.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 
 import '../../support/temp_storage.dart';
 
@@ -8,11 +8,11 @@ const _key = 'savedPlans';
 
 SavedPlanStore _failingStore() => SavedPlanStore(
       storageKey: _key,
-      // Mirrors `GetStorage.write`: the container map is filled before the
+      // Mirrors `AppStorage.write`: the container map is filled before the
       // flush can fail, so the bad payload is readable unless the store
       // restores the previous one.
       write: (key, value) async {
-        GetStorage().writeInMemory(key, value);
+        AppStorage().writeInMemory(key, value);
         throw Exception('disk full');
       },
     );
@@ -21,11 +21,11 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUpAll(() async {
-    await initIsolatedGetStorage('saved_plan_store');
+    await initIsolatedAppStorage('saved_plan_store');
   });
 
   setUp(() async {
-    await GetStorage().erase();
+    await AppStorage().erase();
   });
 
   test('save persists only the title and the description', () async {
@@ -33,7 +33,7 @@ void main() {
 
     await store.save(title: 'One', description: 'D1');
 
-    expect(GetStorage().read<List>(_key), <Object>[
+    expect(AppStorage().read<List>(_key), <Object>[
       {'title': 'One', 'description': 'D1'},
     ]);
     expect(store.read(), <Object>[
@@ -42,7 +42,7 @@ void main() {
   });
 
   test('a legacy stored subtitle is never returned', () async {
-    GetStorage().writeInMemory(_key, <Object>[
+    AppStorage().writeInMemory(_key, <Object>[
       {'title': 'One', 'subtitle': 'Stale', 'description': 'D1'},
     ]);
 
@@ -71,7 +71,7 @@ void main() {
       throwsA(isA<Exception>()),
     );
 
-    expect(GetStorage().read<List>(_key), hasLength(1));
+    expect(AppStorage().read<List>(_key), hasLength(1));
     expect(SavedPlanStore(storageKey: _key).read().single['title'], 'Keep');
   });
 
@@ -84,7 +84,7 @@ void main() {
       throwsA(isA<Exception>()),
     );
 
-    expect(GetStorage().read<List>(_key), hasLength(1));
+    expect(AppStorage().read<List>(_key), hasLength(1));
     expect(SavedPlanStore(storageKey: _key).read().single['title'], 'Keep');
   });
 
@@ -101,7 +101,7 @@ void main() {
   });
 
   test('read accepts an untyped legacy map', () {
-    GetStorage().writeInMemory(_key, <Object>[
+    AppStorage().writeInMemory(_key, <Object>[
       <Object?, Object?>{'title': 'One', 'description': 'D1'},
     ]);
 
@@ -111,7 +111,7 @@ void main() {
   });
 
   test('read skips every malformed entry', () async {
-    GetStorage().writeInMemory(_key, <Object>[
+    AppStorage().writeInMemory(_key, <Object>[
       {'title': 'One', 'description': 'D1'},
       {'title': 'Two'},
       {'title': '   ', 'description': 'D3'},
@@ -124,7 +124,7 @@ void main() {
   });
 
   test('read survives a corrupt storage container', () {
-    GetStorage().writeInMemory(_key, 'not-a-list');
+    AppStorage().writeInMemory(_key, 'not-a-list');
 
     expect(SavedPlanStore(storageKey: _key).read(), isEmpty);
   });

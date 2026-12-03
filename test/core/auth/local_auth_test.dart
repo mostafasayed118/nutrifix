@@ -5,7 +5,7 @@ import 'package:crypto/crypto.dart';
 import 'package:nutrifix/core/auth/local_auth.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get_storage/get_storage.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 
 import '../../support/temp_storage.dart';
 
@@ -20,7 +20,7 @@ String _legacyHash(String salt, String email, String password) {
 }
 
 Map<String, dynamic> _storedEntry(String email) {
-  final all = GetStorage().read('localAuthUsers') as Map;
+  final all = AppStorage().read('localAuthUsers') as Map;
   return Map<String, dynamic>.from(all[email.trim().toLowerCase()] as Map);
 }
 
@@ -33,11 +33,11 @@ void main() {
       _pathProviderChannel,
       (call) async => Directory.systemTemp.path,
     );
-    await initIsolatedGetStorage('local_auth');
+    await initIsolatedAppStorage('local_auth');
   });
 
   setUp(() async {
-    await GetStorage().erase();
+    await AppStorage().erase();
   });
 
   group('LocalAuth.hashPassword', () {
@@ -142,7 +142,7 @@ void main() {
       const salt = 'a1b2c3d4e5f6';
       const password = 'Secret123';
       final legacy = _legacyHash(salt, email, password);
-      GetStorage().write('localAuthUsers', {
+      AppStorage().write('localAuthUsers', {
         email: {'salt': salt, 'hash': legacy},
       });
 
@@ -158,7 +158,7 @@ void main() {
     });
 
     test('reports a corrupt account store instead of treating it as empty', () {
-      GetStorage().write('localAuthUsers', 'corrupt');
+      AppStorage().write('localAuthUsers', 'corrupt');
 
       expect(
         () => LocalAuth.validate('user@example.com', 'Secret123'),
@@ -171,7 +171,7 @@ void main() {
       const email = 'legacy-wrong@example.com';
       const salt = '0f0e0d0c0b0a';
       final legacy = _legacyHash(salt, email, 'Secret123');
-      GetStorage().write('localAuthUsers', {
+      AppStorage().write('localAuthUsers', {
         email: {'salt': salt, 'hash': legacy},
       });
 

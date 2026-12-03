@@ -10,7 +10,6 @@ import 'package:nutrifix/core/utils/responsive.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:get/get.dart';
 import 'package:modal_progress_hud_nsn/modal_progress_hud_nsn.dart';
 
 import '../../widget/normal_button.dart';
@@ -149,7 +148,8 @@ class _LoginViewState extends ConsumerState<LoginView> {
                         alignment: AlignmentDirectional.centerEnd,
                         child: GestureDetector(
                           onTap: () {
-                            Get.toNamed(AppRoutes.forgotPassword);
+                            AppRoutes.navigate(
+                                context, AppRoutes.forgotPassword);
                           },
                           child: Text(
                             AppStrings.forgotPassword,
@@ -185,8 +185,10 @@ class _LoginViewState extends ConsumerState<LoginView> {
                                 );
                             if (!context.mounted) return;
                             if (needsVerification) {
-                              final resend = await Get.toNamed<bool>(
-                                  AppRoutes.verifyEmail);
+                              final resend = await AppRoutes.navigate<bool>(
+                                context,
+                                AppRoutes.verifyEmail,
+                              );
                               if (!context.mounted) return;
                               if (resend == true) {
                                 showSnackBar(
@@ -215,7 +217,7 @@ class _LoginViewState extends ConsumerState<LoginView> {
                             // the navigation.
                             await ref.read(profileSyncServiceProvider).sync();
                             if (!context.mounted) return;
-                            Get.offNamed(AppRoutes.mainTab);
+                            AppRoutes.replace(context, AppRoutes.mainTab);
                           } on FirebaseAuthException catch (e) {
                             if (!context.mounted) return;
                             const invalidCredentials = {
@@ -252,7 +254,7 @@ class _LoginViewState extends ConsumerState<LoginView> {
                       SizedBox(height: media.width * 0.04),
                       TextButton(
                         onPressed: () {
-                          Get.toNamed(AppRoutes.register);
+                          AppRoutes.navigate(context, AppRoutes.register);
                         },
                         child: Wrap(
                           alignment: WrapAlignment.center,

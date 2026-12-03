@@ -37,7 +37,7 @@ void registerAccountDataScopes({ProviderContainer? container}) {
     ),
     AccountDataScope(
       name: 'medicines',
-      // Medicines live in `SharedPreferences`, not in `GetStorage`;
+      // Medicines live in `SharedPreferences`, not in `AppStorage`;
       // `UserDataReset` removes that key explicitly, so only the in-memory copy
       // is cleared here.
       storageKeys: const <String>{},

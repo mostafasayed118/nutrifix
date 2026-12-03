@@ -1,4 +1,4 @@
-﻿import 'package:nutrifix/app/app_routes.dart';
+import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/app/composition/app_dependencies.dart';
 import 'package:nutrifix/app/composition/service_providers.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
@@ -15,8 +15,7 @@ import 'package:nutrifix/view/workout_tracker/workout_tracker_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../support/temp_storage.dart';
@@ -112,13 +111,12 @@ void main() {
   final l10n = AppLocalizationsEn();
 
   setUpAll(() async {
-    await initIsolatedGetStorage('select_view_test');
+    await initIsolatedAppStorage('select_view_test');
   });
 
   setUp(() async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
-    await GetStorage().erase();
-    Get.reset();
+    await AppStorage().erase();
     registerAppDependencies();
     AppColor.isDark = false;
     l10nHubWorkoutLabel = AppLocalizationsEn().mainTabWorkout;
@@ -141,11 +139,12 @@ void main() {
     await tester.runAsync(() => container.read(cacheHelperProvider).init());
 
     await tester.pumpApp(
-      GetMaterialApp(
+      MaterialApp(
+        navigatorKey: AppRoutes.rootNavigatorKey,
         locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: const [Locale('en'), Locale('ar')],
-        getPages: AppRoutes.pages,
+        onGenerateRoute: AppRoutes.routeFor,
         routes: AppRoutes.legacyRoutes,
         initialRoute: AppRoutes.mainTab,
       ),
@@ -217,7 +216,8 @@ void main() {
     await _openWorkoutHub(tester);
 
     expect(find.byType(SelectView), findsOneWidget);
-    final hubNavigator = Get.nestedKey(AppRoutes.workoutTab)!.currentState;
+    final hubNavigator =
+        AppRoutes.nestedKey(AppRoutes.workoutTab)!.currentState;
     expect(hubNavigator, isNotNull);
 
     for (var i = 0; i < _englishTitles.length; i++) {
@@ -240,7 +240,9 @@ void main() {
         reason: 'card ${i + 1} did not use the Workout tab nested navigator',
       );
       // Return to the hub for the next card: pop to the tab root.
-      Get.until((route) => route.isFirst, id: AppRoutes.workoutTab);
+      AppRoutes.nestedKey(
+        AppRoutes.workoutTab,
+      )?.currentState?.popUntil((route) => route.isFirst);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
       expect(find.byType(SelectView), findsOneWidget,

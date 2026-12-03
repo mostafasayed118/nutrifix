@@ -1,0 +1,89 @@
+import 'package:flutter/material.dart';
+
+import '../../app/app_routes.dart';
+import '../utils/app_colors.dart';
+
+/// The context under the root navigator's overlay.
+///
+/// Controllers and standalone helpers have no `BuildContext` of their own, so
+/// feedback is shown on the root navigator. The overlay's context sits below
+/// the navigator, which is what `showDialog` and `ScaffoldMessenger` require.
+BuildContext? _rootOverlayContext() =>
+    AppRoutes.rootNavigatorKey.currentState?.overlay?.context;
+
+/// Shows a floating confirmation/error bar on the root navigator.
+///
+/// Silently does nothing when no app is mounted (unit tests, early startup).
+void showAppSnackBar(
+  String title,
+  String message, {
+  bool success = true,
+  Duration? duration,
+  double margin = 10,
+}) {
+  final context = _rootOverlayContext();
+  if (context == null) {
+    return;
+  }
+  final messenger = ScaffoldMessenger.maybeOf(context);
+  if (messenger == null) {
+    return;
+  }
+  messenger
+    ..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(
+        behavior: SnackBarBehavior.floating,
+        margin: EdgeInsets.all(margin),
+        backgroundColor: success ? AppColor.primarySurface : AppColor.red,
+        duration: duration ?? Duration(seconds: success ? 2 : 3),
+        dismissDirection: DismissDirection.horizontal,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(10),
+        ),
+        content: Row(
+          children: [
+            Icon(
+              success ? Icons.check : Icons.error,
+              color: AppColor.onPrimary,
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: TextStyle(
+                      color: AppColor.onPrimary,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  Text(
+                    message,
+                    style: TextStyle(color: AppColor.onPrimary),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+}
+
+/// Shows [dialog] on the root navigator.
+///
+/// Returns false when no app is mounted.
+Future<bool> showAppDialog(Widget dialog) async {
+  final context = _rootOverlayContext();
+  if (context == null) {
+    return false;
+  }
+  await showDialog<void>(
+    context: context,
+    builder: (_) => dialog,
+  );
+  return true;
+}

@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:nutrifix/core/utils/app_logger.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:get_storage/get_storage.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 
 /// Supplies the local civil date used for the daily bucket. Tests override it
 /// to walk across midnight without waiting for one.
@@ -70,13 +70,13 @@ class WaterController extends Notifier<WaterState> {
 
   Future<void> _loadToday() async {
     try {
-      _storageReady = await GetStorage().initStorage;
+      _storageReady = await AppStorage().initStorage;
       if (!_storageReady || !ref.mounted) {
         return;
       }
       final String today = _todayKey;
       final int current = _glassesToday;
-      final dynamic stored = GetStorage().read(today);
+      final dynamic stored = AppStorage().read(today);
       if (!ref.mounted) {
         return;
       }
@@ -147,7 +147,7 @@ class WaterController extends Notifier<WaterState> {
 
   Future<void> _writeToday(String key, int value) async {
     try {
-      await GetStorage().write(key, value);
+      await AppStorage().write(key, value);
     } catch (error) {
       AppLogger.error('WaterController._saveToday', error);
     }

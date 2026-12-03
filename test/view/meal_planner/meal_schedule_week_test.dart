@@ -5,8 +5,7 @@ import 'package:nutrifix/view/meal_planner/models/meal_schedule_entry.dart';
 import 'package:nutrifix/widget/week_date_strip.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 
 import '../../support/temp_storage.dart';
 import '../../support/pump_app.dart';
@@ -34,7 +33,7 @@ List<DateTime> _renderedDays(WidgetTester tester) {
 }
 
 Widget _app() {
-  return const GetMaterialApp(
+  return const MaterialApp(
     locale: Locale('en'),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: [Locale('en'), Locale('ar')],
@@ -56,19 +55,18 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUpAll(() async {
-    await initIsolatedGetStorage('meal_schedule_week');
+    await initIsolatedAppStorage('meal_schedule_week');
   });
 
   setUp(() async {
     MealScheduleStore.resetForTest();
-    await GetStorage().erase();
+    await AppStorage().erase();
   });
 
   tearDown(MealScheduleStore.resetForTest);
 
   testWidgets('the week strip renders the Sunday-first week of today',
       (tester) async {
-    Get.reset();
     await tester.runAsync(MealScheduleStore.load);
 
     await _pumpMealSchedule(tester);
@@ -99,7 +97,6 @@ void main() {
 
   testWidgets('the list below the strip keeps loading today\'s entries',
       (tester) async {
-    Get.reset();
     final now = DateTime.now();
     final yesterday = DateTime(now.year, now.month, now.day - 1);
 

@@ -1,4 +1,4 @@
-import 'package:nutrifix/core/controller/medicine_controller.dart';
+﻿import 'package:nutrifix/core/controller/medicine_controller.dart';
 import 'package:nutrifix/core/models/medicine.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
@@ -7,7 +7,6 @@ import 'package:nutrifix/widget/medicine_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../support/pump_app.dart';
 
@@ -30,7 +29,7 @@ void main() {
     addTearDown(tester.view.reset);
 
     await tester.pumpApp(
-      const GetMaterialApp(
+      const MaterialApp(
         locale: Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: [Locale('en'), Locale('ar')],

@@ -9,8 +9,7 @@ import 'package:nutrifix/river_workout/new/viewmodels/workout_plan_viewmodel.dar
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 
 import '../../support/fake_river.dart';
 import '../../support/temp_storage.dart';
@@ -61,7 +60,7 @@ Future<ProviderContainer> _pumpHost(
   );
   addTearDown(container.dispose);
   await tester.pumpApp(
-    const GetMaterialApp(home: Scaffold(body: SizedBox())),
+    const MaterialApp(home: Scaffold(body: SizedBox())),
     container: container,
   );
   await tester.pump();
@@ -72,14 +71,13 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUpAll(() async {
-    await initIsolatedGetStorage('workout_plan_viewmodel');
+    await initIsolatedAppStorage('workout_plan_viewmodel');
   });
 
   setUp(() async {
     WorkoutPlanViewModel.writeOverride = null;
     LocaleController.resetForTest();
-    await GetStorage().erase();
-    Get.reset();
+    await AppStorage().erase();
   });
 
   tearDown(() {

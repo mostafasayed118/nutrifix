@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:get_storage/get_storage.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 
 import '../../../core/ai/ai_plan_messenger.dart';
 import '../../../core/ai/saved_plan_store.dart';
@@ -64,7 +64,7 @@ class WorkoutPlanViewModel extends Notifier<WorkoutPlanState> {
   @visibleForTesting
   static Future<void> Function(String key, Object value)? writeOverride;
 
-  final workoutPlanStorage = GetStorage();
+  final workoutPlanStorage = AppStorage();
 
   late RiverAiService _aiService;
 

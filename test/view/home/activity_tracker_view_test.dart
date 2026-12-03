@@ -10,7 +10,7 @@ import '../../support/pump_app.dart';
 
 void main() {
   setUpAll(() async {
-    await initIsolatedGetStorage('activity_tracker_view');
+    await initIsolatedAppStorage('activity_tracker_view');
   });
 
   setUp(registerAppDependencies);

@@ -5,7 +5,6 @@ import 'package:nutrifix/core/utils/responsive.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:get/get.dart';
 
 import '../../widget/tab_button.dart';
 
@@ -35,7 +34,7 @@ class MainTabViewState extends State<MainTabView> {
         children: <Widget>[
           for (final int tabId in AppRoutes.tabOrder)
             Navigator(
-              key: Get.nestedKey(tabId),
+              key: AppRoutes.nestedKey(tabId),
               onGenerateRoute: (settings) => AppRoutes.routeForTab(
                 settings,
                 tabId,
@@ -186,7 +185,7 @@ class MainTabViewState extends State<MainTabView> {
 
   void _handleSystemBack() {
     final int tabId = AppRoutes.tabOrder[selectTab];
-    final NavigatorState? nested = Get.nestedKey(tabId)?.currentState;
+    final NavigatorState? nested = AppRoutes.nestedKey(tabId)?.currentState;
     if (nested?.canPop() ?? false) {
       nested!.pop();
       return;

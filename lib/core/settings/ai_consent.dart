@@ -1,7 +1,7 @@
 import 'package:nutrifix/core/utils/app_logger.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
-import 'package:get_storage/get_storage.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 
 class AiConsent {
   static const storageKey = 'aiConsentAccepted';
@@ -18,7 +18,7 @@ class AiConsent {
       return cached;
     }
     try {
-      _cached = GetStorage().read<bool>(storageKey) ?? false;
+      _cached = AppStorage().read<bool>(storageKey) ?? false;
     } catch (_) {
       _cached = false;
     }
@@ -54,7 +54,7 @@ class AiConsent {
     }
     _cached = true;
     try {
-      await GetStorage().write(storageKey, true);
+      await AppStorage().write(storageKey, true);
     } catch (error) {
       AppLogger.error('AiConsent.ensureAccepted', error);
     }

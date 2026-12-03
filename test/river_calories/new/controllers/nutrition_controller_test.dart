@@ -3,8 +3,7 @@ import 'package:nutrifix/river_calories/new/viewmodels/nutrition_controller.dart
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 
 import '../../../support/temp_storage.dart';
 import '../../../support/pump_app.dart';
@@ -15,7 +14,7 @@ Future<ProviderContainer> _pumpHost(WidgetTester tester) async {
   final container = ProviderContainer();
   addTearDown(container.dispose);
   await tester.pumpApp(
-    const GetMaterialApp(home: Scaffold(body: SizedBox())),
+    const MaterialApp(home: Scaffold(body: SizedBox())),
     container: container,
   );
   await tester.pump();
@@ -49,13 +48,12 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUpAll(() async {
-    await initIsolatedGetStorage('nutrition_controller');
+    await initIsolatedAppStorage('nutrition_controller');
   });
 
   setUp(() async {
     NutritionControllerNew.writeOverride = null;
-    await GetStorage().erase();
-    Get.reset();
+    await AppStorage().erase();
   });
 
   tearDown(() {
@@ -74,7 +72,7 @@ void main() {
 
     expect(_state(container).savedRequests, hasLength(1));
     expect(
-      GetStorage().read<List>(NutritionControllerNew.requestsStorageKey),
+      AppStorage().read<List>(NutritionControllerNew.requestsStorageKey),
       hasLength(1),
     );
 
@@ -88,7 +86,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(_state(reloaded).savedRequests, isEmpty);
     expect(
-      GetStorage().read<List>(NutritionControllerNew.requestsStorageKey),
+      AppStorage().read<List>(NutritionControllerNew.requestsStorageKey),
       isEmpty,
     );
 
@@ -107,7 +105,7 @@ void main() {
 
     expect(_state(container).savedRequests, hasLength(1));
     expect(
-      GetStorage().read<List>(NutritionControllerNew.requestsStorageKey),
+      AppStorage().read<List>(NutritionControllerNew.requestsStorageKey),
       hasLength(1),
     );
   });
@@ -123,7 +121,7 @@ void main() {
     expect(await controller.saveRequest(), isFalse);
     expect(_state(container).savedRequests, isEmpty);
     expect(
-      GetStorage().read<List>(NutritionControllerNew.requestsStorageKey),
+      AppStorage().read<List>(NutritionControllerNew.requestsStorageKey),
       isEmpty,
     );
     await tester.pumpAndSettle();
@@ -136,7 +134,7 @@ void main() {
       description: 'A warm bowl.',
     );
     final second = NutritionModelNew(title: 'Salad', description: 'Green.');
-    GetStorage().writeInMemory(NutritionControllerNew.requestsStorageKey, [
+    AppStorage().writeInMemory(NutritionControllerNew.requestsStorageKey, [
       first.toMap(),
       second.toMap(),
     ]);
@@ -158,7 +156,7 @@ void main() {
   testWidgets('a corrupt saved-requests container does not throw',
       (tester) async {
     await _pumpHost(tester);
-    await GetStorage().write(
+    await AppStorage().write(
       NutritionControllerNew.requestsStorageKey,
       'not-a-list',
     );

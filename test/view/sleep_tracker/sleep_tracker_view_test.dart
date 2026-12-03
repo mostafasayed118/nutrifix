@@ -5,8 +5,7 @@ import 'package:nutrifix/view/sleep_tracker/sleep_tracker_view.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 
 import '../../support/temp_storage.dart';
 import '../../support/pump_app.dart';
@@ -15,12 +14,12 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUpAll(() async {
-    await initIsolatedGetStorage('sleep_tracker_view');
+    await initIsolatedAppStorage('sleep_tracker_view');
   });
 
   setUp(() async {
     SleepAlarmStore.resetForTest();
-    await GetStorage().erase();
+    await AppStorage().erase();
   });
   tearDown(SleepAlarmStore.resetForTest);
 
@@ -30,8 +29,6 @@ void main() {
     tester.view.physicalSize = const Size(800, 1600);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
-
-    Get.reset();
     await tester.runAsync(SleepAlarmStore.load);
     await SleepAlarmStore.add(
       SleepAlarm(
@@ -44,7 +41,7 @@ void main() {
     );
 
     await tester.pumpApp(
-      const GetMaterialApp(
+      const MaterialApp(
         locale: Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: [Locale('en'), Locale('ar')],

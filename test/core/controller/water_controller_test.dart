@@ -1,21 +1,21 @@
 import 'package:nutrifix/core/controller/water_controller.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get_storage/get_storage.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 
 import '../../support/temp_storage.dart';
 
 void main() {
   setUpAll(() async {
-    await initIsolatedGetStorage('water_controller');
+    await initIsolatedAppStorage('water_controller');
   });
 
   setUp(() async {
-    await GetStorage().erase();
+    await AppStorage().erase();
   });
 
   tearDown(() async {
-    await GetStorage().erase();
+    await AppStorage().erase();
   });
 
   ProviderContainer containerFor({DateTime Function()? now}) {
@@ -118,7 +118,7 @@ void main() {
 
   test('a tap before the async load keeps the stored count', () async {
     const key = 'water_2026-03-03';
-    await GetStorage().write(key, 5);
+    await AppStorage().write(key, 5);
 
     final container = containerFor(now: () => DateTime(2026, 3, 3));
     final controller = container.read(waterProvider.notifier);
@@ -126,6 +126,6 @@ void main() {
     await Future<void>.delayed(Duration.zero);
 
     expect(controller.waterIntake, 5);
-    expect(GetStorage().read(key), 5);
+    expect(AppStorage().read(key), 5);
   });
 }

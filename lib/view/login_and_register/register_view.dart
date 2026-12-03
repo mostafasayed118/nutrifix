@@ -11,7 +11,6 @@ import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/core/utils/responsive.dart';
 import 'package:nutrifix/core/utils/validators/validators.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
-import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:modal_progress_hud_nsn/modal_progress_hud_nsn.dart';
@@ -245,7 +244,8 @@ class RegisterViewState extends ConsumerState<RegisterView> {
                               l10n.registerSuccessToast,
                               AppColor.primaryColor1,
                             );
-                            Get.offNamed(AppRoutes.completeProfile);
+                            AppRoutes.replace(
+                                context, AppRoutes.completeProfile);
                           } on FirebaseAuthException catch (e) {
                             if (!context.mounted) return;
                             final message = switch (e.code) {
@@ -281,7 +281,7 @@ class RegisterViewState extends ConsumerState<RegisterView> {
                       SizedBox(height: media.width * 0.04),
                       TextButton(
                         onPressed: () {
-                          Get.offNamed(AppRoutes.login);
+                          AppRoutes.replace(context, AppRoutes.login);
                         },
                         child: Wrap(
                           alignment: WrapAlignment.center,

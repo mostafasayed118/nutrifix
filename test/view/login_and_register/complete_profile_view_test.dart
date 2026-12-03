@@ -7,8 +7,7 @@ import 'package:nutrifix/view/login_and_register/complete_profile_view.dart';
 import 'package:nutrifix/view/login_and_register/what_your_goal_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 
 import '../../support/temp_storage.dart';
 import '../../support/pump_app.dart';
@@ -25,12 +24,11 @@ Future<void> _fillForm(WidgetTester tester) async {
 
 void main() {
   setUpAll(() async {
-    await initIsolatedGetStorage('complete_profile_view');
+    await initIsolatedAppStorage('complete_profile_view');
   });
 
   setUp(() async {
-    await GetStorage().erase();
-    Get.reset();
+    await AppStorage().erase();
     registerAppDependencies();
     LocalAuth.enabled = true;
   });
@@ -156,12 +154,12 @@ void main() {
 
     final navigatorKey = GlobalKey<NavigatorState>();
     await tester.pumpApp(
-      GetMaterialApp(
+      MaterialApp(
         navigatorKey: navigatorKey,
         locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: const [Locale('en'), Locale('ar')],
-        getPages: AppRoutes.pages,
+        onGenerateRoute: AppRoutes.routeFor,
         home: const Scaffold(body: Center(child: Text('HOST'))),
       ),
     );

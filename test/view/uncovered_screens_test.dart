@@ -17,8 +17,7 @@ import 'package:nutrifix/view/workout_tracker/exercises_step_details.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 
 import '../support/temp_storage.dart';
 import '../support/pump_app.dart';
@@ -45,13 +44,12 @@ void main() {
       _pathProviderChannel,
       (call) async => Directory.systemTemp.path,
     );
-    await initIsolatedGetStorage('uncovered_screens');
+    await initIsolatedAppStorage('uncovered_screens');
   });
 
   setUp(() async {
-    Get.reset();
     registerAppDependencies();
-    await GetStorage().erase();
+    await AppStorage().erase();
   });
 
   group('screens without behaviour coverage', () {

@@ -7,15 +7,12 @@ import 'package:nutrifix/view/on_boarding/create_acc.dart';
 import 'package:nutrifix/widget/normal_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get/get.dart';
 import '../../support/pump_app.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  setUp(() {
-    Get.reset();
-  });
+  setUp(() {});
 
   Future<void> pumpCreateAccount(WidgetTester tester) async {
     tester.view.physicalSize = const Size(800, 1600);
@@ -23,11 +20,11 @@ void main() {
     addTearDown(tester.view.reset);
 
     await tester.pumpApp(
-      GetMaterialApp(
+      MaterialApp(
         locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: const [Locale('en'), Locale('ar')],
-        getPages: AppRoutes.pages,
+        onGenerateRoute: AppRoutes.routeFor,
         routes: AppRoutes.legacyRoutes,
         home: const CreateAccount(),
       ),

@@ -1,11 +1,10 @@
-import 'package:nutrifix/app/app_routes.dart';
+﻿import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/login_and_register/welcome_view.dart';
 import 'package:nutrifix/view/login_and_register/what_your_goal_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get/get.dart';
 import '../../support/pump_app.dart';
 
 void main() {
@@ -18,12 +17,12 @@ void main() {
 
     final navigatorKey = GlobalKey<NavigatorState>();
     await tester.pumpApp(
-      GetMaterialApp(
+      MaterialApp(
         navigatorKey: navigatorKey,
         locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: const [Locale('en'), Locale('ar')],
-        getPages: AppRoutes.pages,
+        onGenerateRoute: AppRoutes.routeFor,
         home: const Scaffold(body: Center(child: Text('HOST'))),
       ),
     );

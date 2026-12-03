@@ -1,8 +1,7 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/app/composition/app_dependencies.dart';
 import 'package:nutrifix/app/composition/service_providers.dart';
@@ -23,13 +22,12 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUpAll(() async {
-    await initIsolatedGetStorage('ac1_ac11_followup');
+    await initIsolatedAppStorage('ac1_ac11_followup');
   });
 
   setUp(() async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
-    await GetStorage().erase();
-    Get.reset();
+    await AppStorage().erase();
   });
 
   Future<void> pumpApp(WidgetTester tester) async {
@@ -43,11 +41,11 @@ void main() {
     await tester.runAsync(() => container.read(cacheHelperProvider).init());
 
     await tester.pumpApp(
-      GetMaterialApp(
+      MaterialApp(
         locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: const [Locale('en'), Locale('ar')],
-        getPages: AppRoutes.pages,
+        onGenerateRoute: AppRoutes.routeFor,
         routes: AppRoutes.legacyRoutes,
         initialRoute: AppRoutes.mainTab,
       ),
@@ -89,7 +87,7 @@ void main() {
     final navigator = Navigator.of(tester.element(finder));
     expect(
       navigator,
-      same(Get.nestedKey(AppRoutes.workoutTab)!.currentState),
+      same(AppRoutes.nestedKey(AppRoutes.workoutTab)!.currentState),
     );
   }
 

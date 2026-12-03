@@ -11,8 +11,7 @@ import 'package:nutrifix/view/on_boarding/started_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../support/temp_storage.dart';
@@ -24,13 +23,12 @@ void main() {
   final initialLocalAuthEnabled = LocalAuth.enabled;
 
   setUpAll(() async {
-    await initIsolatedGetStorage('splash_routing');
+    await initIsolatedAppStorage('splash_routing');
   });
 
   setUp(() async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
-    await GetStorage().erase();
-    Get.reset();
+    await AppStorage().erase();
     LocalAuth.enabled = false;
   });
 
@@ -49,11 +47,11 @@ void main() {
     await tester.runAsync(() => container.read(cacheHelperProvider).init());
 
     await tester.pumpApp(
-      GetMaterialApp(
+      MaterialApp(
         locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: const [Locale('en'), Locale('ar')],
-        getPages: AppRoutes.pages,
+        onGenerateRoute: AppRoutes.routeFor,
         routes: AppRoutes.legacyRoutes,
         initialRoute: AppRoutes.splash,
       ),

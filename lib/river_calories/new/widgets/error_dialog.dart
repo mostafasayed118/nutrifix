@@ -1,6 +1,5 @@
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 
 class ErrorDialogNew extends StatelessWidget {
   final String message;
@@ -16,7 +15,7 @@ class ErrorDialogNew extends StatelessWidget {
       actions: [
         TextButton(
           onPressed: () {
-            Get.back();
+            Navigator.of(context).pop();
           },
           child: Text(l10n.ok),
         ),

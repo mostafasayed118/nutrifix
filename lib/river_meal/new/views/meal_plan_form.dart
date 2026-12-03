@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:get/get.dart';
 
 import '../../../app/app_routes.dart';
 import '../../../core/settings/ai_consent.dart';
+import '../../../core/ui/app_feedback.dart';
 import '../../../core/utils/app_assets.dart';
 import '../../../core/utils/app_colors.dart';
 import '../../../core/utils/app_strings.dart';
@@ -207,25 +207,12 @@ class _MealPlanFormState extends ConsumerState<MealPlanForm> {
                         if (result.plan != null) {
                           AppRoutes.navigate(context, AppRoutes.mealPlanResult);
                         } else if (result.errorMessage.isNotEmpty) {
-                          Get.snackbar(
+                          showAppSnackBar(
                             l10n.commonError,
                             result.errorMessage,
-                            snackPosition: SnackPosition.BOTTOM,
-                            backgroundColor: AppColor.red,
-                            colorText: AppColor.onPrimary,
+                            success: false,
                             duration: const Duration(seconds: 3),
-                            isDismissible: true,
-                            shouldIconPulse: true,
-                            borderRadius: 15,
-                            dismissDirection: DismissDirection.horizontal,
-                            margin: const EdgeInsets.all(20),
-                            animationDuration: const Duration(seconds: 1),
-                            forwardAnimationCurve: Curves.easeOutBack,
-                            icon: Icon(
-                              Icons.error,
-                              color: AppColor.onPrimary,
-                              size: 30,
-                            ),
+                            margin: 20,
                           );
                         }
                       },
