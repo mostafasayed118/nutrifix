@@ -1,13 +1,13 @@
-import 'package:nutrifix/river_calories/new/widgets/error_dialog.dart';
+﻿import 'package:nutrifix/river_calories/new/widgets/error_dialog.dart';
 import 'package:nutrifix/river_calories/new/widgets/loader.dart';
 import 'package:nutrifix/river_calories/new/widgets/nutrition_card.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get/get.dart';
+import '../../support/pump_app.dart';
 
 Widget _host(Widget child) {
-  return GetMaterialApp(
+  return MaterialApp(
     locale: const Locale('en'),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: const [Locale('en'), Locale('ar')],
@@ -18,7 +18,7 @@ Widget _host(Widget child) {
 void main() {
   testWidgets('ErrorDialogNew shows the localized title and the message',
       (tester) async {
-    await tester.pumpWidget(_host(const ErrorDialogNew(message: 'Boom')));
+    await tester.pumpApp(_host(const ErrorDialogNew(message: 'Boom')));
     await tester.pump();
 
     final l10n = AppLocalizations.of(
@@ -30,7 +30,7 @@ void main() {
   });
 
   testWidgets('LoaderNew draws a progress indicator', (tester) async {
-    await tester.pumpWidget(_host(const LoaderNew()));
+    await tester.pumpApp(_host(const LoaderNew()));
     await tester.pump();
 
     expect(tester.takeException(), isNull);
@@ -39,7 +39,7 @@ void main() {
 
   testWidgets('NutritionCardNew renders the title and description',
       (tester) async {
-    await tester.pumpWidget(
+    await tester.pumpApp(
       _host(
         const SingleChildScrollView(
           child: NutritionCardNew(

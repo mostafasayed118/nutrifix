@@ -4,7 +4,6 @@ import 'package:nutrifix/core/settings/ai_consent.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/l10n/app_localizations_en.dart';
-import 'package:nutrifix/river_calories/new/viewmodels/nutrition_controller.dart';
 import 'package:nutrifix/view/calorie_estimation/cam_nav.dart';
 import 'package:nutrifix/view/main_tab/main_tab_view.dart';
 import 'package:nutrifix/view/main_tab/select_view.dart';
@@ -12,11 +11,11 @@ import 'package:nutrifix/widget/normal_button.dart';
 import 'package:nutrifix/widget/tab_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../support/temp_storage.dart';
+import '../../support/pump_app.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -24,13 +23,12 @@ void main() {
   final l10n = AppLocalizationsEn();
 
   setUpAll(() async {
-    await initIsolatedGetStorage('tab_and_hub');
+    await initIsolatedAppStorage('tab_and_hub');
   });
 
   setUp(() async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
-    await GetStorage().erase();
-    Get.reset();
+    await AppStorage().erase();
     AiConsent.resetCache();
   });
 
@@ -44,14 +42,13 @@ void main() {
     addTearDown(tester.view.reset);
 
     registerAppDependencies();
-    Get.put<NutritionControllerNew>(NutritionControllerNew());
 
-    await tester.pumpWidget(
-      GetMaterialApp(
+    await tester.pumpApp(
+      MaterialApp(
         locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: const [Locale('en'), Locale('ar')],
-        getPages: AppRoutes.pages,
+        onGenerateRoute: AppRoutes.routeFor,
         routes: AppRoutes.legacyRoutes,
         initialRoute: AppRoutes.mainTab,
       ),

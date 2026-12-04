@@ -1,12 +1,12 @@
-import 'package:nutrifix/app/composition/app_dependencies.dart';
-import 'package:nutrifix/core/controller/medicine_controller.dart';
+﻿import 'package:nutrifix/app/composition/app_dependencies.dart';
 import 'package:nutrifix/core/controller/water_controller.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/home/home_view.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../support/pump_app.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -17,12 +17,10 @@ void main() {
     addTearDown(tester.view.reset);
 
     SharedPreferences.setMockInitialValues({});
-    Get.reset();
     registerAppDependencies();
-    Get.put(MedicineController());
 
-    await tester.pumpWidget(
-      const GetMaterialApp(
+    await tester.pumpApp(
+      const MaterialApp(
         locale: Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: [Locale('en'), Locale('ar')],
@@ -44,19 +42,19 @@ void main() {
     addTearDown(tester.view.reset);
 
     SharedPreferences.setMockInitialValues({});
-    Get.reset();
     registerAppDependencies();
-    Get.put(MedicineController());
-    final waterController = Get.put(WaterController());
-    waterController.waterIntake.value = 3;
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    container.read(waterProvider.notifier).setWaterIntake(3);
 
-    await tester.pumpWidget(
-      const GetMaterialApp(
+    await tester.pumpApp(
+      const MaterialApp(
         locale: Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: [Locale('en'), Locale('ar')],
         home: HomeView(),
       ),
+      container: container,
     );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
@@ -74,12 +72,10 @@ void main() {
     addTearDown(tester.view.reset);
 
     SharedPreferences.setMockInitialValues({});
-    Get.reset();
     registerAppDependencies();
-    Get.put(MedicineController());
 
-    await tester.pumpWidget(
-      const GetMaterialApp(
+    await tester.pumpApp(
+      const MaterialApp(
         locale: Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: [Locale('en'), Locale('ar')],

@@ -9,10 +9,10 @@ import 'package:nutrifix/view/workout_tracker/workout_schedule_store.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 
 import '../../support/temp_storage.dart';
+import '../../support/pump_app.dart';
 
 Future<void> _addEntry({
   required int id,
@@ -40,14 +40,13 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUpAll(() async {
-    await initIsolatedGetStorage('activity_tracker_data');
+    await initIsolatedAppStorage('activity_tracker_data');
   });
 
   setUp(() async {
-    Get.reset();
     registerAppDependencies();
     WorkoutScheduleStore.resetForTest();
-    await GetStorage().erase();
+    await AppStorage().erase();
     DailyTargetStore.resetForTest();
   });
 
@@ -181,7 +180,7 @@ void main() {
         () => _addEntry(id: 2, date: DateTime.now(), done: true),
       );
 
-      await tester.pumpWidget(
+      await tester.pumpApp(
         const MaterialApp(
           locale: Locale('en'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -209,7 +208,7 @@ void main() {
         () => _addEntry(id: 1, date: DateTime.now(), done: true),
       );
 
-      await tester.pumpWidget(
+      await tester.pumpApp(
         const MaterialApp(
           locale: Locale('en'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -258,7 +257,7 @@ void main() {
         await _addEntry(id: 7, date: day(2), done: true);
       });
 
-      await tester.pumpWidget(
+      await tester.pumpApp(
         const MaterialApp(
           locale: Locale('en'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -314,7 +313,7 @@ void main() {
         );
       });
 
-      await tester.pumpWidget(
+      await tester.pumpApp(
         const MaterialApp(
           locale: Locale('en'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -341,7 +340,7 @@ void main() {
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
 
-      await tester.pumpWidget(
+      await tester.pumpApp(
         const MaterialApp(
           locale: Locale('en'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,

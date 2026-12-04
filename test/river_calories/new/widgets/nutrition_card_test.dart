@@ -1,11 +1,11 @@
-import 'package:nutrifix/l10n/app_localizations.dart';
+﻿import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/river_calories/new/widgets/nutrition_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get/get.dart';
+import '../../../support/pump_app.dart';
 
 Widget _host(Widget child) {
-  return GetMaterialApp(
+  return MaterialApp(
     locale: const Locale('en'),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: const [Locale('en'), Locale('ar')],
@@ -15,7 +15,7 @@ Widget _host(Widget child) {
 
 void main() {
   testWidgets('NutritionCardNew renders the four macro values', (tester) async {
-    await tester.pumpWidget(
+    await tester.pumpApp(
       _host(
         const NutritionCardNew(
           title: 'Oatmeal',
@@ -37,7 +37,7 @@ void main() {
   });
 
   testWidgets('NutritionCardNew shows an honest empty state', (tester) async {
-    await tester.pumpWidget(
+    await tester.pumpApp(
       _host(const NutritionCardNew(title: 'Unknown', description: '')),
     );
     await tester.pump();

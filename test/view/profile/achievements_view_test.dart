@@ -10,11 +10,12 @@ import 'package:nutrifix/view/workout_tracker/models/workout_schedule_entry.dart
 import 'package:nutrifix/view/workout_tracker/workout_schedule_store.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 
 import '../../support/temp_storage.dart';
+import '../../support/pump_app.dart';
 
 const MethodChannel _pathProviderChannel = MethodChannel(
   'plugins.flutter.io/path_provider',
@@ -35,12 +36,11 @@ void main() {
       _pathProviderChannel,
       (call) async => Directory.systemTemp.path,
     );
-    await initIsolatedGetStorage('achievements_view');
+    await initIsolatedAppStorage('achievements_view');
   });
 
   setUp(() async {
-    await GetStorage().erase();
-    Get.reset();
+    await AppStorage().erase();
     WorkoutScheduleStore.resetForTest();
     MealScheduleStore.resetForTest();
     SleepAlarmStore.resetForTest();
@@ -55,7 +55,7 @@ void main() {
   testWidgets('shows the empty state when nothing is unlocked', (tester) async {
     await tester.runAsync(_loadStores);
 
-    await tester.pumpWidget(
+    await tester.pumpApp(
       const MaterialApp(
         locale: Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -84,7 +84,7 @@ void main() {
       ),
     );
 
-    await tester.pumpWidget(
+    await tester.pumpApp(
       const MaterialApp(
         locale: Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -107,16 +107,18 @@ void main() {
 
   testWidgets('hydration unlocks at the 2000 ml daily goal', (tester) async {
     await tester.runAsync(_loadStores);
-    final water = Get.put(WaterController());
-    water.waterIntake.value = 7; // 1750 ml, below the goal.
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    container.read(waterProvider.notifier).setWaterIntake(7); // 1750 ml.
 
-    await tester.pumpWidget(
+    await tester.pumpApp(
       const MaterialApp(
         locale: Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: [Locale('en'), Locale('ar')],
         home: AchievementsView(),
       ),
+      container: container,
     );
     await tester.pumpAndSettle();
 
@@ -129,14 +131,15 @@ void main() {
       findsOneWidget,
     );
 
-    water.waterIntake.value = 8; // 2000 ml, exactly the goal.
-    await tester.pumpWidget(
+    container.read(waterProvider.notifier).setWaterIntake(8); // 2000 ml.
+    await tester.pumpApp(
       MaterialApp(
         locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: const [Locale('en'), Locale('ar')],
         home: AchievementsView(key: UniqueKey()),
       ),
+      container: container,
     );
     await tester.pumpAndSettle();
 
@@ -166,7 +169,7 @@ void main() {
       ),
     );
 
-    await tester.pumpWidget(
+    await tester.pumpApp(
       const MaterialApp(
         locale: Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,

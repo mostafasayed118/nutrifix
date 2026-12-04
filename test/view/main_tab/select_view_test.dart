@@ -1,10 +1,9 @@
 import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/app/composition/app_dependencies.dart';
-import 'package:nutrifix/core/cache/cache_helper.dart';
+import 'package:nutrifix/app/composition/service_providers.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/l10n/app_localizations_en.dart';
-import 'package:nutrifix/river_calories/new/viewmodels/nutrition_controller.dart';
 import 'package:nutrifix/river_calories/new/views/home_view.dart';
 import 'package:nutrifix/view/home/home_view.dart';
 import 'package:nutrifix/view/main_tab/select_view.dart';
@@ -14,12 +13,13 @@ import 'package:nutrifix/view/reminder/home_page_reminder.dart';
 import 'package:nutrifix/view/sleep_tracker/sleep_tracker_view.dart';
 import 'package:nutrifix/view/workout_tracker/workout_tracker_view.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../support/temp_storage.dart';
+import '../../support/pump_app.dart';
 
 const _englishTitles = <String>[
   'Home',
@@ -111,16 +111,13 @@ void main() {
   final l10n = AppLocalizationsEn();
 
   setUpAll(() async {
-    await initIsolatedGetStorage('select_view_test');
+    await initIsolatedAppStorage('select_view_test');
   });
 
   setUp(() async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
-    await GetStorage().erase();
-    Get.reset();
+    await AppStorage().erase();
     registerAppDependencies();
-    await Get.find<CacheHelper>().init();
-    Get.put<NutritionControllerNew>(NutritionControllerNew());
     AppColor.isDark = false;
     l10nHubWorkoutLabel = AppLocalizationsEn().mainTabWorkout;
   });
@@ -136,15 +133,22 @@ void main() {
     tester.view.physicalSize = const Size(900, 1800);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(
-      GetMaterialApp(
+
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    await tester.runAsync(() => container.read(cacheHelperProvider).init());
+
+    await tester.pumpApp(
+      MaterialApp(
+        navigatorKey: AppRoutes.rootNavigatorKey,
         locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: const [Locale('en'), Locale('ar')],
-        getPages: AppRoutes.pages,
+        onGenerateRoute: AppRoutes.routeFor,
         routes: AppRoutes.legacyRoutes,
         initialRoute: AppRoutes.mainTab,
       ),
+      container: container,
     );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
@@ -212,7 +216,8 @@ void main() {
     await _openWorkoutHub(tester);
 
     expect(find.byType(SelectView), findsOneWidget);
-    final hubNavigator = Get.nestedKey(AppRoutes.workoutTab)!.currentState;
+    final hubNavigator =
+        AppRoutes.nestedKey(AppRoutes.workoutTab)!.currentState;
     expect(hubNavigator, isNotNull);
 
     for (var i = 0; i < _englishTitles.length; i++) {
@@ -235,7 +240,9 @@ void main() {
         reason: 'card ${i + 1} did not use the Workout tab nested navigator',
       );
       // Return to the hub for the next card: pop to the tab root.
-      Get.until((route) => route.isFirst, id: AppRoutes.workoutTab);
+      AppRoutes.nestedKey(
+        AppRoutes.workoutTab,
+      )?.currentState?.popUntil((route) => route.isFirst);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
       expect(find.byType(SelectView), findsOneWidget,

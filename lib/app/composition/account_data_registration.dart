@@ -1,4 +1,4 @@
-import 'package:get/get.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/controller/medicine_controller.dart';
 import '../../core/controller/water_controller.dart';
@@ -23,7 +23,9 @@ bool _registered = false;
 /// `core` and the feature folders. `main()` calls it before the first frame and
 /// `MyApp.initState` calls it again on hot restart, while tests reset the
 /// registry between cases, so it re-registers whenever the registry is empty.
-void registerAccountDataScopes() {
+///
+/// [container] is only needed for the scopes whose state lives in Riverpod.
+void registerAccountDataScopes({ProviderContainer? container}) {
   if (_registered && AccountDataRegistry.scopes.isNotEmpty) {
     return;
   }
@@ -35,14 +37,12 @@ void registerAccountDataScopes() {
     ),
     AccountDataScope(
       name: 'medicines',
-      // Medicines live in `SharedPreferences`, not in `GetStorage`;
+      // Medicines live in `SharedPreferences`, not in `AppStorage`;
       // `UserDataReset` removes that key explicitly, so only the in-memory copy
       // is cleared here.
       storageKeys: const <String>{},
       clearMemory: () async {
-        if (Get.isRegistered<MedicineController>()) {
-          Get.find<MedicineController>().medicines.clear();
-        }
+        container?.read(medicineProvider.notifier).clearAccountState();
       },
     ),
     AccountDataScope(
@@ -88,36 +88,28 @@ void registerAccountDataScopes() {
       name: 'workout plans',
       storageKeys: const <String>{WorkoutPlanViewModel.storageKey},
       clearMemory: () async {
-        if (Get.isRegistered<WorkoutPlanViewModel>()) {
-          Get.find<WorkoutPlanViewModel>().clearAccountState();
-        }
+        container?.read(workoutPlanProvider.notifier).clearAccountState();
       },
     ),
     AccountDataScope(
       name: 'meal plans',
       storageKeys: const <String>{MealPlanViewModel.storageKey},
       clearMemory: () async {
-        if (Get.isRegistered<MealPlanViewModel>()) {
-          Get.find<MealPlanViewModel>().clearAccountState();
-        }
+        container?.read(mealPlanProvider.notifier).clearAccountState();
       },
     ),
     AccountDataScope(
       name: 'nutrition requests',
       storageKeys: const <String>{NutritionControllerNew.requestsStorageKey},
       clearMemory: () async {
-        if (Get.isRegistered<NutritionControllerNew>()) {
-          Get.find<NutritionControllerNew>().clearAccountState();
-        }
+        container?.read(nutritionProvider.notifier).clearAccountState();
       },
     ),
     AccountDataScope(
       name: 'water',
       storageKeys: const <String>{},
       clearMemory: () async {
-        if (Get.isRegistered<WaterController>()) {
-          Get.find<WaterController>().waterIntake.value = 0;
-        }
+        container?.read(waterProvider.notifier).resetToday();
       },
     ),
     AccountDataScope(

@@ -1,4 +1,4 @@
-import 'package:nutrifix/app/app_routes.dart';
+﻿import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/app/composition/app_dependencies.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
@@ -6,11 +6,10 @@ import 'package:nutrifix/view/login_and_register/login_view.dart';
 import 'package:nutrifix/view/login_and_register/register_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get/get.dart';
+import '../../support/pump_app.dart';
 
 void main() {
   setUp(() {
-    Get.reset();
     registerAppDependencies();
   });
 
@@ -19,7 +18,7 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
-    await tester.pumpWidget(
+    await tester.pumpApp(
       const MaterialApp(
         locale: Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -44,13 +43,13 @@ void main() {
     addTearDown(tester.view.reset);
 
     final navigatorKey = GlobalKey<NavigatorState>();
-    await tester.pumpWidget(
-      GetMaterialApp(
+    await tester.pumpApp(
+      MaterialApp(
         navigatorKey: navigatorKey,
         locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: const [Locale('en'), Locale('ar')],
-        getPages: AppRoutes.pages,
+        onGenerateRoute: AppRoutes.routeFor,
         home: const Scaffold(body: Center(child: Text('HOST'))),
       ),
     );

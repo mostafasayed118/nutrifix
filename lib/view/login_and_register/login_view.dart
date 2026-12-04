@@ -1,8 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:nutrifix/app/app_routes.dart';
-import 'package:nutrifix/core/cache/cache_helper.dart';
+import 'package:nutrifix/app/composition/service_providers.dart';
 import 'package:nutrifix/core/data/repositories/authentication_repository.dart';
-import 'package:nutrifix/core/data/repositories/profile_sync_service.dart';
 import 'package:nutrifix/core/helper/show_snack_bar.dart';
 import 'package:nutrifix/core/utils/app_assets.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
@@ -10,20 +9,20 @@ import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/core/utils/responsive.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:modal_progress_hud_nsn/modal_progress_hud_nsn.dart';
 
 import '../../widget/normal_button.dart';
 import '../../widget/round_textfield.dart';
 
-class LoginView extends StatefulWidget {
+class LoginView extends ConsumerStatefulWidget {
   const LoginView({super.key});
 
   @override
-  State<LoginView> createState() => _LoginViewState();
+  ConsumerState<LoginView> createState() => _LoginViewState();
 }
 
-class _LoginViewState extends State<LoginView> {
+class _LoginViewState extends ConsumerState<LoginView> {
   GlobalKey<FormState> loginFormKey = GlobalKey<FormState>();
   bool isLoading = false;
   bool hidePassword = true;
@@ -149,7 +148,8 @@ class _LoginViewState extends State<LoginView> {
                         alignment: AlignmentDirectional.centerEnd,
                         child: GestureDetector(
                           onTap: () {
-                            Get.toNamed(AppRoutes.forgotPassword);
+                            AppRoutes.navigate(
+                                context, AppRoutes.forgotPassword);
                           },
                           child: Text(
                             AppStrings.forgotPassword,
@@ -179,14 +179,16 @@ class _LoginViewState extends State<LoginView> {
                             final auth = _authRepository();
                             final needsVerification =
                                 auth.emailNeedsVerification;
-                            await Get.find<CacheHelper>().saveData(
-                              key: AppStrings.onBoardingkey,
-                              value: true,
-                            );
+                            await ref.read(cacheHelperProvider).saveData(
+                                  key: AppStrings.onBoardingkey,
+                                  value: true,
+                                );
                             if (!context.mounted) return;
                             if (needsVerification) {
-                              final resend = await Get.toNamed<bool>(
-                                  AppRoutes.verifyEmail);
+                              final resend = await AppRoutes.navigate<bool>(
+                                context,
+                                AppRoutes.verifyEmail,
+                              );
                               if (!context.mounted) return;
                               if (resend == true) {
                                 showSnackBar(
@@ -213,9 +215,9 @@ class _LoginViewState extends State<LoginView> {
                             // W7: adopt the remote profile before Profile is
                             // first shown. Failures are silent and never block
                             // the navigation.
-                            await Get.find<ProfileSyncService>().sync();
+                            await ref.read(profileSyncServiceProvider).sync();
                             if (!context.mounted) return;
-                            Get.offNamed(AppRoutes.mainTab);
+                            AppRoutes.replace(context, AppRoutes.mainTab);
                           } on FirebaseAuthException catch (e) {
                             if (!context.mounted) return;
                             const invalidCredentials = {
@@ -252,7 +254,7 @@ class _LoginViewState extends State<LoginView> {
                       SizedBox(height: media.width * 0.04),
                       TextButton(
                         onPressed: () {
-                          Get.toNamed(AppRoutes.register);
+                          AppRoutes.navigate(context, AppRoutes.register);
                         },
                         child: Wrap(
                           alignment: WrapAlignment.center,
@@ -300,5 +302,5 @@ class _LoginViewState extends State<LoginView> {
   }
 
   AuthenticationRepository _authRepository() =>
-      Get.find<AuthenticationRepository>();
+      ref.read(authenticationRepositoryProvider);
 }

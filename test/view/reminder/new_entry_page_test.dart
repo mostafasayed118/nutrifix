@@ -10,29 +10,35 @@ import 'package:nutrifix/view/reminder/new_entry/new_entry_page.dart';
 import 'package:nutrifix/widget/medicine_type_column.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
 import '../../support/temp_storage.dart';
+import '../../support/pump_app.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUpAll(() async {
-    await initIsolatedGetStorage('new_entry_page');
+    await initIsolatedAppStorage('new_entry_page');
     tzdata.initializeTimeZones();
     tz.setLocalLocation(tz.UTC);
   });
 
-  setUp(() {
+  late ProviderContainer container;
+
+  setUp(() async {
     LocalNotificationService.requestPermissionOverride = null;
     SharedPreferences.setMockInitialValues(<String, Object>{});
-    Get.reset();
     registerAppDependencies();
-    Get.put(MedicineController());
+    container = ProviderContainer();
+    addTearDown(container.dispose);
+    // Load in the real zone, like the app does at start, so the notifier's
+    // write queue is empty before the test drives the form.
+    await container.read(medicineProvider.notifier).load();
   });
 
   tearDown(() {
@@ -45,13 +51,14 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
-    await tester.pumpWidget(
-      const GetMaterialApp(
+    await tester.pumpApp(
+      const MaterialApp(
         locale: Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: [Locale('en'), Locale('ar')],
         home: NewEntryPage(),
       ),
+      container: container,
     );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
@@ -70,18 +77,14 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
-    SharedPreferences.setMockInitialValues({});
-    Get.reset();
-    registerAppDependencies();
-    Get.put(MedicineController());
-
-    await tester.pumpWidget(
-      const GetMaterialApp(
+    await tester.pumpApp(
+      const MaterialApp(
         locale: Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: [Locale('en'), Locale('ar')],
         home: NewEntryPage(),
       ),
+      container: container,
     );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
@@ -93,7 +96,7 @@ void main() {
     expect(columns(), hasLength(4));
     expect(columns().every((column) => !column.isSelected), isTrue);
     expect(
-      Get.find<NewEntryController>().selectedMedicineType.value,
+      container.read(newEntryProvider).selectedMedicineType,
       MedicineType.None,
     );
 
@@ -104,7 +107,7 @@ void main() {
     expect(selected, hasLength(1));
     expect(selected.single.medicineType, MedicineType.Pill);
     expect(
-      Get.find<NewEntryController>().selectedMedicineType.value,
+      container.read(newEntryProvider).selectedMedicineType,
       MedicineType.Pill,
     );
   });
@@ -114,10 +117,7 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
-    final medicineController = Get.find<MedicineController>();
-    final newEntryController = Get.find<NewEntryController>()
-      ..updateInterval(8)
-      ..updateTime('0830');
+    final medicineController = container.read(medicineProvider.notifier);
 
     var scheduleCalls = 0;
     MedicineReminderScheduler.canScheduleExact = () async => false;
@@ -133,16 +133,21 @@ void main() {
       scheduleCalls++;
     };
 
-    await tester.pumpWidget(
-      const GetMaterialApp(
+    await tester.pumpApp(
+      const MaterialApp(
         locale: Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: [Locale('en'), Locale('ar')],
         home: NewEntryPage(),
       ),
+      container: container,
     );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
+    container.read(newEntryProvider.notifier)
+      ..updateInterval(8)
+      ..updateTime('0830');
+    await tester.pump();
 
     await tester.enterText(find.byType(TextFormField).first, 'Aspirin');
     await tester.pump();
@@ -152,7 +157,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
 
     expect(tester.takeException(), isNull);
-    expect(newEntryController.selectedInterval.value, 8);
+    expect(container.read(newEntryProvider).selectedInterval, 8);
     expect(medicineController.medicines, isEmpty);
     expect(scheduleCalls, 0);
     expect(
@@ -174,10 +179,7 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
-    final medicineController = Get.find<MedicineController>();
-    Get.find<NewEntryController>()
-      ..updateInterval(8)
-      ..updateTime('0830');
+    final medicineController = container.read(medicineProvider.notifier);
 
     MedicineReminderScheduler.canScheduleExact = () async => true;
     MedicineReminderScheduler.scheduleAlarm = ({
@@ -192,16 +194,21 @@ void main() {
     };
     LocalNotificationService.requestPermissionOverride = () async => true;
 
-    await tester.pumpWidget(
-      const GetMaterialApp(
+    await tester.pumpApp(
+      const MaterialApp(
         locale: Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: [Locale('en'), Locale('ar')],
         home: NewEntryPage(),
       ),
+      container: container,
     );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
+    container.read(newEntryProvider.notifier)
+      ..updateInterval(8)
+      ..updateTime('0830');
+    await tester.pump();
 
     await tester.enterText(find.byType(TextFormField).first, 'Aspirin');
     await tester.pump();

@@ -1,16 +1,17 @@
-import 'package:nutrifix/core/controller/water_controller.dart';
+﻿import 'package:nutrifix/core/controller/water_controller.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class WaterTrackerView extends StatelessWidget {
+class WaterTrackerView extends ConsumerWidget {
   const WaterTrackerView({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final WaterController controller = Get.find<WaterController>();
+    ref.watch(waterProvider);
+    final WaterController controller = ref.read(waterProvider.notifier);
 
     return Scaffold(
       backgroundColor: AppColor.backgroundColor,
@@ -20,7 +21,7 @@ class WaterTrackerView extends StatelessWidget {
         leading: IconButton(
           tooltip: l10n.back,
           icon: Icon(Icons.arrow_back, color: AppColor.black),
-          onPressed: () => Get.back(),
+          onPressed: () => Navigator.of(context).pop(),
         ),
         title: Text(
           l10n.waterTracker,
@@ -36,15 +37,13 @@ class WaterTrackerView extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Obx(
-              () => Text(
-                controller.litersText,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: AppColor.primaryText,
-                  fontSize: 36,
-                  fontWeight: FontWeight.w700,
-                ),
+            Text(
+              controller.litersText,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: AppColor.primaryText,
+                fontSize: 36,
+                fontWeight: FontWeight.w700,
               ),
             ),
             const SizedBox(height: 8),
@@ -54,16 +53,14 @@ class WaterTrackerView extends StatelessWidget {
               style: TextStyle(color: AppColor.gray, fontSize: 14),
             ),
             const SizedBox(height: 16),
-            Obx(
-              () => ClipRRect(
-                borderRadius: BorderRadius.circular(10),
-                child: LinearProgressIndicator(
-                  value: controller.progress,
-                  minHeight: 12,
-                  backgroundColor: AppColor.secondaryColor2,
-                  valueColor: AlwaysStoppedAnimation<Color>(
-                    AppColor.primaryColor1,
-                  ),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(10),
+              child: LinearProgressIndicator(
+                value: controller.progress,
+                minHeight: 12,
+                backgroundColor: AppColor.secondaryColor2,
+                valueColor: AlwaysStoppedAnimation<Color>(
+                  AppColor.primaryColor1,
                 ),
               ),
             ),

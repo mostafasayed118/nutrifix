@@ -1,4 +1,4 @@
-import 'package:get_storage/get_storage.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 
 import '../utils/app_logger.dart';
 
@@ -10,14 +10,14 @@ import '../utils/app_logger.dart';
 class SavedPlanStore {
   SavedPlanStore({
     required this.storageKey,
-    GetStorage? storage,
+    AppStorage? storage,
     Future<void> Function(String key, Object value)? write,
-  })  : _storage = storage ?? GetStorage(),
+  })  : _storage = storage ?? AppStorage(),
         _write = write;
 
   final String storageKey;
 
-  final GetStorage _storage;
+  final AppStorage _storage;
   final Future<void> Function(String key, Object value)? _write;
 
   /// Every readable entry, oldest first. Malformed entries are skipped.

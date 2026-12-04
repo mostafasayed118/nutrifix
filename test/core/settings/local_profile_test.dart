@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:nutrifix/core/settings/local_profile.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get_storage/get_storage.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 
 import '../../support/temp_storage.dart';
 
@@ -20,15 +20,15 @@ void main() {
       _pathProviderChannel,
       (call) async => Directory.systemTemp.path,
     );
-    await initIsolatedGetStorage('local_profile');
+    await initIsolatedAppStorage('local_profile');
   });
 
   setUp(() async {
-    await GetStorage().erase();
+    await AppStorage().erase();
   });
 
   tearDown(() async {
-    await GetStorage().erase();
+    await AppStorage().erase();
   });
 
   test('read returns an empty map when nothing is stored', () {
@@ -78,7 +78,7 @@ void main() {
   });
 
   test('read ignores a non-map stored value', () async {
-    await GetStorage().write(LocalProfile.storageKey, 'corrupt');
+    await AppStorage().write(LocalProfile.storageKey, 'corrupt');
 
     expect(LocalProfile.read(), isEmpty);
   });

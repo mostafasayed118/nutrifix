@@ -5,12 +5,13 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/app/composition/account_data_registration.dart';
 import 'package:nutrifix/app/composition/app_dependencies.dart';
-import 'package:nutrifix/core/cache/cache_helper.dart';
+import 'package:nutrifix/app/composition/service_providers.dart';
 import 'package:nutrifix/core/services/app_check_service.dart';
 import 'package:nutrifix/core/settings/ai_model_store.dart';
 import 'package:nutrifix/core/settings/locale_controller.dart';
 import 'package:nutrifix/core/settings/theme_controller.dart';
 import 'package:nutrifix/core/settings/user_data_reset.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/core/utils/app_logger.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
@@ -18,7 +19,6 @@ import 'package:nutrifix/core/utils/sensitive_storage.dart';
 import 'package:nutrifix/core/utils/system_ui_style.dart';
 import 'package:nutrifix/core/utils/responsive.dart';
 import 'package:nutrifix/firebase_options.dart';
-import 'package:nutrifix/river_calories/new/bindings/app_binding.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/notification/local_notification_service.dart';
 import 'package:nutrifix/view/on_boarding/splash_view.dart';
@@ -26,7 +26,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
-import 'package:get/get.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Portrait lock is compact-only; medium/expanded and web keep landscape.
 List<DeviceOrientation> orientationsFor({
@@ -49,6 +49,9 @@ Future<void> main() async {
     // Widgets Binding
     final WidgetsBinding widgetsBinding =
         WidgetsFlutterBinding.ensureInitialized();
+    // One container for the whole app: bootstrap reads providers from it and
+    // the widget tree is mounted under the same instance.
+    final ProviderContainer container = ProviderContainer();
     // Keep the native splash until the app is ready to render.
     FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
 
@@ -61,12 +64,18 @@ Future<void> main() async {
       return true;
     };
 
-    Get.put(CacheHelper());
-    registerAccountDataScopes();
+    registerAccountDataScopes(container: container);
     await _safeInit('AiModelStore', AiModelStore.init);
-    await _safeInit('CacheHelper', () => Get.find<CacheHelper>().init());
-    // The GetStorage file exists by now: protect it, the SharedPreferences
-    // plist and the progress photos from backup and from locked-device reads.
+    await _safeInit(
+      'CacheHelper',
+      () => container.read(cacheHelperProvider).init(),
+    );
+    // `get_storage` is gone, so nothing clears its file anymore. Delete it
+    // before hardening and before any screen can read the new store, so an
+    // upgraded install does not keep the previous account's cached data.
+    await _safeInit('LegacyStorageCleanup', AppStorage.removeLegacyStoreFiles);
+    // The SharedPreferences file exists by now: protect it, the progress
+    // photos and the other local files from backup and locked-device reads.
     await _safeInit('SensitiveStorage', () async {
       if (!await SensitiveStorage.harden()) {
         throw StateError('Could not protect local health data on this device.');
@@ -93,16 +102,20 @@ Future<void> main() async {
     await _safeInit('AppCheckService', AppCheckService.activate);
 
     registerAppDependencies();
-    await _safeInit('LocaleController', LocaleController.to.init);
-    await _safeInit('ThemeController', ThemeController.to.init);
-    try {
-      AppStrings.attach(
-        await AppLocalizations.delegate.load(LocaleController.to.locale.value),
-      );
-    } catch (error) {
-      AppLogger.error('main.localizations', error);
-    }
-    runApp(const MyApp());
+    await _safeInit(
+      'LocaleController',
+      () => container.read(localeProvider.notifier).init(),
+    );
+    await _safeInit(
+      'ThemeController',
+      () => container.read(themeProvider.notifier).init(),
+    );
+    runApp(
+      UncontrolledProviderScope(
+        container: container,
+        child: const MyApp(),
+      ),
+    );
   }, (error, stack) {
     AppLogger.error('main.uncaughtZoneError', error);
   });
@@ -116,68 +129,66 @@ Future<void> _safeInit(String name, Future<dynamic> Function() init) async {
   }
 }
 
-class MyApp extends StatefulWidget {
+class MyApp extends ConsumerStatefulWidget {
   const MyApp({super.key});
 
   @override
-  State<MyApp> createState() => _MyAppState();
+  ConsumerState<MyApp> createState() => _MyAppState();
 }
 
-class _MyAppState extends State<MyApp> {
+class _MyAppState extends ConsumerState<MyApp> {
   static List<DeviceOrientation>? _lastOrientations;
 
   // This widget is the root of your application.
 
   @override
   void initState() {
-    registerAccountDataScopes();
-    registerAppDependencies();
     super.initState();
+    registerAccountDataScopes(
+      container: ProviderScope.containerOf(context, listen: false),
+    );
+    registerAppDependencies();
   }
 
   @override
   Widget build(BuildContext context) {
-    return Obx(
-      () => GetMaterialApp(
-        title: AppStrings.nutrifix,
-        onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
-        debugShowCheckedModeBanner: false,
-        builder: (context, child) {
-          // MediaQuery exists only under MaterialApp — apply orientations here,
-          // not in _MyAppState.build (no MediaQuery ancestor, throws in debug).
-          final current = orientationsFor(
-            isWeb: kIsWeb,
-            sizeClass: Responsive.of(context).sizeClass,
-          );
-          final last = _lastOrientations;
-          final changed = last == null ||
-              last.length != current.length ||
-              !last.asMap().entries.every((e) => e.value == current[e.key]);
-          if (changed) {
-            _lastOrientations = current;
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              SystemChrome.setPreferredOrientations(current);
-            });
-          }
-          return AnnotatedRegion<SystemUiOverlayStyle>(
-            value: appSystemUiOverlayStyle(Theme.of(context).brightness),
-            child: child ?? const SizedBox.shrink(),
-          );
-        },
-        locale: LocaleController.to.locale.value,
-        supportedLocales: const [Locale('en'), Locale('ar')],
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        fallbackLocale: const Locale('en'),
-        getPages: AppRoutes.pages,
-        routes: AppRoutes.legacyRoutes,
-        initialRoute: AppRoutes.splash,
-        theme: _lightTheme(),
-        darkTheme: _darkTheme(),
-        themeMode:
-            ThemeController.to.isDark.value ? ThemeMode.dark : ThemeMode.light,
-        home: const SplashScreen(),
-        initialBinding: AppBindingNew(),
-      ),
+    final ThemeState theme = ref.watch(themeProvider);
+    final Locale locale = ref.watch(localeProvider);
+    return MaterialApp(
+      navigatorKey: AppRoutes.rootNavigatorKey,
+      title: AppStrings.nutrifix,
+      onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
+      debugShowCheckedModeBanner: false,
+      builder: (context, child) {
+        // MediaQuery exists only under MaterialApp — apply orientations here,
+        // not in _MyAppState.build (no MediaQuery ancestor, throws in debug).
+        final current = orientationsFor(
+          isWeb: kIsWeb,
+          sizeClass: Responsive.of(context).sizeClass,
+        );
+        final last = _lastOrientations;
+        final changed = last == null ||
+            last.length != current.length ||
+            !last.asMap().entries.every((e) => e.value == current[e.key]);
+        if (changed) {
+          _lastOrientations = current;
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            SystemChrome.setPreferredOrientations(current);
+          });
+        }
+        return AnnotatedRegion<SystemUiOverlayStyle>(
+          value: appSystemUiOverlayStyle(Theme.of(context).brightness),
+          child: child ?? const SizedBox.shrink(),
+        );
+      },
+      locale: locale,
+      supportedLocales: const [Locale('en'), Locale('ar')],
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      onGenerateRoute: AppRoutes.routeFor,
+      theme: _lightTheme(),
+      darkTheme: _darkTheme(),
+      themeMode: theme.isDark ? ThemeMode.dark : ThemeMode.light,
+      home: const SplashScreen(),
     );
   }
 }

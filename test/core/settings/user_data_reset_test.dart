@@ -18,9 +18,9 @@ import 'package:nutrifix/view/sleep_tracker/sleep_alarm_store.dart';
 import 'package:nutrifix/view/workout_tracker/workout_schedule_store.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../support/temp_storage.dart';
@@ -38,9 +38,10 @@ void main() {
 
   late Directory documents;
   late Directory progress;
+  late ProviderContainer container;
 
   setUpAll(() async {
-    await initIsolatedGetStorage('user_data_reset');
+    await initIsolatedAppStorage('user_data_reset');
     documents = Directory(
       '${Directory.systemTemp.path}${Platform.pathSeparator}'
       'nutrifix_user_data_reset_docs',
@@ -58,9 +59,11 @@ void main() {
   });
 
   setUp(() async {
-    await GetStorage().erase();
+    await AppStorage().erase();
     AccountDataRegistry.resetForTest();
-    registerAccountDataScopes();
+    container = ProviderContainer();
+    addTearDown(container.dispose);
+    registerAccountDataScopes(container: container);
     UserDataReset.cancelNotifications = () async {};
     // These cases run signed out; Firebase is not initialized here, so the
     // real probe could not answer.
@@ -87,7 +90,7 @@ void main() {
 
   test('clear removes account health data and keeps device preferences',
       () async {
-    final box = GetStorage();
+    final box = AppStorage();
     await box.write(LocalProfile.storageKey, <String, dynamic>{
       'fullName': 'Nour',
       'weight': '72',
@@ -125,7 +128,7 @@ void main() {
 
   test('clear succeeds when no medicine was ever saved', () async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
-    final box = GetStorage();
+    final box = AppStorage();
     await box.write(LocalProfile.storageKey, <String, dynamic>{
       'fullName': 'Nour',
     });
@@ -146,7 +149,7 @@ void main() {
   });
 
   test('clear drops the cached AI consent flag', () async {
-    final box = GetStorage();
+    final box = AppStorage();
     await box.write(AiConsent.storageKey, true);
     expect(AiConsent.accepted, isTrue);
 
@@ -166,7 +169,7 @@ void main() {
       consentResets++;
       AiConsent.resetCache();
     };
-    final box = GetStorage();
+    final box = AppStorage();
     await box.write(AiConsent.storageKey, true);
     expect(AiConsent.accepted, isTrue);
 
@@ -182,7 +185,7 @@ void main() {
     UserDataReset.cancelNotifications = () async {
       throw PlatformException(code: 'unavailable');
     };
-    final box = GetStorage();
+    final box = AppStorage();
     await box.write(LocalProfile.storageKey, <String, dynamic>{
       'fullName': 'Nour',
     });
@@ -197,7 +200,7 @@ void main() {
   });
 
   test('clear drops AI plan, meal plan and nutrition request data', () async {
-    final box = GetStorage();
+    final box = AppStorage();
     await box.write(WorkoutPlanViewModel.storageKey, <Object>[
       <String, String>{'title': 'Full body'},
     ]);
@@ -207,18 +210,18 @@ void main() {
     await box.write(NutritionControllerNew.requestsStorageKey, <Object>[
       NutritionModelNew(title: 'Oatmeal', description: 'A warm bowl.').toMap(),
     ]);
-    final nutrition = Get.put(NutritionControllerNew());
-    nutrition.savedRequests.assignAll(<NutritionModelNew>[
+    final nutrition = container.read(nutritionProvider.notifier);
+    nutrition.setSavedRequests(<NutritionModelNew>[
       NutritionModelNew(title: 'Oatmeal', description: 'A warm bowl.'),
     ]);
-    expect(nutrition.savedRequests, hasLength(1));
+    expect(container.read(nutritionProvider).savedRequests, hasLength(1));
 
     await UserDataReset.clear();
 
     expect(box.read(WorkoutPlanViewModel.storageKey), isNull);
     expect(box.read(MealPlanViewModel.storageKey), isNull);
     expect(box.read(NutritionControllerNew.requestsStorageKey), isNull);
-    expect(nutrition.savedRequests, isEmpty);
+    expect(container.read(nutritionProvider).savedRequests, isEmpty);
   });
 
   test('clear drops the notification history of the previous account',
@@ -234,7 +237,7 @@ void main() {
 
   group('pending wipe', () {
     test('a successful clear leaves no marker behind', () async {
-      final box = GetStorage();
+      final box = AppStorage();
       await box.write(LocalProfile.storageKey, <String, dynamic>{
         'fullName': 'Nour',
       });
@@ -248,7 +251,7 @@ void main() {
       UserDataReset.cancelNotifications = () async {
         throw PlatformException(code: 'unavailable');
       };
-      final box = GetStorage();
+      final box = AppStorage();
       await box.write(LocalProfile.storageKey, <String, dynamic>{
         'fullName': 'Nour',
       });
@@ -263,7 +266,7 @@ void main() {
 
     test('resumePendingWipe retries the failed wipe and drops the marker',
         () async {
-      final box = GetStorage();
+      final box = AppStorage();
       UserDataReset.cancelNotifications = () async {
         throw PlatformException(code: 'unavailable');
       };
@@ -290,7 +293,7 @@ void main() {
 
     test('an active session blocks the pending wipe and keeps the marker',
         () async {
-      final box = GetStorage();
+      final box = AppStorage();
       await box.write(UserDataReset.pendingWipeKey, true);
       await box.write(LocalProfile.storageKey, <String, dynamic>{
         'fullName': 'Nour',
@@ -305,7 +308,7 @@ void main() {
     });
 
     test('an unknown session state blocks the pending wipe', () async {
-      final box = GetStorage();
+      final box = AppStorage();
       await box.write(UserDataReset.pendingWipeKey, true);
       await box.write(LocalProfile.storageKey, <String, dynamic>{
         'fullName': 'Nour',
@@ -327,7 +330,7 @@ void main() {
           name: 'probe',
           storageKeys: const <String>{},
           clearMemory: () async {
-            seenDuringClear = GetStorage().read(UserDataReset.pendingWipeKey);
+            seenDuringClear = AppStorage().read(UserDataReset.pendingWipeKey);
           },
         ),
       ]);
@@ -338,7 +341,7 @@ void main() {
     });
 
     test('resumePendingWipe without a marker changes nothing', () async {
-      final box = GetStorage();
+      final box = AppStorage();
       await box.write(LocalProfile.storageKey, <String, dynamic>{
         'fullName': 'Nour',
       });
@@ -357,7 +360,7 @@ void main() {
 
   test('clear fails loudly when no account data scope is registered', () async {
     AccountDataRegistry.resetForTest();
-    final box = GetStorage();
+    final box = AppStorage();
     await box.write(LocalProfile.storageKey, <String, dynamic>{
       'fullName': 'Nour',
     });

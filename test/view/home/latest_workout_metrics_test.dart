@@ -1,6 +1,5 @@
 import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/app/composition/app_dependencies.dart';
-import 'package:nutrifix/core/controller/medicine_controller.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/home/finished_workout_view.dart';
@@ -10,11 +9,11 @@ import 'package:nutrifix/view/workout_tracker/workout_schedule_store.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../support/temp_storage.dart';
+import '../../support/pump_app.dart';
 
 WorkoutScheduleEntry _entry(
   int id, {
@@ -50,12 +49,12 @@ Future<void> _pumpHome(WidgetTester tester) async {
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.reset);
 
-  await tester.pumpWidget(
-    GetMaterialApp(
+  await tester.pumpApp(
+    MaterialApp(
       locale: const Locale('en'),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: const [Locale('en'), Locale('ar')],
-      getPages: AppRoutes.pages,
+      onGenerateRoute: AppRoutes.routeFor,
       routes: AppRoutes.legacyRoutes,
       home: const HomeView(),
     ),
@@ -68,16 +67,14 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUpAll(() async {
-    await initIsolatedGetStorage('home_latest_workout_metrics');
+    await initIsolatedAppStorage('home_latest_workout_metrics');
   });
 
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
-    Get.reset();
     registerAppDependencies();
-    Get.put(MedicineController());
     WorkoutScheduleStore.resetForTest();
-    await GetStorage().erase();
+    await AppStorage().erase();
   });
 
   tearDown(WorkoutScheduleStore.resetForTest);
@@ -137,7 +134,7 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
-    await tester.pumpWidget(
+    await tester.pumpApp(
       MaterialApp(
         locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -166,7 +163,7 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
-    await tester.pumpWidget(
+    await tester.pumpApp(
       MaterialApp(
         locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,

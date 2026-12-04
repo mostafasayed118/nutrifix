@@ -5,10 +5,37 @@ import 'package:nutrifix/core/models/medicine.dart';
 import 'package:nutrifix/core/utils/app_logger.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:get/get.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-class MedicineController extends GetxController {
+class MedicineState {
+  const MedicineState({
+    this.medicines = const <Medicine>[],
+    this.skippedRescheduleNames = const <String>[],
+  });
+
+  final List<Medicine> medicines;
+
+  /// Medicines whose exact alarm could not be rescheduled because the
+  /// exact-alarm permission is missing. The Reminder Home banner reads this.
+  final List<String> skippedRescheduleNames;
+
+  MedicineState copyWith({
+    List<Medicine>? medicines,
+    List<String>? skippedRescheduleNames,
+  }) {
+    return MedicineState(
+      medicines: medicines ?? this.medicines,
+      skippedRescheduleNames:
+          skippedRescheduleNames ?? this.skippedRescheduleNames,
+    );
+  }
+}
+
+final NotifierProvider<MedicineController, MedicineState> medicineProvider =
+    NotifierProvider<MedicineController, MedicineState>(MedicineController.new);
+
+class MedicineController extends Notifier<MedicineState> {
   static const String storageKey = 'medicines';
 
   /// Test seam for notification cancellation; defaults to the plugin channel.
@@ -24,32 +51,42 @@ class MedicineController extends GetxController {
     cancelNotification = _cancelPlatformNotification;
   }
 
-  final RxList<Medicine> medicines = <Medicine>[].obs;
-
-  /// Medicines whose exact alarm could not be rescheduled because the
-  /// exact-alarm permission is missing. The Reminder Home banner reads this.
-  final RxList<String> skippedRescheduleNames = <String>[].obs;
-
-  void setSkippedRescheduleNames(List<String> names) {
-    skippedRescheduleNames.assignAll(names);
-  }
-
   Future<void> _queue = Future<void>.value();
 
+  List<Medicine> get medicines => state.medicines;
+
+  List<String> get skippedRescheduleNames => state.skippedRescheduleNames;
+
   @override
-  void onInit() {
-    super.onInit();
-    load();
+  MedicineState build() {
+    _queue = Future<void>.value();
+    unawaited(load());
+    return const MedicineState();
   }
 
-  /// Reads the persisted reminders back into [medicines].
+  void setSkippedRescheduleNames(List<String> names) {
+    state = state.copyWith(skippedRescheduleNames: List<String>.of(names));
+  }
+
+  /// Replaces the in-memory list without touching storage.
+  void setMedicines(List<Medicine> medicines) {
+    state = state.copyWith(medicines: List<Medicine>.of(medicines));
+  }
+
+  /// Drops the in-memory copy when the account is wiped. Storage is removed by
+  /// [UserDataReset] because it lives in `SharedPreferences`.
+  void clearAccountState() {
+    state = state.copyWith(medicines: const <Medicine>[]);
+  }
+
+  /// Reads the persisted reminders back into the list.
   Future<void> load() => _serialize(_load);
 
   Future<void> _load() async {
     try {
       final SharedPreferences prefs = await SharedPreferences.getInstance();
       final List<String>? jsonList = prefs.getStringList(storageKey);
-      if (jsonList == null) {
+      if (jsonList == null || !ref.mounted) {
         return;
       }
       final List<Medicine> loaded = <Medicine>[];
@@ -64,9 +101,7 @@ class MedicineController extends GetxController {
           AppLogger.error('MedicineController.load entry', error);
         }
       }
-      medicines
-        ..clear()
-        ..addAll(loaded);
+      state = state.copyWith(medicines: loaded);
       if (skippedCorruptEntry && !await _persist(prefs)) {
         AppLogger.error(
           'MedicineController.load sanitize',
@@ -96,7 +131,12 @@ class MedicineController extends GetxController {
           );
           return false;
         }
-        medicines.add(newMedicine);
+        if (!ref.mounted) {
+          return false;
+        }
+        state = state.copyWith(
+          medicines: <Medicine>[...state.medicines, newMedicine],
+        );
         return true;
       } catch (error) {
         AppLogger.error('MedicineController.updateMedicineList', error);
@@ -129,11 +169,20 @@ class MedicineController extends GetxController {
           );
           return false;
         }
-        medicines.removeWhere(
-          (Medicine medicine) =>
-              medicine.medicineName == tobeRemoved.medicineName,
+        if (!ref.mounted) {
+          return false;
+        }
+        state = state.copyWith(
+          medicines: state.medicines
+              .where(
+                (Medicine medicine) =>
+                    medicine.medicineName != tobeRemoved.medicineName,
+              )
+              .toList(),
+          skippedRescheduleNames: state.skippedRescheduleNames
+              .where((String name) => name != tobeRemoved.medicineName)
+              .toList(),
         );
-        skippedRescheduleNames.remove(tobeRemoved.medicineName);
         await _cancelNotifications(tobeRemoved);
         return true;
       } catch (error) {
@@ -169,7 +218,7 @@ class MedicineController extends GetxController {
     try {
       return await prefs.setStringList(
         storageKey,
-        medicines.map((Medicine m) => jsonEncode(m.toJson())).toList(),
+        state.medicines.map((Medicine m) => jsonEncode(m.toJson())).toList(),
       );
     } catch (error) {
       AppLogger.error('MedicineController.persist', error);

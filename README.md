@@ -33,7 +33,7 @@ lib/
 └── widget/          # shared widgets + loaders
 ```
 
-State management: GetX (GetXController + Rx/Obx) with local `setState` only for ephemeral widget state. GetX supplies screen/controller dependencies, including `CacheHelper`. Persistence uses `get_storage`/`shared_preferences`.
+State management: Riverpod (`flutter_riverpod`, manual providers) for screen state, with local `setState` only for ephemeral widget state. Navigation uses the native `Navigator` through the central route table in `lib/app/app_routes.dart`. Persistence uses `AppStorage`, a JSON facade over `shared_preferences`.
 
 ## Theming & contrast
 
@@ -121,7 +121,7 @@ flutter run --dart-define-from-file=dart_defines.json
 English (`en`) and Arabic (`ar`) are wired through Flutter's `gen-l10n` pipeline:
 
 - ARB sources live in `lib/l10n/app_en.arb` and `lib/l10n/app_ar.arb`; `l10n.yaml` generates `lib/l10n/app_localizations.dart` (run `flutter gen-l10n`, or `flutter pub get`/build).
-- `LocaleController` (`lib/core/settings/locale_controller.dart`) owns the active locale, persists it under the `appLocale` storage key, and the root `GetMaterialApp` consumes it through `Obx`.
+- `LocaleController` (`lib/core/settings/locale_controller.dart`) owns the active locale, persists it under the `appLocale` storage key, and the root `MaterialApp` consumes it through a provider watch.
 - Profile → Other → Language switches between English and العربية; `GlobalMaterialLocalizations` then flips the app to RTL.
 
 Localized today: the ARB carries 604 keys in both `en` and `ar`, and the UI resolves them through `AppStrings` — a locale-aware facade over `AppLocalizations` that mirrors the English literals from `app_en.arb` as a fallback before the localizations are attached and inside unit tests. Privacy Policy section bodies remain English by design.
@@ -186,24 +186,25 @@ controls.
 ## Status & notes
 
 - Recovery: deps pinned, `lints` migrated, `dart_defines.json` / keystore / `google-services.json` gitignored, River keys kept out of source, Gradle/AGP/Kotlin upgraded. `lib/firebase_options.dart` stays committed because FlutterFire needs it and it contains client identifiers only; restrict those keys to the Android package/SHA and iOS bundle ID in Google Cloud.
-- ⚠️ Known debt (the live list is the **Known limitations** section below; the old `RECOVERY_PLAN.md` was retired as a stale historical snapshot): the vendored `dev_lib/` and the Provider/RxDart state layer are gone and `flutter analyze` is clean. Screen state is GetX; a few static stores persist schedules/photos/medicines locally. What is left is deployment-side — iOS signing, App Check / email-verification enforcement, and edge attestation for the River proxy (Firebase ID-token verification, per-UID/per-IP limits, model allowlist and payload caps are in place, see `tools/river-proxy/README.md`).
+- ⚠️ Known debt (the live list is the **Known limitations** section below; the old `RECOVERY_PLAN.md` was retired as a stale historical snapshot): the vendored `dev_lib/` and the Provider/RxDart state layer are gone and `flutter analyze` is clean. Screen state is Riverpod; a few static stores persist schedules/photos/medicines locally. What is left is deployment-side — iOS signing, App Check / email-verification enforcement, and edge attestation for the River proxy (Firebase ID-token verification, per-UID/per-IP limits, model allowlist and payload caps are in place, see `tools/river-proxy/README.md`).
 - `intl` resolves to `^0.20.3` (the version `flutter_localizations` requires) with no `dependency_overrides`. The schedule screens use the local `WeekDateStrip` widget instead of `calendar_agenda`, which was the only package pinning `intl` back.
 
 ## CI
 
-`.github/workflows/ci.yml` runs on pushes to `main` and on pull requests. It installs dependencies, fails on unformatted `lib`/`test`/coverage-gate files, runs `flutter analyze --fatal-infos`, runs `flutter test --coverage`, enforces the 58% coverage floor with `tools/check_coverage.dart`, runs the River proxy Worker tests with `node --test`, verifies `flutter build apk --debug` still compiles (after freeing runner disk space), and uploads `coverage/lcov.info` as a build artifact.
+`.github/workflows/ci.yml` runs on pushes to `main` and on pull requests. It installs dependencies, fails on unformatted `lib`/`test`/coverage-gate files, runs `flutter analyze --fatal-infos`, runs `flutter test --coverage`, enforces the 70% coverage floor with `tools/check_coverage.dart 70.0`, runs the River proxy Worker tests with `node --test`, verifies `flutter build apk --debug` still compiles (after freeing runner disk space), and uploads `coverage/lcov.info` as a build artifact.
 
 The repository lives at `https://github.com/mostafasayed118/nutrifix` (private) and `main` is green on every step above.
 
 ## Known limitations
 
-- Tests: 300 passed, 0 skipped.
-- Coverage: 58.62% lcov (6628/11306) of loaded lines; 28 files still report zero hits, including the AI home/form/result/saved-request screens. Unimported files are absent from lcov.
+- Tests: 737 passed, 0 skipped.
+- Coverage: 81.3% lcov of loaded lines (`flutter test --coverage`; CI enforces the 70% floor). Unimported files are absent from lcov.
+- Upgrading from a pre-Riverpod build: the old `get_storage` cache is not migrated. Saved workout/meal plans, water history, the cached local profile, the AI-consent flag, the theme and the locale reset once, because the legacy file is deleted on first launch; Firebase account data, medicines and progress photos are kept. The same file used to survive logout, so the wipe now deletes it too.
 - Localization: 604 ARB keys in `en` and `ar`, RTL included.
 - Dark mode: available — Profile → Dark Mode switch, persisted by `ThemeController`.
-- State management: GetX for screen state; static stores persist schedules, photos, water and medicines locally.
+- State management: Riverpod for screen state; static stores persist schedules, photos, water and medicines locally.
 - Implemented: sleep alarms, photo progress, workout/meal schedule CRUD, dashboard stats, achievements, contact address, i18n en/ar + RTL, BLoC layer removed, no BlankView/no-op handlers.
-- Accounts use Firebase Authentication (email/password) and write the `users` / `usersExtraInfo` documents scoped by `uid`. `LocalAuth.enabled` is `false`; set it to `true` only to run without a Firebase project, where registration/login instead persist a PBKDF2-HMAC-SHA256 verifier (100k rounds) in `GetStorage` and legacy single-round hashes are upgraded on the next successful sign-in.
+- Accounts use Firebase Authentication (email/password) and write the `users` / `usersExtraInfo` documents scoped by `uid`. `LocalAuth.enabled` is `false`; set it to `true` only to run without a Firebase project, where registration/login instead persist a PBKDF2-HMAC-SHA256 verifier (100k rounds) in `AppStorage` and legacy single-round hashes are upgraded on the next successful sign-in.
 - The profile is written to Firestore at `users/{uid}` / `usersExtraInfo/{uid}` and, in offline mode, persisted through `LocalProfile` (`lib/core/settings/local_profile.dart`), which merges instead of overwriting so editing cannot erase earlier answers. The UI currently reads the local profile; the Firestore copy is a write-only backup until a read-back screen is added.
 - Notifications use `inexactAllowWhileIdle`; Android may delay a reminder under Doze. Exact delivery needs `SCHEDULE_EXACT_ALARM` plus a Play Store justification.
 - Static visuals: step counter and heart rate render `--` because no sensor/health source is wired up; the workout chart series are fixed sample data.

@@ -4,24 +4,21 @@ import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/reminder/new_entry/new_entry_controller.dart';
 import 'package:nutrifix/widget/convert_time.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nutrifix/core/utils/responsive.dart';
 
-class SelectTime extends StatefulWidget {
+class SelectTime extends ConsumerStatefulWidget {
   const SelectTime({super.key});
 
   @override
-  State<SelectTime> createState() => _SelectTimeState();
+  ConsumerState<SelectTime> createState() => _SelectTimeState();
 }
 
-class _SelectTimeState extends State<SelectTime> {
+class _SelectTimeState extends ConsumerState<SelectTime> {
   TimeOfDay _time = const TimeOfDay(hour: 0, minute: 00);
   bool _clicked = false;
 
   Future<TimeOfDay> _selectTime() async {
-    final NewEntryController newEntryController =
-        Get.find<NewEntryController>();
-
     final TimeOfDay? picked = await showTimePicker(
       context: context,
       initialTime: _time,
@@ -33,10 +30,10 @@ class _SelectTimeState extends State<SelectTime> {
         _clicked = true;
 
         //update state via provider, we will do later
-        newEntryController.updateTime(
-          convertTime(_time.hour.toString()) +
-              convertTime(_time.minute.toString()),
-        );
+        ref.read(newEntryProvider.notifier).updateTime(
+              convertTime(_time.hour.toString()) +
+                  convertTime(_time.minute.toString()),
+            );
       });
     }
     return picked!;

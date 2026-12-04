@@ -1,5 +1,4 @@
 import 'package:nutrifix/app/app_routes.dart';
-import 'package:get/get.dart';
 import 'package:nutrifix/core/utils/app_assets.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/widget/on_boarding_page.dart';
@@ -95,7 +94,7 @@ class _OnBoardingViewState extends State<OnBoardingView> {
                       ),
                     ),
                     onPressed: () {
-                      Get.toNamed(AppRoutes.createAccount);
+                      AppRoutes.navigate(context, AppRoutes.createAccount);
                     },
                   ),
                 ),
@@ -137,7 +136,8 @@ class _OnBoardingViewState extends State<OnBoardingView> {
                                 curve: Curves.easeInOut,
                               );
                             } else {
-                              Get.toNamed(AppRoutes.createAccount);
+                              AppRoutes.navigate(
+                                  context, AppRoutes.createAccount);
                             }
                           },
                         ),

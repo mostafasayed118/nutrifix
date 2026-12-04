@@ -5,6 +5,7 @@ import 'package:nutrifix/widget/normal_button.dart';
 import 'package:nutrifix/widget/sec_btn.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../support/pump_app.dart';
 
 /// WCAG 2.2 relative luminance of an sRGB colour.
 double relativeLuminance(Color color) {
@@ -26,7 +27,7 @@ void main() {
       (tester) async {
     AppColor.isDark = true;
 
-    await tester.pumpWidget(
+    await tester.pumpApp(
       MaterialApp(
         home: Scaffold(
           body: SecBtn(icon: Icons.add, onPress: () {}),
@@ -57,7 +58,7 @@ void main() {
       (tester) async {
     AppColor.isDark = true;
 
-    await tester.pumpWidget(
+    await tester.pumpApp(
       MaterialApp(
         home: Scaffold(
           body: NormalButton(
@@ -84,7 +85,7 @@ void main() {
       (tester) async {
     AppColor.isDark = false;
 
-    await tester.pumpWidget(
+    await tester.pumpApp(
       MaterialApp(
         home: Scaffold(
           body: SecBtn(icon: Icons.add, onPress: () {}),

@@ -3,8 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 import 'package:nutrifix/app/composition/app_dependencies.dart';
 import 'package:nutrifix/core/data/repositories/authentication_repository.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
@@ -20,6 +19,7 @@ import 'package:nutrifix/view/on_boarding/on_boarding_view.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/temp_storage.dart';
+import '../support/pump_app.dart';
 
 Future<void> _loadPoppins() async {
   final loader = FontLoader('Poppins');
@@ -48,8 +48,8 @@ Future<void> _pumpAt2x(
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.reset);
 
-  await tester.pumpWidget(
-    GetMaterialApp(
+  await tester.pumpApp(
+    MaterialApp(
       locale: const Locale('en'),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: const [Locale('en'), Locale('ar')],
@@ -70,14 +70,13 @@ Future<void> _pumpAt2x(
 
 void main() {
   setUpAll(() async {
-    await initIsolatedGetStorage('auth_text_scale');
+    await initIsolatedAppStorage('auth_text_scale');
     await _loadPoppins();
   });
 
   setUp(() async {
-    await GetStorage().erase();
+    await AppStorage().erase();
     SharedPreferences.setMockInitialValues(<String, Object>{});
-    Get.reset();
     registerAppDependencies();
   });
 

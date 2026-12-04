@@ -1,5 +1,7 @@
+import 'dart:async';
+
 import 'package:nutrifix/core/utils/app_logger.dart';
-import 'package:get_storage/get_storage.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 
 import '../models/river_ai_model.dart';
 
@@ -10,7 +12,7 @@ class AiModelStore {
   static bool _storageReady = false;
 
   static Future<void> init() async {
-    await GetStorage.init();
+    await AppStorage.init();
     _storageReady = true;
   }
 
@@ -23,7 +25,7 @@ class AiModelStore {
       return RiverAiModel.defaultModel;
     }
     try {
-      final stored = GetStorage().read<String>(storageKey);
+      final stored = AppStorage().read<String>(storageKey);
       _cachedId = stored;
       return RiverAiModel.fromId(stored);
     } catch (_) {
@@ -36,11 +38,13 @@ class AiModelStore {
     if (!_storageReady) {
       return;
     }
-    try {
-      GetStorage().write(storageKey, model.id);
-    } catch (error) {
-      AppLogger.error('AiModelStore.select', error);
-    }
+    // `write` reports a failed persist on its future; an unawaited call would
+    // leave that error unhandled, past this scope.
+    unawaited(
+      AppStorage().write(storageKey, model.id).catchError((Object error) {
+        AppLogger.error('AiModelStore.select', error);
+      }),
+    );
   }
 
   static void resetForTest() {

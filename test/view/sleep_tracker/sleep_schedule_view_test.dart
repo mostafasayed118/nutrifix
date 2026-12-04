@@ -4,19 +4,19 @@ import 'package:nutrifix/view/sleep_tracker/sleep_alarm_store.dart';
 import 'package:nutrifix/view/sleep_tracker/sleep_schedule_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 
 import '../../support/temp_storage.dart';
+import '../../support/pump_app.dart';
 
 void main() {
   setUpAll(() async {
-    await initIsolatedGetStorage('sleep_schedule_view');
+    await initIsolatedAppStorage('sleep_schedule_view');
   });
 
   setUp(() async {
     SleepAlarmStore.resetForTest();
-    await GetStorage().erase();
+    await AppStorage().erase();
   });
 
   testWidgets('renders the sleep schedule title, empty state and add control', (
@@ -25,12 +25,10 @@ void main() {
     tester.view.physicalSize = const Size(800, 1200);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
-
-    Get.reset();
     await tester.runAsync(SleepAlarmStore.load);
 
-    await tester.pumpWidget(
-      const GetMaterialApp(
+    await tester.pumpApp(
+      const MaterialApp(
         locale: Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: [Locale('en'), Locale('ar')],
@@ -50,8 +48,6 @@ void main() {
     tester.view.physicalSize = const Size(800, 1200);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
-
-    Get.reset();
     await tester.runAsync(SleepAlarmStore.load);
     await SleepAlarmStore.add(
       SleepAlarm(
@@ -63,8 +59,8 @@ void main() {
       ),
     );
 
-    await tester.pumpWidget(
-      const GetMaterialApp(
+    await tester.pumpApp(
+      const MaterialApp(
         locale: Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: [Locale('en'), Locale('ar')],
@@ -86,8 +82,6 @@ void main() {
     tester.view.physicalSize = const Size(800, 1200);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
-
-    Get.reset();
     await tester.runAsync(SleepAlarmStore.load);
     await SleepAlarmStore.add(
       SleepAlarm(
@@ -99,8 +93,8 @@ void main() {
       ),
     );
 
-    await tester.pumpWidget(
-      const GetMaterialApp(
+    await tester.pumpApp(
+      const MaterialApp(
         locale: Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: [Locale('en'), Locale('ar')],
@@ -122,8 +116,6 @@ void main() {
     tester.view.physicalSize = const Size(800, 1200);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
-
-    Get.reset();
     await tester.runAsync(SleepAlarmStore.load);
     await SleepAlarmStore.add(
       SleepAlarm(
@@ -135,8 +127,8 @@ void main() {
       ),
     );
 
-    await tester.pumpWidget(
-      const GetMaterialApp(
+    await tester.pumpApp(
+      const MaterialApp(
         locale: Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: [Locale('en'), Locale('ar')],
@@ -160,8 +152,6 @@ void main() {
     tester.view.physicalSize = const Size(800, 1200);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
-
-    Get.reset();
     await tester.runAsync(SleepAlarmStore.load);
     await SleepAlarmStore.add(
       SleepAlarm(
@@ -174,8 +164,8 @@ void main() {
       ),
     );
 
-    await tester.pumpWidget(
-      const GetMaterialApp(
+    await tester.pumpApp(
+      const MaterialApp(
         locale: Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: [Locale('en'), Locale('ar')],

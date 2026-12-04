@@ -1,5 +1,5 @@
 import 'package:nutrifix/core/utils/app_logger.dart';
-import 'package:get_storage/get_storage.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 
 /// The signed-in user's profile in local-auth mode.
 ///
@@ -12,7 +12,7 @@ class LocalProfile {
 
   static Map<String, dynamic> read() {
     try {
-      final stored = GetStorage().read(storageKey);
+      final stored = AppStorage().read(storageKey);
       if (stored is Map) {
         return Map<String, dynamic>.from(stored);
       }
@@ -24,7 +24,7 @@ class LocalProfile {
 
   static Future<void> save(Map<String, dynamic> values) async {
     try {
-      await GetStorage().write(storageKey, values);
+      await AppStorage().write(storageKey, values);
     } catch (error) {
       AppLogger.error('LocalProfile.save', error);
       rethrow;
@@ -33,7 +33,7 @@ class LocalProfile {
 
   static Future<void> clear() async {
     try {
-      await GetStorage().remove(storageKey);
+      await AppStorage().remove(storageKey);
     } catch (error) {
       AppLogger.error('LocalProfile.clear', error);
       rethrow;

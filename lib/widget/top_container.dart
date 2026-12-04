@@ -2,16 +2,15 @@ import 'package:nutrifix/core/controller/medicine_controller.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nutrifix/core/utils/responsive.dart';
 
-class TopContainer extends StatelessWidget {
+class TopContainer extends ConsumerWidget {
   const TopContainer({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final MedicineController medicineController =
-        Get.find<MedicineController>();
+  Widget build(BuildContext context, WidgetRef ref) {
+    final int medicineCount = ref.watch(medicineProvider).medicines.length;
     return Column(
       mainAxisAlignment: MainAxisAlignment.start,
       children: [
@@ -45,20 +44,18 @@ class TopContainer extends StatelessWidget {
           ),
         ),
         SizedBox(height: (MediaQuery.of(context).size.height * 0.02)),
-        //lets show number of saved medicines from shared preferences
-        Obx(
-          () => Container(
-            alignment: Alignment.center,
-            padding: EdgeInsets.only(
-                bottom: (MediaQuery.of(context).size.height * 0.01)),
-            child: Text(
-              medicineController.medicines.length.toString(),
-              style: TextStyle(
-                color: AppColor.primaryText,
-                fontSize: Responsive.of(context).resolveFontSize(18),
-                fontWeight: FontWeight.w700,
-                fontFamily: AppStrings.fontFamilyPoppins,
-              ),
+        // Saved medicines count, kept in sync by the provider.
+        Container(
+          alignment: Alignment.center,
+          padding: EdgeInsets.only(
+              bottom: (MediaQuery.of(context).size.height * 0.01)),
+          child: Text(
+            medicineCount.toString(),
+            style: TextStyle(
+              color: AppColor.primaryText,
+              fontSize: Responsive.of(context).resolveFontSize(18),
+              fontWeight: FontWeight.w700,
+              fontFamily: AppStrings.fontFamilyPoppins,
             ),
           ),
         ),

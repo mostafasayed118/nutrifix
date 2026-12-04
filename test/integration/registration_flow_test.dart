@@ -1,5 +1,6 @@
 import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/app/composition/app_dependencies.dart';
+import 'package:nutrifix/app/composition/service_providers.dart';
 import 'package:nutrifix/core/auth/local_auth.dart';
 import 'package:nutrifix/core/data/repositories/authentication_repository.dart';
 import 'package:nutrifix/core/data/repositories/user_profile_repository.dart';
@@ -11,10 +12,10 @@ import 'package:nutrifix/view/login_and_register/complete_profile_view.dart';
 import 'package:nutrifix/view/login_and_register/register_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 
 import '../support/temp_storage.dart';
+import '../support/pump_app.dart';
 
 const String _fullName = 'Yara Hassan';
 const String _phone = '01012345678';
@@ -51,11 +52,11 @@ class _FailingUserProfileRepository extends UserProfileRepository {
 }
 
 Widget _host(Widget home) {
-  return GetMaterialApp(
+  return MaterialApp(
     locale: const Locale('en'),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: const [Locale('en'), Locale('ar')],
-    getPages: AppRoutes.pages,
+    onGenerateRoute: AppRoutes.routeFor,
     home: home,
   );
 }
@@ -107,14 +108,13 @@ void main() {
   late bool initialLocalAuthEnabled;
 
   setUpAll(() async {
-    await initIsolatedGetStorage('registration_flow');
+    await initIsolatedAppStorage('registration_flow');
   });
 
   setUp(() async {
     initialLocalAuthEnabled = LocalAuth.enabled;
     LocalAuth.enabled = true;
-    await GetStorage().erase();
-    Get.reset();
+    await AppStorage().erase();
   });
 
   tearDown(() {
@@ -130,7 +130,7 @@ void main() {
 
     registerAppDependencies();
 
-    await tester.pumpWidget(_host(const RegisterView()));
+    await tester.pumpApp(_host(const RegisterView()));
     await tester.pump();
     expect(find.byType(RegisterView), findsOneWidget);
 
@@ -159,14 +159,15 @@ void main() {
 
     final auth = _SpyAuthenticationRepository();
     final profile = _FailingUserProfileRepository();
-    // Registered before the app wiring so the root must not overwrite them.
-    Get.put<AuthenticationRepository>(auth);
-    Get.put<UserProfileRepository>(profile);
     registerAppDependencies();
-    expect(Get.find<AuthenticationRepository>(), same(auth));
-    expect(Get.find<UserProfileRepository>(), same(profile));
 
-    await tester.pumpWidget(_host(const RegisterView()));
+    await tester.pumpApp(
+      _host(const RegisterView()),
+      overrides: [
+        authenticationRepositoryProvider.overrideWithValue(auth),
+        userProfileRepositoryProvider.overrideWithValue(profile),
+      ],
+    );
     await tester.pump();
 
     await _fillValidForm(tester);

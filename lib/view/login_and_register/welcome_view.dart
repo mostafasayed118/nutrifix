@@ -1,5 +1,4 @@
-import 'package:nutrifix/app/app_routes.dart';
-import 'package:get/get.dart';
+﻿import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/core/settings/local_profile.dart';
 import 'package:nutrifix/core/utils/app_assets.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
@@ -78,7 +77,7 @@ class WelcomeView extends StatelessWidget {
                   textColor: AppColor.onPrimary,
                   text: AppStrings.goToHome,
                   onPressed: () {
-                    Get.offAllNamed(AppRoutes.mainTab);
+                    AppRoutes.restart(context, AppRoutes.mainTab);
                   },
                   backgroundColor: AppColor.primarySurface,
                   widthSize: 330,

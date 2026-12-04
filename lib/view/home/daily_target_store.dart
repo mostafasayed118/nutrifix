@@ -1,6 +1,8 @@
+import 'dart:async';
+
 import 'package:nutrifix/core/utils/app_logger.dart';
 import 'package:flutter/foundation.dart';
-import 'package:get_storage/get_storage.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 
 /// Stores the "today target" the user sets from the activity tracker.
 ///
@@ -24,14 +26,14 @@ class DailyTargetStore {
   }
 
   /// Reads the persisted targets. Falls back to the in-memory copy when
-  /// GetStorage is not available (for example inside widget tests).
+  /// AppStorage is not available (for example inside widget tests).
   static Future<void> load() async {
     if (_loaded) {
       return;
     }
     try {
-      await GetStorage.init();
-      final stored = GetStorage().read(storageKey);
+      await AppStorage.init();
+      final stored = AppStorage().read(storageKey);
       if (stored is Map) {
         stored.forEach((key, value) {
           if (key is String && value is int) {
@@ -41,7 +43,7 @@ class DailyTargetStore {
       }
       _storageReady = true;
     } catch (error) {
-      // GetStorage is unavailable: the in-memory copy stays authoritative.
+      // AppStorage is unavailable: the in-memory copy stays authoritative.
       AppLogger.error('DailyTargetStore.load', error);
     }
     _loaded = true;
@@ -55,11 +57,15 @@ class DailyTargetStore {
     if (!_storageReady) {
       return;
     }
-    try {
-      GetStorage().write(storageKey, Map<String, int>.from(_memory));
-    } catch (error) {
-      AppLogger.error('DailyTargetStore.setTarget', error);
-    }
+    // `write` reports a failed persist on its future; an unawaited call would
+    // leave that error unhandled, past this scope.
+    unawaited(
+      AppStorage()
+          .write(storageKey, Map<String, int>.from(_memory))
+          .catchError((Object error) {
+        AppLogger.error('DailyTargetStore.setTarget', error);
+      }),
+    );
   }
 
   static void clear() {

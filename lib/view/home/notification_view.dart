@@ -4,7 +4,7 @@ import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/notification/local_notification_service.dart';
 import 'package:flutter/material.dart';
-import 'package:get_storage/get_storage.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 
 import '../../core/utils/app_colors.dart';
 import '../../widget/notification_row.dart';
@@ -35,7 +35,7 @@ class _NotificationViewState extends State<NotificationView> {
   /// silently.
   Future<void> _loadHiberNote() async {
     final dismissed =
-        GetStorage().read<bool>(NotificationView.hiberNoteKey) ?? false;
+        AppStorage().read<bool>(NotificationView.hiberNoteKey) ?? false;
     if (dismissed) {
       return;
     }
@@ -49,7 +49,7 @@ class _NotificationViewState extends State<NotificationView> {
 
   Future<void> _dismissHiberNote() async {
     setState(() => _showHiberNote = false);
-    await GetStorage().write(NotificationView.hiberNoteKey, true);
+    await AppStorage().write(NotificationView.hiberNoteKey, true);
   }
 
   String _receivedLabel(BuildContext context, DateTime time) {

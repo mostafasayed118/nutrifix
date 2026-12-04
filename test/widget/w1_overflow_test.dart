@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:nutrifix/widget/normal_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../support/pump_app.dart';
 
 void main() {
   group('W1 overflow', () {
@@ -12,7 +13,7 @@ void main() {
       t.view.devicePixelRatio = 1.0;
       addTearDown(t.view.reset);
       var tapped = false;
-      await t.pumpWidget(
+      await t.pumpApp(
         MaterialApp(
           home: MediaQuery(
             data: const MediaQueryData(textScaler: TextScaler.linear(1.5)),

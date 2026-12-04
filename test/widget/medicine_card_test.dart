@@ -4,24 +4,23 @@ import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/widget/medicine_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/temp_storage.dart';
+import '../support/pump_app.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUpAll(() async {
-    await initIsolatedGetStorage('medicine_card');
+    await initIsolatedAppStorage('medicine_card');
   });
 
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
-    Get.reset();
     registerAppDependencies();
-    await GetStorage().erase();
+    await AppStorage().erase();
   });
 
   testWidgets('renders the medicine name and reminder interval', (
@@ -40,8 +39,8 @@ void main() {
       interval: 24,
     );
 
-    await tester.pumpWidget(
-      GetMaterialApp(
+    await tester.pumpApp(
+      MaterialApp(
         locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: const [Locale('en'), Locale('ar')],

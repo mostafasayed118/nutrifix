@@ -3,11 +3,11 @@ import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/view/reminder/new_entry/new_entry_controller.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:get/get.dart';
 import 'package:nutrifix/core/utils/responsive.dart';
 
-class MedicineTypeColumn extends StatelessWidget {
+class MedicineTypeColumn extends ConsumerWidget {
   const MedicineTypeColumn({
     super.key,
     required this.medicineType,
@@ -20,14 +20,14 @@ class MedicineTypeColumn extends StatelessWidget {
   final String iconPath;
   final bool isSelected;
   @override
-  Widget build(BuildContext context) {
-    final NewEntryController newEntryController =
-        Get.find<NewEntryController>();
+  Widget build(BuildContext context, WidgetRef ref) {
     return GestureDetector(
       onTap: () {
         //select medicine type
         // create a new block for selecting and adding new entry
-        newEntryController.updateSelectedMedicine(medicineType);
+        ref
+            .read(newEntryProvider.notifier)
+            .updateSelectedMedicine(medicineType);
       },
       child: Column(
         children: [

@@ -1,25 +1,25 @@
 import 'package:nutrifix/view/sleep_tracker/models/sleep_alarm.dart';
 import 'package:nutrifix/view/sleep_tracker/sleep_alarm_store.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get_storage/get_storage.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 
 import '../../support/temp_storage.dart';
 
 void main() {
   setUpAll(() async {
-    await initIsolatedGetStorage('sleep_alarm_store');
+    await initIsolatedAppStorage('sleep_alarm_store');
   });
 
   setUp(() async {
     SleepAlarmStore.resetForTest();
-    await GetStorage().erase();
+    await AppStorage().erase();
   });
   tearDown(SleepAlarmStore.resetForTest);
 
   group('SleepAlarmStore', () {
     test('a corrupt stored item is skipped without blocking valid entries',
         () async {
-      await GetStorage().write(SleepAlarmStore.storageKey, <Object>[
+      await AppStorage().write(SleepAlarmStore.storageKey, <Object>[
         <String, Object>{'id': 'broken'},
         <String, Object>{
           'id': 2,
@@ -166,14 +166,14 @@ void main() {
       );
 
       SleepAlarmStore.writeOverride = (key, value) async {
-        // Mirrors `GetStorage.write`: the container map is filled before the
+        // Mirrors `AppStorage.write`: the container map is filled before the
         // flush can fail.
-        GetStorage().writeInMemory(key, value);
+        AppStorage().writeInMemory(key, value);
         throw StateError('write failed');
       };
 
       void expectSeededStorage() {
-        final stored = GetStorage().read<List>(SleepAlarmStore.storageKey);
+        final stored = AppStorage().read<List>(SleepAlarmStore.storageKey);
         expect(stored, hasLength(1));
         expect((stored!.single as Map)['bedHour'], 22);
       }

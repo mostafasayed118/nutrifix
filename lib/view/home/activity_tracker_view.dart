@@ -7,7 +7,7 @@ import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/utils/app_colors.dart';
 import '../../widget/latest_activity_row.dart';
@@ -20,14 +20,15 @@ import 'workout_trend.dart';
 
 enum _ChartRange { weekly, monthly }
 
-class ActivityTrackerView extends StatefulWidget {
+class ActivityTrackerView extends ConsumerStatefulWidget {
   const ActivityTrackerView({super.key});
 
   @override
-  State<ActivityTrackerView> createState() => _ActivityTrackerViewState();
+  ConsumerState<ActivityTrackerView> createState() =>
+      _ActivityTrackerViewState();
 }
 
-class _ActivityTrackerViewState extends State<ActivityTrackerView> {
+class _ActivityTrackerViewState extends ConsumerState<ActivityTrackerView> {
   int touchedIndex = -1;
 
   _ChartRange _range = _ChartRange.weekly;
@@ -39,7 +40,6 @@ class _ActivityTrackerViewState extends State<ActivityTrackerView> {
     usesCompletion: false,
   );
 
-  final WaterController waterController = Get.find<WaterController>();
   final TextEditingController _targetController = TextEditingController();
 
   @override
@@ -54,6 +54,12 @@ class _ActivityTrackerViewState extends State<ActivityTrackerView> {
   void dispose() {
     _targetController.dispose();
     super.dispose();
+  }
+
+  String _waterLiters() {
+    ref.watch(waterProvider);
+    final double liters = ref.read(waterProvider.notifier).totalMl / 1000;
+    return '${liters.toStringAsFixed(1)}L';
   }
 
   Future<void> _load() async {
@@ -342,13 +348,10 @@ class _ActivityTrackerViewState extends State<ActivityTrackerView> {
                     Row(
                       children: [
                         Expanded(
-                          child: Obx(
-                            () => TodayTargetCell(
-                              icon: AppAssets.glassIcon,
-                              value:
-                                  '${(waterController.totalMl / 1000).toStringAsFixed(1)}L',
-                              title: AppStrings.waterIntake,
-                            ),
+                          child: TodayTargetCell(
+                            icon: AppAssets.glassIcon,
+                            value: _waterLiters(),
+                            title: AppStrings.waterIntake,
                           ),
                         ),
                         const SizedBox(width: 15),

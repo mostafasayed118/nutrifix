@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/app/composition/app_dependencies.dart';
-import 'package:nutrifix/core/cache/cache_helper.dart';
+import 'package:nutrifix/app/composition/service_providers.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
-import 'package:nutrifix/river_calories/new/viewmodels/nutrition_controller.dart';
 import 'package:nutrifix/river_calories/new/views/home_view.dart' as river_home;
 import 'package:nutrifix/view/home/home_view.dart';
 import 'package:nutrifix/view/meal_planner/meal_planner_view.dart';
@@ -17,18 +16,18 @@ import 'package:nutrifix/view/workout_tracker/workout_tracker_view.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../support/temp_storage.dart';
+import '../../support/pump_app.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUpAll(() async {
-    await initIsolatedGetStorage('ac1_ac11_followup');
+    await initIsolatedAppStorage('ac1_ac11_followup');
   });
 
   setUp(() async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
-    await GetStorage().erase();
-    Get.reset();
+    await AppStorage().erase();
   });
 
   Future<void> pumpApp(WidgetTester tester) async {
@@ -37,17 +36,20 @@ void main() {
     addTearDown(tester.view.reset);
 
     registerAppDependencies();
-    await Get.find<CacheHelper>().init();
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    await tester.runAsync(() => container.read(cacheHelperProvider).init());
 
-    await tester.pumpWidget(
-      GetMaterialApp(
+    await tester.pumpApp(
+      MaterialApp(
         locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: const [Locale('en'), Locale('ar')],
-        getPages: AppRoutes.pages,
+        onGenerateRoute: AppRoutes.routeFor,
         routes: AppRoutes.legacyRoutes,
         initialRoute: AppRoutes.mainTab,
       ),
+      container: container,
     );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 150));
@@ -85,7 +87,7 @@ void main() {
     final navigator = Navigator.of(tester.element(finder));
     expect(
       navigator,
-      same(Get.nestedKey(AppRoutes.workoutTab)!.currentState),
+      same(AppRoutes.nestedKey(AppRoutes.workoutTab)!.currentState),
     );
   }
 
@@ -210,7 +212,6 @@ void main() {
   testWidgets('AC11 Calories Estimation retains state across tab switches', (
     tester,
   ) async {
-    Get.lazyPut<NutritionControllerNew>(() => NutritionControllerNew());
     await pumpApp(tester);
     await openDestination(tester, 'Calories Estimation');
     expectInWorkoutTab(tester, find.byType(river_home.HomeViewNew));

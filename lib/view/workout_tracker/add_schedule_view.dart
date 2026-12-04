@@ -1,9 +1,9 @@
-import 'package:nutrifix/core/utils/app_assets.dart';
+﻿import 'package:nutrifix/core/utils/app_assets.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 
+import '../../app/app_routes.dart';
 import '../../common/common.dart';
 import '../../core/helper/show_snack_bar.dart';
 import '../../core/utils/app_colors.dart';
@@ -105,7 +105,7 @@ class _AddScheduleViewState extends State<AddScheduleView> {
         ),
       );
       if (mounted) {
-        Get.back();
+        AppRoutes.pop(context);
       }
     } catch (_) {
       if (!mounted) {

@@ -2,7 +2,6 @@ import 'package:carousel_slider/carousel_slider.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/l10n/app_localizations_en.dart';
-import 'package:nutrifix/river_meal/new/viewmodels/meal_plan_viewmodel.dart';
 import 'package:nutrifix/river_meal/new/views/meal_plan_result.dart';
 import 'package:nutrifix/view/login_and_register/what_your_goal_view.dart';
 import 'package:nutrifix/view/meal_planner/meal_food_details_view.dart';
@@ -12,19 +11,18 @@ import 'package:nutrifix/view/workout_tracker/workout_detail_view.dart';
 import 'package:nutrifix/widget/meal_category_cell.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 
 import '../support/temp_storage.dart';
+import '../support/pump_app.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  setUpAll(() => initIsolatedGetStorage('w3_copy_rendering'));
+  setUpAll(() => initIsolatedAppStorage('w3_copy_rendering'));
   setUp(() async {
-    Get.reset();
     MealScheduleStore.resetForTest();
-    await GetStorage().erase();
+    await AppStorage().erase();
   });
   tearDown(MealScheduleStore.resetForTest);
 
@@ -34,12 +32,11 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
-    Get.put(MealPlanViewModel());
-    await tester.pumpWidget(
-      GetMaterialApp(
-        locale: const Locale('en'),
+    await tester.pumpApp(
+      const MaterialApp(
+        locale: Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: const [Locale('en'), Locale('ar')],
+        supportedLocales: [Locale('en'), Locale('ar')],
         home: MealPlanResult(),
       ),
     );
@@ -58,12 +55,11 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
-    Get.put(MealPlanViewModel());
-    await tester.pumpWidget(
-      GetMaterialApp(
-        locale: const Locale('ar'),
+    await tester.pumpApp(
+      const MaterialApp(
+        locale: Locale('ar'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: const [Locale('en'), Locale('ar')],
+        supportedLocales: [Locale('en'), Locale('ar')],
         home: MealPlanResult(),
       ),
     );
@@ -82,7 +78,7 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
-    await tester.pumpWidget(
+    await tester.pumpApp(
       const MaterialApp(
         locale: Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -112,7 +108,7 @@ void main() {
     addTearDown(tester.view.reset);
 
     await tester.runAsync(MealScheduleStore.load);
-    await tester.pumpWidget(
+    await tester.pumpApp(
       const MaterialApp(
         locale: Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -135,7 +131,7 @@ void main() {
     addTearDown(tester.view.reset);
 
     await tester.runAsync(MealScheduleStore.load);
-    await tester.pumpWidget(
+    await tester.pumpApp(
       const MaterialApp(
         locale: Locale('ar'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -160,7 +156,7 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
-    await tester.pumpWidget(
+    await tester.pumpApp(
       const MaterialApp(
         locale: Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -204,7 +200,7 @@ void main() {
     expect(view.goalArray[1]['subtitle'], fullSubtitle);
     expect(view.goalArray[2]['title'], 'Lose Fat');
 
-    await tester.pumpWidget(
+    await tester.pumpApp(
       MaterialApp(
         locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,

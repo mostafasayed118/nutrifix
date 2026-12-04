@@ -7,10 +7,10 @@ import 'package:nutrifix/view/login_and_register/complete_profile_view.dart';
 import 'package:nutrifix/view/login_and_register/what_your_goal_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 
 import '../../support/temp_storage.dart';
+import '../../support/pump_app.dart';
 
 Future<void> _fillForm(WidgetTester tester) async {
   await tester.enterText(find.byType(TextFormField).at(0), 'Male');
@@ -24,12 +24,11 @@ Future<void> _fillForm(WidgetTester tester) async {
 
 void main() {
   setUpAll(() async {
-    await initIsolatedGetStorage('complete_profile_view');
+    await initIsolatedAppStorage('complete_profile_view');
   });
 
   setUp(() async {
-    await GetStorage().erase();
-    Get.reset();
+    await AppStorage().erase();
     registerAppDependencies();
     LocalAuth.enabled = true;
   });
@@ -46,7 +45,7 @@ void main() {
     addTearDown(tester.view.reset);
 
     final navigatorKey = GlobalKey<NavigatorState>();
-    await tester.pumpWidget(
+    await tester.pumpApp(
       MaterialApp(
         navigatorKey: navigatorKey,
         locale: const Locale('en'),
@@ -81,7 +80,7 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
-    await tester.pumpWidget(
+    await tester.pumpApp(
       const MaterialApp(
         locale: Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -114,7 +113,7 @@ void main() {
 
     final navigatorKey = GlobalKey<NavigatorState>();
     bool? popResult;
-    await tester.pumpWidget(
+    await tester.pumpApp(
       MaterialApp(
         navigatorKey: navigatorKey,
         locale: const Locale('en'),
@@ -154,13 +153,13 @@ void main() {
     addTearDown(tester.view.reset);
 
     final navigatorKey = GlobalKey<NavigatorState>();
-    await tester.pumpWidget(
-      GetMaterialApp(
+    await tester.pumpApp(
+      MaterialApp(
         navigatorKey: navigatorKey,
         locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: const [Locale('en'), Locale('ar')],
-        getPages: AppRoutes.pages,
+        onGenerateRoute: AppRoutes.routeFor,
         home: const Scaffold(body: Center(child: Text('HOST'))),
       ),
     );

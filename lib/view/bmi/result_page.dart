@@ -1,4 +1,4 @@
-import 'package:nutrifix/core/controller/bmi_controller.dart';
+﻿import 'package:nutrifix/core/controller/bmi_controller.dart';
 import 'package:nutrifix/core/utils/app_assets.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
@@ -6,18 +6,18 @@ import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/main_tab/select_view.dart';
 import 'package:nutrifix/widget/react_button.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:percent_indicator/circular_percent_indicator.dart';
 
-class ResultPage extends StatelessWidget {
+class ResultPage extends ConsumerWidget {
   const ResultPage({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final double screenWidth = MediaQuery.of(context).size.width;
     final double screenHeight = MediaQuery.of(context).size.height;
     final l10n = AppLocalizations.of(context);
-    final bmiController = Get.find<BMIController>();
+    final BmiState bmiController = ref.watch(bmiProvider);
     return SafeArea(
       child: Scaffold(
         appBar: AppBar(
@@ -88,18 +88,16 @@ class ResultPage extends StatelessWidget {
                   SizedBox(height: screenHeight * 0.02),
                   Row(
                     children: [
-                      Obx(
-                        () => Padding(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: screenWidth * 0.02,
-                          ),
-                          child: Text(
-                            l10n.bmiYourBmiIsTitle,
-                            style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 28,
-                              color: bmiController.colorStattusText.value,
-                            ),
+                      Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: screenWidth * 0.02,
+                        ),
+                        child: Text(
+                          l10n.bmiYourBmiIsTitle,
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 28,
+                            color: bmiController.statusTextColor,
                           ),
                         ),
                       ),
@@ -108,38 +106,37 @@ class ResultPage extends StatelessWidget {
                   SizedBox(height: screenHeight * 0.01),
                   SizedBox(
                     height: screenHeight * 0.4,
-                    child: Obx(
-                      () => CircularPercentIndicator(
-                        animationDuration: 1000,
-                        footer: Padding(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: screenWidth * 0.02,
-                          ),
-                          child: Text(
-                            bmiController.bmiStatus.value,
-                            style: TextStyle(
-                              color: bmiController.colorStattusText.value,
-                              fontSize: 20,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
+                    child: CircularPercentIndicator(
+                      animationDuration: 1000,
+                      footer: Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: screenWidth * 0.02,
                         ),
-                        radius: screenWidth * 0.3,
-                        lineWidth: screenWidth * 0.06,
-                        animation: true,
-                        circularStrokeCap: CircularStrokeCap.round,
-                        percent: bmiController.tempBMI.value / 100,
-                        center: Text(
-                          "${bmiController.bmi.value}%",
+                        child: Text(
+                          bmiController.bmiStatus,
                           style: TextStyle(
-                            color: bmiController.colorStattusText.value,
-                            fontSize: 50,
+                            color: bmiController.statusTextColor,
+                            fontSize: 20,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
-                        progressColor: bmiController.colorStattus.value,
-                        backgroundColor: bmiController.colorStattus.value
-                            .withValues(alpha: 0.2),
+                      ),
+                      radius: screenWidth * 0.3,
+                      lineWidth: screenWidth * 0.06,
+                      animation: true,
+                      circularStrokeCap: CircularStrokeCap.round,
+                      percent: bmiController.tempBmi / 100,
+                      center: Text(
+                        "${bmiController.bmi}%",
+                        style: TextStyle(
+                          color: bmiController.statusTextColor,
+                          fontSize: 50,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      progressColor: bmiController.statusColor,
+                      backgroundColor: bmiController.statusColor.withValues(
+                        alpha: 0.2,
                       ),
                     ),
                   ),
@@ -158,7 +155,7 @@ class ResultPage extends StatelessWidget {
                             Flexible(child: Text(l10n.bmiYourBmiIs)),
                             Flexible(
                               child: Text(
-                                "${bmiController.bmi.value} ${l10n.bmiPerSquareMeter}",
+                                "${bmiController.bmi} ${l10n.bmiPerSquareMeter}",
                                 style: const TextStyle(
                                   fontWeight: FontWeight.bold,
                                 ),
@@ -168,9 +165,7 @@ class ResultPage extends StatelessWidget {
                         ),
                         SizedBox(height: screenHeight * 0.01),
                         Text(
-                          l10n.bmiCategoryAdvice(
-                            bmiController.bmiStatus.value,
-                          ),
+                          l10n.bmiCategoryAdvice(bmiController.bmiStatus),
                         ),
                       ],
                     ),
@@ -178,7 +173,7 @@ class ResultPage extends StatelessWidget {
                   SizedBox(height: screenHeight * 0.02),
                   MyReactButton(
                     onPress: () {
-                      Get.back();
+                      Navigator.of(context).pop();
                     },
                     btnName: AppStrings.done,
                     icon: Icons.arrow_back_ios_new_outlined,

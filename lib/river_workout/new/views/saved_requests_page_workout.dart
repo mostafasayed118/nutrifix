@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/app_routes.dart';
+import '../../../core/ui/app_feedback.dart';
 import '../../../core/utils/app_assets.dart';
 import '../../../core/utils/app_colors.dart';
 import '../../../core/utils/app_strings.dart';
@@ -9,22 +10,23 @@ import '../../../l10n/app_localizations.dart';
 import '../../../widget/normal_button.dart';
 import '../viewmodels/workout_plan_viewmodel.dart';
 
-class SavedRequestsWorkoutPage extends StatefulWidget {
+class SavedRequestsWorkoutPage extends ConsumerStatefulWidget {
   const SavedRequestsWorkoutPage({super.key});
 
   @override
-  State<SavedRequestsWorkoutPage> createState() =>
+  ConsumerState<SavedRequestsWorkoutPage> createState() =>
       _SavedRequestsWorkoutPageState();
 }
 
-class _SavedRequestsWorkoutPageState extends State<SavedRequestsWorkoutPage> {
+class _SavedRequestsWorkoutPageState
+    extends ConsumerState<SavedRequestsWorkoutPage> {
   /// Above this drawn width the page becomes a two-pane list-detail; the tab
   /// shell caps the page at 720/960, so the threshold is on the column, not on
   /// the raw panel.
   static const double _twoPaneBreakpoint = 700;
 
-  final WorkoutPlanViewModel viewModelWorkout =
-      Get.find<WorkoutPlanViewModel>();
+  WorkoutPlanViewModel get viewModelWorkout =>
+      ref.read(workoutPlanProvider.notifier);
 
   /// The view model is not reactive, so the list lives in state: deleting the
   /// last plan now flips the page to its empty state immediately.
@@ -233,7 +235,7 @@ class _SavedRequestsWorkoutPageState extends State<SavedRequestsWorkoutPage> {
   void _showPlanDialog(BuildContext context, int index) {
     final l10n = AppLocalizations.of(context);
     final plan = savedPlans[index];
-    Get.dialog(
+    showAppDialog(
       AlertDialog(
         backgroundColor: AppColor.backgroundColor,
         title: Text(
@@ -275,7 +277,7 @@ class _SavedRequestsWorkoutPageState extends State<SavedRequestsWorkoutPage> {
           NormalButton(
             textColor: AppColor.primaryText,
             text: l10n.close,
-            onPressed: () => Get.back(),
+            onPressed: () => Navigator.of(context).pop(),
             backgroundColor: AppColor.white,
             widthSize: 60,
             heightSize: 20,

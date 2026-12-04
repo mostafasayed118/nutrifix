@@ -1,5 +1,5 @@
 import 'package:nutrifix/core/utils/app_logger.dart';
-import 'package:get_storage/get_storage.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 
 import '../../core/auth/local_auth.dart';
 import '../../core/utils/app_strings.dart';
@@ -116,7 +116,7 @@ class DashboardStats {
 
   static Map<String, dynamic> _readProfile() {
     try {
-      final stored = GetStorage().read('localProfile');
+      final stored = AppStorage().read('localProfile');
       if (stored is Map) {
         return Map<String, dynamic>.from(stored);
       }

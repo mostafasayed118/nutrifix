@@ -1,6 +1,6 @@
 import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/app/composition/app_dependencies.dart';
-import 'package:nutrifix/core/cache/cache_helper.dart';
+import 'package:nutrifix/app/composition/service_providers.dart';
 import 'package:nutrifix/core/utils/app_assets.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/calorie_estimation/cam_nav.dart';
@@ -16,24 +16,24 @@ import 'package:nutrifix/view/reminder/new_entry/new_entry_page.dart';
 import 'package:nutrifix/view/reminder/success_screen/success_screen.dart';
 import 'package:nutrifix/view/workout_tracker/workout_tracker_view.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../support/temp_storage.dart';
+import '../../support/pump_app.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUpAll(() async {
-    await initIsolatedGetStorage('main_tab_view');
+    await initIsolatedAppStorage('main_tab_view');
   });
 
   setUp(() async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
-    await GetStorage().erase();
-    Get.reset();
+    await AppStorage().erase();
   });
 
   tearDown(() {
@@ -46,17 +46,21 @@ void main() {
     addTearDown(tester.view.reset);
 
     registerAppDependencies();
-    await Get.find<CacheHelper>().init();
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    await tester.runAsync(() => container.read(cacheHelperProvider).init());
 
-    await tester.pumpWidget(
-      GetMaterialApp(
+    await tester.pumpApp(
+      MaterialApp(
+        navigatorKey: AppRoutes.rootNavigatorKey,
         locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: const [Locale('en'), Locale('ar')],
-        getPages: AppRoutes.pages,
+        onGenerateRoute: AppRoutes.routeFor,
         routes: AppRoutes.legacyRoutes,
         initialRoute: AppRoutes.mainTab,
       ),
+      container: container,
     );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 150));
@@ -256,7 +260,7 @@ void main() {
   ) async {
     await pumpApp(tester);
 
-    Get.toNamed('started');
+    AppRoutes.rootNavigatorKey.currentState!.pushNamed('started');
     await tester.pumpAndSettle();
 
     expect(find.byType(StartedView), findsOneWidget);
@@ -278,7 +282,11 @@ void main() {
       final page = AppRoutes.pageFor(entry.key);
       expect(page, isNotNull, reason: entry.key);
       expect(page!.name, AppRoutes.legacyAliases[entry.key], reason: entry.key);
-      expect(page.page().runtimeType, entry.value, reason: entry.key);
+      expect(
+        page.builder(RouteSettings(name: entry.key)).runtimeType,
+        entry.value,
+        reason: entry.key,
+      );
     }
   });
 

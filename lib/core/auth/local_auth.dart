@@ -5,7 +5,7 @@ import 'dart:math';
 import 'package:crypto/crypto.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
-import 'package:get_storage/get_storage.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 
 import '../utils/app_logger.dart';
 
@@ -28,7 +28,7 @@ class LocalAuth {
 
   static String get _demoEmailKey => _demoEmail.trim().toLowerCase();
 
-  static final GetStorage _box = GetStorage();
+  static final AppStorage _box = AppStorage();
 
   static Map<String, dynamic> _users() {
     try {

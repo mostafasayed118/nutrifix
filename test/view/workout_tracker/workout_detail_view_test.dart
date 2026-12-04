@@ -2,6 +2,7 @@ import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/workout_tracker/workout_detail_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../../support/pump_app.dart';
 
 Widget _app(Map<String, dynamic> dObj) {
   return MaterialApp(
@@ -18,7 +19,7 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
-    await tester.pumpWidget(
+    await tester.pumpApp(
       _app(const {
         'image': 'assets/images/Workout1.png',
         'title': 'Full body Workout',
@@ -42,7 +43,7 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
-    await tester.pumpWidget(_app(const {'title': 'Evening Yoga'}));
+    await tester.pumpApp(_app(const {'title': 'Evening Yoga'}));
     await tester.pump();
 
     expect(tester.takeException(), isNull);
@@ -58,7 +59,7 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
-    await tester.pumpWidget(
+    await tester.pumpApp(
       _app(const {
         'title': 'Evening Yoga',
         'exercises': '11 Exercises',

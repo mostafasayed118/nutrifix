@@ -6,7 +6,7 @@ import 'package:nutrifix/core/data/repositories/profile_sync_service.dart';
 import 'package:nutrifix/core/data/repositories/user_profile_repository.dart';
 import 'package:nutrifix/core/settings/local_profile.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get_storage/get_storage.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 
 import '../../../support/temp_storage.dart';
 
@@ -19,11 +19,11 @@ void main() {
   late List<Map<String, dynamic>> adopted;
 
   setUpAll(() async {
-    await initIsolatedGetStorage('profile_sync_service');
+    await initIsolatedAppStorage('profile_sync_service');
   });
 
   setUp(() async {
-    await GetStorage().erase();
+    await AppStorage().erase();
     LocalAuth.enabled = false;
     repository = UserProfileRepository();
     currentUid = 'uid-a';
@@ -33,7 +33,7 @@ void main() {
 
   tearDown(() async {
     UserProfileRepository.resetDocumentReader();
-    await GetStorage().erase();
+    await AppStorage().erase();
   });
 
   ProfileSyncService buildSync({

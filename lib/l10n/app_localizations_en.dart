@@ -1466,7 +1466,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyLocalStorageBody =>
-      'Your history and settings are stored on this device using GetStorage and SharedPreferences. This data stays on the device unless a feature sends it to an external service.';
+      'Your history and settings are stored locally on this device. This data stays on the device unless a feature sends it to an external service.';
 
   @override
   String get privacyAiProcessing => 'AI Processing';

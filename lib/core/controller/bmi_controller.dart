@@ -1,55 +1,148 @@
 import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:flutter/widgets.dart';
-import 'package:get/get.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class BMIController extends GetxController {
-  RxString gender = AppStrings.male.obs;
-  RxInt weight = 60.obs;
-  RxInt age = 20.obs;
-  RxDouble height = 100.0.obs;
-  RxString bmi = "".obs;
-  RxDouble tempBMI = 0.0.obs;
-  RxString bmiStatus = "".obs;
-  Rx<Color> colorStattus = AppColor.primaryColor1.obs;
+/// The BMI form values plus the result of the last calculation.
+class BmiState {
+  BmiState({
+    String? gender,
+    this.weight = 60,
+    this.age = 20,
+    this.height = 100.0,
+    this.bmi = '',
+    this.tempBmi = 0.0,
+    this.bmiStatus = '',
+    Color? statusColor,
+    Color? statusTextColor,
+  })  : gender = gender ?? AppStrings.male,
+        statusColor = statusColor ?? AppColor.primaryColor1,
+        statusTextColor = statusTextColor ?? AppColor.primaryText;
 
-  /// Text-safe twin of [colorStattus]. The ring keeps the bright status
-  /// fill, the labels use ink that clears WCAG body text on the card.
-  Rx<Color> colorStattusText = AppColor.primaryText.obs;
+  final String gender;
+  final int weight;
+  final int age;
+  final double height;
+  final String bmi;
+  final double tempBmi;
+  final String bmiStatus;
+
+  /// The ring fill for the current band.
+  final Color statusColor;
+
+  /// Text-safe twin of [statusColor]; the labels use ink that clears WCAG
+  /// body text on the card.
+  final Color statusTextColor;
+
+  BmiState copyWith({
+    String? gender,
+    int? weight,
+    int? age,
+    double? height,
+    String? bmi,
+    double? tempBmi,
+    String? bmiStatus,
+    Color? statusColor,
+    Color? statusTextColor,
+  }) {
+    return BmiState(
+      gender: gender ?? this.gender,
+      weight: weight ?? this.weight,
+      age: age ?? this.age,
+      height: height ?? this.height,
+      bmi: bmi ?? this.bmi,
+      tempBmi: tempBmi ?? this.tempBmi,
+      bmiStatus: bmiStatus ?? this.bmiStatus,
+      statusColor: statusColor ?? this.statusColor,
+      statusTextColor: statusTextColor ?? this.statusTextColor,
+    );
+  }
+}
+
+final NotifierProvider<BMIController, BmiState> bmiProvider =
+    NotifierProvider<BMIController, BmiState>(BMIController.new);
+
+class BMIController extends Notifier<BmiState> {
+  @override
+  BmiState build() => BmiState();
 
   void genderHandle(String value) {
-    gender.value = value;
+    state = state.copyWith(gender: value);
+  }
+
+  void setWeight(int value) {
+    state = state.copyWith(weight: value);
+  }
+
+  void incrementWeight() {
+    state = state.copyWith(weight: state.weight + 1);
+  }
+
+  void decrementWeight() {
+    state = state.copyWith(weight: state.weight - 1);
+  }
+
+  void setHeight(double value) {
+    state = state.copyWith(height: value);
+  }
+
+  void incrementAge() {
+    state = state.copyWith(age: state.age + 1);
+  }
+
+  void decrementAge() {
+    state = state.copyWith(age: state.age - 1);
   }
 
   void calculatorBMI() {
-    var hMeter = height / 100;
-    tempBMI.value = weight / (hMeter * hMeter);
-    bmi.value = tempBMI.toStringAsFixed(1);
-    tempBMI.value = double.parse(bmi.value);
-    findStatus();
+    final double hMeter = state.height / 100;
+    final double raw = state.weight / (hMeter * hMeter);
+    final String bmi = raw.toStringAsFixed(1);
+    state = state.copyWith(bmi: bmi);
+    findStatus(double.parse(bmi));
   }
 
-  void findStatus() {
-    if (tempBMI.value < 18.5) {
-      bmiStatus.value = "UnderWeight";
-      colorStattus.value = AppColor.warning;
-      colorStattusText.value = AppColor.warningText;
-    } else if (tempBMI.value < 25) {
-      bmiStatus.value = "Normal";
-      colorStattus.value = AppColor.success;
-      colorStattusText.value = AppColor.successText;
-    } else if (tempBMI.value < 30) {
-      bmiStatus.value = "OverWeight";
-      colorStattus.value = AppColor.dangerSoft;
-      colorStattusText.value = AppColor.dangerSoftText;
-    } else if (tempBMI.value < 35) {
-      bmiStatus.value = "OBESE";
-      colorStattus.value = AppColor.red;
-      colorStattusText.value = AppColor.dangerText;
-    } else {
-      bmiStatus.value = "Extremely OBESE";
-      colorStattus.value = AppColor.black;
-      colorStattusText.value = AppColor.black;
+  void findStatus(double tempBmi) {
+    final StatusBand band = _bandFor(tempBmi);
+    state = state.copyWith(
+      tempBmi: tempBmi,
+      bmiStatus: band.label,
+      statusColor: band.ring,
+      statusTextColor: band.ink,
+    );
+  }
+
+  StatusBand _bandFor(double value) {
+    if (value < 18.5) {
+      return (
+        label: 'UnderWeight',
+        ring: AppColor.warning,
+        ink: AppColor.warningText,
+      );
     }
+    if (value < 25) {
+      return (
+        label: 'Normal',
+        ring: AppColor.success,
+        ink: AppColor.successText,
+      );
+    }
+    if (value < 30) {
+      return (
+        label: 'OverWeight',
+        ring: AppColor.dangerSoft,
+        ink: AppColor.dangerSoftText,
+      );
+    }
+    if (value < 35) {
+      return (label: 'OBESE', ring: AppColor.red, ink: AppColor.dangerText);
+    }
+    return (
+      label: 'Extremely OBESE',
+      ring: AppColor.black,
+      ink: AppColor.black,
+    );
   }
 }
+
+typedef StatusBand = ({String label, Color ring, Color ink});

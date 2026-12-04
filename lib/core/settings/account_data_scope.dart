@@ -15,7 +15,7 @@ class AccountDataScope {
   /// Used in failure reports, so it must name the feature, not a key.
   final String name;
 
-  /// `GetStorage` keys owned exclusively by this scope.
+  /// `AppStorage` keys owned exclusively by this scope.
   final Set<String> storageKeys;
 
   /// Drops the in-memory copy held by a live controller, when one exists.

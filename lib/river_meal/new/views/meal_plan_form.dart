@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/app_routes.dart';
 import '../../../core/settings/ai_consent.dart';
+import '../../../core/ui/app_feedback.dart';
 import '../../../core/utils/app_assets.dart';
 import '../../../core/utils/app_colors.dart';
 import '../../../core/utils/app_strings.dart';
@@ -13,17 +14,14 @@ import '../viewmodels/meal_plan_viewmodel.dart';
 import '../widgets/custom_input_field_meal.dart';
 
 // Form to input user details for generating a meal plan
-class MealPlanForm extends StatefulWidget {
+class MealPlanForm extends ConsumerStatefulWidget {
   const MealPlanForm({super.key});
 
   @override
-  State<MealPlanForm> createState() => _MealPlanFormState();
+  ConsumerState<MealPlanForm> createState() => _MealPlanFormState();
 }
 
-class _MealPlanFormState extends State<MealPlanForm> {
-  late final MealPlanViewModel mealPlanViewModel =
-      Get.find<MealPlanViewModel>();
-
+class _MealPlanFormState extends ConsumerState<MealPlanForm> {
   final _formKey = GlobalKey<FormState>();
   final Map<String, TextEditingController> _controllers = {
     'Age': TextEditingController(),
@@ -75,6 +73,7 @@ class _MealPlanFormState extends State<MealPlanForm> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final MealPlanState mealState = ref.watch(mealPlanProvider);
     final fieldLabels = <String, String>{
       'Age': l10n.age,
       'Height': l10n.height,
@@ -149,97 +148,85 @@ class _MealPlanFormState extends State<MealPlanForm> {
           ),
         ],
       ),
-      body: Obx(() {
-        if (mealPlanViewModel.isLoading.value) {
-          return Center(
-            child: CircularProgressIndicator(
-              valueColor: AlwaysStoppedAnimation<Color>(AppColor.primaryColor1),
-              backgroundColor: AppColor.backgroundColor,
-              strokeWidth: 5,
-              semanticsLabel: l10n.commonLoading,
-              semanticsValue: l10n.commonLoading,
-              value: null,
-              color: AppColor.primaryColor1,
-            ),
-          );
-        }
-        return Form(
-          key: _formKey,
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(16.0),
-            child: Column(
-              children: [
-                ..._controllers.entries.map((entry) {
-                  return CustomInputFieldMeal(
-                    keyboardType:
-                        keyboardTypes[entry.key] ?? TextInputType.text,
-                    iconData: _iconMapping[entry.key] ?? Icons.question_mark,
-                    label: fieldLabels[entry.key] ?? entry.key,
-                    controller: entry.value,
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return l10n.aiMealFieldRequired(
-                          fieldLabels[entry.key] ?? entry.key,
-                        );
-                      }
-                      return null;
-                    },
-                  );
-                }),
-                const SizedBox(height: 20),
-                const AiModelDropdown(),
-                const SizedBox(height: 20),
-                NormalButton(
-                  textColor: AppColor.primaryText,
-                  text: l10n.aiMealGenerateButton,
-                  onPressed: () async {
-                    if (!await AiConsent.ensureAccepted(context)) return;
-                    if (!mounted) return;
-                    final form = _formKey.currentState;
-                    if (form == null || !form.validate()) return;
-                    final inputs = _controllers.map(
-                      (key, value) => MapEntry(key, value.text),
-                    );
-                    await mealPlanViewModel.generateMealPlan(inputs);
-                    if (!mounted || !context.mounted) return;
-                    if (mealPlanViewModel.mealPlans.value != null) {
-                      AppRoutes.navigate(context, AppRoutes.mealPlanResult);
-                    } else if (mealPlanViewModel
-                        .errorMessage.value.isNotEmpty) {
-                      Get.snackbar(
-                        l10n.commonError,
-                        mealPlanViewModel.errorMessage.value,
-                        snackPosition: SnackPosition.BOTTOM,
-                        backgroundColor: AppColor.red,
-                        colorText: AppColor.onPrimary,
-                        duration: const Duration(seconds: 3),
-                        isDismissible: true,
-                        shouldIconPulse: true,
-                        borderRadius: 15,
-                        dismissDirection: DismissDirection.horizontal,
-                        margin: const EdgeInsets.all(20),
-                        animationDuration: const Duration(seconds: 1),
-                        forwardAnimationCurve: Curves.easeOutBack,
-                        icon: Icon(
-                          Icons.error,
-                          color: AppColor.onPrimary,
-                          size: 30,
-                        ),
+      body: mealState.isLoading
+          ? Center(
+              child: CircularProgressIndicator(
+                valueColor:
+                    AlwaysStoppedAnimation<Color>(AppColor.primaryColor1),
+                backgroundColor: AppColor.backgroundColor,
+                strokeWidth: 5,
+                semanticsLabel: l10n.commonLoading,
+                semanticsValue: l10n.commonLoading,
+                value: null,
+                color: AppColor.primaryColor1,
+              ),
+            )
+          : Form(
+              key: _formKey,
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(16.0),
+                child: Column(
+                  children: [
+                    ..._controllers.entries.map((entry) {
+                      return CustomInputFieldMeal(
+                        keyboardType:
+                            keyboardTypes[entry.key] ?? TextInputType.text,
+                        iconData:
+                            _iconMapping[entry.key] ?? Icons.question_mark,
+                        label: fieldLabels[entry.key] ?? entry.key,
+                        controller: entry.value,
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return l10n.aiMealFieldRequired(
+                              fieldLabels[entry.key] ?? entry.key,
+                            );
+                          }
+                          return null;
+                        },
                       );
-                    }
-                  },
-                  backgroundColor: AppColor.white,
-                  widthSize: 300,
-                  heightSize: 60,
-                  borderColor: AppColor.primaryText,
-                  fontSize: 22,
+                    }),
+                    const SizedBox(height: 20),
+                    const AiModelDropdown(),
+                    const SizedBox(height: 20),
+                    NormalButton(
+                      textColor: AppColor.primaryText,
+                      text: l10n.aiMealGenerateButton,
+                      onPressed: () async {
+                        if (!await AiConsent.ensureAccepted(context)) return;
+                        if (!mounted) return;
+                        final form = _formKey.currentState;
+                        if (form == null || !form.validate()) return;
+                        final inputs = _controllers.map(
+                          (key, value) => MapEntry(key, value.text),
+                        );
+                        await ref
+                            .read(mealPlanProvider.notifier)
+                            .generateMealPlan(inputs);
+                        if (!mounted || !context.mounted) return;
+                        final MealPlanState result = ref.read(mealPlanProvider);
+                        if (result.plan != null) {
+                          AppRoutes.navigate(context, AppRoutes.mealPlanResult);
+                        } else if (result.errorMessage.isNotEmpty) {
+                          showAppSnackBar(
+                            l10n.commonError,
+                            result.errorMessage,
+                            success: false,
+                            duration: const Duration(seconds: 3),
+                            margin: 20,
+                          );
+                        }
+                      },
+                      backgroundColor: AppColor.white,
+                      widthSize: 300,
+                      heightSize: 60,
+                      borderColor: AppColor.primaryText,
+                      fontSize: 22,
+                    ),
+                    const SizedBox(height: 20),
+                  ],
                 ),
-                const SizedBox(height: 20),
-              ],
+              ),
             ),
-          ),
-        );
-      }),
     );
   }
 

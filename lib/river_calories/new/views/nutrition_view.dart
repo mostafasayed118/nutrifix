@@ -2,21 +2,21 @@ import '../../../app/app_routes.dart';
 import 'package:nutrifix/river_calories/new/viewmodels/nutrition_controller.dart';
 import 'package:nutrifix/river_calories/new/widgets/nutrition_card.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/utils/app_assets.dart';
 import '../../../core/utils/app_colors.dart';
 import '../../../core/utils/app_strings.dart';
 import '../../../l10n/app_localizations.dart';
+import '../models/nutrition_model.dart';
 
-class NutritionViewNew extends StatelessWidget {
-  final NutritionControllerNew controller = Get.find();
-
-  NutritionViewNew({super.key});
+class NutritionViewNew extends ConsumerWidget {
+  const NutritionViewNew({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final NutritionModelNew data = ref.watch(nutritionProvider).nutritionData;
     return Scaffold(
       appBar: AppBar(
         backgroundColor: AppColor.backgroundColor,
@@ -55,7 +55,7 @@ class NutritionViewNew extends StatelessWidget {
         actions: [
           IconButton(
             icon: Icon(Icons.save, color: AppColor.primaryText, size: 30),
-            onPressed: controller.saveRequest,
+            onPressed: ref.read(nutritionProvider.notifier).saveRequest,
           ),
           InkWell(
             onTap: () {
@@ -85,12 +85,12 @@ class NutritionViewNew extends StatelessWidget {
         physics: const NeverScrollableScrollPhysics(),
         child: Center(
           child: NutritionCardNew(
-            title: controller.nutritionData.value.title,
-            description: controller.nutritionData.value.description,
-            sugar: controller.nutritionData.value.sugar,
-            protein: controller.nutritionData.value.protein,
-            fibers: controller.nutritionData.value.fibers,
-            fats: controller.nutritionData.value.fats,
+            title: data.title,
+            description: data.description,
+            sugar: data.sugar,
+            protein: data.protein,
+            fibers: data.fibers,
+            fats: data.fats,
           ),
         ),
       ),

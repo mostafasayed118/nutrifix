@@ -1,7 +1,7 @@
 import 'package:nutrifix/view/workout_tracker/models/workout_schedule_entry.dart';
 import 'package:nutrifix/view/workout_tracker/workout_schedule_store.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get_storage/get_storage.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 
 import '../../support/temp_storage.dart';
 
@@ -25,12 +25,12 @@ WorkoutScheduleEntry _entry(
 
 void main() {
   setUpAll(() async {
-    await initIsolatedGetStorage('workout_schedule_store');
+    await initIsolatedAppStorage('workout_schedule_store');
   });
 
   setUp(() async {
     WorkoutScheduleStore.resetForTest();
-    await GetStorage().erase();
+    await AppStorage().erase();
   });
   tearDown(WorkoutScheduleStore.resetForTest);
 
@@ -50,7 +50,7 @@ void main() {
 
     test('a corrupt stored item is skipped without blocking valid entries',
         () async {
-      await GetStorage().write(WorkoutScheduleStore.storageKey, <Object>[
+      await AppStorage().write(WorkoutScheduleStore.storageKey, <Object>[
         <String, Object>{'id': 'broken'},
         <String, Object>{
           'id': 2,
@@ -88,14 +88,14 @@ void main() {
       await WorkoutScheduleStore.add(_entry(1, date: DateTime(2026, 10, 21)));
 
       WorkoutScheduleStore.writeOverride = (key, value) async {
-        // Mirrors `GetStorage.write`: the container map is filled before the
+        // Mirrors `AppStorage.write`: the container map is filled before the
         // flush can fail.
-        GetStorage().writeInMemory(key, value);
+        AppStorage().writeInMemory(key, value);
         throw StateError('write failed');
       };
 
       void expectSeededStorage() {
-        final stored = GetStorage().read<List>(WorkoutScheduleStore.storageKey);
+        final stored = AppStorage().read<List>(WorkoutScheduleStore.storageKey);
         expect(stored, hasLength(1));
         expect((stored!.single as Map)['title'], 'Workout');
       }
@@ -130,7 +130,7 @@ void main() {
     test('add before load persists the entry', () async {
       await WorkoutScheduleStore.add(_entry(7, date: DateTime(2026, 10, 21)));
 
-      final stored = GetStorage().read<List>(WorkoutScheduleStore.storageKey);
+      final stored = AppStorage().read<List>(WorkoutScheduleStore.storageKey);
       expect(stored, hasLength(1));
 
       WorkoutScheduleStore.resetForTest();
@@ -167,7 +167,7 @@ void main() {
 
     test('legacy stored rows load with null metrics and survive an update',
         () async {
-      await GetStorage().write(WorkoutScheduleStore.storageKey, <Object>[
+      await AppStorage().write(WorkoutScheduleStore.storageKey, <Object>[
         <String, Object>{
           'id': 2,
           'date': '2026-10-21T00:00:00.000',
@@ -188,7 +188,7 @@ void main() {
 
       await WorkoutScheduleStore.update(entry.copyWith(title: 'Run 2'));
 
-      final stored = GetStorage().read<List>(WorkoutScheduleStore.storageKey)!;
+      final stored = AppStorage().read<List>(WorkoutScheduleStore.storageKey)!;
       final row = stored.single as Map;
       expect(row['title'], 'Run 2');
       expect(row['done'], isTrue);

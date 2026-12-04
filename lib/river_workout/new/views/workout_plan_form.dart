@@ -1,9 +1,10 @@
 import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/core/utils/app_assets.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/settings/ai_consent.dart';
+import '../../../core/ui/app_feedback.dart';
 import '../../../core/utils/app_colors.dart';
 import '../../../core/utils/app_strings.dart';
 import '../../../l10n/app_localizations.dart';
@@ -12,17 +13,14 @@ import '../../../widget/normal_button.dart';
 import '../viewmodels/workout_plan_viewmodel.dart';
 import '../widgets/custom_input_field_workout.dart';
 
-class WorkoutPlanForm extends StatefulWidget {
+class WorkoutPlanForm extends ConsumerStatefulWidget {
   const WorkoutPlanForm({super.key});
 
   @override
-  State<WorkoutPlanForm> createState() => _WorkoutPlanFormState();
+  ConsumerState<WorkoutPlanForm> createState() => _WorkoutPlanFormState();
 }
 
-class _WorkoutPlanFormState extends State<WorkoutPlanForm> {
-  late final WorkoutPlanViewModel workoutPlanViewModel =
-      Get.find<WorkoutPlanViewModel>();
-
+class _WorkoutPlanFormState extends ConsumerState<WorkoutPlanForm> {
   final _formKey = GlobalKey<FormState>();
   final Map<String, TextEditingController> _controllers = {
     'Age': TextEditingController(),
@@ -61,6 +59,7 @@ class _WorkoutPlanFormState extends State<WorkoutPlanForm> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final WorkoutPlanState workoutState = ref.watch(workoutPlanProvider);
     final fieldLabels = <String, String>{
       'Age': l10n.age,
       'Height': l10n.height,
@@ -132,97 +131,86 @@ class _WorkoutPlanFormState extends State<WorkoutPlanForm> {
           ),
         ],
       ),
-      body: Obx(() {
-        if (workoutPlanViewModel.isLoading.value) {
-          return Center(
-            child: CircularProgressIndicator(
-              valueColor: AlwaysStoppedAnimation<Color>(AppColor.primaryColor1),
-              backgroundColor: AppColor.backgroundColor,
-              strokeWidth: 5,
-              semanticsLabel: l10n.commonLoading,
-              semanticsValue: l10n.commonLoading,
-              value: null,
-              color: AppColor.primaryColor1,
-            ),
-          );
-        }
-        return Form(
-          key: _formKey,
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(16.0),
-            child: Column(
-              children: [
-                ..._controllers.entries.map((entry) {
-                  return CustomInputFieldWorkout(
-                    label: fieldLabels[entry.key] ?? entry.key,
-                    controller: entry.value,
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return l10n.aiWorkoutFieldRequired(
-                          fieldLabels[entry.key] ?? entry.key,
-                        );
-                      }
-                      return null;
-                    },
-                    iconPath: _iconMapping[entry.key] ?? '',
-                    keyboardType:
-                        keyboardTypes[entry.key] ?? TextInputType.text,
-                  );
-                }),
-                const SizedBox(height: 20),
-                const AiModelDropdown(),
-                const SizedBox(height: 20),
-                NormalButton(
-                  textColor: AppColor.primaryText,
-                  text: l10n.aiWorkoutGenerateButton,
-                  onPressed: () async {
-                    if (!await AiConsent.ensureAccepted(context)) return;
-                    if (!mounted) return;
-                    final form = _formKey.currentState;
-                    if (form == null || !form.validate()) return;
-                    final inputs = _controllers.map(
-                      (key, value) => MapEntry(key, value.text),
-                    );
-                    await workoutPlanViewModel.generateWorkoutPlan(inputs);
-                    if (!mounted || !context.mounted) return;
-                    if (workoutPlanViewModel.workoutPlan.value != null) {
-                      AppRoutes.navigate(context, AppRoutes.workoutPlanResult);
-                    } else if (workoutPlanViewModel
-                        .errorMessage.value.isNotEmpty) {
-                      Get.snackbar(
-                        l10n.commonError,
-                        workoutPlanViewModel.errorMessage.value,
-                        snackPosition: SnackPosition.BOTTOM,
-                        backgroundColor: AppColor.red,
-                        colorText: AppColor.onPrimary,
-                        duration: const Duration(seconds: 4),
-                        isDismissible: true,
-                        shouldIconPulse: true,
-                        borderRadius: 15,
-                        dismissDirection: DismissDirection.horizontal,
-                        margin: const EdgeInsets.all(20),
-                        animationDuration: const Duration(seconds: 1),
-                        forwardAnimationCurve: Curves.easeOutBack,
-                        icon: Icon(
-                          Icons.error,
-                          color: AppColor.onPrimary,
-                          size: 30,
-                        ),
+      body: workoutState.isLoading
+          ? Center(
+              child: CircularProgressIndicator(
+                valueColor:
+                    AlwaysStoppedAnimation<Color>(AppColor.primaryColor1),
+                backgroundColor: AppColor.backgroundColor,
+                strokeWidth: 5,
+                semanticsLabel: l10n.commonLoading,
+                semanticsValue: l10n.commonLoading,
+                value: null,
+                color: AppColor.primaryColor1,
+              ),
+            )
+          : Form(
+              key: _formKey,
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(16.0),
+                child: Column(
+                  children: [
+                    ..._controllers.entries.map((entry) {
+                      return CustomInputFieldWorkout(
+                        label: fieldLabels[entry.key] ?? entry.key,
+                        controller: entry.value,
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return l10n.aiWorkoutFieldRequired(
+                              fieldLabels[entry.key] ?? entry.key,
+                            );
+                          }
+                          return null;
+                        },
+                        iconPath: _iconMapping[entry.key] ?? '',
+                        keyboardType:
+                            keyboardTypes[entry.key] ?? TextInputType.text,
                       );
-                    }
-                  },
-                  backgroundColor: AppColor.white,
-                  widthSize: 300,
-                  heightSize: 60,
-                  borderColor: AppColor.primaryText,
-                  fontSize: 22,
+                    }),
+                    const SizedBox(height: 20),
+                    const AiModelDropdown(),
+                    const SizedBox(height: 20),
+                    NormalButton(
+                      textColor: AppColor.primaryText,
+                      text: l10n.aiWorkoutGenerateButton,
+                      onPressed: () async {
+                        if (!await AiConsent.ensureAccepted(context)) return;
+                        if (!mounted) return;
+                        final form = _formKey.currentState;
+                        if (form == null || !form.validate()) return;
+                        final inputs = _controllers.map(
+                          (key, value) => MapEntry(key, value.text),
+                        );
+                        await ref
+                            .read(workoutPlanProvider.notifier)
+                            .generateWorkoutPlan(inputs);
+                        if (!mounted || !context.mounted) return;
+                        final WorkoutPlanState result =
+                            ref.read(workoutPlanProvider);
+                        if (result.plan != null) {
+                          AppRoutes.navigate(
+                              context, AppRoutes.workoutPlanResult);
+                        } else if (result.errorMessage.isNotEmpty) {
+                          showAppSnackBar(
+                            l10n.commonError,
+                            result.errorMessage,
+                            success: false,
+                            duration: const Duration(seconds: 4),
+                            margin: 20,
+                          );
+                        }
+                      },
+                      backgroundColor: AppColor.white,
+                      widthSize: 300,
+                      heightSize: 60,
+                      borderColor: AppColor.primaryText,
+                      fontSize: 22,
+                    ),
+                    const SizedBox(height: 20),
+                  ],
                 ),
-                const SizedBox(height: 20),
-              ],
+              ),
             ),
-          ),
-        );
-      }),
     );
   }
 

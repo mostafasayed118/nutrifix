@@ -7,12 +7,13 @@ import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/river_meal/new/models/meal_plan_model.dart';
 import 'package:nutrifix/river_meal/new/viewmodels/meal_plan_viewmodel.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 
 import '../../../support/fake_river.dart';
 import '../../../support/temp_storage.dart';
+import '../../../support/pump_app.dart';
 
 /// A [RiverAiService] whose reply is completed by the test, so the view-model
 /// can be logged out while the request is still in flight.
@@ -32,24 +33,51 @@ class _PendingRiverAiService extends RiverAiService {
   }
 }
 
-Future<void> _pumpHost(WidgetTester tester) async {
-  await tester.pumpWidget(
-    const GetMaterialApp(home: Scaffold(body: SizedBox())),
+ProviderContainer _container(RiverAiService service) {
+  final container = ProviderContainer(
+    overrides: [riverAiServiceProvider.overrideWithValue(service)],
+  );
+  addTearDown(container.dispose);
+  return container;
+}
+
+MealPlanViewModel _viewModel(ProviderContainer container) =>
+    container.read(mealPlanProvider.notifier);
+
+MealPlanState _state(ProviderContainer container) =>
+    container.read(mealPlanProvider);
+
+/// Snackbars need a live `MaterialApp` host, so the save/delete cases pump a
+/// bare host and reuse the container it was given.
+Future<ProviderContainer> _pumpHost(
+  WidgetTester tester, {
+  RiverAiService? service,
+}) async {
+  final container = ProviderContainer(
+    overrides: [
+      if (service != null) riverAiServiceProvider.overrideWithValue(service),
+    ],
+  );
+  addTearDown(container.dispose);
+  await tester.pumpApp(
+    const MaterialApp(home: Scaffold(body: SizedBox())),
+    container: container,
   );
   await tester.pump();
+  return container;
 }
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUpAll(() async {
-    await initIsolatedGetStorage('meal_plan_viewmodel');
+    await initIsolatedAppStorage('meal_plan_viewmodel');
   });
 
   setUp(() async {
     MealPlanViewModel.writeOverride = null;
-    await GetStorage().erase();
-    Get.reset();
+    LocaleController.resetForTest();
+    await AppStorage().erase();
   });
 
   tearDown(() {
@@ -78,33 +106,32 @@ void main() {
 
   testWidgets('generateMealPlan parses the reply and clears loading',
       (tester) async {
-    await _pumpHost(tester);
-    final viewModel = MealPlanViewModel(
-      aiService: riverReturning('# Plan\n**Day 1** oats'),
+    final container = await _pumpHost(
+      tester,
+      service: riverReturning('# Plan\n**Day 1** oats'),
     );
+    final viewModel = _viewModel(container);
 
     await tester.runAsync(
       () => viewModel.generateMealPlan({'goal': 'cut'}),
     );
 
-    expect(viewModel.isLoading.value, isFalse);
-    expect(viewModel.errorMessage.value, isEmpty);
-    expect(viewModel.mealPlans.value, isNotNull);
-    expect(viewModel.mealPlans.value!.description, contains('Day 1 oats'));
-    expect(viewModel.mealPlans.value!.description, isNot(contains('#')));
-    expect(viewModel.mealPlans.value!.description, isNot(contains('*')));
-    expect(viewModel.mealPlans.value!.title, 'Plan');
-    expect(
-      viewModel.mealPlans.value!.subtitle,
-      AppStrings.aiMealGeneratedSubtitle,
-    );
+    final state = _state(container);
+    expect(state.isLoading, isFalse);
+    expect(state.errorMessage, isEmpty);
+    expect(state.plan, isNotNull);
+    expect(state.plan!.description, contains('Day 1 oats'));
+    expect(state.plan!.description, isNot(contains('#')));
+    expect(state.plan!.description, isNot(contains('*')));
+    expect(state.plan!.title, 'Plan');
+    expect(state.plan!.subtitle, AppStrings.aiMealGeneratedSubtitle);
   });
 
   testWidgets('generateMealPlan sends the explicit prompt to the service',
       (tester) async {
-    await _pumpHost(tester);
     final (service, adapter) = riverRecording('# Plan\n**Day 1** oats');
-    final viewModel = MealPlanViewModel(aiService: service);
+    final container = await _pumpHost(tester, service: service);
+    final viewModel = _viewModel(container);
     const inputs = <String, String>{
       'Age': '30',
       'Height': '180',
@@ -124,10 +151,10 @@ void main() {
   });
 
   testWidgets('generateMealPlan uses the active app language', (tester) async {
-    await _pumpHost(tester);
-    Get.put(LocaleController()).locale.value = const Locale('ar');
     final (service, adapter) = riverRecording('# Plan\n**Day 1** oats');
-    final viewModel = MealPlanViewModel(aiService: service);
+    final container = await _pumpHost(tester, service: service);
+    await container.read(localeProvider.notifier).setLocale(const Locale('ar'));
+    final viewModel = _viewModel(container);
 
     await tester.runAsync(
       () => viewModel.generateMealPlan({'Age': '30'}),
@@ -137,52 +164,61 @@ void main() {
   });
 
   testWidgets('generateMealPlan rejects a refusal reply', (tester) async {
-    await _pumpHost(tester);
-    final viewModel = MealPlanViewModel(
-      aiService: riverReturning("I'm sorry, I can't help with that."),
+    final container = await _pumpHost(
+      tester,
+      service: riverReturning("I'm sorry, I can't help with that."),
     );
+    final viewModel = _viewModel(container);
 
     await tester.runAsync(
       () => viewModel.generateMealPlan({'goal': 'cut'}),
     );
 
-    expect(viewModel.isLoading.value, isFalse);
-    expect(viewModel.errorMessage.value, AppStrings.aiMealGenerateFailed);
-    expect(viewModel.mealPlans.value, isNull);
+    final state = _state(container);
+    expect(state.isLoading, isFalse);
+    expect(state.errorMessage, AppStrings.aiMealGenerateFailed);
+    expect(state.plan, isNull);
   });
 
   testWidgets('generateMealPlan rejects an oversized reply', (tester) async {
-    await _pumpHost(tester);
-    final viewModel = MealPlanViewModel(aiService: riverReturning('x' * 20001));
+    final container = await _pumpHost(
+      tester,
+      service: riverReturning('x' * 20001),
+    );
+    final viewModel = _viewModel(container);
 
     await tester.runAsync(
       () => viewModel.generateMealPlan({'goal': 'cut'}),
     );
 
-    expect(viewModel.isLoading.value, isFalse);
-    expect(viewModel.errorMessage.value, AppStrings.aiMealGenerateFailed);
-    expect(viewModel.mealPlans.value, isNull);
+    final state = _state(container);
+    expect(state.isLoading, isFalse);
+    expect(state.errorMessage, AppStrings.aiMealGenerateFailed);
+    expect(state.plan, isNull);
   });
 
   testWidgets('generateMealPlan reports the failure message and clears loading',
       (tester) async {
-    await _pumpHost(tester);
-    final viewModel = MealPlanViewModel(aiService: riverWithNoChoices());
+    final container = await _pumpHost(
+      tester,
+      service: riverWithNoChoices(),
+    );
+    final viewModel = _viewModel(container);
 
     await tester.runAsync(
       () => viewModel.generateMealPlan({'goal': 'cut'}),
     );
 
-    expect(viewModel.isLoading.value, isFalse);
-    expect(viewModel.errorMessage.value, AppStrings.aiMealGenerateFailed);
-    expect(viewModel.mealPlans.value, isNull);
+    final state = _state(container);
+    expect(state.isLoading, isFalse);
+    expect(state.errorMessage, AppStrings.aiMealGenerateFailed);
+    expect(state.plan, isNull);
   });
 
   test('a reply that lands after a logout is discarded', () async {
     final reply = Completer<String>();
-    final viewModel = MealPlanViewModel(
-      aiService: _PendingRiverAiService(reply),
-    );
+    final container = _container(_PendingRiverAiService(reply));
+    final viewModel = _viewModel(container);
 
     final pending = viewModel.generateMealPlan(<String, String>{'Age': '30'});
     viewModel.clearAccountState();
@@ -190,17 +226,23 @@ void main() {
 
     await pending;
 
-    expect(viewModel.mealPlans.value, isNull);
-    expect(viewModel.errorMessage.value, isEmpty);
+    final state = _state(container);
+    expect(state.plan, isNull);
+    expect(state.errorMessage, isEmpty);
   });
 
   testWidgets('saveMealPlan stores the same plan only once', (tester) async {
-    await _pumpHost(tester);
-    final viewModel = MealPlanViewModel(aiService: riverReturning('x'));
-    viewModel.mealPlans.value = MealPlan(
-      title: 'Cut',
-      subtitle: 'Week 1',
-      description: 'Day 1',
+    final container = await _pumpHost(
+      tester,
+      service: riverReturning('x'),
+    );
+    final viewModel = _viewModel(container);
+    viewModel.setMealPlan(
+      MealPlan(
+        title: 'Cut',
+        subtitle: 'Week 1',
+        description: 'Day 1',
+      ),
     );
 
     expect(await viewModel.saveMealPlan(), isTrue);
@@ -211,15 +253,20 @@ void main() {
   });
 
   testWidgets('saveMealPlan rolls back when the write fails', (tester) async {
-    await _pumpHost(tester);
-    final viewModel = MealPlanViewModel(aiService: riverReturning('x'));
+    final container = await _pumpHost(
+      tester,
+      service: riverReturning('x'),
+    );
+    final viewModel = _viewModel(container);
     MealPlanViewModel.writeOverride = (key, value) async {
       throw Exception('disk full');
     };
-    viewModel.mealPlans.value = MealPlan(
-      title: 'Cut',
-      subtitle: 'Week 1',
-      description: 'Day 1',
+    viewModel.setMealPlan(
+      MealPlan(
+        title: 'Cut',
+        subtitle: 'Week 1',
+        description: 'Day 1',
+      ),
     );
 
     expect(await viewModel.saveMealPlan(), isFalse);
@@ -228,8 +275,11 @@ void main() {
   });
 
   testWidgets('deleteMealPlan rolls back when the write fails', (tester) async {
-    await _pumpHost(tester);
-    final viewModel = MealPlanViewModel(aiService: riverReturning('x'));
+    final container = await _pumpHost(
+      tester,
+      service: riverReturning('x'),
+    );
+    final viewModel = _viewModel(container);
     viewModel.mealPlanStorage.writeInMemory('mealPlans', <Object>[
       {'title': 'Keep', 'subtitle': 'S', 'description': 'D'},
     ]);
@@ -243,8 +293,11 @@ void main() {
   });
 
   testWidgets('getSavedMealPlans maps every stored entry', (tester) async {
-    await _pumpHost(tester);
-    final viewModel = MealPlanViewModel(aiService: riverReturning('x'));
+    final container = await _pumpHost(
+      tester,
+      service: riverReturning('x'),
+    );
+    final viewModel = _viewModel(container);
     viewModel.mealPlanStorage.write('mealPlans', <Object>[
       {'title': 'One', 'subtitle': 'S1', 'description': 'D1'},
       {'title': 'Two', 'subtitle': 'S2', 'description': 'D2'},
@@ -259,8 +312,11 @@ void main() {
   });
 
   testWidgets('getSavedMealPlans skips malformed entries', (tester) async {
-    await _pumpHost(tester);
-    final viewModel = MealPlanViewModel(aiService: riverReturning('x'));
+    final container = await _pumpHost(
+      tester,
+      service: riverReturning('x'),
+    );
+    final viewModel = _viewModel(container);
     viewModel.mealPlanStorage.write('mealPlans', <Object>[
       {'title': 'One', 'subtitle': 'S1', 'description': 'D1'},
       {'title': 'Two'},
@@ -275,16 +331,22 @@ void main() {
 
   testWidgets('getSavedMealPlans is empty when nothing is stored',
       (tester) async {
-    await _pumpHost(tester);
-    final viewModel = MealPlanViewModel(aiService: riverReturning('x'));
+    final container = await _pumpHost(
+      tester,
+      service: riverReturning('x'),
+    );
+    final viewModel = _viewModel(container);
 
     expect(viewModel.getSavedMealPlans(), isEmpty);
   });
 
   testWidgets('getSavedMealPlans survives a corrupt storage container',
       (tester) async {
-    await _pumpHost(tester);
-    final viewModel = MealPlanViewModel(aiService: riverReturning('x'));
+    final container = await _pumpHost(
+      tester,
+      service: riverReturning('x'),
+    );
+    final viewModel = _viewModel(container);
     viewModel.mealPlanStorage.write('mealPlans', 'not-a-list');
 
     expect(tester.takeException(), isNull);
@@ -294,17 +356,22 @@ void main() {
   testWidgets(
       'a plan saved in English shows the Arabic subtitle after a locale change',
       (tester) async {
-    await _pumpHost(tester);
     final english = await AppLocalizations.delegate.load(const Locale('en'));
     final arabic = await AppLocalizations.delegate.load(const Locale('ar'));
     addTearDown(() => AppStrings.attach(english));
-    final viewModel = MealPlanViewModel(aiService: riverReturning('x'));
+    final container = await _pumpHost(
+      tester,
+      service: riverReturning('x'),
+    );
+    final viewModel = _viewModel(container);
 
     AppStrings.attach(english);
-    viewModel.mealPlans.value = MealPlan(
-      title: 'Cut',
-      subtitle: AppStrings.aiMealGeneratedSubtitle,
-      description: 'Day 1',
+    viewModel.setMealPlan(
+      MealPlan(
+        title: 'Cut',
+        subtitle: AppStrings.aiMealGeneratedSubtitle,
+        description: 'Day 1',
+      ),
     );
     expect(await viewModel.saveMealPlan(), isTrue);
     await tester.pumpAndSettle();

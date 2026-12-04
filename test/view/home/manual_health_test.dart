@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 import 'package:nutrifix/app/composition/app_dependencies.dart';
-import 'package:nutrifix/core/controller/medicine_controller.dart';
 import 'package:nutrifix/core/settings/manual_health_store.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/l10n/app_localizations_ar.dart';
@@ -12,6 +10,7 @@ import 'package:nutrifix/view/home/home_view.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../support/temp_storage.dart';
+import '../../support/pump_app.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -19,23 +18,21 @@ void main() {
   final l10n = AppLocalizationsEn();
 
   setUpAll(() async {
-    await initIsolatedGetStorage('manual_health');
+    await initIsolatedAppStorage('manual_health');
   });
 
   setUp(() async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
-    await GetStorage().erase();
-    Get.reset();
+    await AppStorage().erase();
     registerAppDependencies();
-    Get.put(MedicineController());
   });
 
   Future<void> pumpHome(WidgetTester tester) async {
     tester.view.physicalSize = const Size(900, 1800);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(
-      const GetMaterialApp(
+    await tester.pumpApp(
+      const MaterialApp(
         locale: Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: [Locale('en'), Locale('ar')],
@@ -215,8 +212,8 @@ void main() {
     expect(find.text('80 BPM'), findsOneWidget);
     expect(find.text('-- BPM'), findsNothing);
 
-    await GetStorage().erase();
-    await tester.pumpWidget(const SizedBox.shrink());
+    await AppStorage().erase();
+    await tester.pumpApp(const SizedBox.shrink());
     await tester.pump();
     await pumpHome(tester);
     expect(find.text('9000'), findsNothing);

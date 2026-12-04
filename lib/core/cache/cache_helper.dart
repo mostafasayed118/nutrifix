@@ -1,73 +1,74 @@
 import 'package:shared_preferences/shared_preferences.dart';
-//CacheHelper That's Connect and Talk to local database.
 
+/// Thin facade over [SharedPreferences].
+///
+/// Reads are synchronous. A read that happens before [init] finishes returns
+/// `null` (the same answer an empty store gives), while writes wait for the
+/// store and are therefore safe from any screen.
 class CacheHelper {
-  late SharedPreferences sharedPreferences;
+  SharedPreferences? _prefs;
 
-  //Here The Initialize of cache .
+  bool get isReady => _prefs != null;
 
-  init() async {
-    sharedPreferences = await SharedPreferences.getInstance();
+  Future<void> init() async {
+    _prefs ??= await SharedPreferences.getInstance();
   }
 
+  Future<SharedPreferences> _ready() async =>
+      _prefs ??= await SharedPreferences.getInstance();
+
   String? getDataString({required String key}) {
-    final value = sharedPreferences.get(key);
+    final value = _prefs?.get(key);
     return value is String ? value : null;
   }
 
-  // this fun to put data in local data base using key
+  dynamic getData({required String key}) => _prefs?.get(key);
 
   Future<bool> saveData({required String key, required dynamic value}) async {
+    final prefs = await _ready();
     if (value is bool) {
-      return await sharedPreferences.setBool(key, value);
+      return prefs.setBool(key, value);
     }
     if (value is String) {
-      return await sharedPreferences.setString(key, value);
+      return prefs.setString(key, value);
     }
-
     if (value is int) {
-      return await sharedPreferences.setInt(key, value);
+      return prefs.setInt(key, value);
     }
     if (value is double) {
-      return await sharedPreferences.setDouble(key, value);
+      return prefs.setDouble(key, value);
     }
     throw ArgumentError.value(value, 'value', 'Unsupported cache value type');
   }
 
-  // this fun to get data already saved in local data base
-
-  dynamic getData({required String key}) {
-    return sharedPreferences.get(key);
-  }
-
-  // remove data using specific key
-
   Future<bool> removeData({required String key}) async {
-    return await sharedPreferences.remove(key);
+    final prefs = await _ready();
+    return prefs.remove(key);
   }
 
   Future<bool> containsKey({required String key}) async {
-    return sharedPreferences.containsKey(key);
+    final prefs = await _ready();
+    return prefs.containsKey(key);
   }
 
-  //clear all data in the local data base
   Future<bool> clearData() async {
-    return await sharedPreferences.clear();
+    final prefs = await _ready();
+    return prefs.clear();
   }
 
-  // this fun to put data in local data base using key
   Future<bool> put({required String key, required dynamic value}) async {
+    final prefs = await _ready();
     if (value is String) {
-      return await sharedPreferences.setString(key, value);
+      return prefs.setString(key, value);
     }
     if (value is bool) {
-      return await sharedPreferences.setBool(key, value);
+      return prefs.setBool(key, value);
     }
     if (value is int) {
-      return await sharedPreferences.setInt(key, value);
+      return prefs.setInt(key, value);
     }
     if (value is double) {
-      return await sharedPreferences.setDouble(key, value);
+      return prefs.setDouble(key, value);
     }
     throw ArgumentError.value(value, 'value', 'Unsupported cache value type');
   }

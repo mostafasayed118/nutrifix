@@ -1,5 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:nutrifix/app/app_routes.dart';
+import 'package:nutrifix/app/composition/service_providers.dart';
 import 'package:nutrifix/core/data/repositories/authentication_repository.dart';
 import 'package:nutrifix/core/data/repositories/user_profile_repository.dart';
 import 'package:nutrifix/core/helper/show_snack_bar.dart';
@@ -10,21 +11,21 @@ import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/core/utils/responsive.dart';
 import 'package:nutrifix/core/utils/validators/validators.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
-import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:modal_progress_hud_nsn/modal_progress_hud_nsn.dart';
 
 import '../../widget/normal_button.dart';
 import '../../widget/round_textfield.dart';
 
-class RegisterView extends StatefulWidget {
+class RegisterView extends ConsumerStatefulWidget {
   const RegisterView({super.key});
 
   @override
   RegisterViewState createState() => RegisterViewState();
 }
 
-class RegisterViewState extends State<RegisterView> {
+class RegisterViewState extends ConsumerState<RegisterView> {
   bool hidePassword = true;
   bool hideConfirmPassword = true;
   final fullNameController = TextEditingController();
@@ -243,7 +244,8 @@ class RegisterViewState extends State<RegisterView> {
                               l10n.registerSuccessToast,
                               AppColor.primaryColor1,
                             );
-                            Get.offNamed(AppRoutes.completeProfile);
+                            AppRoutes.replace(
+                                context, AppRoutes.completeProfile);
                           } on FirebaseAuthException catch (e) {
                             if (!context.mounted) return;
                             final message = switch (e.code) {
@@ -279,7 +281,7 @@ class RegisterViewState extends State<RegisterView> {
                       SizedBox(height: media.width * 0.04),
                       TextButton(
                         onPressed: () {
-                          Get.offNamed(AppRoutes.login);
+                          AppRoutes.replace(context, AppRoutes.login);
                         },
                         child: Wrap(
                           alignment: WrapAlignment.center,
@@ -336,8 +338,8 @@ class RegisterViewState extends State<RegisterView> {
   }
 
   AuthenticationRepository _authRepository() =>
-      Get.find<AuthenticationRepository>();
+      ref.read(authenticationRepositoryProvider);
 
   UserProfileRepository _profileRepository() =>
-      Get.find<UserProfileRepository>();
+      ref.read(userProfileRepositoryProvider);
 }

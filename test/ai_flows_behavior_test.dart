@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/app/composition/app_dependencies.dart';
 import 'package:nutrifix/core/settings/ai_consent.dart';
@@ -13,20 +12,20 @@ import 'package:nutrifix/river_workout/new/views/workout_plan_result.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/temp_storage.dart';
+import 'support/pump_app.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUpAll(() async {
-    await initIsolatedGetStorage('ai_flows_behavior');
+    await initIsolatedAppStorage('ai_flows_behavior');
   });
 
   setUp(() async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
-    await GetStorage().erase();
-    Get.reset();
+    await AppStorage().erase();
     AiConsent.resetCache();
-    await GetStorage().write(AiConsent.storageKey, true);
+    await AppStorage().write(AiConsent.storageKey, true);
     AiConsent.resetCache();
     registerAppDependencies();
   });
@@ -40,12 +39,12 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
-    await tester.pumpWidget(
-      GetMaterialApp(
+    await tester.pumpApp(
+      MaterialApp(
         locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: const [Locale('en'), Locale('ar')],
-        getPages: AppRoutes.pages,
+        onGenerateRoute: AppRoutes.routeFor,
         home: screen,
       ),
     );
@@ -56,13 +55,13 @@ void main() {
   testWidgets('meal result has its own empty state after the copy fix', (
     tester,
   ) async {
-    await pumpScreen(tester, MealPlanResult());
+    await pumpScreen(tester, const MealPlanResult());
 
     expect(find.text('No meal plan generated'), findsOneWidget);
   });
 
   testWidgets('workout result keeps the workout empty state', (tester) async {
-    await pumpScreen(tester, WorkoutPlanResult());
+    await pumpScreen(tester, const WorkoutPlanResult());
 
     expect(find.text('No workout plan generated'), findsOneWidget);
   });

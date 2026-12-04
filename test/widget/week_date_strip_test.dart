@@ -3,6 +3,7 @@ import 'package:nutrifix/widget/week_date_strip.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';
+import '../support/pump_app.dart';
 
 /// Fixed reference day. Tests must never read the wall clock, and
 /// 2026-10-29 is the civil day Egypt switches daylight saving off, so a
@@ -50,7 +51,7 @@ ValueKey<String> _cellKey(DateTime date) =>
 void main() {
   testWidgets('renders one cell per consecutive civil day with its weekday',
       (tester) async {
-    await tester.pumpWidget(_strip());
+    await tester.pumpApp(_strip());
     await tester.pump();
 
     expect(tester.takeException(), isNull);
@@ -73,7 +74,7 @@ void main() {
 
   testWidgets('marks every day as a button labelled with the full date',
       (tester) async {
-    await tester.pumpWidget(_strip());
+    await tester.pumpApp(_strip());
     await tester.pump();
 
     final cells =
@@ -111,7 +112,7 @@ void main() {
 
   testWidgets('reports exactly the tapped civil day', (tester) async {
     DateTime? tapped;
-    await tester.pumpWidget(_strip(onDateSelected: (date) => tapped = date));
+    await tester.pumpApp(_strip(onDateSelected: (date) => tapped = date));
     await tester.pump();
 
     // Index 0 is today-2, so index 3 is tomorrow: the day after the
@@ -126,7 +127,7 @@ void main() {
 
   testWidgets('renders under the Arabic locale with localized labels',
       (tester) async {
-    await tester.pumpWidget(_strip(locale: const Locale('ar')));
+    await tester.pumpApp(_strip(locale: const Locale('ar')));
     await tester.pump();
 
     expect(tester.takeException(), isNull);
@@ -141,7 +142,7 @@ void main() {
 
   testWidgets('moves the selected cell when the parent changes the selection',
       (tester) async {
-    await tester.pumpWidget(_strip());
+    await tester.pumpApp(_strip());
     await tester.pump();
 
     Semantics cellFor(DateTime date) => tester.widget<Semantics>(
@@ -151,7 +152,7 @@ void main() {
     expect(cellFor(_today).properties.selected, isTrue);
 
     final nextDay = DateTime(_today.year, _today.month, _today.day + 1);
-    await tester.pumpWidget(_strip(selected: nextDay));
+    await tester.pumpApp(_strip(selected: nextDay));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 

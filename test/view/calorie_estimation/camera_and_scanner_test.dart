@@ -15,12 +15,13 @@ import 'package:nutrifix/widget/ai_model_dropdown.dart';
 import 'package:nutrifix/widget/normal_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../support/temp_storage.dart';
+import '../../support/pump_app.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -31,13 +32,12 @@ void main() {
   );
 
   setUpAll(() async {
-    await initIsolatedGetStorage('camera_and_scanner');
+    await initIsolatedAppStorage('camera_and_scanner');
   });
 
   setUp(() async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
-    await GetStorage().erase();
-    Get.reset();
+    await AppStorage().erase();
     AiConsent.resetCache();
 
     // No real image picker: a cancelled pick returns null by default.
@@ -45,7 +45,7 @@ void main() {
         .setMockMethodCallHandler(imagePickerChannel, (call) async => null);
 
     // Pre-accept consent so no consent dialog intercepts the button taps.
-    await GetStorage().write(AiConsent.storageKey, true);
+    await AppStorage().write(AiConsent.storageKey, true);
     AiConsent.resetCache();
   });
 
@@ -56,26 +56,31 @@ void main() {
         .setMockMethodCallHandler(imagePickerChannel, null);
   });
 
-  Future<void> pumpApp(WidgetTester tester) async {
+  Future<ProviderContainer> pumpApp(WidgetTester tester) async {
     tester.view.physicalSize = const Size(900, 1800);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
     registerAppDependencies();
-    Get.put<NutritionControllerNew>(NutritionControllerNew());
 
-    await tester.pumpWidget(
-      GetMaterialApp(
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+
+    await tester.pumpApp(
+      MaterialApp(
+        navigatorKey: AppRoutes.rootNavigatorKey,
         locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: const [Locale('en'), Locale('ar')],
-        getPages: AppRoutes.pages,
+        onGenerateRoute: AppRoutes.routeFor,
         routes: AppRoutes.legacyRoutes,
         initialRoute: AppRoutes.mainTab,
       ),
+      container: container,
     );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
+    return container;
   }
 
   Future<void> pumpRoute(WidgetTester tester) async {
@@ -88,7 +93,7 @@ void main() {
     expect(finder, findsOneWidget, reason: '$type is not on screen');
     expect(
       Navigator.of(tester.element(finder)),
-      same(Get.nestedKey(tabId)!.currentState),
+      same(AppRoutes.nestedKey(tabId)!.currentState),
       reason: '$type is not in tab $tabId',
     );
     expect(find.byType(BottomAppBar), findsOneWidget);
@@ -202,17 +207,17 @@ void main() {
   testWidgets('scanner loading state shows and hides the loader', (
     tester,
   ) async {
-    await pumpApp(tester);
+    final container = await pumpApp(tester);
     await openScanner(tester);
 
     expect(find.byType(LoaderNew), findsNothing);
-    final controller = Get.find<NutritionControllerNew>();
-    controller.isLoading.value = true;
+    final controller = container.read(nutritionProvider.notifier);
+    controller.setLoading(true);
     await tester.pump();
     expect(find.byType(LoaderNew), findsOneWidget);
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
 
-    controller.isLoading.value = false;
+    controller.setLoading(false);
     await tester.pump();
     expect(find.byType(LoaderNew), findsNothing);
   });

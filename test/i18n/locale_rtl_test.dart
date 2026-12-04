@@ -1,13 +1,14 @@
+﻿import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:nutrifix/core/settings/locale_controller.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:get/get.dart';
+import '../support/pump_app.dart';
 
 void main() {
   testWidgets('Arabic locale resolves to RTL', (tester) async {
-    await tester.pumpWidget(
-      GetMaterialApp(
+    await tester.pumpApp(
+      MaterialApp(
         locale: const Locale('ar'),
         supportedLocales: const [Locale('en'), Locale('ar')],
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -23,23 +24,23 @@ void main() {
   });
 
   testWidgets('setLocale updates the observed locale', (tester) async {
-    Get.put(LocaleController());
-    addTearDown(Get.reset);
+    LocaleController.resetForTest();
+    addTearDown(LocaleController.resetForTest);
 
-    await tester.pumpWidget(
-      const GetMaterialApp(
+    await tester.pumpApp(
+      const MaterialApp(
         supportedLocales: [Locale('en'), Locale('ar')],
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         home: Scaffold(body: SizedBox.shrink()),
       ),
     );
 
-    // runAsync: Get.updateLocale forces a full reassemble and waits for the
-    // next frame, which never arrives while the fake clock is in control.
-    await tester.runAsync(
-      () => LocaleController.to.setLocale(const Locale('ar')),
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(Scaffold)),
     );
+    await container.read(localeProvider.notifier).setLocale(const Locale('ar'));
 
-    expect(LocaleController.to.locale.value, const Locale('ar'));
+    expect(container.read(localeProvider), const Locale('ar'));
+    expect(LocaleController.currentLanguageCode, 'ar');
   });
 }

@@ -2,21 +2,22 @@ import '../../../app/app_routes.dart';
 import 'package:nutrifix/river_calories/new/viewmodels/nutrition_controller.dart';
 import 'package:nutrifix/river_calories/new/widgets/nutrition_card.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/utils/app_assets.dart';
 import '../../../core/utils/app_colors.dart';
 import '../../../core/utils/app_strings.dart';
 import '../../../l10n/app_localizations.dart';
+import '../models/nutrition_model.dart';
 
-class SavedRequestsView extends StatelessWidget {
-  final NutritionControllerNew controller = Get.find();
-
-  SavedRequestsView({super.key});
+class SavedRequestsView extends ConsumerWidget {
+  const SavedRequestsView({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final List<NutritionModelNew> requests =
+        ref.watch(nutritionProvider).savedRequests;
     return Scaffold(
       appBar: AppBar(
         backgroundColor: AppColor.backgroundColor,
@@ -77,39 +78,37 @@ class SavedRequestsView extends StatelessWidget {
         ],
       ),
       backgroundColor: AppColor.backgroundColor,
-      body: Obx(
-        () => controller.savedRequests.isEmpty
-            ? Center(
-                child: Text(
-                  l10n.aiNoSavedCalorieRequests,
-                  style: TextStyle(
-                    color: AppColor.gray,
-                    fontSize: 14,
-                    fontFamily: AppStrings.fontFamilyBody,
-                  ),
+      body: requests.isEmpty
+          ? Center(
+              child: Text(
+                l10n.aiNoSavedCalorieRequests,
+                style: TextStyle(
+                  color: AppColor.gray,
+                  fontSize: 14,
+                  fontFamily: AppStrings.fontFamilyBody,
                 ),
-              )
-            : ListView.builder(
-                itemCount: controller.savedRequests.length,
-                itemBuilder: (context, index) {
-                  final request = controller.savedRequests[index];
-                  return Dismissible(
-                    key: UniqueKey(),
-                    confirmDismiss: (direction) =>
-                        controller.deleteRequest(index),
-                    onDismissed: (direction) {},
-                    child: NutritionCardNew(
-                      title: request.title,
-                      description: request.description,
-                      sugar: request.sugar,
-                      protein: request.protein,
-                      fibers: request.fibers,
-                      fats: request.fats,
-                    ),
-                  );
-                },
               ),
-      ),
+            )
+          : ListView.builder(
+              itemCount: requests.length,
+              itemBuilder: (context, index) {
+                final request = requests[index];
+                return Dismissible(
+                  key: UniqueKey(),
+                  confirmDismiss: (direction) =>
+                      ref.read(nutritionProvider.notifier).deleteRequest(index),
+                  onDismissed: (direction) {},
+                  child: NutritionCardNew(
+                    title: request.title,
+                    description: request.description,
+                    sugar: request.sugar,
+                    protein: request.protein,
+                    fibers: request.fibers,
+                    fats: request.fats,
+                  ),
+                );
+              },
+            ),
     );
   }
 }

@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/workout_tracker/models/workout_schedule_entry.dart';
@@ -7,32 +5,16 @@ import 'package:nutrifix/view/workout_tracker/workout_schedule_store.dart';
 import 'package:nutrifix/view/workout_tracker/workout_tracker_view.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get_storage/get_storage.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import '../../support/pump_app.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  late Directory storageDir;
 
   setUpAll(() {
-    storageDir = Directory.systemTemp.createTempSync('workout_tracker_test');
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-      const MethodChannel('plugins.flutter.io/path_provider'),
-      (call) async => storageDir.path,
-    );
-  });
-
-  tearDownAll(() {
-    // Keep the path_provider stub installed: GetStorage can still flush after
-    // the last test, and unstubbing turns that flush into a
-    // MissingPluginException reported after the test completed.
-    try {
-      storageDir.deleteSync(recursive: true);
-    } catch (_) {
-      // The storage file may still be locked on Windows.
-    }
+    SharedPreferences.setMockInitialValues(<String, Object>{});
   });
 
   setUp(WorkoutScheduleStore.resetForTest);
@@ -47,8 +29,8 @@ void main() {
     addTearDown(tester.view.reset);
 
     await tester.runAsync(() async {
-      await GetStorage.init();
-      await GetStorage().erase();
+      await AppStorage.init();
+      await AppStorage().erase();
       await WorkoutScheduleStore.load();
     });
     if (entry != null) {
@@ -58,7 +40,7 @@ void main() {
       await WorkoutScheduleStore.add(extra);
     }
 
-    await tester.pumpWidget(
+    await tester.pumpApp(
       const MaterialApp(
         locale: Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,

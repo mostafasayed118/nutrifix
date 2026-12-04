@@ -3,6 +3,7 @@ import 'package:nutrifix/main.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'support/pump_app.dart';
 
 void main() {
   group('orientationsFor', () {
@@ -42,7 +43,7 @@ void main() {
       tester.view.physicalSize = const Size(360, 800);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
-      await tester.pumpWidget(
+      await tester.pumpApp(
         MaterialApp(
           builder: (context, child) {
             // Mirrors lib/main.dart builder: must not throw.

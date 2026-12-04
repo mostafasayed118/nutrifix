@@ -2,6 +2,7 @@ import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/widget/workout_row.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../support/pump_app.dart';
 
 const Map<String, Object> _squats = <String, Object>{
   'image': 'assets/images/Workout_1.png',
@@ -20,7 +21,7 @@ void main() {
     addTearDown(tester.view.reset);
     final l10n = await AppLocalizations.delegate.load(const Locale('en'));
 
-    await tester.pumpWidget(
+    await tester.pumpApp(
       const MaterialApp(
         locale: Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,

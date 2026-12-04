@@ -1,7 +1,11 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../core/services/river_ai_service.dart';
 import '../../../core/utils/app_strings.dart';
+
+final Provider<NutritionAiService> nutritionAiServiceProvider =
+    Provider<NutritionAiService>((ref) => NutritionAiService());
 
 class NutritionAiService {
   static const int maxResponseLength = 20000;

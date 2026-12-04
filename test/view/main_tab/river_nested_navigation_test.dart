@@ -1,5 +1,6 @@
 import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/app/composition/app_dependencies.dart';
+import 'package:nutrifix/app/composition/service_providers.dart';
 import 'package:nutrifix/core/auth/local_auth.dart';
 import 'package:nutrifix/core/controller/bmi_controller.dart';
 import 'package:nutrifix/core/controller/water_controller.dart';
@@ -32,12 +33,14 @@ import 'package:nutrifix/view/main_tab/select_view.dart';
 import 'package:nutrifix/view/water_tracker/water_tracker_view.dart';
 import 'package:nutrifix/widget/generate_plans.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../support/temp_storage.dart';
+import '../../support/pump_app.dart';
 
 class _NoopAuthRepository extends AuthenticationRepository {
   @override
@@ -50,13 +53,12 @@ void main() {
   final l10n = AppLocalizationsEn();
 
   setUpAll(() async {
-    await initIsolatedGetStorage('river_nested_navigation');
+    await initIsolatedAppStorage('river_nested_navigation');
   });
 
   setUp(() async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
-    await GetStorage().erase();
-    Get.reset();
+    await AppStorage().erase();
     AiConsent.resetCache();
   });
 
@@ -68,29 +70,35 @@ void main() {
     MainTabViewState.onExitOverride = null;
   });
 
-  Future<void> pumpApp(
+  Future<ProviderContainer> pumpApp(
     WidgetTester tester, {
     Size size = const Size(900, 1800),
+    List<Override> overrides = const <Override>[],
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
     registerAppDependencies();
-    Get.put<NutritionControllerNew>(NutritionControllerNew());
 
-    await tester.pumpWidget(
-      GetMaterialApp(
+    final container = ProviderContainer(overrides: overrides);
+    addTearDown(container.dispose);
+
+    await tester.pumpApp(
+      MaterialApp(
+        navigatorKey: AppRoutes.rootNavigatorKey,
         locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: const [Locale('en'), Locale('ar')],
-        getPages: AppRoutes.pages,
+        onGenerateRoute: AppRoutes.routeFor,
         routes: AppRoutes.legacyRoutes,
         initialRoute: AppRoutes.mainTab,
       ),
+      container: container,
     );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
+    return container;
   }
 
   Future<void> pumpRoute(WidgetTester tester) async {
@@ -124,7 +132,7 @@ void main() {
     expect(finder, findsOneWidget, reason: '$type is not on screen');
     expect(
       Navigator.of(tester.element(finder)),
-      same(Get.nestedKey(tabId)!.currentState),
+      same(AppRoutes.nestedKey(tabId)!.currentState),
       reason: '$type is not in tab $tabId',
     );
     expect(find.byType(BottomAppBar), findsOneWidget);
@@ -137,7 +145,7 @@ void main() {
     expect(pushed, findsOneWidget);
     expect(
       Navigator.of(tester.element(pushed)),
-      same(Get.nestedKey(tabId)!.currentState),
+      same(AppRoutes.nestedKey(tabId)!.currentState),
       reason: 'pushed SelectView is not in tab $tabId',
     );
     expect(find.byType(BottomAppBar), findsOneWidget);
@@ -269,18 +277,18 @@ void main() {
 
     await openSelectViewFrom(tester, MealPlanForm);
     expectPushedSelectViewInTab(tester, AppRoutes.workoutTab);
-    Get.back();
+    AppRoutes.nestedKey(AppRoutes.workoutTab)?.currentState?.pop();
     await pumpRoute(tester);
 
-    Get.toNamed(AppRoutes.mealPlanResult, id: AppRoutes.workoutTab);
+    AppRoutes.navigateOnTab(AppRoutes.workoutTab, AppRoutes.mealPlanResult);
     await pumpRoute(tester);
     expectScreenInTab(tester, MealPlanResult, AppRoutes.workoutTab);
     await openSelectViewFrom(tester, MealPlanResult);
     expectPushedSelectViewInTab(tester, AppRoutes.workoutTab);
-    Get.back();
+    AppRoutes.nestedKey(AppRoutes.workoutTab)?.currentState?.pop();
     await pumpRoute(tester);
 
-    Get.toNamed(AppRoutes.mealSavedRequests, id: AppRoutes.workoutTab);
+    AppRoutes.navigateOnTab(AppRoutes.workoutTab, AppRoutes.mealSavedRequests);
     await pumpRoute(tester);
     expectScreenInTab(tester, SavedRequestsMealPage, AppRoutes.workoutTab);
     await openSelectViewFrom(tester, SavedRequestsMealPage);
@@ -341,18 +349,22 @@ void main() {
 
       await openSelectViewFrom(tester, WorkoutPlanForm);
       expectPushedSelectViewInTab(tester, AppRoutes.workoutTab);
-      Get.back();
+      AppRoutes.nestedKey(AppRoutes.workoutTab)?.currentState?.pop();
       await pumpRoute(tester);
 
-      Get.toNamed(AppRoutes.workoutPlanResult, id: AppRoutes.workoutTab);
+      AppRoutes.navigateOnTab(
+          AppRoutes.workoutTab, AppRoutes.workoutPlanResult);
       await pumpRoute(tester);
       expectScreenInTab(tester, WorkoutPlanResult, AppRoutes.workoutTab);
       await openSelectViewFrom(tester, WorkoutPlanResult);
       expectPushedSelectViewInTab(tester, AppRoutes.workoutTab);
-      Get.back();
+      AppRoutes.nestedKey(AppRoutes.workoutTab)?.currentState?.pop();
       await pumpRoute(tester);
 
-      Get.toNamed(AppRoutes.workoutSavedRequests, id: AppRoutes.workoutTab);
+      AppRoutes.navigateOnTab(
+        AppRoutes.workoutTab,
+        AppRoutes.workoutSavedRequests,
+      );
       await pumpRoute(tester);
       expectScreenInTab(
         tester,
@@ -379,8 +391,8 @@ void main() {
   testWidgets(
     'calories saved requests keep their scroll across a tab round trip',
     (tester) async {
-      await pumpApp(tester);
-      Get.find<NutritionControllerNew>().savedRequests.assignAll(
+      final container = await pumpApp(tester);
+      container.read(nutritionProvider.notifier).setSavedRequests(
             List<NutritionModelNew>.generate(
               14,
               (index) => NutritionModelNew(
@@ -432,12 +444,12 @@ void main() {
       await pumpRoute(tester);
       await openSelectViewFrom(tester, SavedRequestsView);
       expectPushedSelectViewInTab(tester, AppRoutes.caloriesTab);
-      Get.back();
+      AppRoutes.nestedKey(AppRoutes.caloriesTab)?.currentState?.pop();
       await pumpRoute(tester);
-      Get.back();
+      AppRoutes.nestedKey(AppRoutes.caloriesTab)?.currentState?.pop();
       await pumpRoute(tester);
 
-      Get.toNamed(AppRoutes.nutritionView, id: AppRoutes.caloriesTab);
+      AppRoutes.navigateOnTab(AppRoutes.caloriesTab, AppRoutes.nutritionView);
       await pumpRoute(tester);
       expectScreenInTab(tester, NutritionViewNew, AppRoutes.caloriesTab);
       await openSelectViewFrom(tester, NutritionViewNew);
@@ -455,12 +467,12 @@ void main() {
   testWidgets(
     'BMI result keeps its state across a tab round trip',
     (tester) async {
-      await pumpApp(tester);
+      final container = await pumpApp(tester);
       await openBmiFlow(tester);
 
-      final bmi = Get.find<BMIController>();
-      final bmiBefore = bmi.bmi.value;
-      final statusBefore = bmi.bmiStatus.value;
+      final BmiState bmi = container.read(bmiProvider);
+      final bmiBefore = bmi.bmi;
+      final statusBefore = bmi.bmiStatus;
       final pageBefore = tester.element(find.byType(ResultPage));
 
       await tapTab(tester, 'Workout');
@@ -468,8 +480,8 @@ void main() {
 
       expectScreenInTab(tester, ResultPage, AppRoutes.homeTab);
       expect(tester.element(find.byType(ResultPage)), same(pageBefore));
-      expect(bmi.bmi.value, bmiBefore);
-      expect(bmi.bmiStatus.value, statusBefore);
+      expect(container.read(bmiProvider).bmi, bmiBefore);
+      expect(container.read(bmiProvider).bmiStatus, statusBefore);
     },
   );
 
@@ -498,9 +510,9 @@ void main() {
   testWidgets('water intake keeps its value across a tab round trip', (
     tester,
   ) async {
-    await pumpApp(tester);
+    final container = await pumpApp(tester);
 
-    final water = Get.find<WaterController>();
+    final WaterController water = container.read(waterProvider.notifier);
     final initial = water.litersText;
     final waterEntry = find.text(AppStrings.waterIntake);
     await tester.ensureVisible(waterEntry);
@@ -524,9 +536,13 @@ void main() {
   testWidgets('logout still lands on LoginView in the root navigator', (
     tester,
   ) async {
-    await pumpApp(tester);
-    Get.delete<AuthenticationRepository>();
-    Get.put<AuthenticationRepository>(_NoopAuthRepository());
+    await pumpApp(
+      tester,
+      overrides: [
+        authenticationRepositoryProvider
+            .overrideWithValue(_NoopAuthRepository()),
+      ],
+    );
     UserDataReset.cancelNotifications = () async {};
 
     await tapTab(tester, 'Profile');
@@ -541,7 +557,7 @@ void main() {
     expect(find.byType(MainTabView), findsNothing);
     expect(
       Navigator.of(tester.element(find.byType(LoginView))),
-      same(Get.key.currentState),
+      same(AppRoutes.rootNavigatorKey.currentState),
     );
   });
 }
