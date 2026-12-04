@@ -37,11 +37,11 @@ void main() {
 
   test('deletes the store and its backup', () async {
     file('GetStorage.gs').writeAsStringSync('{"water_2026-12-04": 3}');
-    file('GetStorage.gs.bak').writeAsStringSync('{"water_2026-12-03": 2}');
+    file('GetStorage.bak').writeAsStringSync('{"water_2026-12-03": 2}');
 
     expect(await AppStorage.removeLegacyStoreFiles(), isTrue);
     expect(file('GetStorage.gs').existsSync(), isFalse);
-    expect(file('GetStorage.gs.bak').existsSync(), isFalse);
+    expect(file('GetStorage.bak').existsSync(), isFalse);
   });
 
   test('succeeds when the legacy files are already gone', () async {

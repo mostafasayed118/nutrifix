@@ -75,7 +75,9 @@ class AppStorage {
   static Future<bool> removeLegacyStoreFiles() async {
     try {
       final dir = await getApplicationDocumentsDirectory();
-      for (final name in const <String>['GetStorage.gs', 'GetStorage.gs.bak']) {
+      // `get_storage` writes the container as `<name>.gs` and backs it up as
+      // `<name>.bak` (the suffix replaces `.gs`, it is not appended to it).
+      for (final name in const <String>['GetStorage.gs', 'GetStorage.bak']) {
         final file = File('${dir.path}${Platform.pathSeparator}$name');
         if (await file.exists()) {
           await file.delete();
