@@ -11,6 +11,7 @@ import 'package:nutrifix/core/settings/ai_model_store.dart';
 import 'package:nutrifix/core/settings/locale_controller.dart';
 import 'package:nutrifix/core/settings/theme_controller.dart';
 import 'package:nutrifix/core/settings/user_data_reset.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/core/utils/app_logger.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
@@ -69,6 +70,10 @@ Future<void> main() async {
       'CacheHelper',
       () => container.read(cacheHelperProvider).init(),
     );
+    // `get_storage` is gone, so nothing clears its file anymore. Delete it
+    // before hardening and before any screen can read the new store, so an
+    // upgraded install does not keep the previous account's cached data.
+    await _safeInit('LegacyStorageCleanup', AppStorage.removeLegacyStoreFiles);
     // The SharedPreferences file exists by now: protect it, the progress
     // photos and the other local files from backup and locked-device reads.
     await _safeInit('SensitiveStorage', () async {

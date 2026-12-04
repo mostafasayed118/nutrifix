@@ -197,8 +197,9 @@ The repository lives at `https://github.com/mostafasayed118/nutrifix` (private) 
 
 ## Known limitations
 
-- Tests: 300 passed, 0 skipped.
-- Coverage: 58.62% lcov (6628/11306) of loaded lines; 28 files still report zero hits, including the AI home/form/result/saved-request screens. Unimported files are absent from lcov.
+- Tests: 737 passed, 0 skipped.
+- Coverage: 81.31% lcov (10531/12952) of loaded lines. Unimported files are absent from lcov.
+- Upgrading from a pre-Riverpod build: the old `get_storage` cache is not migrated. Saved workout/meal plans, water history, the cached local profile, the AI-consent flag, the theme and the locale reset once, because the legacy file is deleted on first launch; Firebase account data, medicines and progress photos are kept. The same file used to survive logout, so the wipe now deletes it too.
 - Localization: 604 ARB keys in `en` and `ar`, RTL included.
 - Dark mode: available — Profile → Dark Mode switch, persisted by `ThemeController`.
 - State management: Riverpod for screen state; static stores persist schedules, photos, water and medicines locally.

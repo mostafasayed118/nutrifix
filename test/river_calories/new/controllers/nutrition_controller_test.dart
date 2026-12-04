@@ -8,7 +8,7 @@ import 'package:nutrifix/core/storage/app_storage.dart';
 import '../../../support/temp_storage.dart';
 import '../../../support/pump_app.dart';
 
-/// Get snackbars need a live `GetMaterialApp`, so every case pumps a bare host
+/// Snackbars need a live `MaterialApp` host, so every case pumps a bare host
 /// and drives the provider through the container it was given.
 Future<ProviderContainer> _pumpHost(WidgetTester tester) async {
   final container = ProviderContainer();

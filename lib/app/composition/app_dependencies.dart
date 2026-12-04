@@ -1,6 +1,7 @@
-/// GetX registrations still used while the app finishes moving to Riverpod.
+/// Legacy no-op kept for the hosts that still call it.
 ///
-/// Empty since the medicine form moved to a Riverpod notifier: the remaining
-/// GetX navigation, dialog and storage code does not need a registered
-/// controller. This function and its calls go away with the GetX dependency.
+/// Every screen reads its dependencies from the Riverpod container (see
+/// `registerAccountDataScopes`); the GetX container no longer exists and
+/// nothing needs registering here. The call sites stay until a separate
+/// cleanup removes them.
 void registerAppDependencies() {}

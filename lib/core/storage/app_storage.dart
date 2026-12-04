@@ -1,6 +1,8 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../utils/app_logger.dart';
@@ -61,6 +63,29 @@ class AppStorage {
     _instance._memory.clear();
     _instance._prefs = null;
     _instance._ready = false;
+  }
+
+  /// Deletes the file the removed `get_storage` package left behind.
+  ///
+  /// Nothing reads that file anymore, so on an upgraded install it would keep
+  /// the previous account's cached plans, profile and consent on disk forever:
+  /// the logout wipe can only clear values this store owns. Called at startup
+  /// and again during a wipe; returns `false` when a file that exists could not
+  /// be removed.
+  static Future<bool> removeLegacyStoreFiles() async {
+    try {
+      final dir = await getApplicationDocumentsDirectory();
+      for (final name in const <String>['GetStorage.gs', 'GetStorage.gs.bak']) {
+        final file = File('${dir.path}${Platform.pathSeparator}$name');
+        if (await file.exists()) {
+          await file.delete();
+        }
+      }
+      return true;
+    } catch (error) {
+      AppLogger.error('AppStorage.removeLegacyStoreFiles', error);
+      return false;
+    }
   }
 
   T? read<T>(String key) {

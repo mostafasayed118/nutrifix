@@ -47,7 +47,7 @@ MealPlanViewModel _viewModel(ProviderContainer container) =>
 MealPlanState _state(ProviderContainer container) =>
     container.read(mealPlanProvider);
 
-/// Get snackbars need a live `GetMaterialApp`, so the save/delete cases pump a
+/// Snackbars need a live `MaterialApp` host, so the save/delete cases pump a
 /// bare host and reuse the container it was given.
 Future<ProviderContainer> _pumpHost(
   WidgetTester tester, {

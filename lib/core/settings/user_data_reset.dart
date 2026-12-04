@@ -139,6 +139,13 @@ class UserDataReset {
       }
     }
 
+    // The removed `get_storage` package's file still holds whatever an older
+    // build cached for the account that is signing out; a wipe must not leave
+    // that readable on disk.
+    if (!await AppStorage.removeLegacyStoreFiles()) {
+      failures.add('legacy storage');
+    }
+
     if (!await _deleteProgressPhotos()) {
       failures.add('progress photos');
     }

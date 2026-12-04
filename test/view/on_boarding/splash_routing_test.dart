@@ -58,8 +58,8 @@ void main() {
       container: container,
     );
     await tester.pump();
-    // splash_view.dart routes from a 700ms Timer, then GetX runs its
-    // default 300ms page transition before the splash leaves the tree.
+    // splash_view.dart routes from a 700ms Timer, then the route transition
+    // (300ms) runs before the splash leaves the tree.
     await tester.pump(const Duration(milliseconds: 800));
     await tester.pump(const Duration(milliseconds: 500));
     await tester.pump();

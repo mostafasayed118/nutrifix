@@ -47,7 +47,7 @@ WorkoutPlanViewModel _viewModel(ProviderContainer container) =>
 WorkoutPlanState _state(ProviderContainer container) =>
     container.read(workoutPlanProvider);
 
-/// Get snackbars need a live `GetMaterialApp`, so the save/delete cases pump a
+/// Snackbars need a live `MaterialApp` host, so the save/delete cases pump a
 /// bare host and reuse the container it was given.
 Future<ProviderContainer> _pumpHost(
   WidgetTester tester, {
