@@ -191,14 +191,14 @@ controls.
 
 ## CI
 
-`.github/workflows/ci.yml` runs on pushes to `main` and on pull requests. It installs dependencies, fails on unformatted `lib`/`test`/coverage-gate files, runs `flutter analyze --fatal-infos`, runs `flutter test --coverage`, enforces the 58% coverage floor with `tools/check_coverage.dart`, runs the River proxy Worker tests with `node --test`, verifies `flutter build apk --debug` still compiles (after freeing runner disk space), and uploads `coverage/lcov.info` as a build artifact.
+`.github/workflows/ci.yml` runs on pushes to `main` and on pull requests. It installs dependencies, fails on unformatted `lib`/`test`/coverage-gate files, runs `flutter analyze --fatal-infos`, runs `flutter test --coverage`, enforces the 70% coverage floor with `tools/check_coverage.dart 70.0`, runs the River proxy Worker tests with `node --test`, verifies `flutter build apk --debug` still compiles (after freeing runner disk space), and uploads `coverage/lcov.info` as a build artifact.
 
 The repository lives at `https://github.com/mostafasayed118/nutrifix` (private) and `main` is green on every step above.
 
 ## Known limitations
 
 - Tests: 737 passed, 0 skipped.
-- Coverage: 81.31% lcov (10531/12952) of loaded lines. Unimported files are absent from lcov.
+- Coverage: 81.3% lcov of loaded lines (`flutter test --coverage`; CI enforces the 70% floor). Unimported files are absent from lcov.
 - Upgrading from a pre-Riverpod build: the old `get_storage` cache is not migrated. Saved workout/meal plans, water history, the cached local profile, the AI-consent flag, the theme and the locale reset once, because the legacy file is deleted on first launch; Firebase account data, medicines and progress photos are kept. The same file used to survive logout, so the wipe now deletes it too.
 - Localization: 604 ARB keys in `en` and `ar`, RTL included.
 - Dark mode: available — Profile → Dark Mode switch, persisted by `ThemeController`.
