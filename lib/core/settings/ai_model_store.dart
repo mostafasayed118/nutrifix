@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:nutrifix/core/utils/app_logger.dart';
 import 'package:nutrifix/core/storage/app_storage.dart';
 
@@ -36,11 +38,13 @@ class AiModelStore {
     if (!_storageReady) {
       return;
     }
-    try {
-      AppStorage().write(storageKey, model.id);
-    } catch (error) {
-      AppLogger.error('AiModelStore.select', error);
-    }
+    // `write` reports a failed persist on its future; an unawaited call would
+    // leave that error unhandled, past this scope.
+    unawaited(
+      AppStorage().write(storageKey, model.id).catchError((Object error) {
+        AppLogger.error('AiModelStore.select', error);
+      }),
+    );
   }
 
   static void resetForTest() {

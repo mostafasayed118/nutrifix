@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:nutrifix/core/utils/app_logger.dart';
 import 'package:flutter/foundation.dart';
 import 'package:nutrifix/core/storage/app_storage.dart';
@@ -55,11 +57,15 @@ class DailyTargetStore {
     if (!_storageReady) {
       return;
     }
-    try {
-      AppStorage().write(storageKey, Map<String, int>.from(_memory));
-    } catch (error) {
-      AppLogger.error('DailyTargetStore.setTarget', error);
-    }
+    // `write` reports a failed persist on its future; an unawaited call would
+    // leave that error unhandled, past this scope.
+    unawaited(
+      AppStorage()
+          .write(storageKey, Map<String, int>.from(_memory))
+          .catchError((Object error) {
+        AppLogger.error('DailyTargetStore.setTarget', error);
+      }),
+    );
   }
 
   static void clear() {

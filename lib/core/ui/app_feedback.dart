@@ -75,15 +75,16 @@ void showAppSnackBar(
 
 /// Shows [dialog] on the root navigator.
 ///
-/// Returns false when no app is mounted.
-Future<bool> showAppDialog(Widget dialog) async {
+/// Does nothing when no app is mounted. Completes when the dialog closes,
+/// whichever way it was dismissed, so callers cannot mistake a barrier tap for
+/// a confirmation.
+Future<void> showAppDialog(Widget dialog) async {
   final context = _rootOverlayContext();
   if (context == null) {
-    return false;
+    return;
   }
   await showDialog<void>(
     context: context,
     builder: (_) => dialog,
   );
-  return true;
 }
