@@ -225,8 +225,12 @@ class UserProfileRepository {
   /// [RemoteProfile.values]; the resolved timestamp is returned separately for
   /// reporting and is never written back to the local profile.
   Future<RemoteProfile?> fetchProfileForUid(String uid) async {
-    final account = await readDocument('users', uid);
-    final extra = await readDocument('usersExtraInfo', uid);
+    // Independent reads: fetch both documents concurrently instead of
+    // paying two sequential round trips on the sign-in/Profile-open path.
+    final (account, extra) = await (
+      readDocument('users', uid),
+      readDocument('usersExtraInfo', uid),
+    ).wait;
     final merged = <String, dynamic>{
       if (account != null) ...account,
       if (extra != null) ...extra,
