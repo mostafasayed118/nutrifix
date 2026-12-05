@@ -1,4 +1,4 @@
-﻿import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/app/composition/service_providers.dart';
 import 'package:nutrifix/core/auth/local_auth.dart';
@@ -11,6 +11,7 @@ import 'package:nutrifix/core/utils/validators/validators.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/widget/normal_button.dart';
 import 'package:flutter/material.dart';
+import 'package:nutrifix/core/ui/app_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../widget/round_textfield.dart';
@@ -97,27 +98,13 @@ class _PasswordForgetEmailPageState
     final l10n = AppLocalizations.of(context);
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: appBar(
         backgroundColor: AppColor.white,
-        centerTitle: true,
-        elevation: 0,
-        leading: InkWell(
+        leading: appBarBackButton(
+          margin: const EdgeInsets.all(10),
           onTap: () {
             Navigator.pop(context);
           },
-          child: Container(
-            margin: const EdgeInsets.all(10),
-            height: 40,
-            width: 40,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(borderRadius: BorderRadius.circular(10)),
-            child: Image.asset(
-              AppAssets.leftArrowIcon,
-              width: 30,
-              height: 30,
-              fit: BoxFit.contain,
-            ),
-          ),
         ),
       ),
       backgroundColor: AppColor.white,

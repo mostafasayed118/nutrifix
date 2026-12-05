@@ -7,6 +7,7 @@ import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import 'package:nutrifix/core/ui/app_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/utils/app_colors.dart';
@@ -229,61 +230,23 @@ class _ActivityTrackerViewState extends ConsumerState<ActivityTrackerView> {
     final latestArr = _latestActivities(l10n);
     final maxY = _chartMaxY;
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: AppColor.backgroundColor,
-        centerTitle: true,
-        elevation: 0,
-        leading: InkWell(
+      appBar: appBar(
+        leading: appBarBackButton(
+          margin: const EdgeInsets.all(10),
           onTap: () {
             Navigator.maybePop(context);
           },
-          child: Container(
-            margin: const EdgeInsets.all(10),
-            height: 40,
-            width: 40,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(borderRadius: BorderRadius.circular(10)),
-            child: Image.asset(
-              AppAssets.leftArrowIcon,
-              width: 30,
-              height: 30,
-              fit: BoxFit.contain,
-            ),
-          ),
         ),
-        title: Text(
-          AppStrings.activityTracker,
-          style: TextStyle(
-            color: AppColor.black,
-            fontSize: 20,
-            fontWeight: FontWeight.w700,
-            fontFamily: AppStrings.fontFamilyBody,
-          ),
-        ),
+        title: appBarTitle(AppStrings.activityTracker,
+            fontFamily: AppStrings.fontFamilyBody),
         actions: [
-          InkWell(
+          appBarMoreButton(
             onTap: () {
               Navigator.push(
                 context,
                 MaterialPageRoute(builder: (context) => const SelectView()),
               );
             },
-            child: Container(
-              margin: const EdgeInsets.all(8),
-              height: 40,
-              width: 40,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                // color: TColor.lightGray,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Image.asset(
-                AppAssets.twoDotsIcon,
-                width: 30,
-                height: 30,
-                fit: BoxFit.contain,
-              ),
-            ),
           ),
         ],
       ),

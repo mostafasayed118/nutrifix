@@ -1,8 +1,8 @@
-import 'package:nutrifix/core/utils/app_assets.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/widget/generate_plans.dart';
 import 'package:flutter/material.dart';
+import 'package:nutrifix/core/ui/app_bar.dart';
 
 import '../../core/helper/show_snack_bar.dart';
 import '../../core/utils/app_colors.dart';
@@ -145,76 +145,24 @@ class _MealPlannerViewState extends State<MealPlannerView> {
     final visibleEntries = _visibleEntries;
 
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: AppColor.backgroundColor,
-        centerTitle: true,
-        elevation: 0,
-        leading: Semantics(
-          button: true,
-          label: l10n.back,
-          child: ExcludeSemantics(
-            child: InkWell(
-              onTap: () {
-                Navigator.pop(context);
-              },
-              child: Container(
-                margin: const EdgeInsets.all(8),
-                height: 40,
-                width: 40,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  // color: TColor.lightGray,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Image.asset(
-                  AppAssets.leftArrowIcon,
-                  width: 30,
-                  height: 30,
-                  fit: BoxFit.contain,
-                ),
-              ),
-            ),
-          ),
+      appBar: appBar(
+        leading: appBarBackButton(
+          semanticLabel: l10n.back,
+          onTap: () {
+            Navigator.pop(context);
+          },
         ),
-        title: Text(
-          l10n.mealPlanner,
-          style: TextStyle(
-            color: AppColor.black,
-            fontSize: 20,
-            fontWeight: FontWeight.w700,
-            fontFamily: AppStrings.fontFamilyKhand,
-          ),
-        ),
+        title: appBarTitle(l10n.mealPlanner,
+            fontFamily: AppStrings.fontFamilyKhand),
         actions: [
-          Semantics(
-            button: true,
-            label: l10n.mealPlannerMoreOptions,
-            child: ExcludeSemantics(
-              child: InkWell(
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (context) => const SelectView()),
-                  );
-                },
-                child: Container(
-                  margin: const EdgeInsets.all(8),
-                  height: 40,
-                  width: 40,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    // color: TColor.lightGray,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Image.asset(
-                    AppAssets.twoDotsIcon,
-                    width: 30,
-                    height: 30,
-                    fit: BoxFit.contain,
-                  ),
-                ),
-              ),
-            ),
+          appBarMoreButton(
+            semanticLabel: l10n.mealPlannerMoreOptions,
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const SelectView()),
+              );
+            },
           ),
         ],
       ),

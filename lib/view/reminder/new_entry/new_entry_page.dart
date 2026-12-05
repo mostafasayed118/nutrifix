@@ -18,6 +18,7 @@ import 'package:nutrifix/widget/interval_selection.dart';
 import 'package:nutrifix/widget/medicine_type_column.dart';
 import 'package:nutrifix/widget/panel_title.dart';
 import 'package:flutter/material.dart';
+import 'package:nutrifix/core/ui/app_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nutrifix/core/utils/responsive.dart';
 
@@ -65,64 +66,22 @@ class _NewEntryPageState extends ConsumerState<NewEntryPage> {
       backgroundColor: AppColor.backgroundColor,
       key: _scaffoldKey,
       resizeToAvoidBottomInset: false,
-      appBar: AppBar(
-        backgroundColor: AppColor.backgroundColor,
-        centerTitle: true,
-        elevation: 0,
-        leading: InkWell(
+      appBar: appBar(
+        leading: appBarBackButton(
           onTap: () {
             Navigator.pop(context);
           },
-          child: Container(
-            margin: const EdgeInsets.all(8),
-            height: 40,
-            width: 40,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              // color: TColor.lightGray,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Image.asset(
-              AppAssets.leftArrowIcon,
-              width: 30,
-              height: 30,
-              fit: BoxFit.contain,
-            ),
-          ),
         ),
-        title: Text(
-          AppStrings.addNew,
-          style: TextStyle(
-            color: AppColor.black,
-            fontSize: 20,
-            fontWeight: FontWeight.w700,
-            fontFamily: AppStrings.fontFamilyBody,
-          ),
-        ),
+        title: appBarTitle(AppStrings.addNew,
+            fontFamily: AppStrings.fontFamilyBody),
         actions: [
-          InkWell(
+          appBarMoreButton(
             onTap: () {
               Navigator.push(
                 context,
                 MaterialPageRoute(builder: (context) => const SelectView()),
               );
             },
-            child: Container(
-              margin: const EdgeInsets.all(8),
-              height: 40,
-              width: 40,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                // color: TColor.lightGray,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Image.asset(
-                AppAssets.twoDotsIcon,
-                width: 30,
-                height: 30,
-                fit: BoxFit.contain,
-              ),
-            ),
           ),
         ],
       ),

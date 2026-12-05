@@ -1,9 +1,9 @@
 import 'package:nutrifix/app/app_routes.dart';
-import 'package:nutrifix/core/utils/app_assets.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/widget/normal_button.dart';
 import 'package:flutter/material.dart';
+import 'package:nutrifix/core/ui/app_bar.dart';
 
 import '../../core/utils/app_colors.dart';
 
@@ -23,11 +23,8 @@ class CameraNavView extends StatelessWidget {
     var media = MediaQuery.of(context).size;
 
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: AppColor.backgroundColor,
-        centerTitle: true,
-        elevation: 0,
-        leading: InkWell(
+      appBar: appBar(
+        leading: appBarBackButton(
           key: const Key('cameraNavBackRoot'),
           onTap: () {
             if (isTabRoot) {
@@ -36,29 +33,8 @@ class CameraNavView extends StatelessWidget {
             }
             Navigator.pop(context);
           },
-          child: Container(
-            margin: const EdgeInsets.all(8),
-            height: 40,
-            width: 40,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(borderRadius: BorderRadius.circular(10)),
-            child: Image.asset(
-              AppAssets.leftArrowIcon,
-              width: 30,
-              height: 30,
-              fit: BoxFit.contain,
-            ),
-          ),
         ),
-        title: Text(
-          l10n.cameraNavChooseFeatureTitle,
-          style: TextStyle(
-            color: AppColor.black,
-            fontSize: 20,
-            fontWeight: FontWeight.w700,
-            fontFamily: AppStrings.fontFamilyPoppins,
-          ),
-        ),
+        title: appBarTitle(l10n.cameraNavChooseFeatureTitle),
       ),
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 20),

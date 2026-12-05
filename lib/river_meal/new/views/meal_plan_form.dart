@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:nutrifix/core/ui/app_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/app_routes.dart';
 import '../../../core/settings/ai_consent.dart';
 import '../../../core/ui/app_feedback.dart';
-import '../../../core/utils/app_assets.dart';
 import '../../../core/utils/app_colors.dart';
-import '../../../core/utils/app_strings.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../widget/ai_model_dropdown.dart';
 import '../../../widget/normal_button.dart';
@@ -90,61 +89,18 @@ class _MealPlanFormState extends ConsumerState<MealPlanForm> {
       'Alcohol Status': l10n.aiMealFieldAlcoholStatus,
     };
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: AppColor.backgroundColor,
-        centerTitle: true,
-        elevation: 0,
-        leading: InkWell(
+      appBar: appBar(
+        leading: appBarBackButton(
           onTap: () {
             AppRoutes.pop(context);
           },
-          child: Container(
-            margin: const EdgeInsets.all(8),
-            height: 40,
-            width: 40,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              // color: TColor.lightGray,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Image.asset(
-              AppAssets.leftArrowIcon,
-              width: 30,
-              height: 30,
-              fit: BoxFit.contain,
-            ),
-          ),
         ),
-        title: Text(
-          l10n.aiMealFormTitle,
-          style: TextStyle(
-            color: AppColor.black,
-            fontSize: 20,
-            fontWeight: FontWeight.w700,
-            fontFamily: AppStrings.fontFamilyPoppins,
-          ),
-        ),
+        title: appBarTitle(l10n.aiMealFormTitle),
         actions: [
-          InkWell(
+          appBarMoreButton(
             onTap: () {
               AppRoutes.navigate(context, AppRoutes.selectView);
             },
-            child: Container(
-              margin: const EdgeInsets.all(8),
-              height: 40,
-              width: 40,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                // color: TColor.lightGray,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Image.asset(
-                AppAssets.twoDotsIcon,
-                width: 30,
-                height: 30,
-                fit: BoxFit.contain,
-              ),
-            ),
           ),
         ],
       ),

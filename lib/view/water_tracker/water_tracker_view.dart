@@ -1,7 +1,8 @@
-﻿import 'package:nutrifix/core/controller/water_controller.dart';
+import 'package:nutrifix/core/controller/water_controller.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:nutrifix/core/ui/app_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class WaterTrackerView extends ConsumerWidget {
@@ -15,22 +16,14 @@ class WaterTrackerView extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: AppColor.backgroundColor,
-      appBar: AppBar(
-        backgroundColor: AppColor.backgroundColor,
-        elevation: 0,
+      appBar: appBar(
+        centerTitle: false,
         leading: IconButton(
           tooltip: l10n.back,
           icon: Icon(Icons.arrow_back, color: AppColor.black),
           onPressed: () => Navigator.of(context).pop(),
         ),
-        title: Text(
-          l10n.waterTracker,
-          style: TextStyle(
-            color: AppColor.black,
-            fontSize: 20,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
+        title: appBarTitle(l10n.waterTracker, fontFamily: null),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),

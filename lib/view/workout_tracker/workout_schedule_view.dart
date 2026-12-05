@@ -2,6 +2,7 @@ import 'package:nutrifix/core/utils/app_assets.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:nutrifix/core/ui/app_bar.dart';
 
 import '../../common/common.dart';
 import '../../core/helper/show_snack_bar.dart';
@@ -309,74 +310,23 @@ class _WorkoutScheduleViewState extends State<WorkoutScheduleView> {
     final l10n = AppLocalizations.of(context);
     final dayEntries = WorkoutScheduleStore.byDate(_selectedDateAppBBar);
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: AppColor.backgroundColor,
-        centerTitle: true,
-        elevation: 0,
-        leading: Semantics(
-          button: true,
-          label: l10n.back,
-          child: ExcludeSemantics(
-            child: InkWell(
-              onTap: () {
-                Navigator.pop(context);
-              },
-              child: Container(
-                margin: const EdgeInsets.all(8),
-                height: 40,
-                width: 40,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Image.asset(
-                  AppAssets.leftArrowIcon,
-                  width: 30,
-                  height: 30,
-                  fit: BoxFit.contain,
-                ),
-              ),
-            ),
-          ),
+      appBar: appBar(
+        leading: appBarBackButton(
+          semanticLabel: l10n.back,
+          onTap: () {
+            Navigator.pop(context);
+          },
         ),
-        title: Text(
-          AppStrings.workoutSchedule,
-          style: TextStyle(
-            color: AppColor.black,
-            fontSize: 20,
-            fontWeight: FontWeight.w700,
-            fontFamily: AppStrings.fontFamilyPoppins,
-          ),
-        ),
+        title: appBarTitle(AppStrings.workoutSchedule),
         actions: [
-          Semantics(
-            button: true,
-            label: l10n.workoutMoreOptions,
-            child: ExcludeSemantics(
-              child: InkWell(
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (context) => const SelectView()),
-                  );
-                },
-                child: Container(
-                  margin: const EdgeInsets.all(8),
-                  height: 40,
-                  width: 40,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Image.asset(
-                    AppAssets.twoDotsIcon,
-                    width: 30,
-                    height: 30,
-                    fit: BoxFit.contain,
-                  ),
-                ),
-              ),
-            ),
+          appBarMoreButton(
+            semanticLabel: l10n.workoutMoreOptions,
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const SelectView()),
+              );
+            },
           ),
         ],
       ),

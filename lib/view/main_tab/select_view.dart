@@ -1,9 +1,9 @@
 import 'package:nutrifix/app/app_routes.dart';
-import 'package:nutrifix/core/utils/app_assets.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/core/utils/responsive.dart';
 import 'package:flutter/material.dart';
+import 'package:nutrifix/core/ui/app_bar.dart';
 
 import '../../core/utils/app_colors.dart';
 
@@ -69,11 +69,8 @@ class SelectView extends StatelessWidget {
     ];
 
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: AppColor.backgroundColor,
-        centerTitle: true,
-        elevation: 0,
-        leading: InkWell(
+      appBar: appBar(
+        leading: appBarBackButton(
           key: Key(
             isTabRoot ? 'selectViewBackRoot' : 'selectViewBackPushed',
           ),
@@ -84,19 +81,6 @@ class SelectView extends StatelessWidget {
             }
             Navigator.pop(context);
           },
-          child: Container(
-            margin: const EdgeInsets.all(8),
-            height: 40,
-            width: 40,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(borderRadius: BorderRadius.circular(10)),
-            child: Image.asset(
-              AppAssets.leftArrowIcon,
-              width: 30,
-              height: 30,
-              fit: BoxFit.contain,
-            ),
-          ),
         ),
         title: Column(
           mainAxisSize: MainAxisSize.min,
@@ -104,19 +88,17 @@ class SelectView extends StatelessWidget {
             Text(
               l10n.selectViewExploreTitle,
               style: TextStyle(
-                color: AppColor.black,
-                fontSize: 20,
-                fontWeight: FontWeight.w700,
-                fontFamily: AppStrings.fontFamilyPoppins,
-              ),
+                  color: AppColor.black,
+                  fontSize: 20,
+                  fontWeight: FontWeight.w700,
+                  fontFamily: AppStrings.fontFamilyPoppins),
             ),
             Text(
               l10n.selectViewExploreSubtitle,
               style: TextStyle(
-                color: AppColor.gray,
-                fontSize: 12,
-                fontFamily: AppStrings.fontFamilyBody,
-              ),
+                  color: AppColor.gray,
+                  fontSize: 12,
+                  fontFamily: AppStrings.fontFamilyBody),
             ),
           ],
         ),

@@ -1,11 +1,11 @@
-﻿import 'package:nutrifix/core/controller/bmi_controller.dart';
-import 'package:nutrifix/core/utils/app_assets.dart';
+import 'package:nutrifix/core/controller/bmi_controller.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/main_tab/select_view.dart';
 import 'package:nutrifix/widget/react_button.dart';
 import 'package:flutter/material.dart';
+import 'package:nutrifix/core/ui/app_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:percent_indicator/circular_percent_indicator.dart';
 
@@ -20,62 +20,25 @@ class ResultPage extends ConsumerWidget {
     final BmiState bmiController = ref.watch(bmiProvider);
     return SafeArea(
       child: Scaffold(
-        appBar: AppBar(
-          backgroundColor: AppColor.backgroundColor,
-          centerTitle: true,
-          elevation: 0,
-          leading: InkWell(
+        appBar: appBar(
+          leading: appBarBackButton(
+            margin: EdgeInsets.all(screenWidth * 0.02),
+            screenWidth: screenWidth,
             onTap: () {
               Navigator.pop(context);
             },
-            child: Container(
-              margin: EdgeInsets.all(screenWidth * 0.02),
-              height: screenWidth * 0.1,
-              width: screenWidth * 0.1,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(screenWidth * 0.02),
-              ),
-              child: Image.asset(
-                AppAssets.leftArrowIcon,
-                width: screenWidth * 0.08,
-                height: screenWidth * 0.08,
-                fit: BoxFit.contain,
-              ),
-            ),
           ),
-          title: Text(
-            AppStrings.titleBmi,
-            style: TextStyle(
-              color: AppColor.black,
-              fontSize: screenWidth * 0.05,
-              fontWeight: FontWeight.w700,
-              fontFamily: AppStrings.fontFamilyPoppins,
-            ),
-          ),
+          title: appBarTitle(AppStrings.titleBmi, fontSize: screenWidth * 0.05),
           actions: [
-            InkWell(
+            appBarMoreButton(
+              margin: EdgeInsets.all(screenWidth * 0.02),
+              screenWidth: screenWidth,
               onTap: () {
                 Navigator.push(
                   context,
                   MaterialPageRoute(builder: (context) => const SelectView()),
                 );
               },
-              child: Container(
-                margin: EdgeInsets.all(screenWidth * 0.02),
-                height: screenWidth * 0.1,
-                width: screenWidth * 0.1,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(screenWidth * 0.02),
-                ),
-                child: Image.asset(
-                  AppAssets.twoDotsIcon,
-                  width: screenWidth * 0.08,
-                  height: screenWidth * 0.08,
-                  fit: BoxFit.contain,
-                ),
-              ),
             ),
           ],
         ),

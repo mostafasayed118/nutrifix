@@ -2,6 +2,7 @@ import 'package:nutrifix/core/utils/app_assets.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:nutrifix/core/ui/app_bar.dart';
 import 'package:readmore/readmore.dart';
 
 import '../../core/helper/show_snack_bar.dart';
@@ -100,55 +101,26 @@ class _ExercisesStepDetailsState extends State<ExercisesStepDetails> {
     final l10n = AppLocalizations.of(context);
     final stepArr = _buildStepArr(l10n);
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: AppColor.backgroundColor,
-        centerTitle: true,
-        elevation: 0,
-        leading: InkWell(
+      appBar: appBar(
+        leading: appBarBackButton(
+          icon: Image.asset(
+            AppAssets.closeIcon,
+            width: 30,
+            height: 30,
+            fit: BoxFit.contain,
+          ),
           onTap: () {
             Navigator.pop(context);
           },
-          child: Container(
-            margin: const EdgeInsets.all(8),
-            height: 40,
-            width: 40,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              // color: TColor.lightGray,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Image.asset(
-              AppAssets.closeIcon,
-              width: 30,
-              height: 30,
-              fit: BoxFit.contain,
-            ),
-          ),
         ),
         actions: [
-          InkWell(
+          appBarMoreButton(
             onTap: () {
               Navigator.push(
                 context,
                 MaterialPageRoute(builder: (context) => const SelectView()),
               );
             },
-            child: Container(
-              margin: const EdgeInsets.all(8),
-              height: 40,
-              width: 40,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                // color: TColor.lightGray,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Image.asset(
-                AppAssets.twoDotsIcon,
-                width: 30,
-                height: 30,
-                fit: BoxFit.contain,
-              ),
-            ),
           ),
         ],
       ),

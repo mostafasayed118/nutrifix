@@ -1,7 +1,8 @@
-﻿import 'package:nutrifix/core/utils/app_assets.dart';
+import 'package:nutrifix/core/utils/app_assets.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:nutrifix/core/ui/app_bar.dart';
 
 import '../../app/app_routes.dart';
 import '../../common/common.dart';
@@ -125,60 +126,27 @@ class _AddScheduleViewState extends State<AddScheduleView> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: AppColor.backgroundColor,
-        centerTitle: true,
-        elevation: 0,
-        leading: InkWell(
+      appBar: appBar(
+        leading: appBarBackButton(
+          icon: Image.asset(
+            AppAssets.closeIcon,
+            width: 30,
+            height: 30,
+            fit: BoxFit.contain,
+          ),
           onTap: () {
             Navigator.pop(context);
           },
-          child: Container(
-            margin: const EdgeInsets.all(8),
-            height: 40,
-            width: 40,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(borderRadius: BorderRadius.circular(10)),
-            child: Image.asset(
-              AppAssets.closeIcon,
-              width: 30,
-              height: 30,
-              fit: BoxFit.contain,
-            ),
-          ),
         ),
-        title: Text(
-          l10n.workoutAddSchedule,
-          style: TextStyle(
-            color: AppColor.black,
-            fontSize: 20,
-            fontWeight: FontWeight.w700,
-            fontFamily: AppStrings.fontFamilyPoppins,
-          ),
-        ),
+        title: appBarTitle(l10n.workoutAddSchedule),
         actions: [
-          InkWell(
+          appBarMoreButton(
             onTap: () {
               Navigator.push(
                 context,
                 MaterialPageRoute(builder: (context) => const SelectView()),
               );
             },
-            child: Container(
-              margin: const EdgeInsets.all(8),
-              height: 40,
-              width: 40,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Image.asset(
-                AppAssets.twoDotsIcon,
-                width: 30,
-                height: 30,
-                fit: BoxFit.contain,
-              ),
-            ),
           ),
         ],
       ),

@@ -1,10 +1,10 @@
 import 'dart:io';
 
-import 'package:nutrifix/core/utils/app_assets.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/widget/normal_button.dart';
 import 'package:flutter/material.dart';
+import 'package:nutrifix/core/ui/app_bar.dart';
 import 'package:intl/intl.dart';
 
 import '../../core/utils/app_colors.dart';
@@ -66,27 +66,13 @@ class _ComparisonViewState extends State<ComparisonView> {
     final l10n = AppLocalizations.of(context);
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: appBar(
         backgroundColor: AppColor.white,
-        centerTitle: true,
-        elevation: 0,
-        leading: InkWell(
+        leading: appBarBackButton(
+          margin: const EdgeInsets.all(10),
           onTap: () {
             Navigator.maybePop(context);
           },
-          child: Container(
-            margin: const EdgeInsets.all(10),
-            height: 40,
-            width: 40,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(borderRadius: BorderRadius.circular(10)),
-            child: Image.asset(
-              AppAssets.leftArrowIcon,
-              width: 30,
-              height: 30,
-              fit: BoxFit.contain,
-            ),
-          ),
         ),
         title: Text(
           l10n.photoProgressComparisonTitle,
@@ -98,28 +84,13 @@ class _ComparisonViewState extends State<ComparisonView> {
           ),
         ),
         actions: [
-          InkWell(
+          appBarMoreButton(
             onTap: () {
               Navigator.push(
                 context,
                 MaterialPageRoute(builder: (context) => const SelectView()),
               );
             },
-            child: Container(
-              margin: const EdgeInsets.all(8),
-              height: 40,
-              width: 40,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Image.asset(
-                AppAssets.twoDotsIcon,
-                width: 30,
-                height: 30,
-                fit: BoxFit.contain,
-              ),
-            ),
           ),
         ],
       ),

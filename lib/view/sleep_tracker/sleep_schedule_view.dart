@@ -6,6 +6,7 @@ import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/sleep_tracker/learn_more.dart';
 import 'package:nutrifix/widget/normal_button.dart';
 import 'package:flutter/material.dart';
+import 'package:nutrifix/core/ui/app_bar.dart';
 import 'package:simple_animation_progress_bar/simple_animation_progress_bar.dart';
 
 import '../../core/helper/show_snack_bar.dart';
@@ -322,76 +323,27 @@ class _SleepScheduleViewState extends State<SleepScheduleView> {
     var media = MediaQuery.of(context).size;
     final tonightAlarm = _tonightAlarm(_alarms, DateTime.now());
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: AppColor.backgroundColor,
-        centerTitle: true,
-        elevation: 0,
-        leading: Semantics(
-          button: true,
-          label: l10n.back,
-          child: ExcludeSemantics(
-            child: InkWell(
-              onTap: () {
-                Navigator.pop(context);
-              },
-              child: Container(
-                margin: const EdgeInsets.all(8),
-                height: 40,
-                width: 40,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  // color: TColor.lightGray,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Image.asset(
-                  AppAssets.leftArrowIcon,
-                  width: 30,
-                  height: 30,
-                  fit: BoxFit.contain,
-                ),
-              ),
-            ),
-          ),
+      appBar: appBar(
+        leading: appBarBackButton(
+          semanticLabel: l10n.back,
+          onTap: () {
+            Navigator.pop(context);
+          },
         ),
-        title: Text(
+        title: appBarTitle(
           l10n.sleepSchedule,
-          style: TextStyle(
-            color: AppColor.black,
-            fontSize: 16,
-            fontWeight: FontWeight.w700,
-            fontFamily: AppStrings.fontFamilyBody,
-          ),
+          fontSize: 16,
+          fontFamily: AppStrings.fontFamilyBody,
         ),
         actions: [
-          Semantics(
-            button: true,
-            label: l10n.sleepMoreOptions,
-            child: ExcludeSemantics(
-              child: InkWell(
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (context) => const SelectView()),
-                  );
-                },
-                child: Container(
-                  margin: const EdgeInsets.all(8),
-                  height: 40,
-                  width: 40,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    // color: TColor.lightGray,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Image.asset(
-                    AppAssets.twoDotsIcon,
-                    width: 30,
-                    height: 30,
-                    fit: BoxFit.contain,
-                  ),
-                ),
-              ),
-            ),
+          appBarMoreButton(
+            semanticLabel: l10n.sleepMoreOptions,
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const SelectView()),
+              );
+            },
           ),
         ],
       ),

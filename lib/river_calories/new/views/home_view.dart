@@ -2,11 +2,10 @@ import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/river_calories/new/viewmodels/nutrition_controller.dart';
 import 'package:nutrifix/river_calories/new/widgets/loader.dart';
 import 'package:flutter/material.dart';
+import 'package:nutrifix/core/ui/app_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/utils/app_assets.dart';
 import '../../../core/utils/app_colors.dart';
-import '../../../core/utils/app_strings.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../widget/ai_model_dropdown.dart';
 import '../../../widget/normal_button.dart';
@@ -19,40 +18,13 @@ class HomeViewNew extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final NutritionState state = ref.watch(nutritionProvider);
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: AppColor.backgroundColor,
-        centerTitle: true,
-        elevation: 0,
-        leading: InkWell(
+      appBar: appBar(
+        leading: appBarBackButton(
           onTap: () {
             AppRoutes.pop(context);
           },
-          child: Container(
-            margin: const EdgeInsets.all(8),
-            height: 40,
-            width: 40,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              // color: TColor.lightGray,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Image.asset(
-              AppAssets.leftArrowIcon,
-              width: 30,
-              height: 30,
-              fit: BoxFit.contain,
-            ),
-          ),
         ),
-        title: Text(
-          l10n.aiCaloriesScannerTitle,
-          style: TextStyle(
-            color: AppColor.black,
-            fontSize: 18,
-            fontWeight: FontWeight.w700,
-            fontFamily: AppStrings.fontFamilyPoppins,
-          ),
-        ),
+        title: appBarTitle(l10n.aiCaloriesScannerTitle, fontSize: 18),
         actions: [
           IconButton(
             icon: Icon(Icons.list, color: AppColor.primaryText, size: 30),
@@ -60,26 +32,10 @@ class HomeViewNew extends ConsumerWidget {
               AppRoutes.navigate(context, AppRoutes.nutritionSavedRequests);
             },
           ),
-          InkWell(
+          appBarMoreButton(
             onTap: () {
               AppRoutes.navigate(context, AppRoutes.selectView);
             },
-            child: Container(
-              margin: const EdgeInsets.all(8),
-              height: 40,
-              width: 40,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                // color: TColor.lightGray,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Image.asset(
-                AppAssets.twoDotsIcon,
-                width: 30,
-                height: 30,
-                fit: BoxFit.contain,
-              ),
-            ),
           ),
         ],
       ),

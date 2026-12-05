@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:nutrifix/core/ui/app_bar.dart';
 
 import '../../core/utils/app_colors.dart';
 import '../../core/utils/app_strings.dart';
@@ -14,24 +15,15 @@ class PrivacyPolicyView extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: AppColor.backgroundColor,
-      appBar: AppBar(
-        backgroundColor: AppColor.backgroundColor,
-        centerTitle: true,
-        elevation: 0,
-        leading: InkWell(
-          onTap: () => Navigator.pop(context),
-          child: Container(
-            margin: const EdgeInsets.all(10),
-            height: 40,
-            width: 40,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(borderRadius: BorderRadius.circular(10)),
-            child: Icon(
-              Icons.arrow_back_ios_new,
-              color: AppColor.black,
-              size: 18,
-            ),
+      appBar: appBar(
+        leading: appBarBackButton(
+          margin: const EdgeInsets.all(10),
+          icon: Icon(
+            Icons.arrow_back_ios_new,
+            color: AppColor.black,
+            size: 18,
           ),
+          onTap: () => Navigator.pop(context),
         ),
         title: Text(
           l10n.privacyTitle,

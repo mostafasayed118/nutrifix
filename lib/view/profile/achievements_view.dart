@@ -1,11 +1,11 @@
 import 'package:nutrifix/core/controller/water_controller.dart';
-import 'package:nutrifix/core/utils/app_assets.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/meal_planner/meal_schedule_store.dart';
 import 'package:nutrifix/view/sleep_tracker/sleep_alarm_store.dart';
 import 'package:nutrifix/view/workout_tracker/workout_schedule_store.dart';
 import 'package:flutter/material.dart';
+import 'package:nutrifix/core/ui/app_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class AchievementsView extends ConsumerStatefulWidget {
@@ -31,36 +31,16 @@ class _AchievementsViewState extends ConsumerState<AchievementsView> {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
       backgroundColor: AppColor.backgroundColor,
-      appBar: AppBar(
-        backgroundColor: AppColor.backgroundColor,
-        centerTitle: true,
-        elevation: 0,
-        leading: Semantics(
-          button: true,
-          label: l10n.back,
-          child: InkWell(
-            onTap: () => Navigator.pop(context),
-            child: Container(
-              margin: const EdgeInsets.all(8),
-              height: 40,
-              width: 40,
-              alignment: Alignment.center,
-              child: Image.asset(
-                AppAssets.leftArrowIcon,
-                width: 30,
-                height: 30,
-                fit: BoxFit.contain,
-              ),
-            ),
-          ),
+      appBar: appBar(
+        leading: appBarBackButton(
+          semanticLabel: l10n.back,
+          excludeSemantics: false,
+          decorated: false,
+          onTap: () => Navigator.pop(context),
         ),
-        title: Text(
+        title: appBarTitle(
           l10n.profileAchievementsTitle,
-          style: TextStyle(
-            color: AppColor.black,
-            fontSize: 20,
-            fontWeight: FontWeight.w700,
-          ),
+          fontFamily: null,
         ),
       ),
       body: FutureBuilder<void>(

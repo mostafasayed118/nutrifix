@@ -1,11 +1,11 @@
 import 'dart:io';
 
-import 'package:nutrifix/core/utils/app_assets.dart';
 import 'package:nutrifix/core/utils/app_logger.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/widget/normal_button.dart';
 import 'package:flutter/material.dart';
+import 'package:nutrifix/core/ui/app_bar.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 
@@ -255,74 +255,25 @@ class _PhotoProgressViewState extends State<PhotoProgressView> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(
+      appBar: appBar(
         backgroundColor: AppColor.white,
-        centerTitle: true,
-        elevation: 0,
-        leading: Semantics(
-          button: true,
-          label: l10n.back,
-          child: ExcludeSemantics(
-            child: InkWell(
-              onTap: () {
-                Navigator.maybePop(context);
-              },
-              child: Container(
-                margin: const EdgeInsets.all(10),
-                height: 40,
-                width: 40,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Image.asset(
-                  AppAssets.leftArrowIcon,
-                  width: 30,
-                  height: 30,
-                  fit: BoxFit.contain,
-                ),
-              ),
-            ),
-          ),
+        leading: appBarBackButton(
+          semanticLabel: l10n.back,
+          margin: const EdgeInsets.all(10),
+          onTap: () {
+            Navigator.maybePop(context);
+          },
         ),
-        title: Text(
-          l10n.photoProgressTitle,
-          style: TextStyle(
-            color: AppColor.black,
-            fontSize: 20,
-            fontWeight: FontWeight.w700,
-            fontFamily: 'khand',
-          ),
-        ),
+        title: appBarTitle(l10n.photoProgressTitle, fontFamily: 'khand'),
         actions: [
-          Semantics(
-            button: true,
-            label: l10n.photoProgressMoreOptions,
-            child: ExcludeSemantics(
-              child: InkWell(
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (context) => const SelectView()),
-                  );
-                },
-                child: Container(
-                  margin: const EdgeInsets.all(8),
-                  height: 40,
-                  width: 40,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Image.asset(
-                    AppAssets.twoDotsIcon,
-                    width: 30,
-                    height: 30,
-                    fit: BoxFit.contain,
-                  ),
-                ),
-              ),
-            ),
+          appBarMoreButton(
+            semanticLabel: l10n.photoProgressMoreOptions,
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const SelectView()),
+              );
+            },
           ),
         ],
       ),

@@ -4,6 +4,7 @@ import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/notification/local_notification_service.dart';
 import 'package:flutter/material.dart';
+import 'package:nutrifix/core/ui/app_bar.dart';
 import 'package:nutrifix/core/storage/app_storage.dart';
 
 import '../../core/utils/app_colors.dart';
@@ -65,62 +66,25 @@ class _NotificationViewState extends State<NotificationView> {
     final l10n = AppLocalizations.of(context);
 
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: AppColor.backgroundColor,
-        centerTitle: true,
-        elevation: 0,
-        leading: InkWell(
+      appBar: appBar(
+        leading: appBarBackButton(
+          margin: const EdgeInsets.all(10),
+          screenWidth: screenWidth,
           onTap: () {
             Navigator.pop(context);
           },
-          child: Container(
-            margin: const EdgeInsets.all(10),
-            height: screenWidth * 0.1,
-            width: screenWidth * 0.1,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(screenWidth * 0.02),
-            ),
-            child: Image.asset(
-              AppAssets.leftArrowIcon,
-              width: screenWidth * 0.08,
-              height: screenWidth * 0.08,
-              fit: BoxFit.contain,
-            ),
-          ),
         ),
-        title: Text(
-          AppStrings.notification,
-          style: TextStyle(
-            color: AppColor.black,
-            fontSize: screenWidth * 0.05,
-            fontWeight: FontWeight.w700,
-            fontFamily: AppStrings.fontFamilyPoppins,
-          ),
-        ),
+        title:
+            appBarTitle(AppStrings.notification, fontSize: screenWidth * 0.05),
         actions: [
-          InkWell(
+          appBarMoreButton(
+            screenWidth: screenWidth,
             onTap: () {
               Navigator.push(
                 context,
                 MaterialPageRoute(builder: (context) => const SelectView()),
               );
             },
-            child: Container(
-              margin: const EdgeInsets.all(8),
-              height: screenWidth * 0.1,
-              width: screenWidth * 0.1,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(screenWidth * 0.02),
-              ),
-              child: Image.asset(
-                AppAssets.twoDotsIcon,
-                width: screenWidth * 0.08,
-                height: screenWidth * 0.08,
-                fit: BoxFit.contain,
-              ),
-            ),
           ),
         ],
       ),

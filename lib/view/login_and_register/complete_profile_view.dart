@@ -11,6 +11,7 @@ import 'package:nutrifix/core/utils/validators/validators.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nutrifix/core/ui/app_bar.dart';
 
 import '../../widget/normal_button.dart';
 import '../../widget/round_textfield.dart';
@@ -69,9 +70,8 @@ class _CompleteProfileViewState extends ConsumerState<CompleteProfileView> {
     return Scaffold(
       backgroundColor: AppColor.backgroundColor,
       appBar: Navigator.of(context).canPop()
-          ? AppBar(
-              backgroundColor: AppColor.backgroundColor,
-              elevation: 0,
+          ? appBar(
+              centerTitle: false,
               leading: BackButton(color: AppColor.primaryText),
             )
           : null,
