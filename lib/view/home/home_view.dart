@@ -32,6 +32,11 @@ class HomeViewState extends ConsumerState<HomeView>
   final TextEditingController textController = TextEditingController();
   late DashboardStats _stats;
 
+  /// Hoisted out of build: SimpleCircularProgressBar caches the notifier in
+  /// its State, so allocating one per build orphaned a fresh notifier (and
+  /// froze the ring) on every Home rebuild.
+  final ValueNotifier<double> _caloriesProgress = ValueNotifier<double>(0);
+
   WorkoutTrend _trend = const WorkoutTrend(
     labels: <String>[],
     values: <int>[],
@@ -147,6 +152,15 @@ class HomeViewState extends ConsumerState<HomeView>
     });
   }
 
+  double _caloriesFraction(DashboardStats stats) {
+    if (stats.caloriesGoal <= 0) {
+      return 0;
+    }
+    return (stats.caloriesConsumed / stats.caloriesGoal)
+        .clamp(0.0, 1.0)
+        .toDouble();
+  }
+
   Future<void> _refreshStats() async {
     final stats = await DashboardStats.loadAsync();
     if (!mounted) {
@@ -154,6 +168,7 @@ class HomeViewState extends ConsumerState<HomeView>
     }
     setState(() {
       _stats = stats;
+      _caloriesProgress.value = _caloriesFraction(stats);
       _rebuildTrend();
     });
   }
@@ -169,6 +184,7 @@ class HomeViewState extends ConsumerState<HomeView>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     textController.dispose();
+    _caloriesProgress.dispose();
     super.dispose();
   }
 
@@ -711,14 +727,7 @@ class HomeViewState extends ConsumerState<HomeView>
                                             backStrokeWidth: 10,
                                             startAngle: -180,
                                             progressColors: AppColor.primaryG1,
-                                            valueNotifier: ValueNotifier(
-                                              stats.caloriesGoal <= 0
-                                                  ? 0.0
-                                                  : (stats.caloriesConsumed /
-                                                          stats.caloriesGoal)
-                                                      .clamp(0.0, 1.0)
-                                                      .toDouble(),
-                                            ),
+                                            valueNotifier: _caloriesProgress,
                                             backColor: AppColor.lightGray,
                                           ),
                                         ],
