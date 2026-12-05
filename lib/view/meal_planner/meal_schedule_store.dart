@@ -1,146 +1,49 @@
-import 'package:nutrifix/core/utils/app_logger.dart';
 import 'package:flutter/foundation.dart';
-import 'package:nutrifix/core/storage/app_storage.dart';
+import 'package:nutrifix/core/storage/snapshot_entry_store.dart';
 
 import 'models/meal_schedule_entry.dart';
 
+/// Meal schedule entries persisted under one storage key.
+///
+/// All load/mutation/rollback machinery lives in [SnapshotEntryStore];
+/// this class only supplies the entry conversions and the by-date queries.
 class MealScheduleStore {
   static const String storageKey = 'mealSchedule';
 
+  static final SnapshotEntryStore<MealScheduleEntry> _store =
+      SnapshotEntryStore<MealScheduleEntry>(
+    storageKey: storageKey,
+    storeName: 'MealScheduleStore',
+    idOf: (entry) => entry.id,
+    fromJson: MealScheduleEntry.fromJson,
+    toJson: (entry) => entry.toJson(),
+  );
+
   /// Test seam for simulating storage write failures.
   @visibleForTesting
-  static Future<void> Function(String key, Object value)? writeOverride;
+  static Future<void> Function(String key, Object value)? get writeOverride =>
+      _store.writeOverride;
 
-  static final List<MealScheduleEntry> _entries = <MealScheduleEntry>[];
-  static bool _loaded = false;
-  static Future<void>? _loading;
-  static int _nextId = 1;
+  @visibleForTesting
+  static set writeOverride(
+    Future<void> Function(String key, Object value)? override,
+  ) =>
+      _store.writeOverride = override;
 
-  /// Bumped by [clear] so a load that started before a logout cannot commit
-  /// the previous account's rows into the emptied store.
-  static int _generation = 0;
+  static List<MealScheduleEntry> get entries => _store.entries;
 
-  static List<MealScheduleEntry> get entries =>
-      List<MealScheduleEntry>.unmodifiable(_entries);
+  static int get nextId => _store.nextId;
 
-  static int get nextId => _nextId;
+  static Future<void> load() => _store.load();
 
-  static Future<void> load() {
-    if (_loaded) {
-      return Future<void>.value();
-    }
-    return _loading ??= _doLoad();
-  }
+  static Future<void> add(MealScheduleEntry entry) => _store.add(entry);
 
-  static Future<void> _doLoad() async {
-    final generation = _generation;
-    try {
-      await AppStorage.init();
-      if (generation != _generation) {
-        return;
-      }
-      final stored = AppStorage().read(storageKey);
-      if (stored is List) {
-        final parsed = <MealScheduleEntry>[];
-        for (final item in stored) {
-          if (item is! Map) {
-            continue;
-          }
-          try {
-            parsed.add(
-              MealScheduleEntry.fromJson(Map<String, dynamic>.from(item)),
-            );
-          } catch (error) {
-            AppLogger.error('MealScheduleStore.load item', error);
-          }
-        }
-        _entries
-          ..clear()
-          ..addAll(parsed);
-      }
-      _loaded = true;
-    } catch (error) {
-      AppLogger.error('MealScheduleStore.load', error);
-    } finally {
-      if (generation == _generation) {
-        _loading = null;
-        _refreshNextId();
-      }
-    }
-  }
+  static Future<void> update(MealScheduleEntry entry) => _store.update(entry);
 
-  static Future<void> add(MealScheduleEntry entry) async {
-    await load();
-    final snapshot = List<MealScheduleEntry>.of(_entries);
-    final previousNextId = _nextId;
-    _entries.add(entry);
-    if (entry.id >= _nextId) {
-      _nextId = entry.id + 1;
-    }
-    try {
-      await _persist();
-    } catch (error) {
-      _entries
-        ..clear()
-        ..addAll(snapshot);
-      _nextId = previousNextId;
-      // `write` already put the failed payload in the container map.
-      AppStorage().writeInMemory(
-        storageKey,
-        snapshot.map((entry) => entry.toJson()).toList(),
-      );
-      rethrow;
-    }
-  }
-
-  static Future<void> update(MealScheduleEntry entry) async {
-    await load();
-    final index = _entries.indexWhere((item) => item.id == entry.id);
-    if (index == -1) {
-      return;
-    }
-    final snapshot = List<MealScheduleEntry>.of(_entries);
-    final previousNextId = _nextId;
-    _entries[index] = entry;
-    try {
-      await _persist();
-    } catch (error) {
-      _entries
-        ..clear()
-        ..addAll(snapshot);
-      _nextId = previousNextId;
-      // `write` already put the failed payload in the container map.
-      AppStorage().writeInMemory(
-        storageKey,
-        snapshot.map((entry) => entry.toJson()).toList(),
-      );
-      rethrow;
-    }
-  }
-
-  static Future<void> remove(int id) async {
-    await load();
-    final snapshot = List<MealScheduleEntry>.of(_entries);
-    final previousNextId = _nextId;
-    _entries.removeWhere((entry) => entry.id == id);
-    try {
-      await _persist();
-    } catch (error) {
-      _entries
-        ..clear()
-        ..addAll(snapshot);
-      _nextId = previousNextId;
-      // `write` already put the failed payload in the container map.
-      AppStorage().writeInMemory(
-        storageKey,
-        snapshot.map((entry) => entry.toJson()).toList(),
-      );
-      rethrow;
-    }
-  }
+  static Future<void> remove(int id) => _store.remove(id);
 
   static List<MealScheduleEntry> byDate(DateTime date) {
-    final matches = _entries.where((entry) {
+    final matches = _store.entries.where((entry) {
       return entry.date.year == date.year &&
           entry.date.month == date.month &&
           entry.date.day == date.day;
@@ -168,47 +71,13 @@ class MealScheduleStore {
         .toList();
   }
 
-  static void clear() {
-    _generation++;
-    _entries.clear();
-    _loaded = false;
-    _loading = null;
-    _nextId = 1;
-  }
+  static void clear() => _store.clear();
 
   @visibleForTesting
-  static void resetForTest() {
-    clear();
-    writeOverride = null;
-  }
+  static void resetForTest() => _store.resetForTest();
 
   static int _mealTypeRank(String mealType) {
     final index = MealScheduleEntry.mealTypes.indexOf(mealType);
     return index == -1 ? MealScheduleEntry.mealTypes.length : index;
-  }
-
-  static void _refreshNextId() {
-    var highest = 0;
-    for (final entry in _entries) {
-      if (entry.id > highest) {
-        highest = entry.id;
-      }
-    }
-    _nextId = highest + 1;
-  }
-
-  static Future<void> _persist() async {
-    final payload = _entries.map((entry) => entry.toJson()).toList();
-    final override = writeOverride;
-    try {
-      if (override != null) {
-        await override(storageKey, payload);
-        return;
-      }
-      await AppStorage().write(storageKey, payload);
-    } catch (error) {
-      AppLogger.error('MealScheduleStore._persist', error);
-      rethrow;
-    }
   }
 }

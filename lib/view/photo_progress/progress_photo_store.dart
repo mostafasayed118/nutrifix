@@ -1,155 +1,47 @@
-import 'package:nutrifix/core/utils/app_logger.dart';
 import 'package:flutter/foundation.dart';
-import 'package:nutrifix/core/storage/app_storage.dart';
+import 'package:nutrifix/core/storage/snapshot_entry_store.dart';
 
 import 'models/progress_photo.dart';
 
+/// Progress photos persisted under one storage key.
+///
+/// All load/mutation/rollback machinery lives in [SnapshotEntryStore];
+/// this class only supplies the entry conversions.
 class ProgressPhotoStore {
   static const String storageKey = 'progressPhotos';
 
+  static final SnapshotEntryStore<ProgressPhoto> _store =
+      SnapshotEntryStore<ProgressPhoto>(
+    storageKey: storageKey,
+    storeName: 'ProgressPhotoStore',
+    idOf: (photo) => photo.id,
+    fromJson: ProgressPhoto.fromJson,
+    toJson: (photo) => photo.toJson(),
+  );
+
   /// Test seam for simulating storage write failures.
   @visibleForTesting
-  static Future<void> Function(String key, Object value)? writeOverride;
-
-  static final List<ProgressPhoto> _photos = <ProgressPhoto>[];
-  static bool _loaded = false;
-  static Future<void>? _loading;
-  static int _nextId = 1;
-
-  /// Bumped by [clear] so a load that started before a logout cannot commit
-  /// the previous account's rows into the emptied store.
-  static int _generation = 0;
-
-  static List<ProgressPhoto> get photos =>
-      List<ProgressPhoto>.unmodifiable(_photos);
-
-  static int get nextId => _nextId;
-
-  static Future<void> load() {
-    if (_loaded) {
-      return Future<void>.value();
-    }
-    return _loading ??= _doLoad();
-  }
-
-  static Future<void> _doLoad() async {
-    final generation = _generation;
-    try {
-      await AppStorage.init();
-      if (generation != _generation) {
-        return;
-      }
-      final stored = AppStorage().read(storageKey);
-      if (stored is List) {
-        final parsed = <ProgressPhoto>[];
-        for (final item in stored) {
-          if (item is! Map) {
-            continue;
-          }
-          try {
-            parsed.add(
-              ProgressPhoto.fromJson(Map<String, dynamic>.from(item)),
-            );
-          } catch (error) {
-            AppLogger.error('ProgressPhotoStore.load item', error);
-          }
-        }
-        _photos
-          ..clear()
-          ..addAll(parsed);
-      }
-      _loaded = true;
-    } catch (error) {
-      AppLogger.error('ProgressPhotoStore.load', error);
-    } finally {
-      if (generation == _generation) {
-        _loading = null;
-        _refreshNextId();
-      }
-    }
-  }
-
-  static Future<void> add(ProgressPhoto photo) async {
-    await load();
-    final snapshot = List<ProgressPhoto>.of(_photos);
-    final previousNextId = _nextId;
-    _photos.add(photo);
-    if (photo.id >= _nextId) {
-      _nextId = photo.id + 1;
-    }
-    try {
-      await _persist();
-    } catch (error) {
-      _photos
-        ..clear()
-        ..addAll(snapshot);
-      _nextId = previousNextId;
-      // `write` already put the failed payload in the container map.
-      AppStorage().writeInMemory(
-        storageKey,
-        snapshot.map((photo) => photo.toJson()).toList(),
-      );
-      rethrow;
-    }
-  }
-
-  static Future<void> remove(int id) async {
-    await load();
-    final snapshot = List<ProgressPhoto>.of(_photos);
-    final previousNextId = _nextId;
-    _photos.removeWhere((photo) => photo.id == id);
-    try {
-      await _persist();
-    } catch (error) {
-      _photos
-        ..clear()
-        ..addAll(snapshot);
-      _nextId = previousNextId;
-      // `write` already put the failed payload in the container map.
-      AppStorage().writeInMemory(
-        storageKey,
-        snapshot.map((photo) => photo.toJson()).toList(),
-      );
-      rethrow;
-    }
-  }
-
-  static void clear() {
-    _generation++;
-    _photos.clear();
-    _loaded = false;
-    _loading = null;
-    _nextId = 1;
-  }
+  static Future<void> Function(String key, Object value)? get writeOverride =>
+      _store.writeOverride;
 
   @visibleForTesting
-  static void resetForTest() {
-    clear();
-    writeOverride = null;
-  }
+  static set writeOverride(
+    Future<void> Function(String key, Object value)? override,
+  ) =>
+      _store.writeOverride = override;
 
-  static void _refreshNextId() {
-    var highest = 0;
-    for (final photo in _photos) {
-      if (photo.id > highest) {
-        highest = photo.id;
-      }
-    }
-    _nextId = highest + 1;
-  }
+  static List<ProgressPhoto> get photos => _store.entries;
 
-  static Future<void> _persist() async {
-    final payload = _photos.map((photo) => photo.toJson()).toList();
-    final override = writeOverride;
-    try {
-      if (override != null) {
-        await override(storageKey, payload);
-        return;
-      }
-      await AppStorage().write(storageKey, payload);
-    } catch (error) {
-      AppLogger.error('ProgressPhotoStore._persist', error);
-      rethrow;
-    }
-  }
+  static int get nextId => _store.nextId;
+
+  static Future<void> load() => _store.load();
+
+  static Future<void> add(ProgressPhoto photo) => _store.add(photo);
+
+  static Future<void> remove(int id) => _store.remove(id);
+
+  static void clear() => _store.clear();
+
+  @visibleForTesting
+  static void resetForTest() => _store.resetForTest();
 }

@@ -1,156 +1,53 @@
-import 'package:nutrifix/core/utils/app_logger.dart';
 import 'package:flutter/foundation.dart';
-import 'package:nutrifix/core/storage/app_storage.dart';
+import 'package:nutrifix/core/storage/snapshot_entry_store.dart';
 
 import 'models/workout_schedule_entry.dart';
 
+/// Workout schedule entries persisted under one storage key.
+///
+/// All load/mutation/rollback machinery lives in [SnapshotEntryStore];
+/// this class only supplies the entry conversions and the by-date query.
 class WorkoutScheduleStore {
   static const String storageKey = 'workoutSchedule';
 
+  static final SnapshotEntryStore<WorkoutScheduleEntry> _store =
+      SnapshotEntryStore<WorkoutScheduleEntry>(
+    storageKey: storageKey,
+    storeName: 'WorkoutScheduleStore',
+    idOf: (entry) => entry.id,
+    fromJson: WorkoutScheduleEntry.fromJson,
+    toJson: (entry) => entry.toJson(),
+    trackRevision: true,
+  );
+
   /// Test seam for simulating storage write failures.
   @visibleForTesting
-  static Future<void> Function(String key, Object value)? writeOverride;
+  static Future<void> Function(String key, Object value)? get writeOverride =>
+      _store.writeOverride;
 
-  static final List<WorkoutScheduleEntry> _entries = <WorkoutScheduleEntry>[];
-  static bool _loaded = false;
-  static Future<void>? _loading;
-  static int _nextId = 1;
-  static int _revision = 0;
+  @visibleForTesting
+  static set writeOverride(
+    Future<void> Function(String key, Object value)? override,
+  ) =>
+      _store.writeOverride = override;
 
-  /// Bumped by [clear] so a load that started before a logout cannot commit
-  /// the previous account's rows into the emptied store.
-  static int _generation = 0;
+  static List<WorkoutScheduleEntry> get entries => _store.entries;
 
-  static List<WorkoutScheduleEntry> get entries =>
-      List<WorkoutScheduleEntry>.unmodifiable(_entries);
+  static int get nextId => _store.nextId;
 
-  static int get nextId => _nextId;
+  static int get revision => _store.revision;
 
-  static int get revision => _revision;
+  static Future<void> load() => _store.load();
 
-  static Future<void> load() {
-    if (_loaded) {
-      return Future<void>.value();
-    }
-    return _loading ??= _doLoad();
-  }
+  static Future<void> add(WorkoutScheduleEntry entry) => _store.add(entry);
 
-  static Future<void> _doLoad() async {
-    final generation = _generation;
-    try {
-      await AppStorage.init();
-      if (generation != _generation) {
-        return;
-      }
-      final stored = AppStorage().read(storageKey);
-      if (stored is List) {
-        final parsed = <WorkoutScheduleEntry>[];
-        for (final item in stored) {
-          if (item is! Map) {
-            continue;
-          }
-          try {
-            parsed.add(
-              WorkoutScheduleEntry.fromJson(Map<String, dynamic>.from(item)),
-            );
-          } catch (error) {
-            AppLogger.error('WorkoutScheduleStore.load item', error);
-          }
-        }
-        _entries
-          ..clear()
-          ..addAll(parsed);
-      }
-      _loaded = true;
-    } catch (error) {
-      AppLogger.error('WorkoutScheduleStore.load', error);
-    } finally {
-      if (generation == _generation) {
-        _loading = null;
-        _refreshNextId();
-        _revision++;
-      }
-    }
-  }
+  static Future<void> update(WorkoutScheduleEntry entry) =>
+      _store.update(entry);
 
-  static Future<void> add(WorkoutScheduleEntry entry) async {
-    await load();
-    final snapshot = List<WorkoutScheduleEntry>.of(_entries);
-    final previousNextId = _nextId;
-    _entries.add(entry);
-    if (entry.id >= _nextId) {
-      _nextId = entry.id + 1;
-    }
-    _revision++;
-    try {
-      await _persist();
-    } catch (error) {
-      _entries
-        ..clear()
-        ..addAll(snapshot);
-      _nextId = previousNextId;
-      _revision++;
-      // `write` already put the failed payload in the container map.
-      AppStorage().writeInMemory(
-        storageKey,
-        snapshot.map((entry) => entry.toJson()).toList(),
-      );
-      rethrow;
-    }
-  }
-
-  static Future<void> update(WorkoutScheduleEntry entry) async {
-    await load();
-    final index = _entries.indexWhere((item) => item.id == entry.id);
-    if (index == -1) {
-      return;
-    }
-    final snapshot = List<WorkoutScheduleEntry>.of(_entries);
-    final previousNextId = _nextId;
-    _entries[index] = entry;
-    _revision++;
-    try {
-      await _persist();
-    } catch (error) {
-      _entries
-        ..clear()
-        ..addAll(snapshot);
-      _nextId = previousNextId;
-      _revision++;
-      // `write` already put the failed payload in the container map.
-      AppStorage().writeInMemory(
-        storageKey,
-        snapshot.map((entry) => entry.toJson()).toList(),
-      );
-      rethrow;
-    }
-  }
-
-  static Future<void> remove(int id) async {
-    await load();
-    final snapshot = List<WorkoutScheduleEntry>.of(_entries);
-    final previousNextId = _nextId;
-    _entries.removeWhere((entry) => entry.id == id);
-    _revision++;
-    try {
-      await _persist();
-    } catch (error) {
-      _entries
-        ..clear()
-        ..addAll(snapshot);
-      _nextId = previousNextId;
-      _revision++;
-      // `write` already put the failed payload in the container map.
-      AppStorage().writeInMemory(
-        storageKey,
-        snapshot.map((entry) => entry.toJson()).toList(),
-      );
-      rethrow;
-    }
-  }
+  static Future<void> remove(int id) => _store.remove(id);
 
   static List<WorkoutScheduleEntry> byDate(DateTime date) {
-    final matches = _entries.where((entry) {
+    final matches = _store.entries.where((entry) {
       return entry.date.year == date.year &&
           entry.date.month == date.month &&
           entry.date.day == date.day;
@@ -169,43 +66,8 @@ class WorkoutScheduleStore {
     return matches;
   }
 
-  static void clear() {
-    _generation++;
-    _entries.clear();
-    _loaded = false;
-    _loading = null;
-    _nextId = 1;
-    _revision++;
-  }
+  static void clear() => _store.clear();
 
   @visibleForTesting
-  static void resetForTest() {
-    clear();
-    writeOverride = null;
-  }
-
-  static void _refreshNextId() {
-    var highest = 0;
-    for (final entry in _entries) {
-      if (entry.id > highest) {
-        highest = entry.id;
-      }
-    }
-    _nextId = highest + 1;
-  }
-
-  static Future<void> _persist() async {
-    final payload = _entries.map((entry) => entry.toJson()).toList();
-    final override = writeOverride;
-    try {
-      if (override != null) {
-        await override(storageKey, payload);
-        return;
-      }
-      await AppStorage().write(storageKey, payload);
-    } catch (error) {
-      AppLogger.error('WorkoutScheduleStore._persist', error);
-      rethrow;
-    }
-  }
+  static void resetForTest() => _store.resetForTest();
 }

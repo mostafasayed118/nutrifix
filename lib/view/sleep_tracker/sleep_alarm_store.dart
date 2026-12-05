@@ -1,177 +1,49 @@
-import 'package:nutrifix/core/utils/app_logger.dart';
 import 'package:flutter/foundation.dart';
-import 'package:nutrifix/core/storage/app_storage.dart';
+import 'package:nutrifix/core/storage/snapshot_entry_store.dart';
 
 import 'models/sleep_alarm.dart';
 
+/// Sleep alarms persisted under one storage key.
+///
+/// All load/mutation/rollback machinery lives in [SnapshotEntryStore];
+/// this class only supplies the entry conversions.
 class SleepAlarmStore {
   static const String storageKey = 'sleepAlarms';
 
+  static final SnapshotEntryStore<SleepAlarm> _store =
+      SnapshotEntryStore<SleepAlarm>(
+    storageKey: storageKey,
+    storeName: 'SleepAlarmStore',
+    idOf: (alarm) => alarm.id,
+    fromJson: SleepAlarm.fromJson,
+    toJson: (alarm) => alarm.toJson(),
+  );
+
   /// Test seam for simulating storage write failures.
   @visibleForTesting
-  static Future<void> Function(String key, Object value)? writeOverride;
-
-  static final List<SleepAlarm> _alarms = <SleepAlarm>[];
-  static bool _loaded = false;
-  static Future<void>? _loading;
-  static int _nextId = 1;
-
-  /// Bumped by [clear] so a load that started before a logout cannot commit
-  /// the previous account's rows into the emptied store.
-  static int _generation = 0;
-
-  static List<SleepAlarm> get alarms => List<SleepAlarm>.unmodifiable(_alarms);
-
-  static int get nextId => _nextId;
-
-  static Future<void> load() {
-    if (_loaded) {
-      return Future<void>.value();
-    }
-    return _loading ??= _doLoad();
-  }
-
-  static Future<void> _doLoad() async {
-    final generation = _generation;
-    try {
-      await AppStorage.init();
-      if (generation != _generation) {
-        return;
-      }
-      final stored = AppStorage().read(storageKey);
-      if (stored is List) {
-        final parsed = <SleepAlarm>[];
-        for (final item in stored) {
-          if (item is! Map) {
-            continue;
-          }
-          try {
-            parsed.add(SleepAlarm.fromJson(Map<String, dynamic>.from(item)));
-          } catch (error) {
-            AppLogger.error('SleepAlarmStore.load item', error);
-          }
-        }
-        _alarms
-          ..clear()
-          ..addAll(parsed);
-      }
-      _loaded = true;
-    } catch (error) {
-      AppLogger.error('SleepAlarmStore.load', error);
-    } finally {
-      if (generation == _generation) {
-        _loading = null;
-        _refreshNextId();
-      }
-    }
-  }
-
-  static Future<void> add(SleepAlarm alarm) async {
-    await load();
-    final snapshot = List<SleepAlarm>.of(_alarms);
-    final previousNextId = _nextId;
-    _alarms.add(alarm);
-    if (alarm.id >= _nextId) {
-      _nextId = alarm.id + 1;
-    }
-    try {
-      await _persist();
-    } catch (error) {
-      _alarms
-        ..clear()
-        ..addAll(snapshot);
-      _nextId = previousNextId;
-      // `write` already put the failed payload in the container map.
-      AppStorage().writeInMemory(
-        storageKey,
-        snapshot.map((alarm) => alarm.toJson()).toList(),
-      );
-      rethrow;
-    }
-  }
-
-  static Future<void> update(SleepAlarm alarm) async {
-    await load();
-    final index = _alarms.indexWhere((item) => item.id == alarm.id);
-    if (index == -1) {
-      return;
-    }
-    final snapshot = List<SleepAlarm>.of(_alarms);
-    final previousNextId = _nextId;
-    _alarms[index] = alarm;
-    try {
-      await _persist();
-    } catch (error) {
-      _alarms
-        ..clear()
-        ..addAll(snapshot);
-      _nextId = previousNextId;
-      // `write` already put the failed payload in the container map.
-      AppStorage().writeInMemory(
-        storageKey,
-        snapshot.map((alarm) => alarm.toJson()).toList(),
-      );
-      rethrow;
-    }
-  }
-
-  static Future<void> remove(int id) async {
-    await load();
-    final snapshot = List<SleepAlarm>.of(_alarms);
-    final previousNextId = _nextId;
-    _alarms.removeWhere((alarm) => alarm.id == id);
-    try {
-      await _persist();
-    } catch (error) {
-      _alarms
-        ..clear()
-        ..addAll(snapshot);
-      _nextId = previousNextId;
-      // `write` already put the failed payload in the container map.
-      AppStorage().writeInMemory(
-        storageKey,
-        snapshot.map((alarm) => alarm.toJson()).toList(),
-      );
-      rethrow;
-    }
-  }
-
-  static void clear() {
-    _generation++;
-    _alarms.clear();
-    _loaded = false;
-    _loading = null;
-    _nextId = 1;
-  }
+  static Future<void> Function(String key, Object value)? get writeOverride =>
+      _store.writeOverride;
 
   @visibleForTesting
-  static void resetForTest() {
-    clear();
-    writeOverride = null;
-  }
+  static set writeOverride(
+    Future<void> Function(String key, Object value)? override,
+  ) =>
+      _store.writeOverride = override;
 
-  static void _refreshNextId() {
-    var highest = 0;
-    for (final alarm in _alarms) {
-      if (alarm.id > highest) {
-        highest = alarm.id;
-      }
-    }
-    _nextId = highest + 1;
-  }
+  static List<SleepAlarm> get alarms => _store.entries;
 
-  static Future<void> _persist() async {
-    final payload = _alarms.map((alarm) => alarm.toJson()).toList();
-    final override = writeOverride;
-    try {
-      if (override != null) {
-        await override(storageKey, payload);
-        return;
-      }
-      await AppStorage().write(storageKey, payload);
-    } catch (error) {
-      AppLogger.error('SleepAlarmStore._persist', error);
-      rethrow;
-    }
-  }
+  static int get nextId => _store.nextId;
+
+  static Future<void> load() => _store.load();
+
+  static Future<void> add(SleepAlarm alarm) => _store.add(alarm);
+
+  static Future<void> update(SleepAlarm alarm) => _store.update(alarm);
+
+  static Future<void> remove(int id) => _store.remove(id);
+
+  static void clear() => _store.clear();
+
+  @visibleForTesting
+  static void resetForTest() => _store.resetForTest();
 }
