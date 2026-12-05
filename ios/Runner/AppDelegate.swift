@@ -100,9 +100,9 @@ import Flutter
       return false
     }
 
+    // The legacy GetStorage files are deleted by the Dart cleanup before
+    // this runs, so they are not hardening targets anymore.
     var targets: [URL] = [
-      documents.appendingPathComponent("GetStorage.gs"),
-      documents.appendingPathComponent("GetStorage.gs.bak"),
       documents.appendingPathComponent("progress", isDirectory: true),
     ]
     if let bundleIdentifier = Bundle.main.bundleIdentifier {

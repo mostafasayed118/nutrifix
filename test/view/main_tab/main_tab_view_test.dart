@@ -306,4 +306,46 @@ void main() {
     expect(AppRoutes.routeFor(const RouteSettings(name: '/missing')), isNull);
     expect(AppRoutes.pageFor('/missing'), isNull);
   });
+
+  test('tab routes fall back to the tab root only for the initial route', () {
+    for (final tabId in AppRoutes.tabOrder) {
+      final initial = AppRoutes.routeForTab(
+        const RouteSettings(name: Navigator.defaultRouteName),
+        tabId,
+      );
+      expect(initial, isNotNull, reason: 'tab $tabId initial route');
+      expect(initial!.settings.name, Navigator.defaultRouteName);
+    }
+
+    expect(
+      AppRoutes.routeForTab(
+        const RouteSettings(name: '/missing'),
+        AppRoutes.homeTab,
+      ),
+      isNull,
+    );
+  });
+
+  test('argument screens are not in the route table', () {
+    // AddSchedule, WorkoutDetail, ExercisesStepDetails, MealFoodDetails,
+    // FoodInfoDetails, SleepAddAlarm and MedicineDetails are reached
+    // through direct constructors. Their old table entries force-cast
+    // RouteSettings.arguments and no call site ever pushed them.
+    for (final name in const [
+      '/addSchedule',
+      '/workoutDetail',
+      '/exercisesStepDetails',
+      '/mealFoodDetails',
+      '/foodInfoDetails',
+      '/sleepAddAlarm',
+      '/medicineDetails',
+    ]) {
+      expect(AppRoutes.pageFor(name), isNull, reason: name);
+      expect(
+        AppRoutes.routeFor(RouteSettings(name: name)),
+        isNull,
+        reason: name,
+      );
+    }
+  });
 }

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../core/models/medicine.dart';
 import '../view/workout_tracker/models/workout_schedule_entry.dart';
 import '../forget_password/password_forget_page_one.dart';
 import '../river_calories/new/views/home_view.dart' as river_home;
@@ -29,8 +28,6 @@ import '../view/login_and_register/welcome_view.dart';
 import '../view/login_and_register/what_your_goal_view.dart';
 import '../view/main_tab/main_tab_view.dart';
 import '../view/main_tab/select_view.dart';
-import '../view/meal_planner/food_info_details_view.dart';
-import '../view/meal_planner/meal_food_details_view.dart';
 import '../view/meal_planner/meal_planner_view.dart';
 import '../view/meal_planner/meal_schedule_view.dart';
 import '../view/on_boarding/create_acc.dart';
@@ -43,17 +40,12 @@ import '../view/profile/achievements_view.dart';
 import '../view/profile/privacy_policy_view.dart';
 import '../view/profile/profile_view.dart';
 import '../view/reminder/home_page_reminder.dart';
-import '../view/reminder/medicine_details/medicine_details.dart';
 import '../view/reminder/new_entry/new_entry_page.dart';
 import '../view/reminder/success_screen/success_screen.dart';
 import '../view/sleep_tracker/learn_more.dart';
-import '../view/sleep_tracker/sleep_add_alarm_view.dart';
 import '../view/sleep_tracker/sleep_schedule_view.dart';
 import '../view/sleep_tracker/sleep_tracker_view.dart';
 import '../view/water_tracker/water_tracker_view.dart';
-import '../view/workout_tracker/add_schedule_view.dart';
-import '../view/workout_tracker/exercises_step_details.dart';
-import '../view/workout_tracker/workout_detail_view.dart';
 import '../view/workout_tracker/workout_schedule_view.dart';
 import '../view/workout_tracker/workout_tracker_view.dart';
 
@@ -152,15 +144,9 @@ class AppRoutes {
   static const String notifications = '/notifications';
 
   // Tracker / meal / sleep / BMI / photo / reminder screens.
-  static const String addSchedule = '/addSchedule';
   static const String workoutSchedule = '/workoutSchedule';
-  static const String workoutDetail = '/workoutDetail';
-  static const String exercisesStepDetails = '/exercisesStepDetails';
   static const String mealSchedule = '/mealSchedule';
-  static const String mealFoodDetails = '/mealFoodDetails';
-  static const String foodInfoDetails = '/foodInfoDetails';
   static const String sleepSchedule = '/sleepSchedule';
-  static const String sleepAddAlarm = '/sleepAddAlarm';
   static const String learnMoreSleep = '/learnMoreSleep';
   static const String comparison = '/comparison';
   static const String achievements = '/achievements';
@@ -168,7 +154,6 @@ class AppRoutes {
   static const String homePageBmi = '/homePageBmi';
   static const String bmiResult = '/bmiResult';
   static const String waterTracker = '/waterTracker';
-  static const String medicineDetails = '/medicineDetails';
 
   // River AI screens reached from the hub.
   static const String mealHomePage = '/mealHomePage';
@@ -222,47 +207,9 @@ class AppRoutes {
       },
     ),
     AppPage(name: notifications, builder: (_) => const NotificationView()),
-    AppPage(
-      name: addSchedule,
-      builder: (settings) =>
-          AddScheduleView(date: settings.arguments! as DateTime),
-    ),
     AppPage(name: workoutSchedule, builder: (_) => const WorkoutScheduleView()),
-    AppPage(
-      name: workoutDetail,
-      builder: (settings) => WorkoutDetailView(
-        dObj: Map<String, dynamic>.from(settings.arguments! as Map),
-      ),
-    ),
-    AppPage(
-      name: exercisesStepDetails,
-      builder: (settings) => ExercisesStepDetails(
-        eObj: Map<String, dynamic>.from(settings.arguments! as Map),
-      ),
-    ),
     AppPage(name: mealSchedule, builder: (_) => const MealScheduleView()),
-    AppPage(
-      name: mealFoodDetails,
-      builder: (settings) => MealFoodDetailsView(
-        eObj: Map<String, dynamic>.from(settings.arguments! as Map),
-      ),
-    ),
-    AppPage(
-      name: foodInfoDetails,
-      builder: (settings) {
-        final args = Map<String, dynamic>.from(settings.arguments! as Map);
-        return FoodInfoDetailsView(
-          mObj: Map<String, dynamic>.from(args['mObj'] as Map),
-          dObj: Map<String, dynamic>.from(args['dObj'] as Map),
-        );
-      },
-    ),
     AppPage(name: sleepSchedule, builder: (_) => const SleepScheduleView()),
-    AppPage(
-      name: sleepAddAlarm,
-      builder: (settings) =>
-          SleepAddAlarmView(date: settings.arguments! as DateTime),
-    ),
     AppPage(name: learnMoreSleep, builder: (_) => const LearnMoreSleep()),
     AppPage(
       name: comparison,
@@ -282,10 +229,6 @@ class AppRoutes {
     AppPage(name: homePageBmi, builder: (_) => const HomePageBmi()),
     AppPage(name: bmiResult, builder: (_) => const ResultPage()),
     AppPage(name: waterTracker, builder: (_) => const WaterTrackerView()),
-    AppPage(
-      name: medicineDetails,
-      builder: (settings) => MedicineDetails(settings.arguments! as Medicine),
-    ),
     AppPage(name: mealHomePage, builder: (_) => const MealHomePage()),
     AppPage(name: mealPlanForm, builder: (_) => const MealPlanForm()),
     AppPage(name: mealPlanResult, builder: (_) => const MealPlanResult()),
@@ -352,7 +295,13 @@ class AppRoutes {
     }
   }
 
-  static Route<dynamic> routeForTab(
+  /// Builds a route for a tab navigator from the central table.
+  ///
+  /// The nested navigator's initial route ([Navigator.defaultRouteName])
+  /// yields the tab root. Any other name resolves through [routeFor], so an
+  /// unknown name returns null exactly like the root navigator instead of
+  /// silently stacking a duplicate tab root.
+  static Route<dynamic>? routeForTab(
     RouteSettings settings,
     int tabId, {
     VoidCallback? onTabRootBack,
@@ -363,11 +312,7 @@ class AppRoutes {
         builder: (_) => tabRoot(tabId, onTabRootBack: onTabRootBack),
       );
     }
-    return routeFor(settings) ??
-        MaterialPageRoute<dynamic>(
-          settings: settings,
-          builder: (_) => tabRoot(tabId, onTabRootBack: onTabRootBack),
-        );
+    return routeFor(settings);
   }
 
   /// The id of the nested navigator that owns [context], or null for the root.
