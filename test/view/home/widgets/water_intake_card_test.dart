@@ -1,3 +1,4 @@
+import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/core/controller/water_controller.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
@@ -37,6 +38,7 @@ void main() {
 
     await tester.pumpApp(
       MaterialApp(
+        navigatorKey: AppRoutes.rootNavigatorKey,
         locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: const [Locale('en'), Locale('ar')],
