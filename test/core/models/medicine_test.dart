@@ -41,21 +41,66 @@ void main() {
     expect(medicine.getIDs, [1, 2, 3]);
   });
 
-  test('nullable fields round-trip as null', () {
-    final empty = Medicine.fromJson({});
-    expect(empty.notificationIDs, isNull);
-    expect(empty.medicineName, isNull);
-    expect(empty.dosage, isNull);
-    expect(empty.medicineType, isNull);
-    expect(empty.interval, isNull);
-    expect(empty.startTime, isNull);
-    expect(empty.toJson(), {
-      'ids': null,
-      'name': null,
-      'dosage': null,
-      'type': null,
-      'interval': null,
-      'start': null,
+  test('fromJson rejects an empty map instead of an all-null medicine', () {
+    expect(() => Medicine.fromJson({}), throwsFormatException);
+  });
+
+  test('fromJson rejects a missing required field', () {
+    final valid = medicine.toJson();
+    for (final key in ['name', 'type', 'interval', 'start']) {
+      final broken = Map<String, dynamic>.from(valid)..remove(key);
+      expect(
+        () => Medicine.fromJson(broken),
+        throwsFormatException,
+        reason: 'missing $key',
+      );
+    }
+  });
+
+  test('fromJson rejects wrong-typed values', () {
+    final valid = medicine.toJson();
+    expect(
+      () => Medicine.fromJson({...valid, 'dosage': 'two'}),
+      throwsFormatException,
+    );
+    expect(
+      () => Medicine.fromJson({...valid, 'ids': 'abc'}),
+      throwsFormatException,
+    );
+    expect(
+      () => Medicine.fromJson({...valid, 'name': 7}),
+      throwsFormatException,
+    );
+  });
+
+  test('fromJson coerces numeric strings and doubles', () {
+    final parsed = Medicine.fromJson({
+      ...medicine.toJson(),
+      'dosage': '5',
+      'interval': 8.0,
     });
+    expect(parsed.dosage, 5);
+    expect(parsed.interval, 8);
+  });
+
+  test('fromJson keeps dosage and ids optional', () {
+    final parsed = Medicine.fromJson({
+      'name': 'Aspirin',
+      'type': 'Pill',
+      'interval': 8,
+      'start': '08:00',
+    });
+    expect(parsed.dosage, isNull);
+    expect(parsed.notificationIDs, isNull);
+  });
+
+  test('getters on an empty Medicine fall back instead of throwing', () {
+    final empty = Medicine();
+    expect(empty.getName, '');
+    expect(empty.getDosage, 0);
+    expect(empty.getType, 'None');
+    expect(empty.getInterval, 0);
+    expect(empty.getStartTime, '');
+    expect(empty.getIDs, isEmpty);
   });
 }

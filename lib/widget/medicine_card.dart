@@ -16,9 +16,11 @@ class MedicineCard extends StatelessWidget {
   //for getting the current details of the saved items
 
   Hero makeIcon(BuildContext context, double size) {
-    //here is the bug, the capital word of the first letter
+    // Stored types are the enum names (Bottle/Pill/Syringe/Tablet) written by
+    // the entry form, independent of locale. Compare against those names,
+    // never the localized labels, or Arabic cards fall through to the error icon.
 
-    if (medicine.medicineType == AppStrings.bottle) {
+    if (medicine.medicineType == 'Bottle') {
       return Hero(
         tag: medicine.medicineName! + medicine.medicineType!,
         child: SvgPicture.asset(
@@ -27,7 +29,7 @@ class MedicineCard extends StatelessWidget {
           height: (MediaQuery.of(context).size.height * 0.07),
         ),
       );
-    } else if (medicine.medicineType == AppStrings.pills) {
+    } else if (medicine.medicineType == 'Pill') {
       return Hero(
         tag: medicine.medicineName! + medicine.medicineType!,
         child: SvgPicture.asset(
@@ -36,7 +38,7 @@ class MedicineCard extends StatelessWidget {
           height: (MediaQuery.of(context).size.height * 0.07),
         ),
       );
-    } else if (medicine.medicineType == AppStrings.syringe) {
+    } else if (medicine.medicineType == 'Syringe') {
       return Hero(
         tag: medicine.medicineName! + medicine.medicineType!,
         child: SvgPicture.asset(
@@ -45,7 +47,7 @@ class MedicineCard extends StatelessWidget {
           height: (MediaQuery.of(context).size.height * 0.07),
         ),
       );
-    } else if (medicine.medicineType == AppStrings.tablet) {
+    } else if (medicine.medicineType == 'Tablet') {
       return Hero(
         tag: medicine.medicineName! + medicine.medicineType!,
         child: SvgPicture.asset(

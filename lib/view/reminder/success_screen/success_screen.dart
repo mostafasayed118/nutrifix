@@ -15,6 +15,7 @@ class _SuccessScreenState extends State<SuccessScreen>
     with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _scaleAnimation;
+  Timer? _navigationTimer;
 
   @override
   void initState() {
@@ -29,7 +30,7 @@ class _SuccessScreenState extends State<SuccessScreen>
     );
     _controller.forward();
 
-    Timer(const Duration(milliseconds: 2200), () {
+    _navigationTimer = Timer(const Duration(milliseconds: 2200), () {
       if (mounted) {
         Navigator.pushReplacement(
           context,
@@ -45,6 +46,7 @@ class _SuccessScreenState extends State<SuccessScreen>
 
   @override
   void dispose() {
+    _navigationTimer?.cancel();
     _controller.dispose();
     super.dispose();
   }

@@ -15,13 +15,13 @@ class Medicine {
     this.interval,
   });
 
-  //geters
-  String get getName => medicineName!;
-  int get getDosage => dosage!;
-  String get getType => medicineType!;
-  int get getInterval => interval!;
-  String get getStartTime => startTime!;
-  List<dynamic> get getIDs => notificationIDs!;
+  //geters (null-safe: a directly constructed Medicine may omit fields)
+  String get getName => medicineName ?? '';
+  int get getDosage => dosage ?? 0;
+  String get getType => medicineType ?? 'None';
+  int get getInterval => interval ?? 0;
+  String get getStartTime => startTime ?? '';
+  List<dynamic> get getIDs => notificationIDs ?? const <dynamic>[];
 
   Map<String, dynamic> toJson() {
     return {
@@ -34,14 +34,82 @@ class Medicine {
     };
   }
 
+  /// Parses a stored medicine.
+  ///
+  /// Throws a [FormatException] on wrong-typed values or when a field the
+  /// widgets dereference (`name`, `type`, `interval`, `start`) is missing:
+  /// the loading controller catches per entry, drops it, and re-persists the
+  /// sanitized list. `dosage` and `ids` stay optional (the UI and the
+  /// scheduler already treat them as such); numeric strings and doubles are
+  /// coerced so older/hand-edited JSON still loads.
   factory Medicine.fromJson(Map<String, dynamic> parsedJson) {
+    final ids = parsedJson['ids'];
+    if (ids != null && ids is! List) {
+      throw FormatException('Medicine.ids must be a list or null', parsedJson);
+    }
+    final name = parsedJson['name'];
+    if (name is! String) {
+      throw FormatException(
+        'Medicine.name is required and must be a string',
+        parsedJson,
+      );
+    }
+    final type = parsedJson['type'];
+    if (type is! String) {
+      throw FormatException(
+        'Medicine.type is required and must be a string',
+        parsedJson,
+      );
+    }
+    final start = parsedJson['start'];
+    if (start is! String) {
+      throw FormatException(
+        'Medicine.start is required and must be a string',
+        parsedJson,
+      );
+    }
     return Medicine(
-      notificationIDs: parsedJson['ids'],
-      medicineName: parsedJson['name'],
-      dosage: parsedJson['dosage'],
-      medicineType: parsedJson['type'],
-      interval: parsedJson['interval'],
-      startTime: parsedJson['start'],
+      notificationIDs: ids == null ? null : List<dynamic>.from(ids),
+      medicineName: name,
+      dosage: _intOrNull(parsedJson['dosage'], 'dosage', parsedJson),
+      medicineType: type,
+      interval: _requiredInt(parsedJson['interval'], 'interval', parsedJson),
+      startTime: start,
     );
+  }
+
+  static int? _intOrNull(
+    Object? value,
+    String key,
+    Map<String, dynamic> parsedJson,
+  ) {
+    if (value == null) {
+      return null;
+    }
+    if (value is int) {
+      return value;
+    }
+    if (value is num) {
+      return value.toInt();
+    }
+    if (value is String) {
+      final parsed = int.tryParse(value);
+      if (parsed != null) {
+        return parsed;
+      }
+    }
+    throw FormatException('Medicine.$key must be an integer', parsedJson);
+  }
+
+  static int _requiredInt(
+    Object? value,
+    String key,
+    Map<String, dynamic> parsedJson,
+  ) {
+    final parsed = _intOrNull(value, key, parsedJson);
+    if (parsed == null) {
+      throw FormatException('Medicine.$key is required', parsedJson);
+    }
+    return parsed;
   }
 }

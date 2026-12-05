@@ -33,4 +33,29 @@ void main() {
     expect(find.byType(HomePageReminder), findsOneWidget);
     expect(find.byType(SuccessScreen, skipOffstage: false), findsNothing);
   });
+
+  testWidgets('cancels the navigation timer when disposed early', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(800, 1600);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    SharedPreferences.setMockInitialValues({});
+
+    await tester.pumpApp(
+      const MaterialApp(
+        locale: Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: [Locale('en'), Locale('ar')],
+        home: SuccessScreen(),
+      ),
+    );
+    await tester.pump();
+
+    // Dispose before the 2200ms timer fires. Ending the test here fails
+    // teardown with a pending-timer error if the timer is never cancelled.
+    await tester.pumpApp(const SizedBox());
+    expect(find.byType(SuccessScreen), findsNothing);
+  });
 }
