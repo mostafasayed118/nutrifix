@@ -234,216 +234,15 @@ class HomeViewState extends ConsumerState<HomeView>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              "${AppStrings.welcomeBack},",
-                              style: TextStyle(
-                                color: AppColor.gray,
-                                fontSize: 12,
-                                fontFamily: AppStrings.fontFamilyBody,
-                              ),
-                            ),
-                            Text(
-                              stats.displayName,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                color: AppColor.black,
-                                fontSize: 25,
-                                fontWeight: FontWeight.w700,
-                                fontFamily: AppStrings.fontFamilyBody,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      IconButton(
-                        onPressed: () {
-                          AppRoutes.navigate(context, AppRoutes.notifications);
-                        },
-                        icon: Image.asset(
-                          AppAssets.notificationActiveIcon,
-                          width: 25,
-                          height: 25,
-                          fit: BoxFit.fitHeight,
-                        ),
-                      ),
-                    ],
-                  ),
+                  _header(context, stats),
                   SizedBox(height: contentWidth * 0.05),
-                  Container(
-                    height: bmiCardHeight,
-                    decoration: BoxDecoration(
-                      color: AppColor.primaryColor4,
-                      borderRadius: BorderRadius.circular(contentWidth * 0.075),
-                    ),
-                    child: Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        Image.asset(
-                          AppAssets.homeImageBackgroundDots,
-                          height: bmiCardHeight,
-                          width: double.maxFinite,
-                          fit: BoxFit.cover,
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 25,
-                            vertical: 25,
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Expanded(
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      AppStrings.bmi,
-                                      style: TextStyle(
-                                        color: AppColor.onPrimary,
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w700,
-                                        fontFamily: AppStrings.fontFamilyBody,
-                                      ),
-                                    ),
-                                    Text(
-                                      _bmiHint(l10n),
-                                      style: TextStyle(
-                                        color: AppColor.onPrimary
-                                            .withValues(alpha: 0.7),
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w700,
-                                        fontFamily: AppStrings.fontFamilyBody,
-                                      ),
-                                    ),
-                                    SizedBox(height: contentWidth * 0.05),
-                                    NormalButton(
-                                      textColor: AppColor.primaryText,
-                                      text: AppStrings.viewMore,
-                                      onPressed: () {
-                                        AppRoutes.navigate(
-                                          context,
-                                          AppRoutes.homePageBmi,
-                                        );
-                                        //Function to go to BMI
-                                      },
-                                      backgroundColor: AppColor.white,
-                                      widthSize: 120,
-                                      heightSize: 30,
-                                      borderColor: AppColor.primaryText,
-                                      fontSize: 14,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              const SizedBox(width: 12),
-                              SizedBox(
-                                width: bmiRingSize,
-                                height: bmiRingSize,
-                                child: Stack(
-                                  alignment: Alignment.center,
-                                  children: [
-                                    PieChart(
-                                      PieChartData(
-                                        pieTouchData: PieTouchData(
-                                          touchCallback: (
-                                            FlTouchEvent event,
-                                            pieTouchResponse,
-                                          ) {},
-                                        ),
-                                        startDegreeOffset: 250,
-                                        borderData: FlBorderData(show: false),
-                                        sectionsSpace: 1,
-                                        centerSpaceRadius: 0,
-                                        sections: showingSections(),
-                                      ),
-                                    ),
-                                    FractionallySizedBox(
-                                      widthFactor: 0.56,
-                                      heightFactor: 0.56,
-                                      child: DecoratedBox(
-                                        decoration: BoxDecoration(
-                                          color: AppColor.white,
-                                          shape: BoxShape.circle,
-                                        ),
-                                        child: Center(
-                                          child: FittedBox(
-                                            fit: BoxFit.scaleDown,
-                                            child: Text(
-                                              _bmiValue?.toStringAsFixed(1) ??
-                                                  '--',
-                                              style: TextStyle(
-                                                color: AppColor.primaryText,
-                                                fontFamily:
-                                                    AppStrings.fontFamilyBody,
-                                                fontWeight: FontWeight.w700,
-                                                fontSize: 16,
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+                  _bmiHero(context,
+                      l10n: l10n,
+                      contentWidth: contentWidth,
+                      bmiCardHeight: bmiCardHeight,
+                      bmiRingSize: bmiRingSize),
                   SizedBox(height: contentWidth * 0.05),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 15,
-                      horizontal: 15,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColor.primaryColor4.withValues(alpha: 0.2),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Expanded(
-                          child: Text(
-                            AppStrings.todayTarget,
-                            style: TextStyle(
-                              color: AppColor.black,
-                              fontSize: 16,
-                              fontWeight: FontWeight.w700,
-                              fontFamily: AppStrings.fontFamilyBody,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        NormalButton(
-                          textColor: AppColor.primaryText,
-                          text: AppStrings.check,
-                          onPressed: () {
-                            AppRoutes.navigate(
-                              context,
-                              AppRoutes.activityTracker,
-                            );
-                          },
-                          backgroundColor: AppColor.white,
-                          widthSize: 80,
-                          heightSize: 30,
-                          borderColor: AppColor.primaryText,
-                          fontSize: 14,
-                        ),
-                      ],
-                    ),
-                  ),
+                  _todayTargetBar(context),
                   SizedBox(height: contentWidth * 0.05),
                   Text(
                     AppStrings.activityStatus,
@@ -455,293 +254,17 @@ class HomeViewState extends ConsumerState<HomeView>
                     ),
                   ),
                   SizedBox(height: contentWidth * 0.02),
-                  InkWell(
-                    key: const Key('manualStepsCard'),
-                    onTap: () => openManualHealthEntry(context, isSteps: true),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(20),
-                      child: Container(
-                        height: (contentWidth * 0.4).clamp(200.0, 320.0),
-                        width: double.maxFinite,
-                        decoration: BoxDecoration(
-                          color: AppColor.primaryColor4.withValues(alpha: 0.2),
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Stack(
-                          alignment: Alignment.topLeft,
-                          children: [
-                            Padding(
-                              padding: const EdgeInsets.symmetric(
-                                vertical: 20,
-                                horizontal: 20,
-                              ),
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.start,
-                                mainAxisSize: MainAxisSize.min,
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    l10n.steps,
-                                    style: TextStyle(
-                                      color: AppColor.black,
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w600,
-                                      fontFamily: AppStrings.fontFamilyBody,
-                                    ),
-                                  ),
-                                  Text(
-                                    stepsValue?.toString() ?? '--',
-                                    style: TextStyle(
-                                      color: AppColor.primaryText,
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.w600,
-                                      fontFamily: AppStrings.fontFamilyPoppins,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            Center(
-                              child: Icon(
-                                Icons.directions_walk,
-                                size: 46,
-                                color: AppColor.gray.withValues(alpha: 0.35),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
+                  _stepsCard(context,
+                      l10n: l10n,
+                      stepsValue: stepsValue,
+                      contentWidth: contentWidth),
                   SizedBox(height: contentWidth * 0.02),
-                  InkWell(
-                    key: const Key('manualHeartRateCard'),
-                    onTap: () => openManualHealthEntry(context, isSteps: false),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(20),
-                      child: Container(
-                        height: (contentWidth * 0.4).clamp(200.0, 320.0),
-                        width: double.maxFinite,
-                        decoration: BoxDecoration(
-                          color: AppColor.primaryColor4.withValues(alpha: 0.2),
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Stack(
-                          alignment: Alignment.topLeft,
-                          children: [
-                            Padding(
-                              padding: const EdgeInsets.symmetric(
-                                vertical: 20,
-                                horizontal: 20,
-                              ),
-                              // Keep the copy clear of the centred heart icon when
-                              // the system text scale is enlarged.
-                              child: FractionallySizedBox(
-                                widthFactor: 0.68,
-                                alignment: AlignmentDirectional.topStart,
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.start,
-                                  mainAxisSize: MainAxisSize.min,
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      AppStrings.heartRate,
-                                      style: TextStyle(
-                                        color: AppColor.black,
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.w600,
-                                        fontFamily: AppStrings.fontFamilyBody,
-                                      ),
-                                    ),
-                                    Text(
-                                      heartRateValue == null
-                                          ? '-- BPM'
-                                          : '$heartRateValue BPM',
-                                      style: TextStyle(
-                                        color: AppColor.primaryText,
-                                        fontSize: 18,
-                                        fontWeight: FontWeight.w600,
-                                        fontFamily:
-                                            AppStrings.fontFamilyPoppins,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                            Center(
-                              child: Icon(
-                                Icons.monitor_heart_outlined,
-                                size: 46,
-                                color: AppColor.gray.withValues(alpha: 0.35),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
+                  _heartRateCard(context,
+                      heartRateValue: heartRateValue,
+                      contentWidth: contentWidth),
                   SizedBox(height: contentWidth * 0.07),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: WaterIntakeCard(
-                          textController: textController,
-                          width: contentWidth,
-                        ),
-                      ),
-                      SizedBox(width: contentWidth * 0.05),
-                      Expanded(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                vertical: 20,
-                                horizontal: 20,
-                              ),
-                              width: double.maxFinite,
-                              height: (contentWidth * 0.47).clamp(200.0, 320.0),
-                              decoration: BoxDecoration(
-                                color: AppColor.white,
-                                borderRadius: BorderRadius.circular(20),
-                                boxShadow: [
-                                  BoxShadow(
-                                      color: AppColor.shadow, blurRadius: 2),
-                                ],
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    l10n.homeNextAlarm,
-                                    style: TextStyle(
-                                      color: AppColor.black,
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w600,
-                                      fontFamily: AppStrings.fontFamilyPoppins,
-                                    ),
-                                  ),
-                                  Text(
-                                    stats.nextAlarmLabel,
-                                    style: TextStyle(
-                                      color: AppColor.primaryText,
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w700,
-                                      fontFamily: AppStrings.fontFamilyBody,
-                                    ),
-                                  ),
-                                  // The illustration yields to the copy at large
-                                  // text scales instead of pushing past the card.
-                                  const SizedBox(height: 8),
-                                  Flexible(
-                                    child: Image.asset(
-                                      AppAssets.homeImageTSleepGraph,
-                                      width: double.maxFinite,
-                                      fit: BoxFit.fitWidth,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            SizedBox(height: contentWidth * 0.05),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                vertical: 25,
-                                horizontal: 20,
-                              ),
-                              width: double.maxFinite,
-                              height: (contentWidth * 0.45).clamp(200.0, 320.0),
-                              decoration: BoxDecoration(
-                                color: AppColor.white,
-                                borderRadius: BorderRadius.circular(20),
-                                boxShadow: [
-                                  BoxShadow(
-                                      color: AppColor.shadow, blurRadius: 2),
-                                ],
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    AppStrings.calories,
-                                    style: TextStyle(
-                                      color: AppColor.black,
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w600,
-                                      fontFamily: AppStrings.fontFamilyPoppins,
-                                    ),
-                                  ),
-                                  Text(
-                                    '${stats.caloriesConsumed} kCal',
-                                    style: TextStyle(
-                                      color: AppColor.primaryText,
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w700,
-                                      fontFamily: AppStrings.fontFamilyBody,
-                                    ),
-                                  ),
-                                  const Spacer(),
-                                  Container(
-                                    alignment: Alignment.center,
-                                    child: SizedBox(
-                                      width: (contentWidth * 0.2)
-                                          .clamp(40.0, 90.0),
-                                      height: (contentWidth * 0.2)
-                                          .clamp(40.0, 90.0),
-                                      child: Stack(
-                                        alignment: Alignment.center,
-                                        children: [
-                                          Container(
-                                            width: (contentWidth * 0.15)
-                                                .clamp(30.0, 70.0),
-                                            height: (contentWidth * 0.15)
-                                                .clamp(30.0, 70.0),
-                                            alignment: Alignment.center,
-                                            decoration: BoxDecoration(
-                                              gradient: LinearGradient(
-                                                colors: AppColor.primaryG1,
-                                              ),
-                                              borderRadius:
-                                                  BorderRadius.circular(
-                                                contentWidth * 0.075,
-                                              ),
-                                            ),
-                                            child: FittedBox(
-                                              child: Text(
-                                                '${stats.caloriesRemaining}kCal\nLeft',
-                                                textAlign: TextAlign.center,
-                                                style: TextStyle(
-                                                  color: AppColor.onPrimary,
-                                                  fontSize: 11,
-                                                  fontWeight: FontWeight.w500,
-                                                  fontFamily:
-                                                      AppStrings.fontFamilyBody,
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                          SimpleCircularProgressBar(
-                                            progressStrokeWidth: 10,
-                                            backStrokeWidth: 10,
-                                            startAngle: -180,
-                                            progressColors: AppColor.primaryG1,
-                                            valueNotifier: _caloriesProgress,
-                                            backColor: AppColor.lightGray,
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
+                  _waterAndSideCards(
+                      l10n: l10n, stats: stats, contentWidth: contentWidth),
                   SizedBox(height: contentWidth * 0.1),
                   WorkoutProgressCard(
                     monthly: _monthly,
@@ -765,29 +288,551 @@ class HomeViewState extends ConsumerState<HomeView>
                     ],
                   ),
                   SizedBox(height: contentWidth * 0.05),
-                  ListView.builder(
-                    padding: EdgeInsets.zero,
-                    physics: const NeverScrollableScrollPhysics(),
-                    shrinkWrap: true,
-                    itemCount: lastWorkoutArr.length,
-                    itemBuilder: (context, index) {
-                      var wObj = lastWorkoutArr[index] as Map? ?? {};
-                      return InkWell(
-                        onTap: () {
-                          AppRoutes.navigate(
-                            context,
-                            AppRoutes.finishedWorkout,
-                            arguments: wObj["entry"],
-                          );
-                        },
-                        child: WorkoutRow(wObj: wObj),
-                      );
-                    },
-                  ),
+                  _latestWorkoutList(lastWorkoutArr),
                   SizedBox(height: contentWidth * 0.1),
                 ],
               ),
             ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _todayTargetBar(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        vertical: 15,
+        horizontal: 15,
+      ),
+      decoration: BoxDecoration(
+        color: AppColor.primaryColor4.withValues(alpha: 0.2),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Expanded(
+            child: Text(
+              AppStrings.todayTarget,
+              style: TextStyle(
+                color: AppColor.black,
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+                fontFamily: AppStrings.fontFamilyBody,
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          NormalButton(
+            textColor: AppColor.primaryText,
+            text: AppStrings.check,
+            onPressed: () {
+              AppRoutes.navigate(
+                context,
+                AppRoutes.activityTracker,
+              );
+            },
+            backgroundColor: AppColor.white,
+            widthSize: 80,
+            heightSize: 30,
+            borderColor: AppColor.primaryText,
+            fontSize: 14,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _bmiHero(
+    BuildContext context, {
+    required AppLocalizations l10n,
+    required double contentWidth,
+    required double bmiCardHeight,
+    required double bmiRingSize,
+  }) {
+    return Container(
+      height: bmiCardHeight,
+      decoration: BoxDecoration(
+        color: AppColor.primaryColor4,
+        borderRadius: BorderRadius.circular(contentWidth * 0.075),
+      ),
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          Image.asset(
+            AppAssets.homeImageBackgroundDots,
+            height: bmiCardHeight,
+            width: double.maxFinite,
+            fit: BoxFit.cover,
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: 25,
+              vertical: 25,
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        AppStrings.bmi,
+                        style: TextStyle(
+                          color: AppColor.onPrimary,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                          fontFamily: AppStrings.fontFamilyBody,
+                        ),
+                      ),
+                      Text(
+                        _bmiHint(l10n),
+                        style: TextStyle(
+                          color: AppColor.onPrimary.withValues(alpha: 0.7),
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          fontFamily: AppStrings.fontFamilyBody,
+                        ),
+                      ),
+                      SizedBox(height: contentWidth * 0.05),
+                      NormalButton(
+                        textColor: AppColor.primaryText,
+                        text: AppStrings.viewMore,
+                        onPressed: () {
+                          AppRoutes.navigate(
+                            context,
+                            AppRoutes.homePageBmi,
+                          );
+                          //Function to go to BMI
+                        },
+                        backgroundColor: AppColor.white,
+                        widthSize: 120,
+                        heightSize: 30,
+                        borderColor: AppColor.primaryText,
+                        fontSize: 14,
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 12),
+                SizedBox(
+                  width: bmiRingSize,
+                  height: bmiRingSize,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      PieChart(
+                        PieChartData(
+                          pieTouchData: PieTouchData(
+                            touchCallback: (
+                              FlTouchEvent event,
+                              pieTouchResponse,
+                            ) {},
+                          ),
+                          startDegreeOffset: 250,
+                          borderData: FlBorderData(show: false),
+                          sectionsSpace: 1,
+                          centerSpaceRadius: 0,
+                          sections: showingSections(),
+                        ),
+                      ),
+                      FractionallySizedBox(
+                        widthFactor: 0.56,
+                        heightFactor: 0.56,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: AppColor.white,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Center(
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                _bmiValue?.toStringAsFixed(1) ?? '--',
+                                style: TextStyle(
+                                  color: AppColor.primaryText,
+                                  fontFamily: AppStrings.fontFamilyBody,
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 16,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _header(BuildContext context, DashboardStats stats) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                "${AppStrings.welcomeBack},",
+                style: TextStyle(
+                  color: AppColor.gray,
+                  fontSize: 12,
+                  fontFamily: AppStrings.fontFamilyBody,
+                ),
+              ),
+              Text(
+                stats.displayName,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: AppColor.black,
+                  fontSize: 25,
+                  fontWeight: FontWeight.w700,
+                  fontFamily: AppStrings.fontFamilyBody,
+                ),
+              ),
+            ],
+          ),
+        ),
+        IconButton(
+          onPressed: () {
+            AppRoutes.navigate(context, AppRoutes.notifications);
+          },
+          icon: Image.asset(
+            AppAssets.notificationActiveIcon,
+            width: 25,
+            height: 25,
+            fit: BoxFit.fitHeight,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _stepsCard(
+    BuildContext context, {
+    required AppLocalizations l10n,
+    required int? stepsValue,
+    required double contentWidth,
+  }) {
+    return InkWell(
+      key: const Key('manualStepsCard'),
+      onTap: () => openManualHealthEntry(context, isSteps: true),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(20),
+        child: Container(
+          height: (contentWidth * 0.4).clamp(200.0, 320.0),
+          width: double.maxFinite,
+          decoration: BoxDecoration(
+            color: AppColor.primaryColor4.withValues(alpha: 0.2),
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Stack(
+            alignment: Alignment.topLeft,
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  vertical: 20,
+                  horizontal: 20,
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.steps,
+                      style: TextStyle(
+                        color: AppColor.black,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        fontFamily: AppStrings.fontFamilyBody,
+                      ),
+                    ),
+                    Text(
+                      stepsValue?.toString() ?? '--',
+                      style: TextStyle(
+                        color: AppColor.primaryText,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w600,
+                        fontFamily: AppStrings.fontFamilyPoppins,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Center(
+                child: Icon(
+                  Icons.directions_walk,
+                  size: 46,
+                  color: AppColor.gray.withValues(alpha: 0.35),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _latestWorkoutList(List<Map<String, dynamic>> lastWorkoutArr) {
+    return ListView.builder(
+      padding: EdgeInsets.zero,
+      physics: const NeverScrollableScrollPhysics(),
+      shrinkWrap: true,
+      itemCount: lastWorkoutArr.length,
+      itemBuilder: (context, index) {
+        var wObj = lastWorkoutArr[index] as Map? ?? {};
+        return InkWell(
+          onTap: () {
+            AppRoutes.navigate(
+              context,
+              AppRoutes.finishedWorkout,
+              arguments: wObj["entry"],
+            );
+          },
+          child: WorkoutRow(wObj: wObj),
+        );
+      },
+    );
+  }
+
+  Widget _waterAndSideCards({
+    required AppLocalizations l10n,
+    required DashboardStats stats,
+    required double contentWidth,
+  }) {
+    return Row(
+      children: [
+        Expanded(
+          child: WaterIntakeCard(
+            textController: textController,
+            width: contentWidth,
+          ),
+        ),
+        SizedBox(width: contentWidth * 0.05),
+        Expanded(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  vertical: 20,
+                  horizontal: 20,
+                ),
+                width: double.maxFinite,
+                height: (contentWidth * 0.47).clamp(200.0, 320.0),
+                decoration: BoxDecoration(
+                  color: AppColor.white,
+                  borderRadius: BorderRadius.circular(20),
+                  boxShadow: [
+                    BoxShadow(color: AppColor.shadow, blurRadius: 2),
+                  ],
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.homeNextAlarm,
+                      style: TextStyle(
+                        color: AppColor.black,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        fontFamily: AppStrings.fontFamilyPoppins,
+                      ),
+                    ),
+                    Text(
+                      stats.nextAlarmLabel,
+                      style: TextStyle(
+                        color: AppColor.primaryText,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        fontFamily: AppStrings.fontFamilyBody,
+                      ),
+                    ),
+                    // The illustration yields to the copy at large
+                    // text scales instead of pushing past the card.
+                    const SizedBox(height: 8),
+                    Flexible(
+                      child: Image.asset(
+                        AppAssets.homeImageTSleepGraph,
+                        width: double.maxFinite,
+                        fit: BoxFit.fitWidth,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(height: contentWidth * 0.05),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  vertical: 25,
+                  horizontal: 20,
+                ),
+                width: double.maxFinite,
+                height: (contentWidth * 0.45).clamp(200.0, 320.0),
+                decoration: BoxDecoration(
+                  color: AppColor.white,
+                  borderRadius: BorderRadius.circular(20),
+                  boxShadow: [
+                    BoxShadow(color: AppColor.shadow, blurRadius: 2),
+                  ],
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      AppStrings.calories,
+                      style: TextStyle(
+                        color: AppColor.black,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        fontFamily: AppStrings.fontFamilyPoppins,
+                      ),
+                    ),
+                    Text(
+                      '${stats.caloriesConsumed} kCal',
+                      style: TextStyle(
+                        color: AppColor.primaryText,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        fontFamily: AppStrings.fontFamilyBody,
+                      ),
+                    ),
+                    const Spacer(),
+                    Container(
+                      alignment: Alignment.center,
+                      child: SizedBox(
+                        width: (contentWidth * 0.2).clamp(40.0, 90.0),
+                        height: (contentWidth * 0.2).clamp(40.0, 90.0),
+                        child: Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            Container(
+                              width: (contentWidth * 0.15).clamp(30.0, 70.0),
+                              height: (contentWidth * 0.15).clamp(30.0, 70.0),
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                  colors: AppColor.primaryG1,
+                                ),
+                                borderRadius: BorderRadius.circular(
+                                  contentWidth * 0.075,
+                                ),
+                              ),
+                              child: FittedBox(
+                                child: Text(
+                                  '${stats.caloriesRemaining}kCal\nLeft',
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    color: AppColor.onPrimary,
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w500,
+                                    fontFamily: AppStrings.fontFamilyBody,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            SimpleCircularProgressBar(
+                              progressStrokeWidth: 10,
+                              backStrokeWidth: 10,
+                              startAngle: -180,
+                              progressColors: AppColor.primaryG1,
+                              valueNotifier: _caloriesProgress,
+                              backColor: AppColor.lightGray,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _heartRateCard(
+    BuildContext context, {
+    required int? heartRateValue,
+    required double contentWidth,
+  }) {
+    return InkWell(
+      key: const Key('manualHeartRateCard'),
+      onTap: () => openManualHealthEntry(context, isSteps: false),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(20),
+        child: Container(
+          height: (contentWidth * 0.4).clamp(200.0, 320.0),
+          width: double.maxFinite,
+          decoration: BoxDecoration(
+            color: AppColor.primaryColor4.withValues(alpha: 0.2),
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Stack(
+            alignment: Alignment.topLeft,
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  vertical: 20,
+                  horizontal: 20,
+                ),
+                // Keep the copy clear of the centred heart icon when
+                // the system text scale is enlarged.
+                child: FractionallySizedBox(
+                  widthFactor: 0.68,
+                  alignment: AlignmentDirectional.topStart,
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        AppStrings.heartRate,
+                        style: TextStyle(
+                          color: AppColor.black,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          fontFamily: AppStrings.fontFamilyBody,
+                        ),
+                      ),
+                      Text(
+                        heartRateValue == null
+                            ? '-- BPM'
+                            : '$heartRateValue BPM',
+                        style: TextStyle(
+                          color: AppColor.primaryText,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w600,
+                          fontFamily: AppStrings.fontFamilyPoppins,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              Center(
+                child: Icon(
+                  Icons.monitor_heart_outlined,
+                  size: 46,
+                  color: AppColor.gray.withValues(alpha: 0.35),
+                ),
+              ),
+            ],
           ),
         ),
       ),
