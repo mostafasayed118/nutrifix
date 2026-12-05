@@ -92,14 +92,18 @@ Future<void> main() async {
     // reads the account stores. It runs after Firebase so it can tell whether
     // an account is signed in; a pending wipe never deletes new data of a
     // signed-in account.
+    // Start attestation now so it overlaps the pending-wipe resume below.
+    // It must run after Firebase.initializeApp and before backend calls, and
+    // it is still awaited before runApp: attestation gates backend calls, so
+    // it must finish first. Only the wait moved later, not the guarantee.
+    final appCheck = _safeInit('AppCheckService', AppCheckService.activate);
+
     await _safeInit(
       'UserDataReset.resumePendingWipe',
       UserDataReset.resumePendingWipe,
     );
 
-    // Must run after Firebase.initializeApp and before backend calls.
-    // Awaited: attestation gates backend calls, so it must finish first.
-    await _safeInit('AppCheckService', AppCheckService.activate);
+    await appCheck;
 
     registerAppDependencies();
     await _safeInit(
