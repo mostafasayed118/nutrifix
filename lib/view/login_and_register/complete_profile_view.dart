@@ -122,7 +122,7 @@ class _CompleteProfileViewState extends ConsumerState<CompleteProfileView> {
                               }
                               return null;
                             },
-                            hitText: AppStrings.chooseGenderHint,
+                            hintText: AppStrings.chooseGenderHint,
                             controller: genderController,
                             iconPath: AppAssets.genderIcon,
                             rightIcon: DropdownButtonHideUnderline(
@@ -187,7 +187,7 @@ class _CompleteProfileViewState extends ConsumerState<CompleteProfileView> {
                               }
                               return null;
                             },
-                            hitText: AppStrings.dateOfBirthHint,
+                            hintText: AppStrings.dateOfBirthHint,
                             controller: dateOfBirthController,
                             iconPath: AppAssets.dateIcon,
                             keyboardType: TextInputType.none,
@@ -199,7 +199,7 @@ class _CompleteProfileViewState extends ConsumerState<CompleteProfileView> {
                               Expanded(
                                 child: RoundTextfield(
                                   validator: TextValidator.validateWeight,
-                                  hitText: AppStrings.weightHint,
+                                  hintText: AppStrings.weightHint,
                                   iconPath: AppAssets.weightIcon,
                                   controller: weightController,
                                   keyboardType: TextInputType.number,
@@ -235,7 +235,7 @@ class _CompleteProfileViewState extends ConsumerState<CompleteProfileView> {
                               Expanded(
                                 child: RoundTextfield(
                                   validator: TextValidator.validateHeight,
-                                  hitText: AppStrings.heightHint,
+                                  hintText: AppStrings.heightHint,
                                   controller: heightController,
                                   iconPath: AppAssets.heightIcon,
                                   keyboardType: TextInputType.number,

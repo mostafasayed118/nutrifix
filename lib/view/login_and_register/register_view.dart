@@ -98,7 +98,7 @@ class RegisterViewState extends ConsumerState<RegisterView> {
                         },
                         controller: fullNameController,
                         validator: (value) => TextValidator.validateName(value),
-                        hitText: AppStrings.fulNameHint,
+                        hintText: AppStrings.fulNameHint,
                         iconPath: AppAssets.userIcon,
                       ),
                       SizedBox(height: media.width * 0.04),
@@ -109,7 +109,7 @@ class RegisterViewState extends ConsumerState<RegisterView> {
                         validator: (value) =>
                             TextValidator.validatePhoneNumber(value),
                         controller: phoneController,
-                        hitText: AppStrings.phoneHint,
+                        hintText: AppStrings.phoneHint,
                         iconPath: AppAssets.phoneIcon,
                         keyboardType: TextInputType.phone,
                       ),
@@ -121,7 +121,7 @@ class RegisterViewState extends ConsumerState<RegisterView> {
                         validator: (value) =>
                             TextValidator.validateEmail(value),
                         controller: emailController,
-                        hitText: AppStrings.emailHint,
+                        hintText: AppStrings.emailHint,
                         iconPath: AppAssets.emailIcon,
                         keyboardType: TextInputType.emailAddress,
                       ),
@@ -133,7 +133,7 @@ class RegisterViewState extends ConsumerState<RegisterView> {
                         validator: (value) =>
                             TextValidator.validateCountry(value),
                         controller: countryController,
-                        hitText: AppStrings.countryhint,
+                        hintText: AppStrings.countryhint,
                         iconPath: AppAssets.countryIcon,
                       ),
                       SizedBox(height: media.width * 0.04),
@@ -144,7 +144,7 @@ class RegisterViewState extends ConsumerState<RegisterView> {
                         validator: (value) =>
                             TextValidator.validatePassword(value),
                         controller: passwordController,
-                        hitText: AppStrings.passwordHint,
+                        hintText: AppStrings.passwordHint,
                         obscureText: hidePassword,
                         iconPath: AppAssets.passwordIcon,
                         keyboardType: TextInputType.visiblePassword,
@@ -180,7 +180,7 @@ class RegisterViewState extends ConsumerState<RegisterView> {
                           passwordController.text,
                         ),
                         controller: confirmPasswordController,
-                        hitText: AppStrings.confirmPasswordHint,
+                        hintText: AppStrings.confirmPasswordHint,
                         obscureText: hideConfirmPassword,
                         iconPath: AppAssets.passwordIcon,
                         keyboardType: TextInputType.visiblePassword,

@@ -242,7 +242,7 @@ class _AddScheduleViewState extends State<AddScheduleView> {
             const SizedBox(height: 8),
             RoundTextfield(
               controller: _titleController,
-              hitText: l10n.workoutTitleField,
+              hintText: l10n.workoutTitleField,
               iconPath: AppAssets.iconActivity,
             ),
             const SizedBox(height: 30),

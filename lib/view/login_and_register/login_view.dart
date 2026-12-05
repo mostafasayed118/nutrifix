@@ -101,7 +101,7 @@ class _LoginViewState extends ConsumerState<LoginView> {
                           }
                           return null;
                         },
-                        hitText: AppStrings.emailHint,
+                        hintText: AppStrings.emailHint,
                         iconPath: AppAssets.emailIcon,
                         keyboardType: TextInputType.emailAddress,
                         controller: emailController,
@@ -118,7 +118,7 @@ class _LoginViewState extends ConsumerState<LoginView> {
                           return null;
                         },
                         controller: passwordController,
-                        hitText: AppStrings.passwordHint,
+                        hintText: AppStrings.passwordHint,
                         obscureText: hidePassword,
                         iconPath: AppAssets.passwordIcon,
                         keyboardType: TextInputType.visiblePassword,

@@ -9,7 +9,7 @@ class RoundTextfield extends StatelessWidget {
   final String? Function(String?)? validator;
   final TextInputType? keyboardType;
   final int? maxLength;
-  final String hitText;
+  final String hintText;
   final String iconPath;
   final EdgeInsets? margin;
   final Widget? rightIcon;
@@ -23,7 +23,7 @@ class RoundTextfield extends StatelessWidget {
     this.controller,
     this.validator,
     this.keyboardType,
-    required this.hitText,
+    required this.hintText,
     required this.iconPath,
     this.margin,
     this.rightIcon,
@@ -69,7 +69,7 @@ class RoundTextfield extends StatelessWidget {
           ),
           enabledBorder: InputBorder.none,
           focusedBorder: InputBorder.none,
-          hintText: hitText,
+          hintText: hintText,
           hintStyle: TextStyle(
             fontFamily: AppStrings.fontFamilyBody,
             fontWeight: FontWeight.w700,

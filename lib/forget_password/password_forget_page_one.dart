@@ -153,7 +153,7 @@ class _PasswordForgetEmailPageState
                         RoundTextfield(
                           controller: _emailController,
                           validator: TextValidator.validateEmail,
-                          hitText: l10n.forgotPasswordEmailHint,
+                          hintText: l10n.forgotPasswordEmailHint,
                           iconPath: AppAssets.emailIcon,
                           keyboardType: TextInputType.emailAddress,
                         ),
