@@ -1197,9 +1197,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bmiPerSquareMeter => 'kg/m2';
 
   @override
-  String bmiCategoryAdvice(String status) {
-    return 'Indicating your weight is in the $status category for adults of your height. For your height, a normal weight range would be from 53.5 to 72 kilograms. Maintaining a healthy weight may reduce the risk of chronic diseases associated with overweight and obesity.';
+  String bmiCategoryAdvice(String status, String low, String high) {
+    return 'Indicating your weight is in the $status category for adults of your height. For your height, a normal weight range would be from $low to $high kilograms. Maintaining a healthy weight may reduce the risk of chronic diseases associated with overweight and obesity.';
   }
+
+  @override
+  String get bmiBandUnderweight => 'Underweight';
+
+  @override
+  String get bmiBandNormal => 'Normal';
+
+  @override
+  String get bmiBandOverweight => 'Overweight';
+
+  @override
+  String get bmiBandObese => 'Obese';
+
+  @override
+  String get bmiBandExtremelyObese => 'Extremely obese';
+
+  @override
+  String get bmiCalculateFirst => 'Calculate your BMI first';
 
   @override
   String get planGenerate => 'Generate';
@@ -1653,6 +1671,19 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not clear your data. Please try again.';
 
   @override
+  String get profileNotSet => 'Not set';
+
+  @override
+  String get profileLogoutConfirmTitle => 'Log out?';
+
+  @override
+  String get profileLogoutConfirmMessage =>
+      'You will be signed out and this account\'s data on this device will be cleared.';
+
+  @override
+  String get profileCouldNotSignOut => 'Could not sign out. Please try again.';
+
+  @override
   String get forgotPasswordTitle =>
       'Please Enter Your Email Address To Send A Password Reset Link';
 
@@ -1695,6 +1726,12 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get verificationCouldNotSend =>
       'Could not send the verification email. Please try again.';
+
+  @override
+  String get verifyEmailAlreadyVerified => 'I\'ve verified my email';
+
+  @override
+  String get verificationRequired => 'Please verify your email to continue';
 
   @override
   String get aiModelLabel => 'AI Model';

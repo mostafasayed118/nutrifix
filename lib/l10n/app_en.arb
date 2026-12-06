@@ -545,14 +545,26 @@
   "bmiYourBmiIsTitle": "Your BMI Is",
   "bmiYourBmiIs": "Your BMI is ",
   "bmiPerSquareMeter": "kg/m2",
-  "bmiCategoryAdvice": "Indicating your weight is in the {status} category for adults of your height. For your height, a normal weight range would be from 53.5 to 72 kilograms. Maintaining a healthy weight may reduce the risk of chronic diseases associated with overweight and obesity.",
+  "bmiCategoryAdvice": "Indicating your weight is in the {status} category for adults of your height. For your height, a normal weight range would be from {low} to {high} kilograms. Maintaining a healthy weight may reduce the risk of chronic diseases associated with overweight and obesity.",
   "@bmiCategoryAdvice": {
     "placeholders": {
       "status": {
         "type": "String"
+      },
+      "low": {
+        "type": "String"
+      },
+      "high": {
+        "type": "String"
       }
     }
   },
+  "bmiBandUnderweight": "Underweight",
+  "bmiBandNormal": "Normal",
+  "bmiBandOverweight": "Overweight",
+  "bmiBandObese": "Obese",
+  "bmiBandExtremelyObese": "Extremely obese",
+  "bmiCalculateFirst": "Calculate your BMI first",
   "planGenerate": "Generate",
   "workoutFavorite": "Favorite",
   "commonError": "Error",
@@ -758,6 +770,10 @@
   "registerCouldNotCreate": "Could not create account. Try again.",
   "profileCouldNotSave": "Could not save your profile. Please try again.",
   "profileCouldNotResetData": "Could not clear your data. Please try again.",
+  "profileNotSet": "Not set",
+  "profileLogoutConfirmTitle": "Log out?",
+  "profileLogoutConfirmMessage": "You will be signed out and this account's data on this device will be cleared.",
+  "profileCouldNotSignOut": "Could not sign out. Please try again.",
   "forgotPasswordTitle": "Please Enter Your Email Address To Send A Password Reset Link",
   "forgotPasswordEmailHint": "Enter Your Email",
   "forgotPasswordEmailRequired": "Please Enter Your Email",
@@ -771,6 +787,8 @@
   "resendVerification": "Resend email",
   "verificationSent": "Verification email sent.",
   "verificationCouldNotSend": "Could not send the verification email. Please try again.",
+  "verifyEmailAlreadyVerified": "I've verified my email",
+  "verificationRequired": "Please verify your email to continue",
   "aiModelLabel": "AI Model",
   "validationFieldRequired": "{field} is required",
   "@validationFieldRequired": {

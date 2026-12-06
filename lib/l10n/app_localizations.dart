@@ -2309,8 +2309,44 @@ abstract class AppLocalizations {
   /// No description provided for @bmiCategoryAdvice.
   ///
   /// In en, this message translates to:
-  /// **'Indicating your weight is in the {status} category for adults of your height. For your height, a normal weight range would be from 53.5 to 72 kilograms. Maintaining a healthy weight may reduce the risk of chronic diseases associated with overweight and obesity.'**
-  String bmiCategoryAdvice(String status);
+  /// **'Indicating your weight is in the {status} category for adults of your height. For your height, a normal weight range would be from {low} to {high} kilograms. Maintaining a healthy weight may reduce the risk of chronic diseases associated with overweight and obesity.'**
+  String bmiCategoryAdvice(String status, String low, String high);
+
+  /// No description provided for @bmiBandUnderweight.
+  ///
+  /// In en, this message translates to:
+  /// **'Underweight'**
+  String get bmiBandUnderweight;
+
+  /// No description provided for @bmiBandNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal'**
+  String get bmiBandNormal;
+
+  /// No description provided for @bmiBandOverweight.
+  ///
+  /// In en, this message translates to:
+  /// **'Overweight'**
+  String get bmiBandOverweight;
+
+  /// No description provided for @bmiBandObese.
+  ///
+  /// In en, this message translates to:
+  /// **'Obese'**
+  String get bmiBandObese;
+
+  /// No description provided for @bmiBandExtremelyObese.
+  ///
+  /// In en, this message translates to:
+  /// **'Extremely obese'**
+  String get bmiBandExtremelyObese;
+
+  /// No description provided for @bmiCalculateFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculate your BMI first'**
+  String get bmiCalculateFirst;
 
   /// No description provided for @planGenerate.
   ///
@@ -3146,6 +3182,30 @@ abstract class AppLocalizations {
   /// **'Could not clear your data. Please try again.'**
   String get profileCouldNotResetData;
 
+  /// No description provided for @profileNotSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get profileNotSet;
+
+  /// No description provided for @profileLogoutConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Log out?'**
+  String get profileLogoutConfirmTitle;
+
+  /// No description provided for @profileLogoutConfirmMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You will be signed out and this account\'s data on this device will be cleared.'**
+  String get profileLogoutConfirmMessage;
+
+  /// No description provided for @profileCouldNotSignOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not sign out. Please try again.'**
+  String get profileCouldNotSignOut;
+
   /// No description provided for @forgotPasswordTitle.
   ///
   /// In en, this message translates to:
@@ -3223,6 +3283,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not send the verification email. Please try again.'**
   String get verificationCouldNotSend;
+
+  /// No description provided for @verifyEmailAlreadyVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'ve verified my email'**
+  String get verifyEmailAlreadyVerified;
+
+  /// No description provided for @verificationRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please verify your email to continue'**
+  String get verificationRequired;
 
   /// No description provided for @aiModelLabel.
   ///

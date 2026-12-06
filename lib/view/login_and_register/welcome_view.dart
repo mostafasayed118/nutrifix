@@ -1,18 +1,22 @@
 ﻿import 'package:nutrifix/app/app_routes.dart';
+import 'package:nutrifix/app/composition/service_providers.dart';
+import 'package:nutrifix/core/helper/show_snack_bar.dart';
 import 'package:nutrifix/core/settings/local_profile.dart';
 import 'package:nutrifix/core/utils/app_assets.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lottie/lottie.dart';
 
 import '../../widget/normal_button.dart';
 
-class WelcomeView extends StatelessWidget {
+class WelcomeView extends ConsumerWidget {
   const WelcomeView({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     var media = MediaQuery.of(context).size;
     final storedName = LocalProfile.read()['fullName']?.toString().trim() ?? '';
     final greeting = storedName.isEmpty
@@ -76,7 +80,27 @@ class WelcomeView extends StatelessWidget {
                 NormalButton(
                   textColor: AppColor.onPrimary,
                   text: AppStrings.goToHome,
-                  onPressed: () {
+                  onPressed: () async {
+                    final l10n = AppLocalizations.of(context);
+                    final verified = await ref
+                        .read(authenticationRepositoryProvider)
+                        .refreshEmailVerification();
+                    if (!context.mounted) return;
+                    if (!verified) {
+                      final confirmed = await AppRoutes.navigate<bool>(
+                        context,
+                        AppRoutes.verifyEmail,
+                      );
+                      if (!context.mounted) return;
+                      if (confirmed != true) {
+                        showSnackBar(
+                          context,
+                          l10n.verificationRequired,
+                          AppColor.red,
+                        );
+                        return;
+                      }
+                    }
                     AppRoutes.restart(context, AppRoutes.mainTab);
                   },
                   backgroundColor: AppColor.primarySurface,

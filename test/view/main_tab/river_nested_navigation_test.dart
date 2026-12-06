@@ -531,6 +531,10 @@ void main() {
 
     expectScreenInTab(tester, WaterTrackerView, AppRoutes.homeTab);
     expect(find.text(changed), findsWidgets);
+
+    // The home water bar animates over 5 seconds on rebuild; let its
+    // timer fire so the test does not end with a pending timer.
+    await tester.pump(const Duration(seconds: 6));
   });
 
   testWidgets('logout still lands on LoginView in the root navigator', (
@@ -550,6 +554,9 @@ void main() {
     await tester.ensureVisible(logOut);
     await tester.pump();
     await tester.tap(logOut);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.tap(find.text(l10n.ok));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 600));
 

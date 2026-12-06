@@ -1188,9 +1188,27 @@ class AppLocalizationsAr extends AppLocalizations {
   String get bmiPerSquareMeter => 'كجم/م2';
 
   @override
-  String bmiCategoryAdvice(String status) {
-    return 'وهذا يشير إلى أن وزنك يقع في فئة $status بالنسبة للبالغين من طولك. بالنسبة لطولك، يتراوح الوزن الطبيعي من 53.5 إلى 72 كيلوجرامًا. الحفاظ على وزن صحي قد يقلل من خطر الأمراض المزمنة المرتبطة بزيادة الوزن والسمنة.';
+  String bmiCategoryAdvice(String status, String low, String high) {
+    return 'وهذا يشير إلى أن وزنك يقع في فئة $status بالنسبة للبالغين من طولك. بالنسبة لطولك، يتراوح الوزن الطبيعي من $low إلى $high كيلوجرامًا. الحفاظ على وزن صحي قد يقلل من خطر الأمراض المزمنة المرتبطة بزيادة الوزن والسمنة.';
   }
+
+  @override
+  String get bmiBandUnderweight => 'نقص الوزن';
+
+  @override
+  String get bmiBandNormal => 'طبيعي';
+
+  @override
+  String get bmiBandOverweight => 'زيادة الوزن';
+
+  @override
+  String get bmiBandObese => 'سمنة';
+
+  @override
+  String get bmiBandExtremelyObese => 'سمنة مفرطة';
+
+  @override
+  String get bmiCalculateFirst => 'احسب مؤشر كتلة الجسم أولًا';
 
   @override
   String get planGenerate => 'إنشاء';
@@ -1638,6 +1656,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profileCouldNotResetData => 'تعذر مسح بياناتك. حاول مرة أخرى.';
 
   @override
+  String get profileNotSet => 'غير محدد';
+
+  @override
+  String get profileLogoutConfirmTitle => 'تسجيل الخروج؟';
+
+  @override
+  String get profileLogoutConfirmMessage =>
+      'سيتم تسجيل خروجك ومسح بيانات هذا الحساب من هذا الجهاز.';
+
+  @override
+  String get profileCouldNotSignOut => 'تعذّر تسجيل الخروج. حاول مرة أخرى.';
+
+  @override
   String get forgotPasswordTitle =>
       'الرجاء إدخال بريدك الإلكتروني لإرسال رابط إعادة تعيين كلمة المرور';
 
@@ -1680,6 +1711,12 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get verificationCouldNotSend =>
       'تعذّر إرسال رسالة التحقق. حاول مرة أخرى.';
+
+  @override
+  String get verifyEmailAlreadyVerified => 'لقد تحقّقت من بريدي الإلكتروني';
+
+  @override
+  String get verificationRequired => 'يرجى تأكيد بريدك الإلكتروني للمتابعة';
 
   @override
   String get aiModelLabel => 'نموذج الذكاء الاصطناعي';

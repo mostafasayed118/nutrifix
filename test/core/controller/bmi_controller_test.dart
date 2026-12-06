@@ -1,10 +1,21 @@
 import 'package:nutrifix/core/controller/bmi_controller.dart';
+import 'package:nutrifix/core/settings/local_profile.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../support/temp_storage.dart';
+
 void main() {
+  setUpAll(() async {
+    await initIsolatedAppStorage('bmi_controller');
+  });
+
+  setUp(() async {
+    await AppStorage().erase();
+  });
   ProviderContainer testContainer() {
     final container = ProviderContainer();
     addTearDown(container.dispose);
@@ -55,6 +66,41 @@ void main() {
     final state = stateFor(weight: 120, height: 170);
     expect(state.bmi, '41.5');
     expect(state.bmiStatus, 'Extremely OBESE');
+  });
+
+  test('inputs are clamped to sane ranges', () {
+    final container = testContainer();
+    final controller = container.read(bmiProvider.notifier);
+
+    controller.setWeight(0);
+    expect(container.read(bmiProvider).weight, 10);
+    controller.setWeight(9999);
+    expect(container.read(bmiProvider).weight, 400);
+    controller.setWeight(10);
+    controller.decrementWeight();
+    expect(container.read(bmiProvider).weight, 10);
+
+    controller.setHeight(0);
+    expect(container.read(bmiProvider).height, 50.0);
+    controller.setHeight(9999);
+    expect(container.read(bmiProvider).height, 300.0);
+
+    for (var i = 0; i < 30; i++) {
+      controller.decrementAge();
+    }
+    expect(container.read(bmiProvider).age, 1);
+  });
+
+  test('calculating persists height and weight to the local profile', () {
+    final container = testContainer();
+    final controller = container.read(bmiProvider.notifier);
+    controller
+      ..setWeight(70)
+      ..setHeight(175.0)
+      ..calculatorBMI();
+
+    expect(LocalProfile.read()['weight'], '70');
+    expect(LocalProfile.read()['height'], '175.0');
   });
 
   group('findStatus contiguous bands', () {

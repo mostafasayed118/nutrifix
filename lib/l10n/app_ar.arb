@@ -545,14 +545,26 @@
   "bmiYourBmiIsTitle": "مؤشر كتلة الجسم هو",
   "bmiYourBmiIs": "مؤشر كتلة الجسم هو ",
   "bmiPerSquareMeter": "كجم/م2",
-  "bmiCategoryAdvice": "وهذا يشير إلى أن وزنك يقع في فئة {status} بالنسبة للبالغين من طولك. بالنسبة لطولك، يتراوح الوزن الطبيعي من 53.5 إلى 72 كيلوجرامًا. الحفاظ على وزن صحي قد يقلل من خطر الأمراض المزمنة المرتبطة بزيادة الوزن والسمنة.",
+  "bmiCategoryAdvice": "وهذا يشير إلى أن وزنك يقع في فئة {status} بالنسبة للبالغين من طولك. بالنسبة لطولك، يتراوح الوزن الطبيعي من {low} إلى {high} كيلوجرامًا. الحفاظ على وزن صحي قد يقلل من خطر الأمراض المزمنة المرتبطة بزيادة الوزن والسمنة.",
   "@bmiCategoryAdvice": {
     "placeholders": {
       "status": {
         "type": "String"
+      },
+      "low": {
+        "type": "String"
+      },
+      "high": {
+        "type": "String"
       }
     }
   },
+  "bmiBandUnderweight": "نقص الوزن",
+  "bmiBandNormal": "طبيعي",
+  "bmiBandOverweight": "زيادة الوزن",
+  "bmiBandObese": "سمنة",
+  "bmiBandExtremelyObese": "سمنة مفرطة",
+  "bmiCalculateFirst": "احسب مؤشر كتلة الجسم أولًا",
   "planGenerate": "إنشاء",
   "workoutFavorite": "مفضلة",
   "commonError": "خطأ",
@@ -751,6 +763,10 @@
   "registerCouldNotCreate": "تعذّر إنشاء الحساب. حاول مرة أخرى.",
   "profileCouldNotSave": "تعذر حفظ ملفك الشخصي. حاول مرة أخرى.",
   "profileCouldNotResetData": "تعذر مسح بياناتك. حاول مرة أخرى.",
+  "profileNotSet": "غير محدد",
+  "profileLogoutConfirmTitle": "تسجيل الخروج؟",
+  "profileLogoutConfirmMessage": "سيتم تسجيل خروجك ومسح بيانات هذا الحساب من هذا الجهاز.",
+  "profileCouldNotSignOut": "تعذّر تسجيل الخروج. حاول مرة أخرى.",
   "forgotPasswordTitle": "الرجاء إدخال بريدك الإلكتروني لإرسال رابط إعادة تعيين كلمة المرور",
   "forgotPasswordEmailHint": "أدخل بريدك الإلكتروني",
   "forgotPasswordEmailRequired": "الرجاء إدخال بريدك الإلكتروني",
@@ -764,6 +780,8 @@
   "resendVerification": "إعادة إرسال الرسالة",
   "verificationSent": "تم إرسال رسالة التحقق.",
   "verificationCouldNotSend": "تعذّر إرسال رسالة التحقق. حاول مرة أخرى.",
+  "verifyEmailAlreadyVerified": "لقد تحقّقت من بريدي الإلكتروني",
+  "verificationRequired": "يرجى تأكيد بريدك الإلكتروني للمتابعة",
   "aiModelLabel": "نموذج الذكاء الاصطناعي",
   "validationFieldRequired": "{field} مطلوب",
   "@validationFieldRequired": {

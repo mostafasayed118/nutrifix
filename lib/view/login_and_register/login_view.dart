@@ -5,6 +5,7 @@ import 'package:nutrifix/core/data/repositories/authentication_repository.dart';
 import 'package:nutrifix/core/helper/show_snack_bar.dart';
 import 'package:nutrifix/core/utils/app_assets.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
+import 'package:nutrifix/core/utils/app_logger.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/core/utils/responsive.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
@@ -179,29 +180,46 @@ class _LoginViewState extends ConsumerState<LoginView> {
                             final auth = _authRepository();
                             final needsVerification =
                                 auth.emailNeedsVerification;
-                            await ref.read(cacheHelperProvider).saveData(
-                                  key: AppStrings.onBoardingkey,
-                                  value: true,
-                                );
+                            // Post-auth bookkeeping must never turn a good
+                            // sign-in into a reported failure, so each step
+                            // logs its own errors and carries on.
+                            try {
+                              await ref.read(cacheHelperProvider).saveData(
+                                    key: AppStrings.onBoardingkey,
+                                    value: true,
+                                  );
+                            } catch (error) {
+                              AppLogger.error(
+                                'LoginView.saveVisited',
+                                error,
+                              );
+                            }
                             if (!context.mounted) return;
                             if (needsVerification) {
-                              final resend = await AppRoutes.navigate<bool>(
+                              final verified = await AppRoutes.navigate<bool>(
                                 context,
                                 AppRoutes.verifyEmail,
                               );
                               if (!context.mounted) return;
-                              if (resend == true) {
+                              if (verified != true) {
+                                // Still unverified: end this session and
+                                // hold the user at login until the address
+                                // is confirmed.
+                                try {
+                                  await auth.signOut();
+                                } catch (error) {
+                                  AppLogger.error(
+                                    'LoginView.signOutUnverified',
+                                    error,
+                                  );
+                                }
+                                if (!context.mounted) return;
                                 showSnackBar(
                                   context,
-                                  l10n.verificationSent,
-                                  AppColor.primaryColor1,
-                                );
-                              } else if (resend == false) {
-                                showSnackBar(
-                                  context,
-                                  l10n.verificationCouldNotSend,
+                                  l10n.verificationRequired,
                                   AppColor.red,
                                 );
+                                return;
                               }
                             }
                             if (!context.mounted) return;
@@ -215,7 +233,14 @@ class _LoginViewState extends ConsumerState<LoginView> {
                             // W7: adopt the remote profile before Profile is
                             // first shown. Failures are silent and never block
                             // the navigation.
-                            await ref.read(profileSyncServiceProvider).sync();
+                            try {
+                              await ref.read(profileSyncServiceProvider).sync();
+                            } catch (error) {
+                              AppLogger.error(
+                                'LoginView.profileSync',
+                                error,
+                              );
+                            }
                             if (!context.mounted) return;
                             AppRoutes.replace(context, AppRoutes.mainTab);
                           } on FirebaseAuthException catch (e) {

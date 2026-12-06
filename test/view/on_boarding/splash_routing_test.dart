@@ -2,6 +2,7 @@ import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/app/composition/app_dependencies.dart';
 import 'package:nutrifix/app/composition/service_providers.dart';
 import 'package:nutrifix/core/auth/local_auth.dart';
+import 'package:nutrifix/core/data/repositories/authentication_repository.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/login_and_register/login_view.dart';
@@ -10,12 +11,18 @@ import 'package:nutrifix/view/on_boarding/splash_view.dart';
 import 'package:nutrifix/view/on_boarding/started_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nutrifix/core/storage/app_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../support/temp_storage.dart';
 import '../../support/pump_app.dart';
+
+class _UnverifiedAuthRepository extends AuthenticationRepository {
+  @override
+  Future<bool> refreshEmailVerification() async => false;
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -36,13 +43,16 @@ void main() {
     LocalAuth.enabled = initialLocalAuthEnabled;
   });
 
-  Future<void> pumpSplash(WidgetTester tester) async {
+  Future<void> pumpSplash(
+    WidgetTester tester, {
+    List<Override> overrides = const <Override>[],
+  }) async {
     tester.view.physicalSize = const Size(800, 1600);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
     registerAppDependencies();
-    final container = ProviderContainer();
+    final container = ProviderContainer(overrides: overrides);
     addTearDown(container.dispose);
     await tester.runAsync(() => container.read(cacheHelperProvider).init());
 
@@ -76,6 +86,28 @@ void main() {
     expect(LocalAuth.hasSession, isTrue);
     expect(find.byType(MainTabView), findsOneWidget);
     expect(find.byType(SplashScreen), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('splash routes an unverified session to LoginView', (
+    tester,
+  ) async {
+    LocalAuth.enabled = true;
+    await LocalAuth.setSession('unverified@example.com');
+    // The repository fake stands in for the Firebase session check, which
+    // is where the gate lives; the local session only proves a sign-in.
+
+    await pumpSplash(
+      tester,
+      overrides: [
+        authenticationRepositoryProvider.overrideWithValue(
+          _UnverifiedAuthRepository(),
+        ),
+      ],
+    );
+
+    expect(find.byType(LoginView), findsOneWidget);
+    expect(find.byType(MainTabView), findsNothing);
     expect(tester.takeException(), isNull);
   });
 

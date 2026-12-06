@@ -1,4 +1,10 @@
+import 'package:nutrifix/app/app_routes.dart';
+import 'package:nutrifix/app/composition/service_providers.dart';
+import 'package:nutrifix/core/data/repositories/authentication_repository.dart';
 import 'package:nutrifix/core/settings/local_profile.dart';
+import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
+import 'package:nutrifix/view/login_and_register/verify_email_view.dart';
 import 'package:nutrifix/view/login_and_register/welcome_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -6,6 +12,11 @@ import 'package:nutrifix/core/storage/app_storage.dart';
 
 import '../../support/temp_storage.dart';
 import '../../support/pump_app.dart';
+
+class _UnverifiedAuthRepository extends AuthenticationRepository {
+  @override
+  Future<bool> refreshEmailVerification() async => false;
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -35,6 +46,48 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text('Welcome, Nour'), findsOneWidget);
     expect(find.text('Mustafa'), findsNothing);
+  });
+
+  testWidgets('an unverified user is routed to verify before home', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(800, 1600);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpApp(
+      const MaterialApp(
+        locale: Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: [Locale('en'), Locale('ar')],
+        onGenerateRoute: AppRoutes.routeFor,
+        home: WelcomeView(),
+      ),
+      overrides: [
+        authenticationRepositoryProvider.overrideWithValue(
+          _UnverifiedAuthRepository(),
+        ),
+      ],
+    );
+    await tester.pump();
+
+    await tester.ensureVisible(find.text(AppStrings.goToHome));
+    await tester.tap(find.text(AppStrings.goToHome));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(tester.takeException(), isNull);
+    expect(find.byType(VerifyEmailView), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('verifyEmailBack')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(find.byType(WelcomeView), findsOneWidget);
+    expect(
+      find.text('Please verify your email to continue'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('uses a generic greeting without a stored name', (tester) async {

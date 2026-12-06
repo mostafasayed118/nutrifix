@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:animated_toggle_switch/animated_toggle_switch.dart';
 import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/app/composition/service_providers.dart';
 import 'package:nutrifix/core/data/repositories/authentication_repository.dart';
 import 'package:nutrifix/core/data/repositories/profile_sync_service.dart';
 import 'package:nutrifix/core/settings/local_profile.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 import 'package:nutrifix/core/settings/locale_controller.dart';
 import 'package:nutrifix/core/settings/theme_controller.dart';
 import 'package:nutrifix/core/settings/user_data_reset.dart';
@@ -33,14 +36,39 @@ class ProfileView extends ConsumerStatefulWidget {
 }
 
 class _ProfileViewState extends ConsumerState<ProfileView> {
+  /// Device preference (like theme/locale), so it intentionally survives the
+  /// account wipe.
+  static const String _notificationKey = 'profileNotificationEnabled';
+
   bool positiveNotification = false;
+  bool _loggingOut = false;
   Map<String, dynamic> _profile = const <String, dynamic>{};
 
   @override
   void initState() {
     super.initState();
+    positiveNotification = AppStorage().read<bool>(_notificationKey) ?? false;
     _profile = LocalProfile.read();
     _syncRemoteProfile();
+  }
+
+  Future<void> _setNotificationEnabled(bool value) async {
+    setState(() => positiveNotification = value);
+    try {
+      await AppStorage().write(_notificationKey, value);
+    } catch (error) {
+      AppLogger.error('ProfileView.persistNotificationToggle', error);
+    }
+    if (!value || !mounted) {
+      return;
+    }
+    try {
+      await LocalNotificationService.showBasicNotification(
+        title: AppLocalizations.of(context).profileNotificationOn,
+      );
+    } catch (error) {
+      AppLogger.error('ProfileView.testNotification', error);
+    }
   }
 
   /// Background re-fetch on every Profile open.
@@ -124,33 +152,71 @@ class _ProfileViewState extends ConsumerState<ProfileView> {
       "label": (AppLocalizations l10n) => l10n.logOut,
       "tag": "8",
       "onTap": (BuildContext context) async {
+        if (_loggingOut) {
+          return;
+        }
         final l10n = AppLocalizations.of(context);
-        // The session goes first: if sign-out fails the user is still signed
-        // in, and wiping the device would delete this account's data from a
-        // device that keeps the account live.
-        try {
-          await _authRepository().signOut();
-        } catch (error) {
-          AppLogger.error('ProfileView.signOut', error);
-          if (context.mounted) {
-            showSnackBar(context, l10n.profileCouldNotResetData, AppColor.red);
-          }
+        // Signing out also wipes the device, so it needs an explicit
+        // confirmation instead of firing from a single row tap.
+        final confirmed = await showDialog<bool>(
+          context: context,
+          builder: (dialogContext) => AlertDialog(
+            title: Text(l10n.profileLogoutConfirmTitle),
+            content: Text(l10n.profileLogoutConfirmMessage),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialogContext, false),
+                child: Text(l10n.cancel),
+              ),
+              TextButton(
+                onPressed: () => Navigator.pop(dialogContext, true),
+                child: Text(l10n.ok),
+              ),
+            ],
+          ),
+        );
+        if (confirmed != true || _loggingOut) {
           return;
         }
+        _loggingOut = true;
         try {
-          await UserDataReset.clear();
-        } catch (error) {
-          // The session is already terminated, so the user must leave this
-          // screen even when the wipe only reported partial failures.
-          AppLogger.error('ProfileView.clearUserData', error);
-          if (context.mounted) {
-            showSnackBar(context, l10n.profileCouldNotResetData, AppColor.red);
+          // The session goes first: if sign-out fails the user is still
+          // signed in, and wiping the device would delete this account's
+          // data from a device that keeps the account live.
+          try {
+            await _authRepository().signOut();
+          } catch (error) {
+            AppLogger.error('ProfileView.signOut', error);
+            if (context.mounted) {
+              showSnackBar(
+                context,
+                l10n.profileCouldNotSignOut,
+                AppColor.red,
+              );
+            }
+            return;
           }
+          try {
+            await UserDataReset.clear();
+          } catch (error) {
+            // The session is already terminated, so the user must leave this
+            // screen even when the wipe only reported partial failures.
+            AppLogger.error('ProfileView.clearUserData', error);
+            if (context.mounted) {
+              showSnackBar(
+                context,
+                l10n.profileCouldNotResetData,
+                AppColor.red,
+              );
+            }
+          }
+          if (!context.mounted) {
+            return;
+          }
+          AppRoutes.restartRoot(AppRoutes.login);
+        } finally {
+          _loggingOut = false;
         }
-        if (!context.mounted) {
-          return;
-        }
-        AppRoutes.restartRoot(AppRoutes.login);
       },
     },
   ];
@@ -251,7 +317,7 @@ class _ProfileViewState extends ConsumerState<ProfileView> {
             ? emailPrefix
             : l10n.commonGuest;
     final dob = DateTime.tryParse(profile['dateOfBirth']?.toString() ?? '');
-    var ageText = l10n.profileAgeYears(20);
+    var ageText = l10n.profileNotSet;
     if (dob != null) {
       final now = DateTime.now();
       var years = now.year - dob.year;
@@ -263,6 +329,13 @@ class _ProfileViewState extends ConsumerState<ProfileView> {
         ageText = l10n.profileAgeYears(years);
       }
     }
+    final initials = displayName
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((word) => word.isNotEmpty)
+        .take(2)
+        .map((word) => word[0].toUpperCase())
+        .join();
     return Scaffold(
       appBar: appBar(
         leading: appBarBackButton(
@@ -290,13 +363,22 @@ class _ProfileViewState extends ConsumerState<ProfileView> {
               children: [
                 Row(
                   children: [
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(30),
-                      child: Image.asset(
-                        "assets/images/latest_workout_2.png",
-                        width: 50,
-                        height: 50,
-                        fit: BoxFit.cover,
+                    Container(
+                      width: 50,
+                      height: 50,
+                      decoration: BoxDecoration(
+                        color: AppColor.primarySurface,
+                        borderRadius: BorderRadius.circular(30),
+                      ),
+                      alignment: Alignment.center,
+                      child: Text(
+                        initials.isEmpty ? '?' : initials,
+                        style: TextStyle(
+                          color: AppColor.onPrimary,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w700,
+                          fontFamily: AppStrings.fontFamilyBody,
+                        ),
                       ),
                     ),
                     const SizedBox(width: 15),
@@ -346,14 +428,22 @@ class _ProfileViewState extends ConsumerState<ProfileView> {
                   children: [
                     Expanded(
                       child: TitleSubtitleCell(
-                        title: _measure(profile['height'], 'Cm', '180 Cm'),
+                        title: _measure(
+                          profile['height'],
+                          'Cm',
+                          l10n.profileNotSet,
+                        ),
                         subtitle: l10n.height,
                       ),
                     ),
                     const SizedBox(width: 15),
                     Expanded(
                       child: TitleSubtitleCell(
-                        title: _measure(profile['weight'], 'kg', '60 kg'),
+                        title: _measure(
+                          profile['weight'],
+                          'kg',
+                          l10n.profileNotSet,
+                        ),
                         subtitle: l10n.weight,
                       ),
                     ),
@@ -469,22 +559,16 @@ class _ProfileViewState extends ConsumerState<ProfileView> {
                               ),
                               animationCurve: Curves.linear,
                               onChanged: (b) =>
-                                  setState(() => positiveNotification = b),
+                                  unawaited(_setNotificationEnabled(b)),
                               iconBuilder: (context, local, global) {
                                 return const SizedBox();
                               },
                               defaultCursor: SystemMouseCursors.click,
-                              onTap: () {
-                                setState(() {
-                                  positiveNotification = !positiveNotification;
-                                  LocalNotificationService
-                                      .showBasicNotification(
-                                    title: positiveNotification
-                                        ? l10n.profileNotificationOn
-                                        : l10n.profileNotificationOff,
-                                  );
-                                });
-                              },
+                              onTap: () => unawaited(
+                                _setNotificationEnabled(
+                                  !positiveNotification,
+                                ),
+                              ),
                               iconsTappable: false,
                               wrapperBuilder: (context, global, child) {
                                 return Stack(

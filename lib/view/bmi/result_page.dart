@@ -18,6 +18,19 @@ class ResultPage extends ConsumerWidget {
     final double screenHeight = MediaQuery.of(context).size.height;
     final l10n = AppLocalizations.of(context);
     final BmiState bmiController = ref.watch(bmiProvider);
+    final hasResult = bmiController.bmi.isNotEmpty;
+    // Band labels are stored as internal keys; localize at render time.
+    final bandLabel = switch (bmiController.bmiStatus) {
+      'UnderWeight' => l10n.bmiBandUnderweight,
+      'Normal' => l10n.bmiBandNormal,
+      'OverWeight' => l10n.bmiBandOverweight,
+      'OBESE' => l10n.bmiBandObese,
+      'Extremely OBESE' => l10n.bmiBandExtremelyObese,
+      _ => bmiController.bmiStatus,
+    };
+    final hMeter = bmiController.height / 100;
+    final lowKg = (18.5 * hMeter * hMeter).toStringAsFixed(1);
+    final highKg = (25 * hMeter * hMeter).toStringAsFixed(1);
     return SafeArea(
       child: Scaffold(
         appBar: appBar(
@@ -51,16 +64,18 @@ class ResultPage extends ConsumerWidget {
                   SizedBox(height: screenHeight * 0.02),
                   Row(
                     children: [
-                      Padding(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: screenWidth * 0.02,
-                        ),
-                        child: Text(
-                          l10n.bmiYourBmiIsTitle,
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 28,
-                            color: bmiController.statusTextColor,
+                      Flexible(
+                        child: Padding(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: screenWidth * 0.02,
+                          ),
+                          child: Text(
+                            l10n.bmiYourBmiIsTitle,
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 28,
+                              color: bmiController.statusTextColor,
+                            ),
                           ),
                         ),
                       ),
@@ -76,7 +91,7 @@ class ResultPage extends ConsumerWidget {
                           horizontal: screenWidth * 0.02,
                         ),
                         child: Text(
-                          bmiController.bmiStatus,
+                          hasResult ? bandLabel : l10n.bmiCalculateFirst,
                           style: TextStyle(
                             color: bmiController.statusTextColor,
                             fontSize: 20,
@@ -88,9 +103,9 @@ class ResultPage extends ConsumerWidget {
                       lineWidth: screenWidth * 0.06,
                       animation: true,
                       circularStrokeCap: CircularStrokeCap.round,
-                      percent: bmiController.tempBmi / 100,
+                      percent: (bmiController.tempBmi / 100).clamp(0.0, 1.0),
                       center: Text(
-                        "${bmiController.bmi}%",
+                        hasResult ? bmiController.bmi : '--',
                         style: TextStyle(
                           color: bmiController.statusTextColor,
                           fontSize: 50,
@@ -118,7 +133,9 @@ class ResultPage extends ConsumerWidget {
                             Flexible(child: Text(l10n.bmiYourBmiIs)),
                             Flexible(
                               child: Text(
-                                "${bmiController.bmi} ${l10n.bmiPerSquareMeter}",
+                                hasResult
+                                    ? "${bmiController.bmi} ${l10n.bmiPerSquareMeter}"
+                                    : '--',
                                 style: const TextStyle(
                                   fontWeight: FontWeight.bold,
                                 ),
@@ -128,7 +145,9 @@ class ResultPage extends ConsumerWidget {
                         ),
                         SizedBox(height: screenHeight * 0.01),
                         Text(
-                          l10n.bmiCategoryAdvice(bmiController.bmiStatus),
+                          hasResult
+                              ? l10n.bmiCategoryAdvice(bandLabel, lowKg, highKg)
+                              : l10n.bmiCalculateFirst,
                         ),
                       ],
                     ),

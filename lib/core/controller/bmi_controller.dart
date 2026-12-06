@@ -1,4 +1,8 @@
+import 'dart:async';
+
+import 'package:nutrifix/core/settings/local_profile.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
+import 'package:nutrifix/core/utils/app_logger.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -70,36 +74,64 @@ class BMIController extends Notifier<BmiState> {
     state = state.copyWith(gender: value);
   }
 
+  static const int minWeightKg = 10;
+  static const int maxWeightKg = 400;
+  static const int minAge = 1;
+  static const int maxAge = 120;
+  static const double minHeightCm = 50;
+  static const double maxHeightCm = 300;
+
   void setWeight(int value) {
-    state = state.copyWith(weight: value);
+    state = state.copyWith(
+      weight: value.clamp(minWeightKg, maxWeightKg),
+    );
   }
 
   void incrementWeight() {
-    state = state.copyWith(weight: state.weight + 1);
+    setWeight(state.weight + 1);
   }
 
   void decrementWeight() {
-    state = state.copyWith(weight: state.weight - 1);
+    setWeight(state.weight - 1);
   }
 
   void setHeight(double value) {
-    state = state.copyWith(height: value);
+    state = state.copyWith(
+      height: value.clamp(minHeightCm, maxHeightCm).toDouble(),
+    );
   }
 
   void incrementAge() {
-    state = state.copyWith(age: state.age + 1);
+    state = state.copyWith(age: (state.age + 1).clamp(minAge, maxAge));
   }
 
   void decrementAge() {
-    state = state.copyWith(age: state.age - 1);
+    state = state.copyWith(age: (state.age - 1).clamp(minAge, maxAge));
   }
 
   void calculatorBMI() {
     final double hMeter = state.height / 100;
+    if (hMeter <= 0 || state.weight <= 0) {
+      return;
+    }
     final double raw = state.weight / (hMeter * hMeter);
     final String bmi = raw.toStringAsFixed(1);
     state = state.copyWith(bmi: bmi);
     findStatus(double.parse(bmi));
+    // Persist so the Home hero shows this calculation after a restart
+    // instead of silently falling back to the profile (or `--`).
+    unawaited(_persistInputs());
+  }
+
+  Future<void> _persistInputs() async {
+    try {
+      await LocalProfile.merge(<String, dynamic>{
+        'height': state.height,
+        'weight': state.weight,
+      });
+    } catch (error) {
+      AppLogger.error('BMIController.persistInputs', error);
+    }
   }
 
   void findStatus(double tempBmi) {

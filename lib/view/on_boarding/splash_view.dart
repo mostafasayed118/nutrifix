@@ -4,6 +4,7 @@ import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/app/composition/service_providers.dart';
 import 'package:nutrifix/core/auth/local_auth.dart';
 import 'package:nutrifix/core/utils/app_assets.dart';
+import 'package:nutrifix/core/utils/app_logger.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
@@ -33,18 +34,29 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
     _fadeAnimation = CurvedAnimation(parent: _controller, curve: Curves.easeIn);
     _controller.forward();
 
-    Timer(const Duration(milliseconds: 700), () {
+    Timer(const Duration(milliseconds: 700), () async {
       FlutterNativeSplash.remove();
       if (!mounted) return;
       bool isVisited = ref
               .read(cacheHelperProvider)
               .getData(key: AppStrings.onBoardingkey) ??
           false;
-      final String route = LocalAuth.hasSession
-          ? AppRoutes.mainTab
-          : isVisited
-              ? AppRoutes.login
-              : AppRoutes.started;
+      var route = isVisited ? AppRoutes.login : AppRoutes.started;
+      if (LocalAuth.hasSession) {
+        route = AppRoutes.mainTab;
+        try {
+          final verified = await ref
+              .read(authenticationRepositoryProvider)
+              .refreshEmailVerification();
+          if (!mounted) return;
+          if (!verified) {
+            route = AppRoutes.login;
+          }
+        } catch (error) {
+          AppLogger.error('SplashScreen.verifySession', error);
+        }
+      }
+      if (!mounted) return;
       AppRoutes.replace(context, route);
     });
   }

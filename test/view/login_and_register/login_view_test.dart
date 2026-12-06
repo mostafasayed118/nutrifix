@@ -10,6 +10,8 @@ import 'package:nutrifix/core/data/repositories/profile_sync_service.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/login_and_register/login_view.dart';
+import 'package:nutrifix/view/login_and_register/verify_email_view.dart';
+import 'package:nutrifix/app/app_routes.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../support/pump_app.dart';
@@ -28,6 +30,27 @@ class _NoopAuthRepository extends AuthenticationRepository {
 
   @override
   bool get emailNeedsVerification => false;
+}
+
+class _UnverifiedAuthRepository extends AuthenticationRepository {
+  int signInCalls = 0;
+  int signOutCalls = 0;
+
+  @override
+  Future<void> signIn({
+    required String email,
+    required String password,
+  }) async {
+    signInCalls++;
+  }
+
+  @override
+  bool get emailNeedsVerification => true;
+
+  @override
+  Future<void> signOut() async {
+    signOutCalls++;
+  }
 }
 
 class _RecordingSyncService extends ProfileSyncService {
@@ -54,6 +77,7 @@ void main() {
   Future<void> pumpLogin(
     WidgetTester tester, {
     List<Override> overrides = const <Override>[],
+    bool withRoutes = false,
   }) async {
     tester.view.physicalSize = const Size(800, 1600);
     tester.view.devicePixelRatio = 1.0;
@@ -64,11 +88,12 @@ void main() {
     await tester.runAsync(() => container.read(cacheHelperProvider).init());
 
     await tester.pumpApp(
-      const MaterialApp(
-        locale: Locale('en'),
+      MaterialApp(
+        locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: [Locale('en'), Locale('ar')],
-        home: LoginView(),
+        supportedLocales: const [Locale('en'), Locale('ar')],
+        onGenerateRoute: withRoutes ? AppRoutes.routeFor : null,
+        home: const LoginView(),
       ),
       container: container,
     );
@@ -116,6 +141,61 @@ void main() {
 
     // Unmount the destination and drain its animations and the snackbar timer
     // so the test does not end with pending timers.
+    await tester.pumpApp(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 10));
+  });
+
+  testWidgets('an unverified sign-in is signed back out and held at login', (
+    tester,
+  ) async {
+    final auth = _UnverifiedAuthRepository();
+    final sync = _RecordingSyncService();
+
+    await pumpLogin(
+      tester,
+      withRoutes: true,
+      overrides: [
+        authenticationRepositoryProvider.overrideWithValue(auth),
+        profileSyncServiceProvider.overrideWithValue(sync),
+      ],
+    );
+
+    await tester.enterText(
+      find.byType(TextFormField).at(0),
+      'test@example.com',
+    );
+    await tester.enterText(find.byType(TextFormField).at(1), 'Secret123');
+    await tester.ensureVisible(find.text(AppStrings.login));
+    await tester.runAsync(() async {
+      await tester.tap(find.text(AppStrings.login));
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+    });
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(find.byType(VerifyEmailView), findsOneWidget);
+
+    final backCenter = tester.getCenter(
+      find.byKey(const Key('verifyEmailBack')),
+    );
+    // The login handler started inside runAsync, so its continuations live
+    // on the real event loop; flush them there too.
+    await tester.runAsync(() async {
+      await tester.tapAt(backCenter);
+      await Future<void>.delayed(const Duration(milliseconds: 600));
+    });
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(tester.takeException(), isNull);
+    expect(auth.signOutCalls, 1);
+    expect(sync.calls, 0);
+    expect(find.byType(LoginView), findsOneWidget);
+    expect(
+      find.text('Please verify your email to continue'),
+      findsOneWidget,
+    );
+
     await tester.pumpApp(const SizedBox.shrink());
     await tester.pump(const Duration(seconds: 10));
   });

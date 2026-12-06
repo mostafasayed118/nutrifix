@@ -1,4 +1,6 @@
-﻿import 'package:firebase_auth/firebase_auth.dart';
+﻿import 'dart:async';
+
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/app/composition/app_dependencies.dart';
 import 'package:nutrifix/core/auth/local_auth.dart';
@@ -6,9 +8,23 @@ import 'package:nutrifix/core/data/repositories/authentication_repository.dart';
 import 'package:nutrifix/forget_password/password_forget_page_one.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/login_and_register/login_view.dart';
+import 'package:nutrifix/widget/normal_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import '../support/pump_app.dart';
+
+class _GatedAuthRepository extends AuthenticationRepository {
+  _GatedAuthRepository(this.gate);
+
+  final Completer<void> gate;
+  int calls = 0;
+
+  @override
+  Future<void> sendPasswordResetEmail(String email) async {
+    calls++;
+    await gate.future;
+  }
+}
 
 class _FakeAuthRepository extends AuthenticationRepository {
   _FakeAuthRepository({this.error});
@@ -114,5 +130,35 @@ void main() {
 
     expect(repository.calls, 0);
     expect(find.textContaining('Invalid Email'), findsOneWidget);
+  });
+
+  testWidgets('double-tapping send while in flight sends only once', (
+    tester,
+  ) async {
+    final gate = Completer<void>();
+    addTearDown(() {
+      if (!gate.isCompleted) {
+        gate.complete();
+      }
+    });
+    final repository = _GatedAuthRepository(gate);
+    PasswordForgetEmailPage.repositoryFactory = () => repository;
+    await _pumpPage(tester);
+
+    await tester.enterText(find.byType(TextField).first, 'user@example.com');
+    await tester.tap(find.text('Send'));
+    await tester.pump();
+    // The label switches to the loading text while in flight; the guard,
+    // not the label, is what must stop the second send.
+    await tester.tap(find.byType(NormalButton));
+    await tester.pump();
+
+    expect(repository.calls, 1);
+
+    gate.complete();
+    await tester.pumpAndSettle();
+
+    expect(repository.calls, 1);
+    expect(find.byType(LoginView), findsOneWidget);
   });
 }

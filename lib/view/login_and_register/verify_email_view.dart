@@ -11,8 +11,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The N11 "Verify your email" screen.
 ///
-/// Pops `true` when a resend succeeded, `false` when it failed, and `null`
-/// when the user leaves without a resend. Kept as a full screen instead of a
+/// Pops `true` only after the repository confirms the address is verified
+/// (the "I've verified" action); leaving any other way pops `false`, which
+/// callers treat as "still unverified". Kept as a full screen instead of a
 /// dialog so the flow matches the Stitch N11 frame.
 class VerifyEmailView extends ConsumerStatefulWidget {
   const VerifyEmailView({super.key, this.repository});
@@ -29,6 +30,8 @@ class _VerifyEmailViewState extends ConsumerState<VerifyEmailView> {
       widget.repository ?? ref.read(authenticationRepositoryProvider);
 
   bool _sending = false;
+  bool _checking = false;
+  bool _checkFailed = false;
   bool? _result;
 
   Future<void> _resend() async {
@@ -57,7 +60,35 @@ class _VerifyEmailViewState extends ConsumerState<VerifyEmailView> {
     }
   }
 
-  void _close() => Navigator.of(context).pop(_result);
+  Future<void> _checkVerified() async {
+    if (_checking) {
+      return;
+    }
+    setState(() {
+      _checking = true;
+      _checkFailed = false;
+    });
+    bool verified;
+    try {
+      verified = await _repository.refreshEmailVerification();
+    } catch (error) {
+      AppLogger.error('VerifyEmailView.checkVerified', error);
+      verified = false;
+    }
+    if (!mounted) {
+      return;
+    }
+    if (verified) {
+      Navigator.of(context).pop(true);
+      return;
+    }
+    setState(() {
+      _checking = false;
+      _checkFailed = true;
+    });
+  }
+
+  void _close() => Navigator.of(context).pop(false);
 
   @override
   Widget build(BuildContext context) {
@@ -153,6 +184,37 @@ class _VerifyEmailViewState extends ConsumerState<VerifyEmailView> {
                     fontWeight: FontWeight.w600,
                   ),
                   const SizedBox(height: 8),
+                  TextButton(
+                    onPressed: _checking ? null : _checkVerified,
+                    child: _checking
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : Text(
+                            l10n.verifyEmailAlreadyVerified,
+                            style: TextStyle(
+                              color: AppColor.primaryText,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                              fontFamily: AppStrings.fontFamilyBody,
+                            ),
+                          ),
+                  ),
+                  if (_checkFailed) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      l10n.verificationRequired,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: AppColor.red,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        fontFamily: AppStrings.fontFamilyBody,
+                      ),
+                    ),
+                  ],
                   TextButton(
                     onPressed: _sending ? null : _resend,
                     child: _sending

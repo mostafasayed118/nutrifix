@@ -33,6 +33,7 @@ class _PasswordForgetEmailPageState
   //############ password forget page one API ########################
   final _emailController = TextEditingController();
   GlobalKey<FormState> resetPasswordFormKey = GlobalKey<FormState>();
+  bool _sending = false;
 
   @override
   void dispose() {
@@ -147,14 +148,29 @@ class _PasswordForgetEmailPageState
                         SizedBox(height: media.width * 0.3),
                         NormalButton(
                           textColor: AppColor.primaryText,
-                          text: l10n.forgotPasswordSendButton,
+                          text: _sending
+                              ? l10n.commonLoading
+                              : l10n.forgotPasswordSendButton,
                           onPressed: () async {
+                            if (_sending) {
+                              return;
+                            }
                             if (resetPasswordFormKey.currentState!.validate()) {
-                              final sent = await passwordRest();
-                              if (!context.mounted || !sent) {
-                                return;
+                              setState(() => _sending = true);
+                              try {
+                                final sent = await passwordRest();
+                                if (!context.mounted || !sent) {
+                                  return;
+                                }
+                                AppRoutes.navigate(
+                                  context,
+                                  AppRoutes.login,
+                                );
+                              } finally {
+                                if (mounted) {
+                                  setState(() => _sending = false);
+                                }
                               }
-                              AppRoutes.navigate(context, AppRoutes.login);
                             } else {
                               showSnackBar(
                                 context,

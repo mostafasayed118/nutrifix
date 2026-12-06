@@ -179,7 +179,7 @@ class AppRoutes {
     AppPage(name: login, builder: (_) => const LoginView()),
     AppPage(name: register, builder: (_) => const RegisterView()),
     AppPage(name: completeProfile, builder: (_) => const CompleteProfileView()),
-    AppPage(name: whatYourGoal, builder: (_) => WhatYourGoalView()),
+    AppPage(name: whatYourGoal, builder: (_) => const WhatYourGoalView()),
     AppPage(name: welcome, builder: (_) => const WelcomeView()),
     AppPage(
       name: forgotPassword,
@@ -335,12 +335,19 @@ class AppRoutes {
   }
 
   /// Pushes [name] on the navigator that owns [context].
+  ///
+  /// The central table builds `MaterialPageRoute<dynamic>` routes, so the
+  /// push itself goes through the untyped API and only the popped result is
+  /// cast to [T]. Pushing with a concrete [T] makes the navigator reject
+  /// the dynamic route instead of showing the screen.
   static Future<T?>? navigate<T>(
     BuildContext context,
     String name, {
     Object? arguments,
-  }) {
-    return Navigator.of(context).pushNamed<T>(name, arguments: arguments);
+  }) async {
+    final result =
+        await Navigator.of(context).pushNamed(name, arguments: arguments);
+    return result as T?;
   }
 
   /// Pushes [name] in [tabId]'s navigator regardless of [context].
@@ -351,10 +358,11 @@ class AppRoutes {
     int? tabId,
     String name, {
     Object? arguments,
-  }) {
+  }) async {
     final navigator =
         nestedKey(tabId)?.currentState ?? rootNavigatorKey.currentState;
-    return navigator?.pushNamed<T>(name, arguments: arguments);
+    final result = await navigator?.pushNamed(name, arguments: arguments);
+    return result as T?;
   }
 
   /// Replaces the route that owns [context] with [name].

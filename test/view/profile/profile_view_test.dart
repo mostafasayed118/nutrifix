@@ -119,7 +119,7 @@ void main() {
     expect(find.text('Privacy Policy'), findsOneWidget);
   });
 
-  testWidgets('falls back to the shared height, weight and age defaults', (
+  testWidgets('missing measurements show Not set, never invented values', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(390, 844);
@@ -129,9 +129,10 @@ void main() {
     await tester.pumpApp(buildProfile());
     await tester.pump();
 
-    expect(find.text('180 Cm'), findsOneWidget);
-    expect(find.text('60 kg'), findsOneWidget);
-    expect(find.text('20 Years'), findsOneWidget);
+    expect(find.text('Not set'), findsNWidgets(3));
+    expect(find.text('180 Cm'), findsNothing);
+    expect(find.text('60 kg'), findsNothing);
+    expect(find.text('20 Years'), findsNothing);
     expect(find.text('65 kg'), findsNothing);
   });
 
@@ -252,7 +253,7 @@ void main() {
     expect(find.text('Offline Nour'), findsOneWidget);
   });
 
-  testWidgets('empty profile shows the B2 fallbacks: 180 Cm and 60 kg', (
+  testWidgets('empty profile shows Not set for height and weight', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(390, 844);
@@ -263,8 +264,9 @@ void main() {
     await tester.pump();
 
     expect(tester.takeException(), isNull);
-    expect(find.text('180 Cm'), findsOneWidget);
-    expect(find.text('60 kg'), findsOneWidget);
+    expect(find.text('Not set'), findsNWidgets(3));
+    expect(find.text('180 Cm'), findsNothing);
+    expect(find.text('60 kg'), findsNothing);
     expect(find.text('65 kg'), findsNothing);
   });
 
@@ -306,9 +308,9 @@ void main() {
     expect(writes, containsAll(<String>['users', 'usersExtraInfo']));
   });
 
-  testWidgets(
-      'unparseable legacy date of birth falls back to the 20 year '
-      'default', (tester) async {
+  testWidgets('unparseable legacy date of birth shows Not set', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
@@ -321,8 +323,8 @@ void main() {
     await tester.pumpApp(buildProfile());
     await tester.pump();
 
-    expect(find.text('20 Years'), findsOneWidget);
-    expect(find.text('—'), findsNothing);
+    expect(find.text('Not set'), findsNWidgets(3));
+    expect(find.text('20 Years'), findsNothing);
     expect(find.text('23 Years'), findsNothing);
   });
 
@@ -406,11 +408,16 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 
+    expect(find.text('Log out?'), findsOneWidget);
+    await tester.tap(find.text('OK'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
     expect(wipeStarted, isFalse);
     expect(AppStorage().read(LocalProfile.storageKey), isNotNull);
     expect(find.byType(LoginView), findsNothing);
     expect(
-      find.text('Could not clear your data. Please try again.'),
+      find.text('Could not sign out. Please try again.'),
       findsOneWidget,
     );
   });
@@ -437,6 +444,8 @@ void main() {
     // documents directory, so the real event loop has to run the handler.
     await tester.runAsync(() async {
       await tester.tap(find.text('Log Out'));
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.tap(find.text('OK'));
       await Future<void>.delayed(const Duration(milliseconds: 300));
     });
     await tester.pump();
@@ -446,6 +455,41 @@ void main() {
     expect(
       find.text('Could not clear your data. Please try again.'),
       findsOneWidget,
+    );
+  });
+
+  testWidgets('the notification toggle restores and persists its value', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    await AppStorage().write('profileNotificationEnabled', true);
+
+    await tester.pumpApp(buildProfile());
+    await tester.pump();
+
+    final toggle = find.byWidgetPredicate(
+      (widget) => widget.runtimeType.toString().startsWith(
+            'CustomAnimatedToggleSwitch',
+          ),
+    );
+    await tester.ensureVisible(toggle.first);
+    await tester.pump();
+
+    dynamic currentValue() =>
+        (tester.widget(toggle.first) as dynamic).current as bool;
+    expect(currentValue(), isTrue);
+
+    await tester.tap(toggle.first);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(currentValue(), isFalse);
+    expect(
+      AppStorage().read<bool>('profileNotificationEnabled'),
+      isFalse,
     );
   });
 }

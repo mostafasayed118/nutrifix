@@ -31,6 +31,30 @@ class AuthenticationRepository {
     }
   }
 
+  /// Reloads the Firebase user and reports whether the address is verified
+  /// now. Offline mode and a missing user count as verified (nothing to
+  /// gate); an unexpected error falls back to the cached flag so a flaky
+  /// network never locks out an already-verified user.
+  Future<bool> refreshEmailVerification() async {
+    if (LocalAuth.enabled) {
+      return true;
+    }
+    try {
+      final user = _auth.currentUser;
+      if (user == null) {
+        return true;
+      }
+      await user.reload();
+      return _auth.currentUser?.emailVerified ?? user.emailVerified;
+    } catch (error) {
+      AppLogger.error(
+        'AuthenticationRepository.refreshEmailVerification',
+        error,
+      );
+      return !emailNeedsVerification;
+    }
+  }
+
   Future<void> resendVerificationEmail() async {
     if (LocalAuth.enabled) {
       throw LocalAuthException(
