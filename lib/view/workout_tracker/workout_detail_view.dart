@@ -48,6 +48,7 @@ class _WorkoutDetailViewState extends State<WorkoutDetailView> {
         l10n.workoutCaloriesBurn((widget.dObj["calories"] as num).toInt()),
     ];
     final schedule = widget.dObj["schedule"]?.toString().trim() ?? '';
+    final entryId = (widget.dObj["id"] as num?)?.toInt();
 
     final exercisesArr = [
       {
@@ -380,7 +381,7 @@ class _WorkoutDetailViewState extends State<WorkoutDetailView> {
                             ),
                           ),
                           Text(
-                            l10n.workoutSetsCount(youArr.length),
+                            l10n.workoutSetsCount(exercisesArr.length),
                             style: TextStyle(
                               color: AppColor.gray,
                               fontSize: 14,
@@ -403,8 +404,10 @@ class _WorkoutDetailViewState extends State<WorkoutDetailView> {
                               Navigator.push(
                                 context,
                                 MaterialPageRoute(
-                                  builder: (context) =>
-                                      ExercisesStepDetails(eObj: obj),
+                                  builder: (context) => ExercisesStepDetails(
+                                    eObj: obj,
+                                    entryId: entryId,
+                                  ),
                                 ),
                               );
                             },
@@ -436,6 +439,7 @@ class _WorkoutDetailViewState extends State<WorkoutDetailView> {
                               MaterialPageRoute(
                                 builder: (context) => ExercisesStepDetails(
                                   eObj: {"title": l10n.workoutExerciseWarmUp},
+                                  entryId: entryId,
                                 ),
                               ),
                             );

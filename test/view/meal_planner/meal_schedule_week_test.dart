@@ -129,4 +129,58 @@ void main() {
     expect(find.text('1 Items | 250 calories'), findsOneWidget);
     expect(find.text('Today Meal Nutrition'), findsOneWidget);
   });
+
+  testWidgets('tapping another day loads that day\'s entries', (tester) async {
+    final now = DateTime.now();
+    // Another day inside the Sunday-first week the strip renders (never
+    // "yesterday": on a Sunday that falls in the previous week).
+    final sunday = DateTime(
+      now.year,
+      now.month,
+      now.day - (now.weekday % DateTime.daysPerWeek),
+    );
+    var otherDay = sunday;
+    while (DateUtils.isSameDay(otherDay, now)) {
+      otherDay = DateTime(otherDay.year, otherDay.month, otherDay.day + 1);
+    }
+
+    await tester.runAsync(() async {
+      await MealScheduleStore.add(
+        MealScheduleEntry(
+          id: 1,
+          date: now,
+          mealType: 'Breakfast',
+          foodName: 'Today Oats',
+          calories: 250,
+        ),
+      );
+      await MealScheduleStore.add(
+        MealScheduleEntry(
+          id: 2,
+          date: otherDay,
+          mealType: 'Lunch',
+          foodName: 'Other Day Rice',
+          calories: 400,
+        ),
+      );
+    });
+
+    await _pumpMealSchedule(tester);
+
+    expect(find.text('Today Oats'), findsOneWidget);
+    expect(find.text('Other Day Rice'), findsNothing);
+
+    final cellKey = ValueKey<String>(
+      'week-day-${otherDay.year}-${otherDay.month}-${otherDay.day}',
+    );
+    await tester.ensureVisible(find.byKey(cellKey));
+    await tester.tap(find.byKey(cellKey));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Other Day Rice'), findsOneWidget);
+    expect(find.text('Today Oats'), findsNothing);
+    expect(find.text('1 Items | 400 calories'), findsOneWidget);
+  });
 }

@@ -112,6 +112,7 @@ class _WorkoutTrackerViewState extends State<WorkoutTrackerView> {
     final day = _dayLabel(entry);
     final time = _timeLabel(entry);
     return {
+      'id': entry.id,
       'image': 'assets/images/Workout_Pic.png',
       'title': entry.title,
       'exercises': day,

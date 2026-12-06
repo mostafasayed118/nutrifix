@@ -55,7 +55,7 @@ class WaterIntakeCard extends ConsumerWidget {
             width: width * 0.07,
             backgroundColor: AppColor.lightGray,
             foregroundColor: AppColor.primaryColor1,
-            ratio: 0.5,
+            ratio: waterController.progress,
             direction: Axis.vertical,
             curve: Curves.fastLinearToSlowEaseIn,
             duration: const Duration(seconds: 5),

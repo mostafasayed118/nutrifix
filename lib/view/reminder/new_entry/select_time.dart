@@ -24,19 +24,20 @@ class _SelectTimeState extends ConsumerState<SelectTime> {
       initialTime: _time,
     );
 
-    if (picked != null && picked != _time) {
-      setState(() {
-        _time = picked;
-        _clicked = true;
-
-        //update state via provider, we will do later
-        ref.read(newEntryProvider.notifier).updateTime(
-              convertTime(_time.hour.toString()) +
-                  convertTime(_time.minute.toString()),
-            );
-      });
+    if (picked == null || !mounted) {
+      // Cancelled (or the screen went away): keep the previous selection
+      // instead of dereferencing the null pick.
+      return _time;
     }
-    return picked!;
+    setState(() {
+      _time = picked;
+      _clicked = true;
+    });
+    ref.read(newEntryProvider.notifier).updateTime(
+          convertTime(picked.hour.toString()) +
+              convertTime(picked.minute.toString()),
+        );
+    return picked;
   }
 
   @override

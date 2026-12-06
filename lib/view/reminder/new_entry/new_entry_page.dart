@@ -259,24 +259,35 @@ class _NewEntryPageState extends ConsumerState<NewEntryPage> {
                           int? dosage;
 
                           //medicineName
-                          if (nameController.text == "") {
+                          final trimmedName = nameController.text.trim();
+                          if (trimmedName.isEmpty) {
                             newEntryController.submitError(
                               EntryError.nameNull,
                             );
                             return;
                           }
-                          if (nameController.text != "") {
-                            medicineName = nameController.text;
-                          }
-                          //dosage
-                          if (dosageController.text == "") {
+                          medicineName = trimmedName;
+                          //dosage (optional field: empty stays 0, but a
+                          //value the user actually typed must be a
+                          //non-negative number)
+                          final dosageText = dosageController.text.trim();
+                          if (dosageText.isEmpty) {
                             dosage = 0;
-                          }
-                          if (dosageController.text != "") {
-                            dosage = int.tryParse(dosageController.text) ?? 0;
+                          } else {
+                            final parsedDosage = int.tryParse(dosageText);
+                            if (parsedDosage == null || parsedDosage < 0) {
+                              newEntryController.submitError(
+                                EntryError.dosage,
+                              );
+                              return;
+                            }
+                            dosage = parsedDosage;
                           }
                           for (var medicine in medicineController.medicines) {
-                            if (medicineName == medicine.medicineName) {
+                            if ((medicine.medicineName ?? '')
+                                    .trim()
+                                    .toLowerCase() ==
+                                medicineName.toLowerCase()) {
                               newEntryController.submitError(
                                 EntryError.nameDuplicate,
                               );

@@ -5,6 +5,7 @@ import 'package:nutrifix/core/controller/medicine_controller.dart';
 import 'package:nutrifix/core/settings/account_data_scope.dart';
 import 'package:nutrifix/core/settings/ai_consent.dart';
 import 'package:nutrifix/core/settings/local_profile.dart';
+import 'package:nutrifix/core/settings/manual_health_store.dart';
 import 'package:nutrifix/core/settings/user_data_reset.dart';
 import 'package:nutrifix/notification/local_notification_service.dart';
 import 'package:nutrifix/river_calories/new/viewmodels/nutrition_controller.dart';
@@ -101,6 +102,13 @@ void main() {
     await box.write(ProgressPhotoStore.storageKey, <Object>[]);
     await box.write(DailyTargetStore.storageKey, <String, int>{});
     await box.write(AiConsent.storageKey, true);
+    await box.write(ManualHealthStore.key, <String, dynamic>{
+      '2026-10-24': <String, dynamic>{
+        'steps': 4321,
+        'heartRate': 72,
+        'source': ManualHealthStore.sourceManual,
+      },
+    });
     await box.write('water_2026-10-24', 3);
     await box.write('darkMode', true);
     await box.write('appLocale', 'ar');
@@ -114,6 +122,7 @@ void main() {
     expect(box.read(ProgressPhotoStore.storageKey), isNull);
     expect(box.read(DailyTargetStore.storageKey), isNull);
     expect(box.read(AiConsent.storageKey), isNull);
+    expect(box.read(ManualHealthStore.key), isNull);
     expect(box.read('water_2026-10-24'), isNull);
     expect(box.read('darkMode'), isTrue);
     expect(box.read('appLocale'), 'ar');

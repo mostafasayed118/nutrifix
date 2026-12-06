@@ -61,7 +61,7 @@ class _MealScheduleViewState extends State<MealScheduleView> {
       return;
     }
     setState(() {
-      _entries = MealScheduleStore.byDate(DateTime.now());
+      _entries = MealScheduleStore.byDate(_selectedDate);
     });
   }
 
@@ -182,6 +182,7 @@ class _MealScheduleViewState extends State<MealScheduleView> {
             selectedDate: _selectedDate,
             onDateSelected: (date) => setState(() {
               _selectedDate = date;
+              _entries = MealScheduleStore.byDate(date);
             }),
           ),
           Expanded(

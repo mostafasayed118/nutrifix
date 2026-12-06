@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nutrifix/core/storage/app_storage.dart';
+import 'package:simple_animation_progress_bar/simple_animation_progress_bar.dart';
 
 import '../../../support/temp_storage.dart';
 import '../../../support/pump_app.dart';
@@ -82,6 +83,25 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(waterController.totalMl, 250);
     expect(textController.text, isEmpty);
+
+    await drainSnackbar(tester);
+  });
+
+  testWidgets('the progress bar follows the recorded intake', (
+    tester,
+  ) async {
+    final waterController = await pumpCard(tester);
+
+    await tester.enterText(find.byType(TextField), '250');
+    await tester.tap(find.byTooltip(AppStrings.addWaterIntake));
+    await tester.pump();
+
+    expect(tester.takeException(), isNull);
+    expect(waterController.progress, 0.125);
+    final bar = tester.widget<SimpleAnimationProgressBar>(
+      find.byType(SimpleAnimationProgressBar),
+    );
+    expect(bar.ratio, 0.125);
 
     await drainSnackbar(tester);
   });

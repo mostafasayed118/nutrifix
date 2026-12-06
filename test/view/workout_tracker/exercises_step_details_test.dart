@@ -1,4 +1,5 @@
 import 'package:nutrifix/l10n/app_localizations.dart';
+import 'package:nutrifix/view/home/finished_workout_view.dart';
 import 'package:nutrifix/view/workout_tracker/exercises_step_details.dart';
 import 'package:nutrifix/view/workout_tracker/models/workout_schedule_entry.dart';
 import 'package:nutrifix/view/workout_tracker/workout_schedule_store.dart';
@@ -101,10 +102,42 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
-    expect(find.text('HOST'), findsOneWidget);
+    expect(find.byType(FinishedWorkoutView), findsOneWidget);
+    expect(find.text('HOST'), findsNothing);
     final entry = WorkoutScheduleStore.entries.single;
     expect(entry.done, isTrue);
     expect(entry.caloriesKcal, 210);
     expect(entry.durationMinutes, 32);
+  });
+
+  testWidgets('Save without an entry id marks nothing done', (tester) async {
+    tester.view.physicalSize = const Size(800, 1600);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    await tester.runAsync(WorkoutScheduleStore.load);
+    await WorkoutScheduleStore.add(
+      WorkoutScheduleEntry(
+        id: 9,
+        date: DateTime.now(),
+        hour: 9,
+        minute: 0,
+        title: 'Today Ride',
+      ),
+    );
+
+    await tester.pumpApp(_app(const {'title': 'Leg day'}));
+    await tester.pump();
+    await tester.ensureVisible(find.text('Save'));
+    await tester.tap(find.text('Save'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(tester.takeException(), isNull);
+    expect(
+      find.text('Open this from a scheduled workout'),
+      findsOneWidget,
+    );
+    expect(WorkoutScheduleStore.entries.single.done, isFalse);
   });
 }

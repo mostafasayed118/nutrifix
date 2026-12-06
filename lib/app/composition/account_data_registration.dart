@@ -5,6 +5,7 @@ import '../../core/controller/water_controller.dart';
 import '../../core/settings/account_data_scope.dart';
 import '../../core/settings/ai_consent.dart';
 import '../../core/settings/local_profile.dart';
+import '../../core/settings/manual_health_store.dart';
 import '../../notification/local_notification_service.dart';
 import '../../river_calories/new/viewmodels/nutrition_controller.dart';
 import '../../river_meal/new/viewmodels/meal_plan_viewmodel.dart';
@@ -72,6 +73,10 @@ void registerAccountDataScopes({ProviderContainer? container}) {
       clearMemory: () async {
         SleepAlarmStore.clear();
       },
+    ),
+    const AccountDataScope(
+      name: 'manual health entries',
+      storageKeys: <String>{ManualHealthStore.key},
     ),
     AccountDataScope(
       name: 'daily targets',

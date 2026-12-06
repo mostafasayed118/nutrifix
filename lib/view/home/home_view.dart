@@ -14,9 +14,12 @@ import 'package:nutrifix/widget/manual_health_entry_dialog.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:simple_circular_progress_bar/simple_circular_progress_bar.dart';
 
 import '../../widget/workout_row.dart';
+import '../workout_tracker/models/workout_schedule_entry.dart';
+import '../workout_tracker/workout_detail_view.dart';
 import '../workout_tracker/workout_schedule_store.dart';
 import 'workout_trend.dart';
 
@@ -595,10 +598,56 @@ class HomeViewState extends ConsumerState<HomeView>
         var wObj = lastWorkoutArr[index] as Map? ?? {};
         return InkWell(
           onTap: () {
+            final entry = wObj["entry"];
+            if (entry is WorkoutScheduleEntry && !entry.done) {
+              // Not finished yet: open the workout itself. The
+              // congratulations screen is only for completed entries.
+              final l10n = AppLocalizations.of(context);
+              final now = DateTime.now();
+              final day = DateUtils.isSameDay(entry.date, now)
+                  ? l10n.workoutToday
+                  : DateUtils.isSameDay(
+                      entry.date,
+                      now.add(const Duration(days: 1)),
+                    )
+                      ? l10n.workoutTomorrow
+                      : DateFormat.E(
+                          Localizations.localeOf(context).toLanguageTag(),
+                        ).format(entry.date);
+              final time = DateFormat('h:mm a').format(
+                DateTime(
+                  entry.date.year,
+                  entry.date.month,
+                  entry.date.day,
+                  entry.hour,
+                  entry.minute,
+                ),
+              );
+              Navigator.push(
+                context,
+                MaterialPageRoute<void>(
+                  builder: (context) => WorkoutDetailView(
+                    dObj: <String, dynamic>{
+                      'id': entry.id,
+                      'image': 'assets/images/Workout_Pic.png',
+                      'title': entry.title,
+                      'exercises': day,
+                      'time': time,
+                      'schedule': '$day, $time',
+                      if (entry.durationMinutes != null)
+                        'duration': entry.durationMinutes,
+                      if (entry.caloriesKcal != null)
+                        'calories': entry.caloriesKcal,
+                    },
+                  ),
+                ),
+              );
+              return;
+            }
             AppRoutes.navigate(
               context,
               AppRoutes.finishedWorkout,
-              arguments: wObj["entry"],
+              arguments: entry,
             );
           },
           child: WorkoutRow(wObj: wObj),

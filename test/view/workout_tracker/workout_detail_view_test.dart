@@ -1,4 +1,5 @@
 import 'package:nutrifix/l10n/app_localizations.dart';
+import 'package:nutrifix/view/workout_tracker/exercises_step_details.dart';
 import 'package:nutrifix/view/workout_tracker/workout_detail_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -77,5 +78,26 @@ void main() {
     );
     expect(find.text('Schedule Workout'), findsOneWidget);
     expect(find.text('Tomorrow, 9:15 PM'), findsOneWidget);
+  });
+
+  testWidgets('Start Workout carries the schedule entry id', (tester) async {
+    tester.view.physicalSize = const Size(800, 1600);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpApp(
+      _app(const {'title': 'Evening Yoga', 'id': 7}),
+    );
+    await tester.pump();
+
+    await tester.ensureVisible(find.text('Start Workout'));
+    await tester.tap(find.text('Start Workout'));
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    final details = tester.widget<ExercisesStepDetails>(
+      find.byType(ExercisesStepDetails),
+    );
+    expect(details.entryId, 7);
   });
 }

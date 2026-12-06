@@ -1,5 +1,6 @@
 import 'package:nutrifix/app/composition/app_dependencies.dart';
 import 'package:nutrifix/core/controller/medicine_controller.dart';
+import 'package:nutrifix/core/models/medicine.dart';
 import 'package:nutrifix/core/models/medicine_type.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
@@ -223,5 +224,84 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(medicineController.medicines, isEmpty);
     expect(find.text('Could not schedule reminder'), findsOneWidget);
+  });
+
+  Future<void> pumpForm(WidgetTester tester) async {
+    tester.view.physicalSize = const Size(800, 1800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpApp(
+      const MaterialApp(
+        locale: Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: [Locale('en'), Locale('ar')],
+        home: NewEntryPage(),
+      ),
+      container: container,
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    container.read(newEntryProvider.notifier)
+      ..updateInterval(8)
+      ..updateTime('0830');
+    await tester.pump();
+  }
+
+  Future<void> submit(WidgetTester tester) async {
+    await tester.ensureVisible(find.text(AppStrings.confirm));
+    await tester.tap(find.text(AppStrings.confirm));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+  }
+
+  testWidgets('a whitespace-only name is rejected', (tester) async {
+    await pumpForm(tester);
+
+    await tester.enterText(find.byType(TextFormField).first, '   ');
+    await submit(tester);
+
+    expect(tester.takeException(), isNull);
+    expect(find.text("Please enter the medicine's name"), findsOneWidget);
+    expect(container.read(medicineProvider.notifier).medicines, isEmpty);
+  });
+
+  testWidgets('a non-numeric dosage is rejected', (tester) async {
+    await pumpForm(tester);
+
+    await tester.enterText(find.byType(TextFormField).first, 'Aspirin');
+    await tester.enterText(find.byType(TextFormField).at(1), 'abc');
+    await submit(tester);
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Please enter the dosage required'), findsOneWidget);
+    expect(container.read(medicineProvider.notifier).medicines, isEmpty);
+  });
+
+  testWidgets('a duplicate name is caught trimmed and case-insensitively', (
+    tester,
+  ) async {
+    final medicineController = container.read(medicineProvider.notifier);
+    await tester.runAsync(
+      () => medicineController.updateMedicineList(
+        Medicine(
+          notificationIDs: const ['1'],
+          medicineName: 'Aspirin',
+          dosage: 1,
+          medicineType: 'pill',
+          interval: 8,
+          startTime: '0830',
+        ),
+      ),
+    );
+
+    await pumpForm(tester);
+
+    await tester.enterText(find.byType(TextFormField).first, ' aspirin ');
+    await submit(tester);
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Medicine name already exists'), findsOneWidget);
+    expect(medicineController.medicines, hasLength(1));
   });
 }

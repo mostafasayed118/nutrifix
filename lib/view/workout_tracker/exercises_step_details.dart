@@ -9,6 +9,7 @@ import '../../core/helper/show_snack_bar.dart';
 import '../../core/utils/app_colors.dart';
 import '../../widget/normal_button.dart';
 import '../../widget/step_detail_row.dart';
+import '../home/finished_workout_view.dart';
 import '../main_tab/select_view.dart';
 import 'models/workout_schedule_entry.dart';
 import 'workout_schedule_store.dart';
@@ -57,12 +58,10 @@ class _ExercisesStepDetailsState extends State<ExercisesStepDetails> {
           break;
         }
       }
-    } else {
-      final todayEntries = WorkoutScheduleStore.byDate(DateTime.now());
-      if (todayEntries.isNotEmpty) {
-        entry = todayEntries.last;
-      }
     }
+    // No fallback to some other entry: without the originating entry id we
+    // cannot know which workout the user just finished, so marking an
+    // arbitrary one done would corrupt the schedule.
     if (!mounted) {
       return;
     }
@@ -76,8 +75,9 @@ class _ExercisesStepDetailsState extends State<ExercisesStepDetails> {
       );
       return;
     }
+    final completed = entry.copyWith(done: true);
     try {
-      await WorkoutScheduleStore.update(entry.copyWith(done: true));
+      await WorkoutScheduleStore.update(completed);
     } catch (_) {
       if (!mounted) {
         return;
@@ -92,7 +92,12 @@ class _ExercisesStepDetailsState extends State<ExercisesStepDetails> {
     if (!mounted) {
       return;
     }
-    Navigator.pop(context);
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute<void>(
+        builder: (context) => FinishedWorkoutView(entry: completed),
+      ),
+    );
   }
 
   @override
