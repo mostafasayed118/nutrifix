@@ -156,6 +156,8 @@
   "idealSleep": "Ideal Sleep Hours",
   "reminder": "Reminder",
   "caloriesEstimation": "Calories Estimation",
+  "mealFieldFoodName": "Food name",
+  "mealFieldCalories": "Calories",
   "phoneHint": "Phone Number",
   "emailHint": "Email",
   "fulNameHint": "Full Name",

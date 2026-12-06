@@ -479,6 +479,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get caloriesEstimation => 'Calories Estimation';
 
   @override
+  String get mealFieldFoodName => 'Food name';
+
+  @override
+  String get mealFieldCalories => 'Calories';
+
+  @override
   String get phoneHint => 'Phone Number';
 
   @override

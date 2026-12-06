@@ -12,6 +12,7 @@ import '../../widget/find_eat_cell.dart';
 import '../../widget/normal_button.dart';
 import '../main_tab/select_view.dart';
 import 'meal_food_details_view.dart';
+import 'meal_schedule_form_view.dart';
 import 'meal_schedule_store.dart';
 import 'meal_schedule_view.dart';
 import 'meal_type_labels.dart';
@@ -375,6 +376,16 @@ class _MealPlannerViewState extends State<MealPlannerView> {
                           onToggleDone: () async {
                             await _toggleDone(entry);
                           },
+                          onEdit: () async {
+                            await Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) =>
+                                    MealScheduleFormView(entry: entry),
+                              ),
+                            );
+                            await _loadEntries();
+                          },
                           onDelete: () async {
                             await _deleteEntry(entry);
                           },
@@ -470,11 +481,13 @@ class _MealScheduleTile extends StatelessWidget {
   const _MealScheduleTile({
     required this.entry,
     required this.onToggleDone,
+    required this.onEdit,
     required this.onDelete,
   });
 
   final MealScheduleEntry entry;
   final VoidCallback onToggleDone;
+  final VoidCallback onEdit;
   final VoidCallback onDelete;
 
   @override
@@ -540,6 +553,11 @@ class _MealScheduleTile extends StatelessWidget {
               entry.done ? Icons.check_circle : Icons.check_circle_outline,
               color: entry.done ? AppColor.primaryText : AppColor.gray,
             ),
+          ),
+          IconButton(
+            tooltip: l10n.profileEditButton,
+            onPressed: onEdit,
+            icon: Icon(Icons.edit_outlined, color: AppColor.gray),
           ),
           IconButton(
             tooltip: l10n.mealPlannerDeleteMeal,

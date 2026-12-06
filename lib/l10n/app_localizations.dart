@@ -992,6 +992,18 @@ abstract class AppLocalizations {
   /// **'Calories Estimation'**
   String get caloriesEstimation;
 
+  /// No description provided for @mealFieldFoodName.
+  ///
+  /// In en, this message translates to:
+  /// **'Food name'**
+  String get mealFieldFoodName;
+
+  /// No description provided for @mealFieldCalories.
+  ///
+  /// In en, this message translates to:
+  /// **'Calories'**
+  String get mealFieldCalories;
+
   /// No description provided for @phoneHint.
   ///
   /// In en, this message translates to:

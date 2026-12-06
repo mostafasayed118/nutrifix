@@ -156,6 +156,8 @@
   "idealSleep": "ساعات النوم المثالية",
   "reminder": "تذكير",
   "caloriesEstimation": "تقدير السعرات",
+  "mealFieldFoodName": "اسم الطعام",
+  "mealFieldCalories": "السعرات",
   "phoneHint": "رقم الهاتف",
   "emailHint": "البريد الإلكتروني",
   "fulNameHint": "الاسم الكامل",

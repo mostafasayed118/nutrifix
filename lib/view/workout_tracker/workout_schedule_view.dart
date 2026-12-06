@@ -172,6 +172,39 @@ class _WorkoutScheduleViewState extends State<WorkoutScheduleView> {
                     ),
                     Semantics(
                       button: true,
+                      label: l10n.profileEditButton,
+                      child: ExcludeSemantics(
+                        child: InkWell(
+                          onTap: () async {
+                            Navigator.pop(dialogContext);
+                            await Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => AddScheduleView(
+                                    date: entry.date, entry: entry),
+                              ),
+                            );
+                            await _loadEntries();
+                          },
+                          child: Container(
+                            margin: const EdgeInsets.all(8),
+                            height: 40,
+                            width: 40,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Icon(
+                              Icons.edit_outlined,
+                              color: AppColor.gray,
+                              size: 24,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    Semantics(
+                      button: true,
                       label: l10n.workoutDeleteSchedule,
                       child: ExcludeSemantics(
                         child: InkWell(

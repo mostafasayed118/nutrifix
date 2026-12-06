@@ -24,28 +24,23 @@ class ExercisesStepDetails extends StatefulWidget {
 }
 
 class _ExercisesStepDetailsState extends State<ExercisesStepDetails> {
-  List _buildStepArr(AppLocalizations l10n) => [
-        {
-          "no": "01",
-          "title": l10n.workoutStepSpreadArmsTitle,
-          "detail": l10n.workoutStepSpreadArmsDetail,
-        },
-        {
-          "no": "02",
-          "title": l10n.workoutStepRestAtToeTitle,
-          "detail": l10n.workoutStepRestAtToeDetail,
-        },
-        {
-          "no": "03",
-          "title": l10n.workoutStepAdjustFootTitle,
-          "detail": l10n.workoutStepAdjustFootDetail,
-        },
-        {
-          "no": "04",
-          "title": l10n.workoutStepClappingTitle,
-          "detail": l10n.workoutStepClappingDetail,
-        },
-      ];
+  /// Steps come from the exercise data when provided; the same generic
+  /// steps must never be shown for every exercise as if they applied.
+  List _stepArr() {
+    final raw = widget.eObj["steps"];
+    if (raw is! List) {
+      return const [];
+    }
+    return <Map>[
+      for (var i = 0; i < raw.length; i++)
+        if (raw[i] is Map)
+          <String, dynamic>{
+            "no": (i + 1).toString().padLeft(2, '0'),
+            "title": (raw[i] as Map)["title"]?.toString() ?? '',
+            "detail": (raw[i] as Map)["detail"]?.toString() ?? '',
+          },
+    ];
+  }
 
   Future<void> _saveCompletion() async {
     await WorkoutScheduleStore.load();
@@ -104,7 +99,9 @@ class _ExercisesStepDetailsState extends State<ExercisesStepDetails> {
   Widget build(BuildContext context) {
     var media = MediaQuery.of(context).size;
     final l10n = AppLocalizations.of(context);
-    final stepArr = _buildStepArr(l10n);
+    final stepArr = _stepArr();
+    final description = widget.eObj["description"]?.toString().trim() ?? '';
+    final mediaImage = widget.eObj["image"]?.toString().trim() ?? '';
     return Scaffold(
       appBar: appBar(
         leading: appBarBackButton(
@@ -135,38 +132,40 @@ class _ExercisesStepDetailsState extends State<ExercisesStepDetails> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Stack(
-                alignment: Alignment.center,
-                children: [
-                  Container(
-                    width: media.width,
-                    height: media.width * 0.42,
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: AppColor.primaryG1,
-                        begin: Alignment.bottomCenter,
-                        end: Alignment.topCenter,
+              if (mediaImage.isNotEmpty) ...[
+                Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    Container(
+                      width: media.width,
+                      height: media.width * 0.42,
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: AppColor.primaryG1,
+                          begin: Alignment.bottomCenter,
+                          end: Alignment.topCenter,
+                        ),
+                        borderRadius: BorderRadius.circular(20),
                       ),
-                      borderRadius: BorderRadius.circular(20),
+                      child: Image.asset(
+                        mediaImage,
+                        width: media.width,
+                        height: media.width * 0.43,
+                        fit: BoxFit.contain,
+                      ),
                     ),
-                    child: Image.asset(
-                      "assets/images/Video_Section.png",
+                    Container(
                       width: media.width,
                       height: media.width * 0.43,
-                      fit: BoxFit.contain,
+                      decoration: BoxDecoration(
+                        color: AppColor.black.withValues(alpha: 0.2),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
                     ),
-                  ),
-                  Container(
-                    width: media.width,
-                    height: media.width * 0.43,
-                    decoration: BoxDecoration(
-                      color: AppColor.black.withValues(alpha: 0.2),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 15),
+                  ],
+                ),
+                const SizedBox(height: 15),
+              ],
               Text(
                 widget.eObj["title"].toString(),
                 style: TextStyle(
@@ -189,73 +188,77 @@ class _ExercisesStepDetailsState extends State<ExercisesStepDetails> {
                   ),
                 ),
               ],
-              const SizedBox(height: 15),
-              Text(
-                l10n.workoutDescriptions,
-                style: TextStyle(
-                  color: AppColor.black,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                  fontFamily: AppStrings.fontFamilyPoppins,
-                ),
-              ),
-              const SizedBox(height: 4),
-              ReadMoreText(
-                l10n.workoutDescriptionText, // come from api
-                trimLines: 4,
-                colorClickableText: AppColor.red,
-                trimMode: TrimMode.Line,
-                trimCollapsedText: l10n.workoutReadMore,
-                trimExpandedText: l10n.workoutReadLess,
-                style: TextStyle(
-                  color: AppColor.gray,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500,
-                  fontFamily: AppStrings.fontFamilyBody,
-                ),
-                moreStyle: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
-                  color: AppColor.primaryColor4,
-                ),
-              ),
-              const SizedBox(height: 15),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    l10n.workoutHowToDoIt,
-                    style: TextStyle(
-                      color: AppColor.black,
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                      fontFamily: AppStrings.fontFamilyPoppins,
-                    ),
+              if (description.isNotEmpty) ...[
+                const SizedBox(height: 15),
+                Text(
+                  l10n.workoutDescriptions,
+                  style: TextStyle(
+                    color: AppColor.black,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                    fontFamily: AppStrings.fontFamilyPoppins,
                   ),
-                  Text(
-                    l10n.workoutStepsCount(stepArr.length),
-                    style: TextStyle(
-                      color: AppColor.gray,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w500,
-                      fontFamily: AppStrings.fontFamilyBody,
-                    ),
+                ),
+                const SizedBox(height: 4),
+                ReadMoreText(
+                  description,
+                  trimLines: 4,
+                  colorClickableText: AppColor.red,
+                  trimMode: TrimMode.Line,
+                  trimCollapsedText: l10n.workoutReadMore,
+                  trimExpandedText: l10n.workoutReadLess,
+                  style: TextStyle(
+                    color: AppColor.gray,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                    fontFamily: AppStrings.fontFamilyBody,
                   ),
-                ],
-              ),
-              ListView.builder(
-                physics: const NeverScrollableScrollPhysics(),
-                shrinkWrap: true,
-                itemCount: stepArr.length,
-                itemBuilder: ((context, index) {
-                  var sObj = stepArr[index] as Map? ?? {};
+                  moreStyle: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: AppColor.primaryColor4,
+                  ),
+                ),
+              ],
+              if (stepArr.isNotEmpty) ...[
+                const SizedBox(height: 15),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      l10n.workoutHowToDoIt,
+                      style: TextStyle(
+                        color: AppColor.black,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                        fontFamily: AppStrings.fontFamilyPoppins,
+                      ),
+                    ),
+                    Text(
+                      l10n.workoutStepsCount(stepArr.length),
+                      style: TextStyle(
+                        color: AppColor.gray,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                        fontFamily: AppStrings.fontFamilyBody,
+                      ),
+                    ),
+                  ],
+                ),
+                ListView.builder(
+                  physics: const NeverScrollableScrollPhysics(),
+                  shrinkWrap: true,
+                  itemCount: stepArr.length,
+                  itemBuilder: ((context, index) {
+                    var sObj = stepArr[index] as Map? ?? {};
 
-                  return StepDetailRow(
-                    sObj: sObj,
-                    isLast: stepArr.last == sObj,
-                  );
-                }),
-              ),
+                    return StepDetailRow(
+                      sObj: sObj,
+                      isLast: stepArr.last == sObj,
+                    );
+                  }),
+                ),
+              ],
               SizedBox(height: media.height * 0.02),
               NormalButton(
                 textColor: AppColor.primaryText,

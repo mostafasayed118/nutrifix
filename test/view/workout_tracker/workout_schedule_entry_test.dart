@@ -93,6 +93,57 @@ void main() {
       expect(bare.containsKey('durationMinutes'), isFalse);
     });
 
+    test('exercise detail fields round-trip and omit when absent', () {
+      final entry = WorkoutScheduleEntry(
+        id: 12,
+        date: DateTime(2026, 10, 21),
+        hour: 7,
+        minute: 15,
+        title: 'Ride',
+        exercises: const [
+          WorkoutExerciseEntry(name: 'Squats', detail: '20x'),
+        ],
+        equipment: const ['Barbell'],
+        difficulty: 'Beginner',
+      );
+
+      final json = entry.toJson();
+      expect(json['exercises'], isNotEmpty);
+      expect(json['equipment'], ['Barbell']);
+      expect(json['difficulty'], 'Beginner');
+
+      final parsed = WorkoutScheduleEntry.fromJson(json);
+      expect(parsed.exercises, hasLength(1));
+      expect(parsed.exercises.single.name, 'Squats');
+      expect(parsed.exercises.single.detail, '20x');
+      expect(parsed.equipment, ['Barbell']);
+      expect(parsed.difficulty, 'Beginner');
+
+      final bare = WorkoutScheduleEntry.fromJson(<String, dynamic>{
+        'id': 13,
+        'date': '2026-10-21T00:00:00.000',
+        'hour': 7,
+        'minute': 15,
+        'title': 'Bare',
+        'exercises': 'not-a-list',
+        'equipment': 42,
+      });
+      expect(bare.exercises, isEmpty);
+      expect(bare.equipment, isEmpty);
+      expect(bare.difficulty, isNull);
+
+      final bareJson = WorkoutScheduleEntry(
+        id: 14,
+        date: DateTime(2026, 10, 21),
+        hour: 7,
+        minute: 15,
+        title: 'Bare',
+      ).toJson();
+      expect(bareJson.containsKey('exercises'), isFalse);
+      expect(bareJson.containsKey('equipment'), isFalse);
+      expect(bareJson.containsKey('difficulty'), isFalse);
+    });
+
     test('copyWith(done) keeps recorded metrics', () {
       final entry = WorkoutScheduleEntry(
         id: 11,

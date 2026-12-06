@@ -638,6 +638,13 @@ class HomeViewState extends ConsumerState<HomeView>
                         'duration': entry.durationMinutes,
                       if (entry.caloriesKcal != null)
                         'calories': entry.caloriesKcal,
+                      if (entry.exercises.isNotEmpty)
+                        'exerciseList':
+                            entry.exercises.map((e) => e.toJson()).toList(),
+                      if (entry.equipment.isNotEmpty)
+                        'equipment': entry.equipment,
+                      if (entry.difficulty != null)
+                        'difficulty': entry.difficulty,
                     },
                   ),
                 ),

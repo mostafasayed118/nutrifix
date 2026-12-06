@@ -32,8 +32,10 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.text('Full body Workout'), findsOneWidget);
-    expect(find.text('Beginner'), findsOneWidget);
-    expect(find.text("You'll Need"), findsOneWidget);
+    // No difficulty/exercises/equipment in the entry: nothing fabricated.
+    expect(find.text('Beginner'), findsNothing);
+    expect(find.text("You'll Need"), findsNothing);
+    expect(find.text('Jumping Jack'), findsNothing);
     expect(find.text('Start Workout'), findsOneWidget);
   });
 
@@ -78,6 +80,36 @@ void main() {
     );
     expect(find.text('Schedule Workout'), findsOneWidget);
     expect(find.text('Tomorrow, 9:15 PM'), findsOneWidget);
+  });
+
+  testWidgets('renders the entry exercises, equipment and difficulty', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(800, 1600);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpApp(
+      _app(const {
+        'title': 'Morning Circuit',
+        'difficulty': 'Advanced',
+        'equipment': ['Kettlebell', 'Mat'],
+        'exerciseList': [
+          {'name': 'Goblet Squat', 'detail': '15x'},
+          {'name': 'Deadlift', 'detail': '10x'},
+        ],
+      }),
+    );
+    await tester.pump();
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Advanced'), findsOneWidget);
+    expect(find.text("You'll Need"), findsOneWidget);
+    expect(find.text('Kettlebell'), findsOneWidget);
+    expect(find.text('Mat'), findsOneWidget);
+    expect(find.text('Goblet Squat'), findsOneWidget);
+    expect(find.text('Deadlift'), findsOneWidget);
+    expect(find.text('Jumping Jack'), findsNothing);
   });
 
   testWidgets('Start Workout carries the schedule entry id', (tester) async {

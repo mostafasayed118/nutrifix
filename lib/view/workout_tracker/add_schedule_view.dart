@@ -17,7 +17,12 @@ import 'workout_schedule_store.dart';
 
 class AddScheduleView extends StatefulWidget {
   final DateTime date;
-  const AddScheduleView({super.key, required this.date});
+
+  /// When set, the form edits this entry instead of creating a new one:
+  /// fields are pre-filled and saving updates it in place, preserving its
+  /// id, done flag and recorded metrics.
+  final WorkoutScheduleEntry? entry;
+  const AddScheduleView({super.key, required this.date, this.entry});
 
   @override
   State<AddScheduleView> createState() => _AddScheduleViewState();
@@ -35,6 +40,17 @@ class _AddScheduleViewState extends State<AddScheduleView> {
   @override
   void initState() {
     super.initState();
+    final editing = widget.entry;
+    if (editing != null) {
+      _selectedDate = DateTime(
+        editing.date.year,
+        editing.date.month,
+        editing.date.day,
+      );
+      _selectedTime = TimeOfDay(hour: editing.hour, minute: editing.minute);
+      _titleController.text = editing.title;
+      return;
+    }
     _selectedDate = DateTime(
       widget.date.year,
       widget.date.month,
@@ -96,15 +112,29 @@ class _AddScheduleViewState extends State<AddScheduleView> {
     _saving = true;
     try {
       await WorkoutScheduleStore.load();
-      await WorkoutScheduleStore.add(
-        WorkoutScheduleEntry(
-          id: WorkoutScheduleStore.nextId,
-          date: _selectedDate,
-          hour: _selectedTime.hour,
-          minute: _selectedTime.minute,
-          title: title,
-        ),
-      );
+      final editing = widget.entry;
+      if (editing != null) {
+        // copyWith preserves id/done/metrics/exercises; update() rolls back
+        // on a failed write, so a failed edit never corrupts the entry.
+        await WorkoutScheduleStore.update(
+          editing.copyWith(
+            date: _selectedDate,
+            hour: _selectedTime.hour,
+            minute: _selectedTime.minute,
+            title: title,
+          ),
+        );
+      } else {
+        await WorkoutScheduleStore.add(
+          WorkoutScheduleEntry(
+            id: WorkoutScheduleStore.nextId,
+            date: _selectedDate,
+            hour: _selectedTime.hour,
+            minute: _selectedTime.minute,
+            title: title,
+          ),
+        );
+      }
       if (mounted) {
         AppRoutes.pop(context);
       }
@@ -138,7 +168,11 @@ class _AddScheduleViewState extends State<AddScheduleView> {
             Navigator.pop(context);
           },
         ),
-        title: appBarTitle(l10n.workoutAddSchedule),
+        title: appBarTitle(
+          widget.entry != null
+              ? l10n.profileEditButton
+              : l10n.workoutAddSchedule,
+        ),
         actions: [
           appBarMoreButton(
             onTap: () {

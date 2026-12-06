@@ -474,6 +474,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get caloriesEstimation => 'تقدير السعرات';
 
   @override
+  String get mealFieldFoodName => 'اسم الطعام';
+
+  @override
+  String get mealFieldCalories => 'السعرات';
+
+  @override
   String get phoneHint => 'رقم الهاتف';
 
   @override

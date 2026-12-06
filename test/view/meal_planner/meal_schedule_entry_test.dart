@@ -23,6 +23,53 @@ void main() {
       expect(parsed.done, isTrue);
     });
 
+    test('detail fields round-trip and omit when absent', () {
+      final entry = MealScheduleEntry(
+        id: 9,
+        date: DateTime(2026, 10, 21),
+        mealType: 'Lunch',
+        foodName: 'Salmon Nigiri',
+        calories: 120,
+        imagePath: 'assets/images/sushi.png',
+        proteinGrams: 12,
+        description: 'Fresh salmon over seasoned rice.',
+      );
+
+      final json = entry.toJson();
+      expect(json['imagePath'], 'assets/images/sushi.png');
+      expect(json['proteinGrams'], 12);
+      expect(json['description'], isNotEmpty);
+
+      final parsed = MealScheduleEntry.fromJson(json);
+      expect(parsed.imagePath, 'assets/images/sushi.png');
+      expect(parsed.proteinGrams, 12);
+      expect(parsed.carbsGrams, isNull);
+      expect(parsed.fatsGrams, isNull);
+      expect(parsed.description, 'Fresh salmon over seasoned rice.');
+
+      final bare = MealScheduleEntry.fromJson(<String, dynamic>{
+        'id': 10,
+        'date': '2026-10-21T00:00:00.000',
+        'mealType': 'Dinner',
+        'foodName': 'Soup',
+        'proteinGrams': 'lots',
+      });
+      expect(bare.imagePath, isNull);
+      expect(bare.proteinGrams, isNull);
+
+      final bareJson = MealScheduleEntry(
+        id: 11,
+        date: DateTime(2026, 10, 21),
+        mealType: 'Dinner',
+        foodName: 'Soup',
+      ).toJson();
+      expect(bareJson.containsKey('imagePath'), isFalse);
+      expect(bareJson.containsKey('proteinGrams'), isFalse);
+      expect(bareJson.containsKey('carbsGrams'), isFalse);
+      expect(bareJson.containsKey('fatsGrams'), isFalse);
+      expect(bareJson.containsKey('description'), isFalse);
+    });
+
     test('copyWith(done) changes only the done flag', () {
       final entry = MealScheduleEntry(
         id: 3,

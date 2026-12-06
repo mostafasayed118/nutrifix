@@ -120,6 +120,10 @@ class _WorkoutTrackerViewState extends State<WorkoutTrackerView> {
       'schedule': '$day, $time',
       if (entry.durationMinutes != null) 'duration': entry.durationMinutes,
       if (entry.caloriesKcal != null) 'calories': entry.caloriesKcal,
+      if (entry.exercises.isNotEmpty)
+        'exerciseList': entry.exercises.map((e) => e.toJson()).toList(),
+      if (entry.equipment.isNotEmpty) 'equipment': entry.equipment,
+      if (entry.difficulty != null) 'difficulty': entry.difficulty,
     };
   }
 

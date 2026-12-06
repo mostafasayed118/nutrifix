@@ -158,6 +158,19 @@ class _FoodInfoDetailsViewState extends State<FoodInfoDetailsView> {
         return;
       }
       final now = DateTime.now();
+      // Capture whatever detail the catalog food actually carries; fields
+      // the catalog does not provide stay null instead of being invented.
+      int? macro(String key) {
+        final raw = widget.dObj[key];
+        if (raw is num) {
+          return raw.toInt();
+        }
+        return int.tryParse(
+            RegExp(r'\d+').firstMatch(raw?.toString() ?? '')?.group(0) ?? '');
+      }
+
+      final imagePath = widget.dObj["b_image"]?.toString() ??
+          widget.dObj["image"]?.toString();
       await MealScheduleStore.add(
         MealScheduleEntry(
           id: MealScheduleStore.nextId,
@@ -165,6 +178,13 @@ class _FoodInfoDetailsViewState extends State<FoodInfoDetailsView> {
           mealType: selectedMeal,
           foodName: widget.dObj["name"]?.toString() ?? '',
           calories: _caloriesValue,
+          imagePath: (imagePath != null && imagePath.trim().isNotEmpty)
+              ? imagePath.trim()
+              : null,
+          proteinGrams: macro('proteins'),
+          carbsGrams: macro('carbs'),
+          fatsGrams: macro('fats'),
+          description: widget.dObj["description"]?.toString(),
         ),
       );
       if (!mounted) {
