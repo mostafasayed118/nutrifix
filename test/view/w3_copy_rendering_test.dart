@@ -196,15 +196,15 @@ void main() {
 
     const fullSubtitle =
         "I'm Skinny fat. I look thin but have \n no shape. I want to add lean\n muscle in the right way";
-    final view = WhatYourGoalView();
-    expect(view.goalArray[1]['subtitle'], fullSubtitle);
-    expect(view.goalArray[2]['title'], 'Lose Fat');
+    const view = WhatYourGoalView();
+    expect(AppStrings.whatYourGoalSubTitleTwo, fullSubtitle);
+    expect(AppStrings.whatYourGoalTitleThree, 'Lose Fat');
 
     await tester.pumpApp(
-      MaterialApp(
-        locale: const Locale('en'),
+      const MaterialApp(
+        locale: Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: const [Locale('en'), Locale('ar')],
+        supportedLocales: [Locale('en'), Locale('ar')],
         home: view,
       ),
     );

@@ -1,19 +1,24 @@
+import 'dart:async';
+
 import 'package:nutrifix/app/app_routes.dart';
+import 'package:nutrifix/app/composition/service_providers.dart';
 import 'package:nutrifix/core/utils/app_assets.dart';
+import 'package:nutrifix/core/utils/app_logger.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/widget/on_boarding_page.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/utils/app_colors.dart';
 
-class OnBoardingView extends StatefulWidget {
+class OnBoardingView extends ConsumerStatefulWidget {
   const OnBoardingView({super.key});
 
   @override
-  State<OnBoardingView> createState() => _OnBoardingViewState();
+  ConsumerState<OnBoardingView> createState() => _OnBoardingViewState();
 }
 
-class _OnBoardingViewState extends State<OnBoardingView> {
+class _OnBoardingViewState extends ConsumerState<OnBoardingView> {
   int selectPage = 0;
   late PageController controller;
 
@@ -58,6 +63,27 @@ class _OnBoardingViewState extends State<OnBoardingView> {
     },
   ];
 
+  /// Leaving the slides for good (Skip, or Next on the last page) records
+  /// that onboarding was seen, so the splash screen goes straight to the
+  /// account chooser next launch instead of replaying the slides after an
+  /// app kill before sign-in. The write is kicked off without blocking the
+  /// navigation on it; it lands within the same frame turn in practice.
+  void _finishOnboarding() {
+    unawaited(_saveVisited());
+    AppRoutes.navigate(context, AppRoutes.createAccount);
+  }
+
+  Future<void> _saveVisited() async {
+    try {
+      await ref.read(cacheHelperProvider).saveData(
+            key: AppStrings.onBoardingkey,
+            value: true,
+          );
+    } catch (error) {
+      AppLogger.error('OnBoardingView.finish', error);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -84,6 +110,7 @@ class _OnBoardingViewState extends State<OnBoardingView> {
                 Padding(
                   padding: const EdgeInsets.all(16.0),
                   child: TextButton(
+                    onPressed: _finishOnboarding,
                     child: Text(
                       AppStrings.skip,
                       style: TextStyle(
@@ -93,9 +120,6 @@ class _OnBoardingViewState extends State<OnBoardingView> {
                         fontSize: 18,
                       ),
                     ),
-                    onPressed: () {
-                      AppRoutes.navigate(context, AppRoutes.createAccount);
-                    },
                   ),
                 ),
                 SizedBox(
@@ -136,8 +160,7 @@ class _OnBoardingViewState extends State<OnBoardingView> {
                                 curve: Curves.easeInOut,
                               );
                             } else {
-                              AppRoutes.navigate(
-                                  context, AppRoutes.createAccount);
+                              _finishOnboarding();
                             }
                           },
                         ),

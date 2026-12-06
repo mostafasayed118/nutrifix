@@ -1,6 +1,7 @@
 import 'package:nutrifix/core/models/medicine.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/reminder/medicine_details/extended_info_tab.dart';
+import 'package:nutrifix/view/reminder/medicine_type_labels.dart';
 import 'package:flutter/material.dart';
 
 class ExtendedSection extends StatelessWidget {
@@ -14,9 +15,7 @@ class ExtendedSection extends StatelessWidget {
       children: [
         ExtendedInfoTab(
           fieldTitle: l10n.reminderMedicineTypeField,
-          fieldInfo: medicine!.medicineType! == 'None'
-              ? l10n.reminderNotSpecified
-              : medicine!.medicineType!,
+          fieldInfo: medicineTypeLabel(l10n, medicine!.medicineType),
         ),
         ExtendedInfoTab(
           fieldTitle: l10n.reminderDoseIntervalTitle,

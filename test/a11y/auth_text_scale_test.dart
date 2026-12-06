@@ -111,7 +111,7 @@ void main() {
   });
 
   testWidgets('goal picker renders at 2.0 text scale', (tester) async {
-    await _pumpAt2x(tester, WhatYourGoalView());
+    await _pumpAt2x(tester, const WhatYourGoalView());
     expect(find.text(AppStrings.confirm), findsOneWidget);
   });
 
@@ -120,7 +120,7 @@ void main() {
   ) async {
     await _pumpAt2x(
       tester,
-      WhatYourGoalView(),
+      const WhatYourGoalView(),
       size: const Size(320, 568),
     );
   });

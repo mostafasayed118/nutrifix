@@ -480,7 +480,14 @@ class _SleepScheduleViewState extends State<SleepScheduleView> {
                     padding: const EdgeInsets.symmetric(horizontal: 20),
                     child: Column(
                       children: [
-                        for (final alarm in _alarms) _alarmCard(alarm, l10n),
+                        for (final alarm in _alarms.where(
+                          (alarm) =>
+                              alarm.days.isEmpty ||
+                              alarm.days.contains(
+                                _selectedDateAppBBar.weekday,
+                              ),
+                        ))
+                          _alarmCard(alarm, l10n),
                       ],
                     ),
                   ),

@@ -6,6 +6,7 @@ import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/app/composition/account_data_registration.dart';
 import 'package:nutrifix/app/composition/app_dependencies.dart';
 import 'package:nutrifix/app/composition/service_providers.dart';
+import 'package:nutrifix/core/controller/medicine_controller.dart';
 import 'package:nutrifix/core/services/app_check_service.dart';
 import 'package:nutrifix/core/settings/ai_model_store.dart';
 import 'package:nutrifix/core/settings/locale_controller.dart';
@@ -22,6 +23,8 @@ import 'package:nutrifix/firebase_options.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/notification/local_notification_service.dart';
 import 'package:nutrifix/view/on_boarding/splash_view.dart';
+import 'package:nutrifix/view/reminder/medicine_reminder_scheduler.dart';
+import 'package:nutrifix/view/sleep_tracker/sleep_alarm_scheduler.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -114,6 +117,24 @@ Future<void> main() async {
       'ThemeController',
       () => container.read(themeProvider.notifier).init(),
     );
+    // Re-schedule the saved alarms once at start, so a timezone change (or a
+    // cleared OS schedule) heals without the user opening the reminder or
+    // sleep screens first. Runs last, once the notification service, the
+    // locale and the pending-wipe resume above have settled.
+    await _safeInit(
+        'SleepAlarmReschedule', SleepAlarmScheduler.rescheduleEnabled);
+    await _safeInit('MedicineReschedule', () async {
+      final controller = container.read(medicineProvider.notifier);
+      await controller.load();
+      final l10n = await AppLocalizations.delegate.load(
+        container.read(localeProvider),
+      );
+      final skipped = await MedicineReminderScheduler.rescheduleSaved(
+        controller.medicines,
+        l10n,
+      );
+      controller.setSkippedRescheduleNames(skipped);
+    });
     runApp(
       UncontrolledProviderScope(
         container: container,

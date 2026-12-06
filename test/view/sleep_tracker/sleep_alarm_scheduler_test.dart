@@ -1,14 +1,113 @@
+import 'package:nutrifix/core/storage/app_storage.dart';
 import 'package:nutrifix/notification/local_notification_service.dart';
 import 'package:nutrifix/view/sleep_tracker/models/sleep_alarm.dart';
 import 'package:nutrifix/view/sleep_tracker/sleep_alarm_scheduler.dart';
+import 'package:nutrifix/view/sleep_tracker/sleep_alarm_store.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
+import '../../support/temp_storage.dart';
+
 void main() {
-  setUpAll(() {
+  setUpAll(() async {
     tzdata.initializeTimeZones();
     tz.setLocalLocation(tz.UTC);
+    await initIsolatedAppStorage('sleep_alarm_scheduler');
+  });
+
+  test('the vibrate choice round-trips and defaults on for legacy alarms', () {
+    final alarm = SleepAlarm(
+      id: 1,
+      bedHour: 21,
+      bedMinute: 0,
+      wakeHour: 6,
+      wakeMinute: 0,
+      vibrate: false,
+    );
+    expect(SleepAlarm.fromJson(alarm.toJson()).vibrate, isFalse);
+
+    final legacy = SleepAlarm.fromJson(const <String, dynamic>{
+      'id': 2,
+      'bedHour': 21,
+      'bedMinute': 0,
+      'wakeHour': 6,
+      'wakeMinute': 0,
+      'days': <int>[],
+      'enabled': true,
+    });
+    expect(legacy.vibrate, isTrue);
+  });
+
+  test('notification details follow the vibrate choice', () {
+    final quiet = SleepAlarmScheduler.detailsFor(
+      SleepAlarm(
+        id: 1,
+        bedHour: 21,
+        bedMinute: 0,
+        wakeHour: 6,
+        wakeMinute: 0,
+        vibrate: false,
+      ),
+    );
+    expect(quiet.android!.enableVibration, isFalse);
+
+    final loud = SleepAlarmScheduler.detailsFor(
+      SleepAlarm(
+        id: 1,
+        bedHour: 21,
+        bedMinute: 0,
+        wakeHour: 6,
+        wakeMinute: 0,
+        vibrate: true,
+      ),
+    );
+    expect(loud.android!.enableVibration, isTrue);
+    expect(loud.android!.vibrationPattern, isNotEmpty);
+  });
+
+  test(
+      'rescheduleEnabled only schedules enabled alarms and survives '
+      'per-alarm failures', () async {
+    SleepAlarmStore.resetForTest();
+    await AppStorage().erase();
+    addTearDown(() {
+      SleepAlarmStore.resetForTest();
+    });
+    await SleepAlarmStore.load();
+    await SleepAlarmStore.add(
+      SleepAlarm(
+        id: 1,
+        bedHour: 21,
+        bedMinute: 0,
+        wakeHour: 6,
+        wakeMinute: 0,
+      ),
+    );
+    await SleepAlarmStore.add(
+      SleepAlarm(
+        id: 2,
+        bedHour: 22,
+        bedMinute: 0,
+        wakeHour: 7,
+        wakeMinute: 0,
+        enabled: false,
+      ),
+    );
+
+    var permissionCalls = 0;
+    final original = SleepAlarmScheduler.requestPermission;
+    SleepAlarmScheduler.requestPermission = () async {
+      permissionCalls++;
+      return true;
+    };
+    addTearDown(() => SleepAlarmScheduler.requestPermission = original);
+
+    // The platform plugin is absent in tests, so scheduling the enabled
+    // alarm fails; rescheduling must log and continue, not throw.
+    await SleepAlarmScheduler.rescheduleEnabled();
+
+    expect(permissionCalls, 1);
   });
 
   test('schedule refuses to run when the local time zone is unknown', () async {

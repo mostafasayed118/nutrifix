@@ -1,15 +1,30 @@
 ﻿import 'package:carousel_slider/carousel_slider.dart';
 import 'package:nutrifix/app/app_routes.dart';
+import 'package:nutrifix/core/settings/local_profile.dart';
 import 'package:nutrifix/core/utils/app_assets.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
+import 'package:nutrifix/core/utils/app_logger.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:flutter/material.dart';
 
 import '../../widget/normal_button.dart';
 
-class WhatYourGoalView extends StatelessWidget {
-  WhatYourGoalView({super.key});
+/// Stable storage ids for the three goals, in carousel order. Titles are
+/// localized display strings; the stored value must never depend on them.
+const List<String> _goalKeys = <String>[
+  'improve_shape',
+  'lean_tone',
+  'lose_fat',
+];
 
+class WhatYourGoalView extends StatefulWidget {
+  const WhatYourGoalView({super.key});
+
+  @override
+  State<WhatYourGoalView> createState() => _WhatYourGoalViewState();
+}
+
+class _WhatYourGoalViewState extends State<WhatYourGoalView> {
   final List<Map<String, String>> goalArray = [
     {
       'image': AppAssets.whatYourGoalImageOne,
@@ -27,6 +42,24 @@ class WhatYourGoalView extends StatelessWidget {
       'subtitle': AppStrings.whatYourGoalSubTitleThree,
     },
   ];
+
+  final CarouselSliderController _carouselController =
+      CarouselSliderController();
+  int _selectedIndex = 0;
+
+  Future<void> _confirmGoal() async {
+    try {
+      await LocalProfile.merge(<String, dynamic>{
+        'goal': _goalKeys[_selectedIndex],
+      });
+    } catch (error) {
+      AppLogger.error('WhatYourGoalView.saveGoal', error);
+    }
+    if (!mounted) {
+      return;
+    }
+    AppRoutes.replace(context, AppRoutes.welcome);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -95,13 +128,15 @@ class WhatYourGoalView extends StatelessWidget {
                       ),
                     )
                     .toList(),
-                carouselController: CarouselSliderController(),
+                carouselController: _carouselController,
                 options: CarouselOptions(
                   autoPlay: false,
                   enlargeCenterPage: true,
                   viewportFraction: 0.7,
                   aspectRatio: 0.74,
                   initialPage: 0,
+                  onPageChanged: (index, reason) =>
+                      setState(() => _selectedIndex = index),
                 ),
               ),
             ),
@@ -153,9 +188,7 @@ class WhatYourGoalView extends StatelessWidget {
                     NormalButton(
                       textColor: AppColor.onPrimary,
                       text: AppStrings.confirm,
-                      onPressed: () {
-                        AppRoutes.replace(context, AppRoutes.welcome);
-                      },
+                      onPressed: _confirmGoal,
                       backgroundColor: AppColor.primarySurface,
                       widthSize: 330,
                       heightSize: 61,

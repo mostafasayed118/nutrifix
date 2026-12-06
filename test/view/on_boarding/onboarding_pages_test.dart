@@ -5,6 +5,7 @@ import 'package:nutrifix/view/on_boarding/create_acc.dart';
 import 'package:nutrifix/view/on_boarding/on_boarding_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../support/pump_app.dart';
 
 void main() {
@@ -98,4 +99,23 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets('finishing onboarding persists the visited flag', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    await pumpOnboarding(tester);
+
+    await tester.runAsync(() async {
+      await tester.tap(find.text(AppStrings.skip));
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+    });
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+
+    final preferences = await SharedPreferences.getInstance();
+    expect(preferences.getBool(AppStrings.onBoardingkey), isTrue);
+    expect(find.byType(CreateAccount), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }

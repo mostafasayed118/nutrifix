@@ -34,6 +34,7 @@ class SleepAlarm {
     required this.wakeMinute,
     List<int>? days,
     this.enabled = true,
+    this.vibrate = true,
   }) : days = List<int>.unmodifiable(days ?? const <int>[]);
 
   final int id;
@@ -43,6 +44,11 @@ class SleepAlarm {
   final int wakeMinute;
   final List<int> days;
   final bool enabled;
+
+  /// Whether the alarm notifications vibrate. Defaults to `true` so alarms
+  /// stored before this field existed keep the platform's previous
+  /// (vibrating) behaviour.
+  final bool vibrate;
 
   String get bedTimeLabel => formatAlarmTime(bedHour, bedMinute);
 
@@ -70,6 +76,7 @@ class SleepAlarm {
     int? wakeMinute,
     List<int>? days,
     bool? enabled,
+    bool? vibrate,
   }) {
     return SleepAlarm(
       id: id ?? this.id,
@@ -79,6 +86,7 @@ class SleepAlarm {
       wakeMinute: wakeMinute ?? this.wakeMinute,
       days: days ?? this.days,
       enabled: enabled ?? this.enabled,
+      vibrate: vibrate ?? this.vibrate,
     );
   }
 
@@ -91,6 +99,7 @@ class SleepAlarm {
       'wakeMinute': wakeMinute,
       'days': days,
       'enabled': enabled,
+      'vibrate': vibrate,
     };
   }
 
@@ -107,6 +116,7 @@ class SleepAlarm {
       wakeMinute: (json['wakeMinute'] as num?)?.toInt() ?? 0,
       days: parsedDays,
       enabled: json['enabled'] as bool? ?? true,
+      vibrate: json['vibrate'] as bool? ?? true,
     );
   }
 }

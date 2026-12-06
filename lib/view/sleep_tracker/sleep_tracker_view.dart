@@ -43,6 +43,14 @@ class _SleepTrackerViewState extends State<SleepTrackerView> {
     final today = DateTime.now();
     final entries = <Map<String, String>>[];
     for (final alarm in SleepAlarmStore.alarms) {
+      // "Today" means enabled alarms scheduled for today's weekday; an
+      // empty day list means every day.
+      if (!alarm.enabled) {
+        continue;
+      }
+      if (alarm.days.isNotEmpty && !alarm.days.contains(today.weekday)) {
+        continue;
+      }
       entries.add({
         'name': _l10n?.bedtime ?? AppStrings.bedtime,
         'image': 'assets/images/bed.png',

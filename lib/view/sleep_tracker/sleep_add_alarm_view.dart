@@ -76,6 +76,7 @@ class _SleepAddAlarmViewState extends State<SleepAddAlarmView> {
         wakeHour: _wakeTime.hour,
         wakeMinute: _wakeTime.minute,
         days: _days.toList()..sort(),
+        vibrate: positive,
       );
       try {
         await SleepAlarmScheduler.schedule(alarm);

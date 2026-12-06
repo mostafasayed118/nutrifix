@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -7,13 +8,17 @@ import '../../core/utils/backup_exclusion.dart';
 import 'models/progress_photo.dart';
 import 'progress_photo_store.dart';
 
-class ProgressPhotoException implements Exception {
-  const ProgressPhotoException(this.message);
+/// Why adding a photo failed, so the UI can show a localized message
+/// instead of raw exception text.
+enum ProgressPhotoFailure { pickerUnavailable, protectionFailed, saveFailed }
 
-  final String message;
+class ProgressPhotoException implements Exception {
+  const ProgressPhotoException(this.failure);
+
+  final ProgressPhotoFailure failure;
 
   @override
-  String toString() => message;
+  String toString() => 'ProgressPhotoException(${failure.name})';
 }
 
 class ProgressPhotoService {
@@ -21,6 +26,12 @@ class ProgressPhotoService {
       : _picker = picker ?? ImagePicker();
 
   final ImagePicker _picker;
+
+  /// Test seam for the store write, so a failing persist can be simulated
+  /// without a real storage failure.
+  @visibleForTesting
+  static Future<void> Function(ProgressPhoto photo) persistPhoto =
+      ProgressPhotoStore.add;
 
   Future<ProgressPhoto?> pickAndSave(ImageSource source) async {
     final XFile? picked;
@@ -32,12 +43,13 @@ class ProgressPhotoService {
       );
     } catch (_) {
       throw const ProgressPhotoException(
-        'Could not open the camera or gallery. Please try again.',
+        ProgressPhotoFailure.pickerUnavailable,
       );
     }
     if (picked == null) {
       return null;
     }
+    String? savedPath;
     try {
       final directory = await getApplicationDocumentsDirectory();
       final progressDirectory = Directory(
@@ -47,12 +59,13 @@ class ProgressPhotoService {
       final protected = await BackupExclusion.exclude(progressDirectory.path);
       if (!protected) {
         throw const ProgressPhotoException(
-          'Could not protect that photo on this device. Please try again.',
+          ProgressPhotoFailure.protectionFailed,
         );
       }
       final path = '${progressDirectory.path}'
           '${Platform.pathSeparator}'
           'photo_${DateTime.now().millisecondsSinceEpoch}.jpg';
+      savedPath = path;
       await picked.saveTo(path);
       await ProgressPhotoStore.load();
       final photo = ProgressPhoto(
@@ -60,14 +73,23 @@ class ProgressPhotoService {
         path: path,
         date: DateTime.now(),
       );
-      await ProgressPhotoStore.add(photo);
+      await persistPhoto(photo);
       return photo;
     } on ProgressPhotoException {
       rethrow;
     } catch (_) {
-      throw const ProgressPhotoException(
-        'Could not save that photo. Please try again.',
-      );
+      // The file may already be on disk while the store write failed; the
+      // gallery only reads the store, so leaving it behind would leak
+      // invisible files. Remove it before reporting the failure.
+      final orphan = savedPath;
+      if (orphan != null) {
+        try {
+          await File(orphan).delete();
+        } catch (_) {
+          // Best effort: the account wipe deletes the whole directory.
+        }
+      }
+      throw const ProgressPhotoException(ProgressPhotoFailure.saveFailed);
     }
   }
 }

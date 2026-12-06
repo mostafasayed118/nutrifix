@@ -7,6 +7,7 @@ import '../../core/models/medicine.dart';
 import '../../core/utils/app_logger.dart';
 import '../../l10n/app_localizations.dart';
 import '../../notification/local_notification_service.dart';
+import 'medicine_type_labels.dart';
 
 /// Schedules medicine reminders with exact delivery.
 ///
@@ -126,7 +127,10 @@ class MedicineReminderScheduler {
           ),
           body: medicine.medicineType != null && medicine.medicineType != 'None'
               ? l10n.reminderNotificationBodyWithType(
-                  medicine.medicineType!.toLowerCase(),
+                  medicineTypeLabel(
+                    l10n,
+                    medicine.medicineType,
+                  ).toLowerCase(),
                 )
               : l10n.reminderNotificationBody,
           scheduledDate: LocalNotificationService.nextOccurrence(

@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:nutrifix/core/controller/water_controller.dart';
+import 'package:nutrifix/core/settings/manual_health_store.dart';
 import 'package:nutrifix/core/utils/app_assets.dart';
 import 'package:nutrifix/core/utils/app_logger.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
@@ -321,9 +322,12 @@ class _ActivityTrackerViewState extends ConsumerState<ActivityTrackerView> {
                         Expanded(
                           child: TodayTargetCell(
                             icon: AppAssets.footIcon,
-                            // No step counter is wired up yet: show a
+                            // Manual steps are the only step source; show a
                             // placeholder instead of an invented number.
-                            value: '--',
+                            value: ManualHealthStore()
+                                    .stepsFor(DateTime.now())
+                                    ?.toString() ??
+                                '--',
                             title: AppStrings.footSteps,
                           ),
                         ),
@@ -371,6 +375,9 @@ class _ActivityTrackerViewState extends ConsumerState<ActivityTrackerView> {
                     ),
                     child: DropdownButtonHideUnderline(
                       child: DropdownButton(
+                        value: _range == _ChartRange.monthly
+                            ? AppStrings.monthly
+                            : AppStrings.weekly,
                         items: [AppStrings.weekly, AppStrings.monthly]
                             .map(
                               (name) => DropdownMenuItem(

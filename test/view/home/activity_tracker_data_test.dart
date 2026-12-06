@@ -9,6 +9,7 @@ import 'package:nutrifix/view/workout_tracker/workout_schedule_store.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nutrifix/core/settings/manual_health_store.dart';
 import 'package:nutrifix/core/storage/app_storage.dart';
 
 import '../../support/temp_storage.dart';
@@ -363,6 +364,65 @@ void main() {
 
       expect(DailyTargetStore.targetFor(DateTime.now()), 6);
       expect(find.text('${AppStrings.todayTarget}: 6'), findsOneWidget);
+    });
+
+    testWidgets('foot steps come from the manual health store', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(800, 1600);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      await tester.runAsync(
+        () => ManualHealthStore().saveSteps(4321, DateTime.now()),
+      );
+
+      await tester.pumpApp(
+        const MaterialApp(
+          locale: Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: [Locale('en'), Locale('ar')],
+          home: ActivityTrackerView(),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('4321'), findsOneWidget);
+    });
+
+    testWidgets('the range dropdown shows the selected range', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(800, 1600);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpApp(
+        const MaterialApp(
+          locale: Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: [Locale('en'), Locale('ar')],
+          home: ActivityTrackerView(),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      DropdownButton<String> dropdown() =>
+          tester.widget<DropdownButton<String>>(
+            find.byType(DropdownButton<String>),
+          );
+      expect(dropdown().value, AppStrings.weekly);
+
+      await tester.tap(find.byType(DropdownButton<String>));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(AppStrings.monthly).last);
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(dropdown().value, AppStrings.monthly);
     });
   });
 }

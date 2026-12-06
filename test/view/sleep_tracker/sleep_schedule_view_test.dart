@@ -179,4 +179,59 @@ void main() {
     expect(find.textContaining('for tonight'), findsNothing);
     expect(find.text('96%'), findsNothing);
   });
+
+  testWidgets('the list follows the selected week day', (tester) async {
+    tester.view.physicalSize = const Size(800, 1200);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    final now = DateTime.now();
+    final tomorrow = DateTime(now.year, now.month, now.day + 1);
+    await tester.runAsync(SleepAlarmStore.load);
+    await SleepAlarmStore.add(
+      SleepAlarm(
+        id: 1,
+        bedHour: 21,
+        bedMinute: 30,
+        wakeHour: 5,
+        wakeMinute: 10,
+        days: [now.weekday],
+      ),
+    );
+    await SleepAlarmStore.add(
+      SleepAlarm(
+        id: 2,
+        bedHour: 23,
+        bedMinute: 15,
+        wakeHour: 7,
+        wakeMinute: 45,
+        days: [tomorrow.weekday],
+      ),
+    );
+
+    await tester.pumpApp(
+      const MaterialApp(
+        locale: Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: [Locale('en'), Locale('ar')],
+        home: SleepScheduleView(),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(find.textContaining('09:30 PM'), findsOneWidget);
+    expect(find.textContaining('11:15 PM'), findsNothing);
+
+    final cellKey = ValueKey<String>(
+      'week-day-${tomorrow.year}-${tomorrow.month}-${tomorrow.day}',
+    );
+    await tester.ensureVisible(find.byKey(cellKey));
+    await tester.tap(find.byKey(cellKey));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(tester.takeException(), isNull);
+    expect(find.textContaining('11:15 PM'), findsOneWidget);
+    expect(find.textContaining('09:30 PM'), findsNothing);
+  });
 }

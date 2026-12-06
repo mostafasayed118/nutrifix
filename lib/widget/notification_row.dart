@@ -1,4 +1,3 @@
-import 'package:nutrifix/core/utils/app_assets.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/core/utils/responsive.dart';
 import 'package:flutter/material.dart';
@@ -49,17 +48,6 @@ class NotificationRow extends StatelessWidget {
                   ),
                 ),
               ],
-            ),
-          ),
-          IconButton(
-            onPressed: () {
-              //Function more option will be here
-            },
-            icon: Image.asset(
-              AppAssets.threeDotsVerticalIcon,
-              width: isSmallScreen ? 12 : 15,
-              height: isSmallScreen ? 12 : 15,
-              fit: BoxFit.contain,
             ),
           ),
         ],

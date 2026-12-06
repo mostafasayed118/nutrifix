@@ -136,11 +136,15 @@ class _PhotoProgressViewState extends State<PhotoProgressView> {
         return;
       }
       await _loadPhotos();
-    } on ProgressPhotoException catch (error) {
+    } on ProgressPhotoException {
       if (!mounted) {
         return;
       }
-      showSnackBar(context, error.message, AppColor.red);
+      showSnackBar(
+        context,
+        AppLocalizations.of(context).photoProgressAddFailed,
+        AppColor.red,
+      );
     } catch (_) {
       if (!mounted) {
         return;

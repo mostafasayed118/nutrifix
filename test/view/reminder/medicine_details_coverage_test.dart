@@ -64,6 +64,36 @@ void main() {
     expect(find.text(AppStrings.delete), findsOneWidget);
   });
 
+  testWidgets('shows the localized medicine type in Arabic', (tester) async {
+    tester.view.physicalSize = const Size(800, 1600);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    final ar = await AppLocalizations.delegate.load(const Locale('ar'));
+
+    await tester.pumpApp(
+      MaterialApp(
+        locale: const Locale('ar'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: const [Locale('en'), Locale('ar')],
+        home: MedicineDetails(
+          Medicine(
+            notificationIDs: <dynamic>[1],
+            medicineName: 'Aspirin',
+            dosage: 1,
+            medicineType: 'Pill',
+            startTime: '0800',
+            interval: 24,
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(tester.takeException(), isNull);
+    expect(find.text(ar.pills), findsOneWidget);
+    expect(find.text('Pill'), findsNothing);
+  });
+
   testWidgets('Delete opens the confirmation dialog', (tester) async {
     tester.view.physicalSize = const Size(800, 1600);
     tester.view.devicePixelRatio = 1.0;

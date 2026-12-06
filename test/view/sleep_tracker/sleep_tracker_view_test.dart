@@ -61,4 +61,50 @@ void main() {
     expect(find.text('8h 20m'), findsNothing);
     expect(find.byType(LineChart), findsNothing);
   });
+
+  testWidgets('today schedule skips disabled and other-weekday alarms', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(800, 1600);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.runAsync(SleepAlarmStore.load);
+    await SleepAlarmStore.add(
+      SleepAlarm(
+        id: 1,
+        bedHour: 22,
+        bedMinute: 0,
+        wakeHour: 6,
+        wakeMinute: 30,
+        enabled: false,
+      ),
+    );
+    final otherWeekday = DateTime.now().weekday % 7 + 1;
+    await SleepAlarmStore.add(
+      SleepAlarm(
+        id: 2,
+        bedHour: 23,
+        bedMinute: 0,
+        wakeHour: 7,
+        wakeMinute: 0,
+        days: [otherWeekday],
+      ),
+    );
+
+    await tester.pumpApp(
+      const MaterialApp(
+        locale: Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: [Locale('en'), Locale('ar')],
+        home: SleepTrackerView(),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Today Schedule'), findsOneWidget);
+    expect(find.text('Bedtime'), findsNothing);
+    expect(find.text('8 hours | 30 minutes'), findsNothing);
+  });
 }

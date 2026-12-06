@@ -5,6 +5,7 @@ import 'package:timezone/timezone.dart' as tz;
 
 import '../../notification/local_notification_service.dart';
 import 'models/sleep_alarm.dart';
+import 'sleep_alarm_store.dart';
 
 class SleepAlarmPermissionException implements Exception {
   const SleepAlarmPermissionException();
@@ -32,6 +33,29 @@ class SleepAlarmScheduler {
       presentSound: true,
     ),
   );
+
+  /// The notification presentation for one alarm, honouring its vibrate
+  /// choice (the shared [details] above vibrate by platform default).
+  static NotificationDetails detailsFor(SleepAlarm alarm) {
+    return NotificationDetails(
+      android: AndroidNotificationDetails(
+        channelId,
+        'Sleep alarms',
+        channelDescription: 'Bedtime and wake up reminders',
+        importance: Importance.max,
+        priority: Priority.high,
+        enableVibration: alarm.vibrate,
+        vibrationPattern: alarm.vibrate
+            ? Int64List.fromList(const <int>[0, 500, 250, 500])
+            : null,
+      ),
+      iOS: const DarwinNotificationDetails(
+        presentAlert: true,
+        presentBadge: true,
+        presentSound: true,
+      ),
+    );
+  }
 
   static int notificationId(
     SleepAlarm alarm,
@@ -85,6 +109,7 @@ class SleepAlarmScheduler {
           'Bedtime',
           'Bedtime at ${alarm.bedTimeLabel}',
           nextForDay(now, weekday, alarm.bedHour, alarm.bedMinute),
+          alarm,
         );
         scheduledIds.add(bedId);
         await _scheduleOne(
@@ -92,6 +117,7 @@ class SleepAlarmScheduler {
           'Wake up',
           'Wake up at ${alarm.wakeTimeLabel}',
           nextForDay(now, weekday, alarm.wakeHour, alarm.wakeMinute),
+          alarm,
         );
         scheduledIds.add(wakeId);
       }
@@ -125,11 +151,28 @@ class SleepAlarmScheduler {
     }
   }
 
+  /// Re-schedules every enabled alarm, e.g. at app start after a timezone
+  /// change. A failure for one alarm is logged and does not stop the rest.
+  static Future<void> rescheduleEnabled() async {
+    await SleepAlarmStore.load();
+    for (final alarm in SleepAlarmStore.alarms) {
+      if (!alarm.enabled) {
+        continue;
+      }
+      try {
+        await schedule(alarm);
+      } catch (error) {
+        AppLogger.error('SleepAlarmScheduler.rescheduleEnabled', error);
+      }
+    }
+  }
+
   static Future<void> _scheduleOne(
     int id,
     String title,
     String body,
     tz.TZDateTime when,
+    SleepAlarm alarm,
   ) {
     return LocalNotificationService.flutterLocalNotificationsPlugin
         .zonedSchedule(
@@ -137,7 +180,7 @@ class SleepAlarmScheduler {
       title: title,
       body: body,
       scheduledDate: when,
-      notificationDetails: details,
+      notificationDetails: detailsFor(alarm),
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
       matchDateTimeComponents: DateTimeComponents.dayOfWeekAndTime,
     );
