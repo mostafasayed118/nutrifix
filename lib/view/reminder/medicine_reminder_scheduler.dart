@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
@@ -70,7 +72,14 @@ class MedicineReminderScheduler {
       ),
       androidScheduleMode: mode,
       matchDateTimeComponents: DateTimeComponents.time,
-      payload: 'scheduled payload',
+      // Carries the tap-time history metadata back to Dart; see
+      // NotificationHistoryStore.entryForTap.
+      payload: jsonEncode({
+        'kind': 'medicine',
+        'title': title,
+        'body': body,
+        'scheduledFor': scheduledDate.toIso8601String(),
+      }),
     );
   }
 

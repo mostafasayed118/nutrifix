@@ -39,6 +39,16 @@ class NotificationRow extends StatelessWidget {
                     fontFamily: AppStrings.fontFamilyBody,
                   ),
                 ),
+                if (nObj["body"] != null &&
+                    nObj["body"].toString().trim().isNotEmpty)
+                  Text(
+                    nObj["body"].toString(),
+                    style: TextStyle(
+                      color: AppColor.gray,
+                      fontSize: isSmallScreen ? 11 : 13,
+                      fontFamily: AppStrings.fontFamilyBody,
+                    ),
+                  ),
                 Text(
                   nObj["time"].toString(),
                   style: TextStyle(

@@ -169,8 +169,16 @@ void main() {
 
       await tester.pumpApp(
         _app(
-          const ExercisesStepDetails(
-            eObj: <String, String>{'title': 'Leg day'},
+          ExercisesStepDetails(
+            eObj: <String, dynamic>{
+              'title': 'Leg day',
+              'steps': [
+                {
+                  'title': l10n.workoutStepSpreadArmsTitle,
+                  'detail': l10n.workoutStepSpreadArmsDetail,
+                },
+              ],
+            },
           ),
         ),
       );

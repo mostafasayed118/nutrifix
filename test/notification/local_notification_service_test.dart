@@ -42,7 +42,8 @@ void main() {
 
       expect(LocalNotificationService.history.value, hasLength(1));
       expect(
-        LocalNotificationService.history.value.first.isBefore(before),
+        LocalNotificationService.history.value.first.receivedAt
+            .isBefore(before),
         isFalse,
       );
     });
@@ -54,7 +55,7 @@ void main() {
 
       final history = LocalNotificationService.history.value;
       expect(history, hasLength(2));
-      expect(history.first.isAfter(history.last), isTrue);
+      expect(history.first.receivedAt.isAfter(history.last.receivedAt), isTrue);
     });
 
     test('caps the history at 20 entries', () {

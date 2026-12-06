@@ -112,6 +112,23 @@ void main() {
     expect(find.byType(NotificationRow), findsOneWidget);
   });
 
+  testWidgets('shows the recorded title and body of a medicine tap',
+      (tester) async {
+    LocalNotificationService.onTap(
+      const NotificationResponse(
+        id: 5,
+        payload: '{"kind":"medicine","title":"Medicine reminder: Aspirin",'
+            '"body":"Take with food"}',
+        notificationResponseType: NotificationResponseType.selectedNotification,
+      ),
+    );
+
+    await _pumpNotificationView(tester);
+
+    expect(find.text('Medicine reminder: Aspirin'), findsOneWidget);
+    expect(find.text('Take with food'), findsOneWidget);
+  });
+
   testWidgets('keeps the history after leaving and reopening the screen',
       (tester) async {
     await _pumpNotificationView(tester);

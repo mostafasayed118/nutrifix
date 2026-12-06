@@ -6,7 +6,7 @@ import '../../core/settings/account_data_scope.dart';
 import '../../core/settings/ai_consent.dart';
 import '../../core/settings/local_profile.dart';
 import '../../core/settings/manual_health_store.dart';
-import '../../notification/local_notification_service.dart';
+import '../../notification/notification_history_store.dart';
 import '../../river_calories/new/viewmodels/nutrition_controller.dart';
 import '../../river_meal/new/viewmodels/meal_plan_viewmodel.dart';
 import '../../river_workout/new/viewmodels/workout_plan_viewmodel.dart';
@@ -119,8 +119,10 @@ void registerAccountDataScopes({ProviderContainer? container}) {
     ),
     AccountDataScope(
       name: 'notifications',
-      storageKeys: const <String>{},
-      clearMemory: () async => LocalNotificationService.clearHistory(),
+      storageKeys: const <String>{NotificationHistoryStore.storageKey},
+      clearMemory: () async {
+        NotificationHistoryStore.clearMemory();
+      },
     ),
   ]);
 

@@ -90,6 +90,7 @@ void main() {
             'time': '30 mins',
             'calories': 230,
             'schedule': 'Today, 07:00 PM',
+            'difficulty': 'Beginner',
           },
         ),
       ),

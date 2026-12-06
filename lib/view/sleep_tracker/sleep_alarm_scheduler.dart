@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:nutrifix/core/utils/app_logger.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -128,6 +130,7 @@ class SleepAlarmScheduler {
           'Bedtime at ${alarm.bedTimeLabel}',
           nextForDay(now, weekday, alarm.bedHour, alarm.bedMinute),
           alarm,
+          kind: 'sleep_bedtime',
         );
         scheduledIds.add(bedId);
         await _scheduleOne(
@@ -136,6 +139,7 @@ class SleepAlarmScheduler {
           'Wake up at ${alarm.wakeTimeLabel}',
           nextForDay(now, weekday, alarm.wakeHour, alarm.wakeMinute),
           alarm,
+          kind: 'sleep_wake',
         );
         scheduledIds.add(wakeId);
       }
@@ -194,8 +198,9 @@ class SleepAlarmScheduler {
     String title,
     String body,
     tz.TZDateTime when,
-    SleepAlarm alarm,
-  ) {
+    SleepAlarm alarm, {
+    required String kind,
+  }) {
     return LocalNotificationService.flutterLocalNotificationsPlugin
         .zonedSchedule(
       id: id,
@@ -205,6 +210,14 @@ class SleepAlarmScheduler {
       notificationDetails: detailsFor(alarm),
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
       matchDateTimeComponents: DateTimeComponents.dayOfWeekAndTime,
+      // Carries the tap-time history metadata back to Dart; see
+      // NotificationHistoryStore.entryForTap.
+      payload: jsonEncode({
+        'kind': kind,
+        'title': title,
+        'body': body,
+        'scheduledFor': when.toIso8601String(),
+      }),
     );
   }
 }

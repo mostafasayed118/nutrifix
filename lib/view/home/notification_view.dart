@@ -2,7 +2,7 @@ import 'package:nutrifix/core/services/device_profile.dart';
 import 'package:nutrifix/core/utils/app_assets.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
-import 'package:nutrifix/notification/local_notification_service.dart';
+import 'package:nutrifix/notification/notification_history_store.dart';
 import 'package:flutter/material.dart';
 import 'package:nutrifix/core/ui/app_bar.dart';
 import 'package:nutrifix/core/storage/app_storage.dart';
@@ -27,6 +27,7 @@ class _NotificationViewState extends State<NotificationView> {
   @override
   void initState() {
     super.initState();
+    NotificationHistoryStore.load();
     _loadHiberNote();
   }
 
@@ -96,10 +97,10 @@ class _NotificationViewState extends State<NotificationView> {
               onDismiss: _dismissHiberNote,
             ),
           Expanded(
-            child: ValueListenableBuilder<List<DateTime>>(
-              valueListenable: LocalNotificationService.history,
-              builder: (context, receivedAt, _) {
-                if (receivedAt.isEmpty) {
+            child: ValueListenableBuilder<List<NotificationHistoryEntry>>(
+              valueListenable: NotificationHistoryStore.history,
+              builder: (context, entries, _) {
+                if (entries.isEmpty) {
                   return Center(
                     child: Padding(
                       padding:
@@ -134,18 +135,26 @@ class _NotificationViewState extends State<NotificationView> {
                     horizontal: screenWidth * 0.05,
                   ),
                   itemBuilder: (context, index) {
+                    final entry = entries[index];
+                    final title = entry.title?.trim();
+                    final body = entry.body?.trim();
                     return NotificationRow(
                       nObj: {
                         "image": AppAssets.notificationActiveIcon,
-                        "title": l10n.notifications,
-                        "time": _receivedLabel(context, receivedAt[index]),
+                        // Real recorded title when the tap carried one;
+                        // otherwise the generic label, never invented text.
+                        "title": (title != null && title.isNotEmpty)
+                            ? title
+                            : l10n.notifications,
+                        if (body != null && body.isNotEmpty) "body": body,
+                        "time": _receivedLabel(context, entry.receivedAt),
                       },
                     );
                   },
                   separatorBuilder: (context, index) {
                     return Divider(color: AppColor.divider, height: 1);
                   },
-                  itemCount: receivedAt.length,
+                  itemCount: entries.length,
                 );
               },
             ),
