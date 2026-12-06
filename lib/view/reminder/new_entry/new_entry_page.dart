@@ -23,7 +23,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nutrifix/core/utils/responsive.dart';
 
 class NewEntryPage extends ConsumerStatefulWidget {
-  const NewEntryPage({super.key});
+  const NewEntryPage({super.key, this.medicine});
+
+  /// When set, the form edits this medicine instead of creating a new one:
+  /// fields are pre-filled and saving updates it in place.
+  final Medicine? medicine;
 
   @override
   ConsumerState<NewEntryPage> createState() => _NewEntryPageState();
@@ -45,9 +49,40 @@ class _NewEntryPageState extends ConsumerState<NewEntryPage> {
   @override
   void initState() {
     super.initState();
-    nameController = TextEditingController();
-    dosageController = TextEditingController();
+    final editing = widget.medicine;
+    // Dosage 0/null means "not specified" on the details screen, so the
+    // field opens empty rather than showing a misleading 0.
+    final initialDosage =
+        (editing == null || editing.dosage == null || editing.dosage == 0)
+            ? ''
+            : editing.dosage.toString();
+    nameController = TextEditingController(text: editing?.getName ?? '');
+    dosageController = TextEditingController(text: initialDosage);
     _scaffoldKey = GlobalKey<ScaffoldState>();
+    if (editing != null) {
+      // Seeding mutates the provider, which Riverpod forbids during the
+      // build phase initState runs in; defer to the first frame end.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          ref.read(newEntryProvider.notifier).seed(editing);
+        }
+      });
+    }
+  }
+
+  /// The stored `HHMM` start time as a [TimeOfDay] for the picker button,
+  /// or null when the stored value is not a valid time.
+  TimeOfDay? get _initialTime {
+    final start = widget.medicine?.startTime;
+    if (start == null || start.length != 4) {
+      return null;
+    }
+    final hour = int.tryParse(start.substring(0, 2));
+    final minute = int.tryParse(start.substring(2, 4));
+    if (hour == null || minute == null || hour > 23 || minute > 59) {
+      return null;
+    }
+    return TimeOfDay(hour: hour, minute: minute);
   }
 
   @override
@@ -72,8 +107,10 @@ class _NewEntryPageState extends ConsumerState<NewEntryPage> {
             Navigator.pop(context);
           },
         ),
-        title: appBarTitle(AppStrings.addNew,
-            fontFamily: AppStrings.fontFamilyBody),
+        title: appBarTitle(
+          widget.medicine != null ? l10n.profileEditButton : AppStrings.addNew,
+          fontFamily: AppStrings.fontFamilyBody,
+        ),
         actions: [
           appBarMoreButton(
             onTap: () {
@@ -192,7 +229,7 @@ class _NewEntryPageState extends ConsumerState<NewEntryPage> {
                 title: l10n.reminderIntervalSelectionTitle,
                 isRequired: true,
               ),
-              const IntervalSelection(),
+              IntervalSelection(initialInterval: widget.medicine?.interval),
               Row(
                 children: [
                   Expanded(
@@ -202,7 +239,7 @@ class _NewEntryPageState extends ConsumerState<NewEntryPage> {
                     ),
                   ),
                   SizedBox(width: (MediaQuery.of(context).size.width * 0.02)),
-                  const SelectTime(),
+                  SelectTime(initialTime: _initialTime),
                 ],
               ),
               SizedBox(height: (MediaQuery.of(context).size.height * 0.09)),
@@ -284,6 +321,13 @@ class _NewEntryPageState extends ConsumerState<NewEntryPage> {
                             dosage = parsedDosage;
                           }
                           for (var medicine in medicineController.medicines) {
+                            // The medicine being edited is not a duplicate of
+                            // itself; renaming onto ANOTHER medicine still is.
+                            if (widget.medicine != null &&
+                                medicine.medicineName ==
+                                    widget.medicine!.medicineName) {
+                              continue;
+                            }
                             if ((medicine.medicineName ?? '')
                                     .trim()
                                     .toLowerCase() ==
@@ -312,11 +356,25 @@ class _NewEntryPageState extends ConsumerState<NewEntryPage> {
                           int interval = entry.selectedInterval;
                           String startTime = entry.selectedTimeOfDay;
 
-                          List<int> intIDs = makeIDs(
-                            24 / entry.selectedInterval,
-                          );
-                          List<String> notificationIDs =
-                              intIDs.map((i) => i.toString()).toList();
+                          // On edit, keep the existing ids as a prefix (an
+                          // unchanged interval keeps the identical list, so
+                          // the OS alarms are replaced in place) and only
+                          // mint fresh ids for slots the old interval lacked.
+                          // The page cancels the old medicine by its own
+                          // interval count, which also wipes surplus ids when
+                          // the interval grows.
+                          final editing = widget.medicine;
+                          final idCount = (24 / entry.selectedInterval).floor();
+                          final oldIDs = editing == null
+                              ? const <String>[]
+                              : (editing.notificationIDs ?? const <dynamic>[])
+                                  .map((id) => id.toString())
+                                  .toList();
+                          final prefix = oldIDs.take(idCount).toList();
+                          final fresh = makeIDs(
+                            (idCount - prefix.length).toDouble(),
+                          ).map((i) => i.toString()).toList();
+                          List<String> notificationIDs = [...prefix, ...fresh];
 
                           Medicine newEntryMedicine = Medicine(
                             notificationIDs: notificationIDs,
@@ -340,6 +398,56 @@ class _NewEntryPageState extends ConsumerState<NewEntryPage> {
                           if (!granted) {
                             if (!mounted) return;
                             displayError(l10n.reminderEnableNotifications);
+                            return;
+                          }
+
+                          if (editing != null) {
+                            // Edit: persist the replacement first (the old
+                            // alarms stay valid until this succeeds), then
+                            // cancel the old medicine's alarms and schedule
+                            // the updated one. A scheduling failure restores
+                            // the stored entry and its alarms best-effort.
+                            final saved = await medicineController
+                                .updateMedicine(editing, newEntryMedicine);
+                            if (!saved) {
+                              if (!mounted) return;
+                              displayError(l10n.reminderCouldNotSave);
+                              return;
+                            }
+                            await MedicineReminderScheduler.cancelMedicine(
+                              editing,
+                            );
+                            try {
+                              await MedicineReminderScheduler.scheduleMedicine(
+                                newEntryMedicine,
+                                l10n,
+                              );
+                            } on LocalTimeZoneUnavailableException {
+                              await _rollbackEdit(
+                                editing,
+                                newEntryMedicine,
+                                l10n,
+                              );
+                              if (!mounted) return;
+                              displayError(
+                                  l10n.notificationTimeZoneUnavailable);
+                              return;
+                            } catch (_) {
+                              await _rollbackEdit(
+                                editing,
+                                newEntryMedicine,
+                                l10n,
+                              );
+                              if (!mounted) return;
+                              displayError(l10n.reminderCouldNotSchedule);
+                              return;
+                            }
+                            if (!context.mounted) return;
+                            // The details screen holds a stale snapshot of the
+                            // old medicine, so leave the whole stack instead
+                            // of popping back to it.
+                            Navigator.popUntil(
+                                context, (route) => route.isFirst);
                             return;
                           }
 
@@ -394,6 +502,24 @@ class _NewEntryPageState extends ConsumerState<NewEntryPage> {
         ),
       ),
     );
+  }
+
+  /// Best-effort restore after a failed edit schedule: put the original
+  /// medicine back in storage and re-schedule its alarms (the scheduler
+  /// already cancelled any partially scheduled new ids).
+  Future<void> _rollbackEdit(
+    Medicine original,
+    Medicine updated,
+    AppLocalizations l10n,
+  ) async {
+    final medicineController = ref.read(medicineProvider.notifier);
+    try {
+      await medicineController.updateMedicine(updated, original);
+      await MedicineReminderScheduler.scheduleMedicine(original, l10n);
+    } catch (_) {
+      // Nothing more can be done here; the stored entry was restored above
+      // when the update succeeded, and the next app start reschedules it.
+    }
   }
 
   void showEntryError(EntryError error, AppLocalizations l10n) {

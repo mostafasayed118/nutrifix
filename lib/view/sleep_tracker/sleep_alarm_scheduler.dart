@@ -16,6 +16,20 @@ class SleepAlarmScheduler {
   static Future<bool> Function() requestPermission =
       LocalNotificationService.requestPermission;
 
+  /// Test seams replacing the platform schedule/cancel calls.
+  @visibleForTesting
+  static Future<void> Function(SleepAlarm alarm)? scheduleOverride;
+
+  @visibleForTesting
+  static Future<void> Function(SleepAlarm alarm)? cancelOverride;
+
+  @visibleForTesting
+  static void resetForTest() {
+    scheduleOverride = null;
+    cancelOverride = null;
+    requestPermission = LocalNotificationService.requestPermission;
+  }
+
   static const int baseNotificationId = 20000;
   static const String channelId = 'sleep_alarms';
 
@@ -93,6 +107,10 @@ class SleepAlarmScheduler {
   }
 
   static Future<void> schedule(SleepAlarm alarm) async {
+    final override = scheduleOverride;
+    if (override != null) {
+      return override(alarm);
+    }
     LocalNotificationService.requireLocalTimeZone();
     if (!await requestPermission()) {
       throw const SleepAlarmPermissionException();
@@ -135,6 +153,10 @@ class SleepAlarmScheduler {
   }
 
   static Future<void> cancel(SleepAlarm alarm) async {
+    final override = cancelOverride;
+    if (override != null) {
+      return override(alarm);
+    }
     for (final dayIndex in _dayIndexes(alarm)) {
       await LocalNotificationService.flutterLocalNotificationsPlugin
           .cancel(id: notificationId(alarm, dayIndex, wake: false));

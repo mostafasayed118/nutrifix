@@ -8,7 +8,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nutrifix/core/utils/responsive.dart';
 
 class SelectTime extends ConsumerStatefulWidget {
-  const SelectTime({super.key});
+  const SelectTime({super.key, this.initialTime});
+
+  /// Time to display as already picked when the form opens (the edit flow).
+  final TimeOfDay? initialTime;
 
   @override
   ConsumerState<SelectTime> createState() => _SelectTimeState();
@@ -17,6 +20,16 @@ class SelectTime extends ConsumerStatefulWidget {
 class _SelectTimeState extends ConsumerState<SelectTime> {
   TimeOfDay _time = const TimeOfDay(hour: 0, minute: 00);
   bool _clicked = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final initial = widget.initialTime;
+    if (initial != null) {
+      _time = initial;
+      _clicked = true;
+    }
+  }
 
   Future<TimeOfDay> _selectTime() async {
     final TimeOfDay? picked = await showTimePicker(

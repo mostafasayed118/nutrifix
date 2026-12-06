@@ -304,4 +304,129 @@ void main() {
     expect(find.text('Medicine name already exists'), findsOneWidget);
     expect(medicineController.medicines, hasLength(1));
   });
+
+  testWidgets('editing pre-fills name, dosage, type, interval and time', (
+    tester,
+  ) async {
+    final medicineController = container.read(medicineProvider.notifier);
+    // Seed through the real controller before pumping the edit form.
+    final seeded = Medicine(
+      notificationIDs: const ['11', '12', '13'],
+      medicineName: 'Aspirin',
+      dosage: 5,
+      medicineType: 'Pill',
+      interval: 8,
+      startTime: '0830',
+    );
+    await tester.runAsync(
+      () => medicineController.updateMedicineList(seeded),
+    );
+    final stored = medicineController.medicines.single;
+
+    tester.view.physicalSize = const Size(800, 1800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpApp(
+      MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: const [Locale('en'), Locale('ar')],
+        home: NewEntryPage(medicine: stored),
+      ),
+      container: container,
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Edit'), findsOneWidget);
+    final fields = find.byType(TextFormField);
+    expect(
+        tester.widget<TextFormField>(fields.at(0)).controller?.text, 'Aspirin');
+    expect(tester.widget<TextFormField>(fields.at(1)).controller?.text, '5');
+    expect(find.text('08:30'), findsOneWidget);
+
+    final state = container.read(newEntryProvider);
+    expect(state.selectedInterval, 8);
+    expect(state.selectedTimeOfDay, '0830');
+    expect(state.selectedMedicineType, MedicineType.Pill);
+    final selected = tester
+        .widgetList<MedicineTypeColumn>(find.byType(MedicineTypeColumn))
+        .where((column) => column.isSelected)
+        .toList();
+    expect(selected, hasLength(1));
+    expect(selected.single.medicineType, MedicineType.Pill);
+  });
+
+  testWidgets('saving an edit renames in place and reschedules the same ids',
+      (tester) async {
+    final medicineController = container.read(medicineProvider.notifier);
+    final seeded = Medicine(
+      notificationIDs: const ['11', '12', '13'],
+      medicineName: 'Aspirin',
+      dosage: 5,
+      medicineType: 'Pill',
+      interval: 8,
+      startTime: '0830',
+    );
+    await tester.runAsync(
+      () => medicineController.updateMedicineList(seeded),
+    );
+    final stored = medicineController.medicines.single;
+
+    final scheduledIds = <int>[];
+    final cancelledIds = <int>[];
+    MedicineReminderScheduler.canScheduleExact = () async => true;
+    MedicineReminderScheduler.scheduleAlarm = ({
+      required int id,
+      required String title,
+      required String body,
+      required tz.TZDateTime scheduledDate,
+      required AndroidNotificationDetails details,
+      required AndroidScheduleMode mode,
+    }) async {
+      scheduledIds.add(id);
+    };
+    MedicineReminderScheduler.cancelAlarm = (int id) async {
+      cancelledIds.add(id);
+    };
+    LocalNotificationService.requestPermissionOverride = () async => true;
+
+    tester.view.physicalSize = const Size(800, 1800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpApp(
+      MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: const [Locale('en'), Locale('ar')],
+        home: NewEntryPage(medicine: stored),
+      ),
+      container: container,
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    await tester.enterText(
+      find.byType(TextFormField).first,
+      'Aspirin Forte',
+    );
+    await tester.runAsync(() async {
+      await tester.tap(find.text(AppStrings.confirm));
+      await Future<void>.delayed(const Duration(milliseconds: 800));
+    });
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(tester.takeException(), isNull);
+    expect(medicineController.medicines, hasLength(1));
+    expect(medicineController.medicines.single.medicineName, 'Aspirin Forte');
+    // Unchanged interval keeps the existing notification ids.
+    expect(medicineController.medicines.single.notificationIDs,
+        <dynamic>['11', '12', '13']);
+    expect(cancelledIds, <int>[11, 12, 13]);
+    expect(scheduledIds, <int>[11, 12, 13]);
+  });
 }

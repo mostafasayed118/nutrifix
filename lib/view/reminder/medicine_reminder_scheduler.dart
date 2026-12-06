@@ -155,6 +155,32 @@ class MedicineReminderScheduler {
     }
   }
 
+  /// Cancels the scheduled alarms of [medicine].
+  ///
+  /// Only the first `floor(24 / interval)` stored ids were ever scheduled, so
+  /// only those are cancelled. A failing platform call is logged and does not
+  /// stop the remaining ids, mirroring the delete path in the controller.
+  static Future<void> cancelMedicine(Medicine medicine) async {
+    final interval = medicine.interval ?? 0;
+    if (interval <= 0) {
+      return;
+    }
+    final ids = medicine.notificationIDs ?? const <dynamic>[];
+    final scheduled = (24 / interval).floor();
+    final count = scheduled < ids.length ? scheduled : ids.length;
+    for (var i = 0; i < count; i++) {
+      final id = int.tryParse(ids[i].toString());
+      if (id == null) {
+        continue;
+      }
+      try {
+        await cancelAlarm(id);
+      } catch (error) {
+        AppLogger.error('MedicineReminderScheduler.cancelMedicine $id', error);
+      }
+    }
+  }
+
   /// Reschedules every saved medicine and returns the names that were skipped
   /// because exact alarms are not allowed.
   ///

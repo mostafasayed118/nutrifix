@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/models/errors.dart';
+import '../../../core/models/medicine.dart';
 import '../../../core/models/medicine_type.dart';
 
 class NewEntryState {
@@ -55,6 +56,24 @@ class NewEntryController extends Notifier<NewEntryState> {
 
   void updateTime(String time) {
     state = state.copyWith(selectedTimeOfDay: time);
+  }
+
+  /// Pre-selects type, interval and start time from an existing medicine so
+  /// the edit form opens on the stored values. An unrecognised stored type
+  /// falls back to [MedicineType.None].
+  void seed(Medicine medicine) {
+    var type = MedicineType.None;
+    for (final candidate in MedicineType.values) {
+      if (candidate.name == medicine.medicineType) {
+        type = candidate;
+        break;
+      }
+    }
+    state = NewEntryState(
+      selectedMedicineType: type,
+      selectedInterval: medicine.interval ?? 0,
+      selectedTimeOfDay: medicine.startTime ?? 'none',
+    );
   }
 
   void updateSelectedMedicine(MedicineType type) {

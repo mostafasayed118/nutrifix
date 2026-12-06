@@ -63,6 +63,20 @@ class _SleepScheduleViewState extends State<SleepScheduleView> {
     setState(() => _alarms = SleepAlarmStore.alarms);
   }
 
+  Future<void> _openEditAlarm(SleepAlarm alarm) async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) =>
+            SleepAddAlarmView(date: _selectedDateAppBBar, alarm: alarm),
+      ),
+    );
+    if (!mounted) {
+      return;
+    }
+    setState(() => _alarms = SleepAlarmStore.alarms);
+  }
+
   Future<void> _toggleAlarm(SleepAlarm alarm, bool enabled) async {
     final updated = alarm.copyWith(enabled: enabled);
     try {
@@ -303,6 +317,12 @@ class _SleepScheduleViewState extends State<SleepScheduleView> {
                     onChanged: (value) => _toggleAlarm(alarm, value),
                   ),
                 ),
+              ),
+              IconButton(
+                tooltip: l10n.profileEditButton,
+                onPressed: () => _openEditAlarm(alarm),
+                icon: const Icon(Icons.edit_outlined, size: 20),
+                color: AppColor.gray,
               ),
               IconButton(
                 tooltip: l10n.sleepDeleteAlarm,

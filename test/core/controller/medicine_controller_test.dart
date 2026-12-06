@@ -282,4 +282,99 @@ void main() {
       MedicineController.resetNotificationCanceller();
     }
   });
+
+  test('updateMedicine replaces the stored entry matched by original name',
+      () async {
+    final controller = newController();
+    final original = _medicine('Aspirin');
+    await controller.updateMedicineList(original);
+    await controller.updateMedicineList(_medicine('Ibuprofen'));
+
+    final updated = Medicine(
+      notificationIDs: <dynamic>['2002', '2003'],
+      medicineName: 'Aspirin Forte',
+      dosage: 10,
+      medicineType: 'Pill',
+      interval: 12,
+      startTime: '0900',
+    );
+    final saved = await controller.updateMedicine(original, updated);
+
+    expect(saved, isTrue);
+    expect(controller.medicines, hasLength(2));
+    expect(controller.medicines.first.medicineName, 'Aspirin Forte');
+    expect(controller.medicines.first.interval, 12);
+    expect(controller.medicines.last.medicineName, 'Ibuprofen');
+
+    final prefs = await SharedPreferences.getInstance();
+    final stored = prefs.getStringList(MedicineController.storageKey)!;
+    expect(stored, hasLength(2));
+    expect(_decoded(stored.first).medicineName, 'Aspirin Forte');
+    expect(_decoded(stored.first).startTime, '0900');
+    expect(_decoded(stored.last).medicineName, 'Ibuprofen');
+  });
+
+  test('updateMedicine renames the skipped-reschedule entry too', () async {
+    final controller = newController();
+    final original = _medicine('Aspirin');
+    await controller.updateMedicineList(original);
+    controller.setSkippedRescheduleNames(<String>['Aspirin']);
+
+    final updated = Medicine(
+      notificationIDs: <dynamic>['1001'],
+      medicineName: 'Aspirin Forte',
+      dosage: 5,
+      medicineType: 'Bottle',
+      interval: 24,
+      startTime: '0800',
+    );
+    expect(await controller.updateMedicine(original, updated), isTrue);
+    expect(controller.skippedRescheduleNames, <String>['Aspirin Forte']);
+  });
+
+  test('updateMedicine returns false and keeps state when name is unknown',
+      () async {
+    final controller = newController();
+    await controller.updateMedicineList(_medicine('Aspirin'));
+
+    final saved = await controller.updateMedicine(
+      _medicine('Ghost'),
+      _medicine('Ghost Forte'),
+    );
+
+    expect(saved, isFalse);
+    expect(controller.medicines, hasLength(1));
+    expect(controller.medicines.first.medicineName, 'Aspirin');
+  });
+
+  test('updateMedicine leaves memory and storage untouched on write failure',
+      () async {
+    final store = _FailingPreferencesStore();
+    SharedPreferencesStorePlatform.instance = store;
+    SharedPreferences.resetStatic();
+    addTearDown(() {
+      SharedPreferences.setMockInitialValues(<String, Object>{});
+    });
+
+    final controller = newController();
+    final original = _medicine('Aspirin');
+    expect(await controller.updateMedicineList(original), isTrue);
+
+    store.failWrites = true;
+    final saved = await controller.updateMedicine(
+      original,
+      _medicine('Aspirin Forte'),
+    );
+
+    expect(saved, isFalse);
+    expect(controller.medicines.single.medicineName, 'Aspirin');
+    final stored = await store.getAll();
+    final savedList =
+        stored['flutter.${MedicineController.storageKey}'] as List<Object?>;
+    expect(savedList, hasLength(1));
+    expect(
+      _decoded(savedList.single.toString()).medicineName,
+      'Aspirin',
+    );
+  });
 }

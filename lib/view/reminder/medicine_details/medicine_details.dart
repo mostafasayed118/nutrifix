@@ -7,6 +7,7 @@ import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/main_tab/select_view.dart';
 import 'package:nutrifix/view/reminder/home_page_reminder.dart';
+import 'package:nutrifix/view/reminder/new_entry/new_entry_page.dart';
 import 'package:nutrifix/view/reminder/medicine_details/extended_section.dart';
 import 'package:nutrifix/view/reminder/medicine_details/main_section.dart';
 import 'package:flutter/material.dart';
@@ -57,6 +58,35 @@ class _MedicineDetailsState extends ConsumerState<MedicineDetails> {
             MainSection(medicine: widget.medicine),
             ExtendedSection(medicine: widget.medicine),
             const SizedBox(height: 24),
+            SizedBox(
+              width: (MediaQuery.of(context).size.width * 1.0),
+              height: (MediaQuery.of(context).size.height * 0.07),
+              child: TextButton(
+                style: TextButton.styleFrom(
+                  backgroundColor: AppColor.white,
+                  shape: const StadiumBorder(),
+                ),
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) =>
+                          NewEntryPage(medicine: widget.medicine),
+                    ),
+                  );
+                },
+                child: Text(
+                  AppLocalizations.of(context).profileEditButton,
+                  style: Theme.of(context).textTheme.titleMedium!.copyWith(
+                        color: AppColor.primaryText,
+                        fontSize: Responsive.of(context).resolveFontSize(15),
+                        fontWeight: FontWeight.w700,
+                        fontFamily: AppStrings.fontFamilyPoppins,
+                      ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
             SizedBox(
               width: (MediaQuery.of(context).size.width * 1.0),
               height: (MediaQuery.of(context).size.height * 0.07),

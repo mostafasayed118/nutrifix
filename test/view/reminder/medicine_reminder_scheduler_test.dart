@@ -212,4 +212,37 @@ void main() {
     );
     expect(cancelled, <int>[1]);
   });
+
+  test('cancelMedicine cancels floor(24/interval) ids and survives failures',
+      () async {
+    for (final entry in <(int, int)>[
+      (6, 4),
+      (8, 3),
+      (12, 2),
+      (24, 1),
+    ]) {
+      final interval = entry.$1;
+      final expected = entry.$2;
+      final cancelled = <int>[];
+      MedicineReminderScheduler.cancelAlarm = (int id) async {
+        cancelled.add(id);
+        if (id == 101) {
+          throw StateError('platform failure');
+        }
+      };
+      final medicine = _medicine(
+        name: 'Med $interval',
+        interval: interval,
+        ids: List<int>.generate(expected + 2, (index) => 100 + index),
+      );
+
+      await MedicineReminderScheduler.cancelMedicine(medicine);
+
+      expect(
+        cancelled,
+        List<int>.generate(expected, (index) => 100 + index),
+        reason: 'interval $interval must cancel only its scheduled ids',
+      );
+    }
+  });
 }

@@ -17,7 +17,12 @@ import 'sleep_alarm_store.dart';
 
 class SleepAddAlarmView extends StatefulWidget {
   final DateTime date;
-  const SleepAddAlarmView({super.key, required this.date});
+
+  /// When set, the form edits this alarm instead of creating a new one:
+  /// fields are pre-filled and saving updates it in place, preserving its id
+  /// (and therefore every notification id) and its enabled flag.
+  final SleepAlarm? alarm;
+  const SleepAddAlarmView({super.key, required this.date, this.alarm});
 
   @override
   State<SleepAddAlarmView> createState() => _SleepAddAlarmViewState();
@@ -33,6 +38,18 @@ class _SleepAddAlarmViewState extends State<SleepAddAlarmView> {
   @override
   void initState() {
     super.initState();
+    final editing = widget.alarm;
+    if (editing != null) {
+      _bedtime = TimeOfDay(hour: editing.bedHour, minute: editing.bedMinute);
+      _wakeTime = TimeOfDay(hour: editing.wakeHour, minute: editing.wakeMinute);
+      // An empty day list means every day (see SleepAlarm), so seeding all
+      // seven chips is semantically identical when saved back.
+      _days
+        ..clear()
+        ..addAll(
+            editing.days.isEmpty ? const [1, 2, 3, 4, 5, 6, 7] : editing.days);
+      positive = editing.vibrate;
+    }
     SleepAlarmStore.load();
   }
 
@@ -69,6 +86,11 @@ class _SleepAddAlarmViewState extends State<SleepAddAlarmView> {
     setState(() => _saving = true);
     try {
       await SleepAlarmStore.load();
+      final editing = widget.alarm;
+      if (editing != null) {
+        await _saveEdit(editing);
+        return;
+      }
       final alarm = SleepAlarm(
         id: SleepAlarmStore.nextId,
         bedHour: _bedtime.hour,
@@ -128,6 +150,76 @@ class _SleepAddAlarmViewState extends State<SleepAddAlarmView> {
       if (mounted) {
         setState(() {});
       }
+    }
+  }
+
+  /// Saves an edit of [editing]: persist first, then cancel the OLD alarm's
+  /// schedule (its day set decides which notification ids exist, so days the
+  /// edit removes are wiped too), then schedule the updated alarm when it is
+  /// enabled. copyWith preserves id and enabled, so notification ids and the
+  /// on/off state survive the edit. Any failure rolls the store back and
+  /// best-effort reschedules the old alarm.
+  Future<void> _saveEdit(SleepAlarm editing) async {
+    final updated = editing.copyWith(
+      bedHour: _bedtime.hour,
+      bedMinute: _bedtime.minute,
+      wakeHour: _wakeTime.hour,
+      wakeMinute: _wakeTime.minute,
+      days: _days.toList()..sort(),
+      vibrate: positive,
+    );
+    try {
+      await SleepAlarmStore.update(updated);
+    } catch (_) {
+      if (!mounted) {
+        return;
+      }
+      showSnackBar(
+        context,
+        AppLocalizations.of(context).sleepCouldNotUpdateAlarm,
+        AppColor.red,
+      );
+      return;
+    }
+    try {
+      await SleepAlarmScheduler.cancel(editing);
+      if (updated.enabled) {
+        await SleepAlarmScheduler.schedule(updated);
+      }
+    } catch (error) {
+      try {
+        await SleepAlarmStore.update(editing);
+      } catch (rollbackError) {
+        AppLogger.error(
+            '_SleepAddAlarmViewState._saveEdit rollback', rollbackError);
+      }
+      if (editing.enabled) {
+        try {
+          await SleepAlarmScheduler.schedule(editing);
+        } catch (rollbackError) {
+          AppLogger.error(
+            '_SleepAddAlarmViewState._saveEdit reschedule',
+            rollbackError,
+          );
+        }
+      }
+      if (!mounted) {
+        return;
+      }
+      final l10n = AppLocalizations.of(context);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            error is LocalTimeZoneUnavailableException
+                ? l10n.notificationTimeZoneUnavailable
+                : l10n.sleepCouldNotScheduleAlarm,
+          ),
+        ),
+      );
+      return;
+    }
+    if (mounted) {
+      Navigator.pop(context);
     }
   }
 
@@ -191,7 +283,7 @@ class _SleepAddAlarmViewState extends State<SleepAddAlarmView> {
           },
         ),
         title: appBarTitle(
-          l10n.addAlarm,
+          widget.alarm != null ? l10n.profileEditButton : l10n.addAlarm,
           fontSize: 16,
           fontFamily: AppStrings.fontFamilyBody,
         ),
@@ -396,7 +488,7 @@ class _SleepAddAlarmViewState extends State<SleepAddAlarmView> {
                     const SizedBox(height: 24),
                     NormalButton(
                       textColor: AppColor.primaryText,
-                      text: l10n.add,
+                      text: widget.alarm != null ? l10n.save : l10n.add,
                       onPressed: _saving ? () {} : _save,
                       backgroundColor: AppColor.white,
                       widthSize: 315,

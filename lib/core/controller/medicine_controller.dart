@@ -192,6 +192,78 @@ class MedicineController extends Notifier<MedicineState> {
     });
   }
 
+  /// Replaces the stored entry whose name matches [original] with [updated].
+  ///
+  /// Medicines have no record id, so the original name is the identity (the
+  /// same match [removeMedicine] uses). Notification alarms are NOT touched
+  /// here: the caller cancels the old medicine's alarms and schedules the
+  /// updated one's, mirroring how creation persists before scheduling.
+  /// Returns `false` without changing memory or storage when no entry
+  /// matches or the write is rejected.
+  Future<bool> updateMedicine(Medicine original, Medicine updated) {
+    return _serialize(() async {
+      try {
+        final SharedPreferences prefs = await SharedPreferences.getInstance();
+        final List<String> stored =
+            prefs.getStringList(storageKey) ?? <String>[];
+        final List<String> next = List<String>.of(stored);
+        var index = -1;
+        for (var i = 0; i < stored.length; i++) {
+          try {
+            final Medicine medicine = Medicine.fromJson(
+                jsonDecode(stored[i]) as Map<String, dynamic>);
+            if (medicine.medicineName == original.medicineName) {
+              index = i;
+              break;
+            }
+          } catch (_) {
+            // Keep corrupt entries so a separate load can report them.
+          }
+        }
+        if (index == -1) {
+          return false;
+        }
+        next[index] = jsonEncode(updated.toJson());
+        if (!await prefs.setStringList(storageKey, next)) {
+          AppLogger.error(
+            'MedicineController.updateMedicine',
+            'Storage rejected the reminder write.',
+          );
+          return false;
+        }
+        if (!ref.mounted) {
+          return false;
+        }
+        final medicines = List<Medicine>.of(state.medicines);
+        final memoryIndex = medicines.indexWhere(
+          (Medicine medicine) => medicine.medicineName == original.medicineName,
+        );
+        if (memoryIndex == -1) {
+          medicines.insert(
+            index < medicines.length ? index : medicines.length,
+            updated,
+          );
+        } else {
+          medicines[memoryIndex] = updated;
+        }
+        state = state.copyWith(
+          medicines: medicines,
+          skippedRescheduleNames: state.skippedRescheduleNames
+              .map(
+                (String name) => name == original.medicineName
+                    ? updated.medicineName ?? name
+                    : name,
+              )
+              .toList(),
+        );
+        return true;
+      } catch (error) {
+        AppLogger.error('MedicineController.updateMedicine', error);
+        return false;
+      }
+    });
+  }
+
   Future<void> _cancelNotifications(Medicine medicine) async {
     final List<dynamic>? ids = medicine.notificationIDs;
     final int interval = medicine.interval ?? 0;

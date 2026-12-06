@@ -9,7 +9,11 @@ import 'package:nutrifix/core/utils/responsive.dart';
 import '../view/reminder/new_entry/new_entry_controller.dart';
 
 class IntervalSelection extends ConsumerStatefulWidget {
-  const IntervalSelection({super.key});
+  const IntervalSelection({super.key, this.initialInterval});
+
+  /// Interval to show selected when the form opens (the edit flow). Values
+  /// outside the offered intervals keep the empty hint.
+  final int? initialInterval;
 
   @override
   ConsumerState<IntervalSelection> createState() => _IntervalSelectionState();
@@ -18,6 +22,16 @@ class IntervalSelection extends ConsumerStatefulWidget {
 class _IntervalSelectionState extends ConsumerState<IntervalSelection> {
   final _intervals = [6, 8, 12, 24];
   var _selected = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    final initial = widget.initialInterval;
+    if (initial != null && _intervals.contains(initial)) {
+      _selected = initial;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
