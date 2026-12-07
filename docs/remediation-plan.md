@@ -100,6 +100,24 @@ Rule: no commit or push without explicit GO. Every wave is one rollback unit.
 | 7a | 0 issues | 805 passed | c337db4 |
 | 8a | 0 issues | 814 passed | f3ccb7f |
 | 9 | 0 issues | 815 passed | 0ba5683 |
+| 7b-1 workout | 0 issues | 815 passed | 4f07848 |
+| 7b-2 meal | 0 issues | 815 passed | 13cb54e |
+| 7b-3 sleep | 0 issues | 815 passed | 278dd6f |
+| 7b-4 photo | 0 issues | 815 passed | 7804489 |
+| 7b-5 home/profile | 0 issues | 815 passed | ba42f3f |
+| 7c auth controller | 0 issues | 825 passed | 1e41f8f |
+| 7d typed widgets | 0 issues | 825 passed | 7f977eb |
+
+## Remaining (not in this campaign)
+- [ ] Facade removal + test migration for the 4 stores (production code is converted; tests and `account_data_registration` still use the facade).
+- [ ] Network-seam test migration (A-9) and static mirrors (A-8).
+- [ ] Storage-path consolidation: `AppStorage` singleton vs raw `SharedPreferences` vs `CacheHelper` (A-5).
+- [ ] Model codegen adoption, e.g. json_serializable/freezed (A-11) — larger decision.
+- [ ] `AppColor.isDark` global flag behind a provider (M-7).
+- [ ] Remaining Map-typed widget APIs (list in the Wave 7d report) and `textTheme.*!` unwraps (CQ-6, CQ-9).
+- [ ] `registerAppDependencies` shim (31 test files use it) and the notification broadcast stream (a test listens).
+- [ ] Rename the `test/river_*/new/` mirror directories to `features/`.
+- Owner-side: deploy firestore rules, enforce App Check, confirm GCP API-key restrictions.
 
 Baseline at 9a012de: analyze 0 issues, 803 tests (6 dead tests pruned in Wave 1).
 
