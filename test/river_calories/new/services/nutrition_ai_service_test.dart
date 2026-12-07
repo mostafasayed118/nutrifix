@@ -1,11 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nutrifix/core/services/river_ai_service.dart';
 import 'package:nutrifix/river_calories/features/services/nutrition_ai_service.dart';
 
 void main() {
   late NutritionAiService service;
 
   setUp(() {
-    service = NutritionAiService();
+    service = NutritionAiService(RiverAiService());
   });
 
   test('extractNutritionValue parses values from a multi-line response', () {

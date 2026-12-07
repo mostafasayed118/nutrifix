@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nutrifix/app/composition/service_providers.dart';
 import 'package:nutrifix/core/ai/saved_plan_actions.dart';
 import 'package:nutrifix/core/ai/saved_plan_store.dart';
 import 'package:nutrifix/core/services/river_ai_service.dart';

@@ -1,16 +1,14 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 
 import 'package:nutrifix/core/services/river_ai_service.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 
-final Provider<NutritionAiService> nutritionAiServiceProvider =
-    Provider<NutritionAiService>((ref) => NutritionAiService());
-
 class NutritionAiService {
+  NutritionAiService(this._aiService);
+
   static const int maxResponseLength = 20000;
 
-  final RiverAiService _aiService = RiverAiService();
+  final RiverAiService _aiService;
 
   Future<Map<String, dynamic>> getNutritionValues(XFile file) async {
     const prompt =
