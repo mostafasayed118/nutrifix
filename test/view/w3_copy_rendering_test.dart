@@ -21,10 +21,10 @@ void main() {
 
   setUpAll(() => initIsolatedAppStorage('w3_copy_rendering'));
   setUp(() async {
-    MealScheduleStore.resetForTest();
+    MealScheduleStore.instance.resetForTest();
     await AppStorage().erase();
   });
-  tearDown(MealScheduleStore.resetForTest);
+  tearDown(MealScheduleStore.instance.resetForTest);
 
   testWidgets('meal result empty state reads No meal plan generated',
       (tester) async {
@@ -108,7 +108,7 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
-    await tester.runAsync(MealScheduleStore.load);
+    await tester.runAsync(MealScheduleStore.instance.load);
     await tester.pumpApp(
       const MaterialApp(
         locale: Locale('en'),
@@ -131,7 +131,7 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
-    await tester.runAsync(MealScheduleStore.load);
+    await tester.runAsync(MealScheduleStore.instance.load);
     await tester.pumpApp(
       const MaterialApp(
         locale: Locale('ar'),

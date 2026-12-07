@@ -17,15 +17,15 @@ void main() {
   });
 
   setUp(() async {
-    WorkoutScheduleStore.resetForTest();
+    WorkoutScheduleStore.instance.resetForTest();
     await AppStorage().erase();
   });
-  tearDown(WorkoutScheduleStore.resetForTest);
+  tearDown(WorkoutScheduleStore.instance.resetForTest);
 
   Future<WorkoutScheduleEntry> seedEntry() async {
-    await WorkoutScheduleStore.load();
+    await WorkoutScheduleStore.instance.load();
     final entry = WorkoutScheduleEntry(
-      id: WorkoutScheduleStore.nextId,
+      id: WorkoutScheduleStore.instance.nextId,
       date: DateTime(2026, 10, 21),
       hour: 18,
       minute: 45,
@@ -33,8 +33,8 @@ void main() {
       done: true,
       caloriesKcal: 210,
     );
-    await WorkoutScheduleStore.add(entry);
-    return WorkoutScheduleStore.entries.single;
+    await WorkoutScheduleStore.instance.add(entry);
+    return WorkoutScheduleStore.instance.entries.single;
   }
 
   testWidgets('editing pre-fills the title and updates in place', (
@@ -76,7 +76,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
 
     expect(tester.takeException(), isNull);
-    final stored = WorkoutScheduleStore.entries;
+    final stored = WorkoutScheduleStore.instance.entries;
     expect(stored, hasLength(1));
     expect(stored.single.id, entry.id);
     expect(stored.single.title, 'Lower Body Blast');

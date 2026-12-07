@@ -18,7 +18,7 @@ void main() {
     SharedPreferences.setMockInitialValues(<String, Object>{});
   });
 
-  setUp(WorkoutScheduleStore.resetForTest);
+  setUp(WorkoutScheduleStore.instance.resetForTest);
 
   Future<void> pumpTracker(
     WidgetTester tester, {
@@ -32,13 +32,13 @@ void main() {
     await tester.runAsync(() async {
       await AppStorage.init();
       await AppStorage().erase();
-      await WorkoutScheduleStore.load();
+      await WorkoutScheduleStore.instance.load();
     });
     if (entry != null) {
-      await WorkoutScheduleStore.add(entry);
+      await WorkoutScheduleStore.instance.add(entry);
     }
     for (final extra in extraEntries) {
-      await WorkoutScheduleStore.add(extra);
+      await WorkoutScheduleStore.instance.add(extra);
     }
 
     await tester.pumpApp(

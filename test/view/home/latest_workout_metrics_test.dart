@@ -37,9 +37,9 @@ WorkoutScheduleEntry _entry(
 
 Future<void> _seed(WidgetTester tester, List<WorkoutScheduleEntry> entries) {
   return tester.runAsync(() async {
-    await WorkoutScheduleStore.load();
+    await WorkoutScheduleStore.instance.load();
     for (final entry in entries) {
-      await WorkoutScheduleStore.add(entry);
+      await WorkoutScheduleStore.instance.add(entry);
     }
   });
 }
@@ -73,11 +73,11 @@ void main() {
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
     registerAppDependencies();
-    WorkoutScheduleStore.resetForTest();
+    WorkoutScheduleStore.instance.resetForTest();
     await AppStorage().erase();
   });
 
-  tearDown(WorkoutScheduleStore.resetForTest);
+  tearDown(WorkoutScheduleStore.instance.resetForTest);
 
   testWidgets('renders honest placeholders when the entry has no metrics', (
     tester,

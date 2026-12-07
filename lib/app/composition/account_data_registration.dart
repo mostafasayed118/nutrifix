@@ -11,9 +11,13 @@ import 'package:nutrifix/river_calories/features/viewmodels/nutrition_controller
 import 'package:nutrifix/river_meal/features/viewmodels/meal_plan_viewmodel.dart';
 import 'package:nutrifix/river_workout/features/viewmodels/workout_plan_viewmodel.dart';
 import 'package:nutrifix/view/home/daily_target_store.dart';
+import 'package:nutrifix/view/meal_planner/meal_schedule_repository.dart';
 import 'package:nutrifix/view/meal_planner/meal_schedule_store.dart';
+import 'package:nutrifix/view/photo_progress/progress_photo_repository.dart';
 import 'package:nutrifix/view/photo_progress/progress_photo_store.dart';
+import 'package:nutrifix/view/sleep_tracker/sleep_alarm_repository.dart';
 import 'package:nutrifix/view/sleep_tracker/sleep_alarm_store.dart';
+import 'package:nutrifix/view/workout_tracker/workout_schedule_repository.dart';
 import 'package:nutrifix/view/workout_tracker/workout_schedule_store.dart';
 
 bool _registered = false;
@@ -48,30 +52,30 @@ void registerAccountDataScopes({ProviderContainer? container}) {
     ),
     AccountDataScope(
       name: 'progress photos',
-      storageKeys: const <String>{ProgressPhotoStore.storageKey},
+      storageKeys: const <String>{ProgressPhotoRepository.defaultStorageKey},
       clearMemory: () async {
-        ProgressPhotoStore.clear();
+        ProgressPhotoStore.instance.clear();
       },
     ),
     AccountDataScope(
       name: 'workout schedule',
-      storageKeys: const <String>{WorkoutScheduleStore.storageKey},
+      storageKeys: const <String>{WorkoutScheduleRepository.defaultStorageKey},
       clearMemory: () async {
-        WorkoutScheduleStore.clear();
+        WorkoutScheduleStore.instance.clear();
       },
     ),
     AccountDataScope(
       name: 'meal schedule',
-      storageKeys: const <String>{MealScheduleStore.storageKey},
+      storageKeys: const <String>{MealScheduleRepository.defaultStorageKey},
       clearMemory: () async {
-        MealScheduleStore.clear();
+        MealScheduleStore.instance.clear();
       },
     ),
     AccountDataScope(
       name: 'sleep alarms',
-      storageKeys: const <String>{SleepAlarmStore.storageKey},
+      storageKeys: const <String>{SleepAlarmRepository.defaultStorageKey},
       clearMemory: () async {
-        SleepAlarmStore.clear();
+        SleepAlarmStore.instance.clear();
       },
     ),
     const AccountDataScope(

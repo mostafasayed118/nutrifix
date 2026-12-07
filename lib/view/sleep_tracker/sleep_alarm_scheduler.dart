@@ -179,8 +179,8 @@ class SleepAlarmScheduler {
   /// Re-schedules every enabled alarm, e.g. at app start after a timezone
   /// change. A failure for one alarm is logged and does not stop the rest.
   static Future<void> rescheduleEnabled() async {
-    await SleepAlarmStore.load();
-    for (final alarm in SleepAlarmStore.alarms) {
+    await SleepAlarmStore.instance.load();
+    for (final alarm in SleepAlarmStore.instance.alarms) {
       if (!alarm.enabled) {
         continue;
       }

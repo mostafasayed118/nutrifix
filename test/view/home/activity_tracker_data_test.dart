@@ -23,7 +23,7 @@ Future<void> _addEntry({
   int? caloriesKcal,
   int? durationMinutes,
 }) async {
-  await WorkoutScheduleStore.add(
+  await WorkoutScheduleStore.instance.add(
     WorkoutScheduleEntry(
       id: id,
       date: date,
@@ -46,13 +46,13 @@ void main() {
 
   setUp(() async {
     registerAppDependencies();
-    WorkoutScheduleStore.resetForTest();
+    WorkoutScheduleStore.instance.resetForTest();
     await AppStorage().erase();
     DailyTargetStore.resetForTest();
   });
 
   tearDown(() {
-    WorkoutScheduleStore.resetForTest();
+    WorkoutScheduleStore.instance.resetForTest();
     DailyTargetStore.resetForTest();
   });
 

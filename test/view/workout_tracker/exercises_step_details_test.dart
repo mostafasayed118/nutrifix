@@ -27,11 +27,11 @@ void main() {
   });
 
   setUp(() async {
-    WorkoutScheduleStore.resetForTest();
+    WorkoutScheduleStore.instance.resetForTest();
     await AppStorage().erase();
   });
 
-  tearDown(WorkoutScheduleStore.resetForTest);
+  tearDown(WorkoutScheduleStore.instance.resetForTest);
 
   testWidgets('omits the fabricated calorie value', (tester) async {
     tester.view.physicalSize = const Size(800, 1600);
@@ -66,8 +66,8 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
-    await tester.runAsync(WorkoutScheduleStore.load);
-    await WorkoutScheduleStore.add(
+    await tester.runAsync(WorkoutScheduleStore.instance.load);
+    await WorkoutScheduleStore.instance.add(
       WorkoutScheduleEntry(
         id: 1,
         date: DateTime.now(),
@@ -106,7 +106,7 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.byType(FinishedWorkoutView), findsOneWidget);
     expect(find.text('HOST'), findsNothing);
-    final entry = WorkoutScheduleStore.entries.single;
+    final entry = WorkoutScheduleStore.instance.entries.single;
     expect(entry.done, isTrue);
     expect(entry.caloriesKcal, 210);
     expect(entry.durationMinutes, 32);
@@ -117,8 +117,8 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
-    await tester.runAsync(WorkoutScheduleStore.load);
-    await WorkoutScheduleStore.add(
+    await tester.runAsync(WorkoutScheduleStore.instance.load);
+    await WorkoutScheduleStore.instance.add(
       WorkoutScheduleEntry(
         id: 9,
         date: DateTime.now(),
@@ -140,6 +140,6 @@ void main() {
       find.text('Open this from a scheduled workout'),
       findsOneWidget,
     );
-    expect(WorkoutScheduleStore.entries.single.done, isFalse);
+    expect(WorkoutScheduleStore.instance.entries.single.done, isFalse);
   });
 }

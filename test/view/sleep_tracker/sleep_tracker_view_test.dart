@@ -18,10 +18,10 @@ void main() {
   });
 
   setUp(() async {
-    SleepAlarmStore.resetForTest();
+    SleepAlarmStore.instance.resetForTest();
     await AppStorage().erase();
   });
-  tearDown(SleepAlarmStore.resetForTest);
+  tearDown(SleepAlarmStore.instance.resetForTest);
 
   testWidgets('renders the stored alarm rows and an empty sleep summary', (
     tester,
@@ -29,8 +29,8 @@ void main() {
     tester.view.physicalSize = const Size(800, 1600);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
-    await tester.runAsync(SleepAlarmStore.load);
-    await SleepAlarmStore.add(
+    await tester.runAsync(SleepAlarmStore.instance.load);
+    await SleepAlarmStore.instance.add(
       SleepAlarm(
         id: 1,
         bedHour: 22,
@@ -68,8 +68,8 @@ void main() {
     tester.view.physicalSize = const Size(800, 1600);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
-    await tester.runAsync(SleepAlarmStore.load);
-    await SleepAlarmStore.add(
+    await tester.runAsync(SleepAlarmStore.instance.load);
+    await SleepAlarmStore.instance.add(
       SleepAlarm(
         id: 1,
         bedHour: 22,
@@ -80,7 +80,7 @@ void main() {
       ),
     );
     final otherWeekday = DateTime.now().weekday % 7 + 1;
-    await SleepAlarmStore.add(
+    await SleepAlarmStore.instance.add(
       SleepAlarm(
         id: 2,
         bedHour: 23,

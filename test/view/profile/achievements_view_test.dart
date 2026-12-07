@@ -22,9 +22,9 @@ const MethodChannel _pathProviderChannel = MethodChannel(
 );
 
 Future<void> _loadStores() async {
-  await WorkoutScheduleStore.load();
-  await MealScheduleStore.load();
-  await SleepAlarmStore.load();
+  await WorkoutScheduleStore.instance.load();
+  await MealScheduleStore.instance.load();
+  await SleepAlarmStore.instance.load();
 }
 
 void main() {
@@ -41,15 +41,15 @@ void main() {
 
   setUp(() async {
     await AppStorage().erase();
-    WorkoutScheduleStore.resetForTest();
-    MealScheduleStore.resetForTest();
-    SleepAlarmStore.resetForTest();
+    WorkoutScheduleStore.instance.resetForTest();
+    MealScheduleStore.instance.resetForTest();
+    SleepAlarmStore.instance.resetForTest();
   });
 
   tearDown(() {
-    WorkoutScheduleStore.resetForTest();
-    MealScheduleStore.resetForTest();
-    SleepAlarmStore.resetForTest();
+    WorkoutScheduleStore.instance.resetForTest();
+    MealScheduleStore.instance.resetForTest();
+    SleepAlarmStore.instance.resetForTest();
   });
 
   testWidgets('shows the empty state when nothing is unlocked', (tester) async {
@@ -74,7 +74,7 @@ void main() {
   testWidgets('unlocks First Workout when today has an entry', (tester) async {
     await tester.runAsync(_loadStores);
     final now = DateTime.now();
-    await WorkoutScheduleStore.add(
+    await WorkoutScheduleStore.instance.add(
       WorkoutScheduleEntry(
         id: 1,
         date: DateTime(now.year, now.month, now.day),
@@ -158,7 +158,7 @@ void main() {
     tester,
   ) async {
     await tester.runAsync(_loadStores);
-    await SleepAlarmStore.add(
+    await SleepAlarmStore.instance.add(
       SleepAlarm(
         id: 1,
         bedHour: 22,

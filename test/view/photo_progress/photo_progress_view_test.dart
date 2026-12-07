@@ -24,7 +24,7 @@ void main() {
   });
 
   setUp(() async {
-    ProgressPhotoStore.resetForTest();
+    ProgressPhotoStore.instance.resetForTest();
     await AppStorage().erase();
   });
 
@@ -34,8 +34,8 @@ void main() {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
-    ProgressPhotoStore.resetForTest();
-    await tester.runAsync(ProgressPhotoStore.load);
+    ProgressPhotoStore.instance.resetForTest();
+    await tester.runAsync(ProgressPhotoStore.instance.load);
 
     await tester.pumpApp(
       const MaterialApp(
@@ -60,8 +60,8 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
-    await tester.runAsync(ProgressPhotoStore.load);
-    await ProgressPhotoStore.add(
+    await tester.runAsync(ProgressPhotoStore.instance.load);
+    await ProgressPhotoStore.instance.add(
       ProgressPhoto(
         id: 1,
         path: 'assets/images/logo_1.png',
@@ -107,9 +107,9 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
-    await tester.runAsync(ProgressPhotoStore.load);
+    await tester.runAsync(ProgressPhotoStore.instance.load);
     for (var id = 1; id <= 60; id++) {
-      await ProgressPhotoStore.add(
+      await ProgressPhotoStore.instance.add(
         ProgressPhoto(
           id: id,
           path: 'assets/images/logo_1.png',
@@ -140,7 +140,7 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
-    await tester.runAsync(ProgressPhotoStore.load);
+    await tester.runAsync(ProgressPhotoStore.instance.load);
 
     final navigatorKey = GlobalKey<NavigatorState>();
     await tester.pumpApp(
@@ -181,7 +181,7 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
-    await tester.runAsync(ProgressPhotoStore.load);
+    await tester.runAsync(ProgressPhotoStore.instance.load);
 
     final navigatorKey = GlobalKey<NavigatorState>();
     await tester.pumpApp(

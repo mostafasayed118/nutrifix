@@ -37,7 +37,7 @@ class ProgressPhotoService {
   /// without a real storage failure.
   @visibleForTesting
   static Future<void> Function(ProgressPhoto photo) persistPhoto =
-      ProgressPhotoStore.add;
+      ProgressPhotoStore.instance.add;
 
   Future<ProgressPhoto?> pickAndSave(ImageSource source) async {
     final XFile? picked;

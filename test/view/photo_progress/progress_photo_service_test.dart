@@ -61,15 +61,15 @@ void main() {
   });
 
   setUp(() async {
-    ProgressPhotoStore.resetForTest();
+    ProgressPhotoStore.instance.resetForTest();
     await AppStorage().erase();
     platform = _FakePickerPlatform();
     ImagePickerPlatform.instance = platform;
   });
 
   tearDown(() {
-    ProgressPhotoStore.resetForTest();
-    ProgressPhotoService.persistPhoto = ProgressPhotoStore.add;
+    ProgressPhotoStore.instance.resetForTest();
+    ProgressPhotoService.persistPhoto = ProgressPhotoStore.instance.add;
   });
 
   test('a cancelled pick returns null', () async {

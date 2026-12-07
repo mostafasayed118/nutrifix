@@ -17,27 +17,27 @@ void main() {
   });
 
   setUp(() async {
-    MealScheduleStore.resetForTest();
+    MealScheduleStore.instance.resetForTest();
     await AppStorage().erase();
   });
-  tearDown(MealScheduleStore.resetForTest);
+  tearDown(MealScheduleStore.instance.resetForTest);
 
   testWidgets('saving edits food, type and calories in place', (tester) async {
     tester.view.physicalSize = const Size(800, 1600);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
-    await MealScheduleStore.load();
+    await MealScheduleStore.instance.load();
     final entry = MealScheduleEntry(
-      id: MealScheduleStore.nextId,
+      id: MealScheduleStore.instance.nextId,
       date: DateTime(2026, 10, 21),
       mealType: 'Breakfast',
       foodName: 'Blueberry Pancake',
       calories: 230,
       done: true,
     );
-    await MealScheduleStore.add(entry);
-    final stored = MealScheduleStore.entries.single;
+    await MealScheduleStore.instance.add(entry);
+    final stored = MealScheduleStore.instance.entries.single;
 
     final navigatorKey = GlobalKey<NavigatorState>();
     await tester.pumpApp(
@@ -72,7 +72,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
 
     expect(tester.takeException(), isNull);
-    final updated = MealScheduleStore.entries;
+    final updated = MealScheduleStore.instance.entries;
     expect(updated, hasLength(1));
     expect(updated.single.id, stored.id);
     expect(updated.single.foodName, 'Oat Bowl');

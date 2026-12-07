@@ -69,13 +69,13 @@ void main() {
   test(
       'rescheduleEnabled only schedules enabled alarms and survives '
       'per-alarm failures', () async {
-    SleepAlarmStore.resetForTest();
+    SleepAlarmStore.instance.resetForTest();
     await AppStorage().erase();
     addTearDown(() {
-      SleepAlarmStore.resetForTest();
+      SleepAlarmStore.instance.resetForTest();
     });
-    await SleepAlarmStore.load();
-    await SleepAlarmStore.add(
+    await SleepAlarmStore.instance.load();
+    await SleepAlarmStore.instance.add(
       SleepAlarm(
         id: 1,
         bedHour: 21,
@@ -84,7 +84,7 @@ void main() {
         wakeMinute: 0,
       ),
     );
-    await SleepAlarmStore.add(
+    await SleepAlarmStore.instance.add(
       SleepAlarm(
         id: 2,
         bedHour: 22,

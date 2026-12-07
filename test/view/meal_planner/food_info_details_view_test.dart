@@ -80,12 +80,12 @@ void main() {
   setUpAll(() => initIsolatedAppStorage('food_info_details'));
   setUp(() async {
     AppColor.isDark = false;
-    MealScheduleStore.resetForTest();
+    MealScheduleStore.instance.resetForTest();
     await AppStorage().erase();
   });
   tearDown(() {
     AppColor.isDark = false;
-    MealScheduleStore.resetForTest();
+    MealScheduleStore.instance.resetForTest();
   });
 
   testWidgets('renders the food real fields without fabricated sections', (
@@ -229,7 +229,7 @@ void main() {
 
   testWidgets('Add to meal flow still works with the new sections',
       (tester) async {
-    await tester.runAsync(MealScheduleStore.load);
+    await tester.runAsync(MealScheduleStore.instance.load);
     await _pump(tester, dObj: _pancakeFood(AppLocalizationsEn()));
 
     expect(find.text(_ingredientsTitle), findsOneWidget);
@@ -243,7 +243,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Added to Lunch'), findsOneWidget);
-    expect(MealScheduleStore.entries.single.foodName,
+    expect(MealScheduleStore.instance.entries.single.foodName,
         AppLocalizationsEn().mealFoodNameBlueberryPancake);
   });
 }

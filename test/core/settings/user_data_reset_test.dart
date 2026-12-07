@@ -18,10 +18,10 @@ import 'package:nutrifix/river_calories/features/viewmodels/nutrition_controller
 import 'package:nutrifix/river_meal/features/viewmodels/meal_plan_viewmodel.dart';
 import 'package:nutrifix/river_workout/features/viewmodels/workout_plan_viewmodel.dart';
 import 'package:nutrifix/view/home/daily_target_store.dart';
-import 'package:nutrifix/view/meal_planner/meal_schedule_store.dart';
-import 'package:nutrifix/view/photo_progress/progress_photo_store.dart';
-import 'package:nutrifix/view/sleep_tracker/sleep_alarm_store.dart';
-import 'package:nutrifix/view/workout_tracker/workout_schedule_store.dart';
+import 'package:nutrifix/view/meal_planner/meal_schedule_repository.dart';
+import 'package:nutrifix/view/photo_progress/progress_photo_repository.dart';
+import 'package:nutrifix/view/sleep_tracker/sleep_alarm_repository.dart';
+import 'package:nutrifix/view/workout_tracker/workout_schedule_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../support/temp_storage.dart';
@@ -96,10 +96,10 @@ void main() {
       'fullName': 'Nour',
       'weight': '72',
     });
-    await box.write(WorkoutScheduleStore.storageKey, <Object>[]);
-    await box.write(MealScheduleStore.storageKey, <Object>[]);
-    await box.write(SleepAlarmStore.storageKey, <Object>[]);
-    await box.write(ProgressPhotoStore.storageKey, <Object>[]);
+    await box.write(WorkoutScheduleRepository.defaultStorageKey, <Object>[]);
+    await box.write(MealScheduleRepository.defaultStorageKey, <Object>[]);
+    await box.write(SleepAlarmRepository.defaultStorageKey, <Object>[]);
+    await box.write(ProgressPhotoRepository.defaultStorageKey, <Object>[]);
     await box.write(DailyTargetStore.storageKey, <String, int>{});
     await box.write(AiConsent.storageKey, true);
     await box.write(ManualHealthStore.key, <String, dynamic>{
@@ -116,10 +116,10 @@ void main() {
     await UserDataReset.clear();
 
     expect(box.read(LocalProfile.storageKey), isNull);
-    expect(box.read(WorkoutScheduleStore.storageKey), isNull);
-    expect(box.read(MealScheduleStore.storageKey), isNull);
-    expect(box.read(SleepAlarmStore.storageKey), isNull);
-    expect(box.read(ProgressPhotoStore.storageKey), isNull);
+    expect(box.read(WorkoutScheduleRepository.defaultStorageKey), isNull);
+    expect(box.read(MealScheduleRepository.defaultStorageKey), isNull);
+    expect(box.read(SleepAlarmRepository.defaultStorageKey), isNull);
+    expect(box.read(ProgressPhotoRepository.defaultStorageKey), isNull);
     expect(box.read(DailyTargetStore.storageKey), isNull);
     expect(box.read(AiConsent.storageKey), isNull);
     expect(box.read(ManualHealthStore.key), isNull);
@@ -141,12 +141,12 @@ void main() {
     await box.write(LocalProfile.storageKey, <String, dynamic>{
       'fullName': 'Nour',
     });
-    await box.write(WorkoutScheduleStore.storageKey, <Object>[]);
+    await box.write(WorkoutScheduleRepository.defaultStorageKey, <Object>[]);
 
     await UserDataReset.clear();
 
     expect(box.read(LocalProfile.storageKey), isNull);
-    expect(box.read(WorkoutScheduleStore.storageKey), isNull);
+    expect(box.read(WorkoutScheduleRepository.defaultStorageKey), isNull);
     expect(progress.existsSync(), isFalse);
     final preferences = await SharedPreferences.getInstance();
     expect(preferences.containsKey(MedicineController.storageKey), isFalse);

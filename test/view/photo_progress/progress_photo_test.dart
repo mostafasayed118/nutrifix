@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nutrifix/core/storage/app_storage.dart';
 import 'package:nutrifix/view/photo_progress/models/progress_photo.dart';
+import 'package:nutrifix/view/photo_progress/progress_photo_repository.dart';
 import 'package:nutrifix/view/photo_progress/progress_photo_store.dart';
 
 import '../../support/temp_storage.dart';
@@ -57,7 +58,7 @@ void main() {
     setUpAll(() => initIsolatedAppStorage('progress_photo'));
 
     setUp(() async {
-      ProgressPhotoStore.resetForTest();
+      ProgressPhotoStore.instance.resetForTest();
       await AppStorage().erase();
     });
 
@@ -110,7 +111,7 @@ void main() {
 
     test('the store keeps valid legacy entries and drops malformed ones',
         () async {
-      await AppStorage().write(ProgressPhotoStore.storageKey, [
+      await AppStorage().write(ProgressPhotoRepository.defaultStorageKey, [
         {'id': '1', 'path': 'a.jpg', 'date': '2026-01-01T00:00:00.000'},
         {'id': 2, 'path': 'b.jpg'},
         {
@@ -121,9 +122,10 @@ void main() {
         },
       ]);
 
-      await ProgressPhotoStore.load();
+      await ProgressPhotoStore.instance.load();
 
-      expect(ProgressPhotoStore.photos.map((photo) => photo.id), [1, 3]);
+      expect(
+          ProgressPhotoStore.instance.photos.map((photo) => photo.id), [1, 3]);
     });
   });
 }
