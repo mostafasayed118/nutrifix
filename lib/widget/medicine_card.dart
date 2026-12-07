@@ -17,6 +17,7 @@ class MedicineCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final String medicineName = medicine.getName;
     return InkWell(
       highlightColor: AppColor.white,
       splashColor: AppColor.primaryColor1.withValues(alpha: 0.2),
@@ -67,9 +68,9 @@ class MedicineCard extends StatelessWidget {
             const Spacer(),
             //hero tag animation, later
             Hero(
-              tag: medicine.medicineName!,
+              tag: medicineName,
               child: Text(
-                medicine.medicineName!,
+                medicineName,
                 overflow: TextOverflow.fade,
                 textAlign: TextAlign.start,
                 style: Theme.of(context).textTheme.titleLarge!.copyWith(

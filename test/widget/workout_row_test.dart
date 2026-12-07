@@ -1,17 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
+import 'package:nutrifix/view/workout_tracker/models/workout_schedule_entry.dart';
 import 'package:nutrifix/widget/workout_row.dart';
 
 import '../support/pump_app.dart';
 
-const Map<String, Object> _squats = <String, Object>{
-  'image': 'assets/images/Workout_1.png',
-  'name': 'Squats',
-  'kcal': 120,
-  'time': 10,
-  'progress': 0.5,
-};
+final WorkoutScheduleEntry _squats = WorkoutScheduleEntry(
+  id: 1,
+  date: DateTime(2026, 1, 1),
+  hour: 8,
+  minute: 0,
+  title: 'Squats',
+  done: true,
+  caloriesKcal: 120,
+  durationMinutes: 10,
+);
+const String _squatsImage = 'assets/images/Workout_1.png';
 
 void main() {
   testWidgets('renders the workout name, calories and duration', (
@@ -23,11 +28,13 @@ void main() {
     final l10n = await AppLocalizations.delegate.load(const Locale('en'));
 
     await tester.pumpApp(
-      const MaterialApp(
-        locale: Locale('en'),
+      MaterialApp(
+        locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: [Locale('en'), Locale('ar')],
-        home: Scaffold(body: WorkoutRow(wObj: _squats)),
+        supportedLocales: const [Locale('en'), Locale('ar')],
+        home: Scaffold(
+          body: WorkoutRow(entry: _squats, image: _squatsImage),
+        ),
       ),
     );
     await tester.pump();

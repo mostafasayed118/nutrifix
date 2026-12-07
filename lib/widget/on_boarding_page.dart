@@ -2,8 +2,21 @@ import 'package:flutter/material.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 
+/// One onboarding slide: the art plus its title and subtitle.
+class OnboardingPageData {
+  const OnboardingPageData({
+    required this.title,
+    required this.subtitle,
+    required this.image,
+  });
+
+  final String title;
+  final String subtitle;
+  final String image;
+}
+
 class OnBoardingPage extends StatelessWidget {
-  final Map pageObject;
+  final OnboardingPageData pageObject;
   const OnBoardingPage({super.key, required this.pageObject});
 
   @override
@@ -36,7 +49,7 @@ class OnBoardingPage extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Image.asset(
-              pageObject['image'].toString(),
+              pageObject.image,
               width: imageWidth,
               fit: BoxFit.fitWidth,
             ),
@@ -45,7 +58,7 @@ class OnBoardingPage extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 15),
               child: Text(
                 // textAlign: TextAlign.center, // ask rahma for this feature
-                pageObject['title'].toString(),
+                pageObject.title,
                 style: titleStyle,
               ),
             ),
@@ -54,7 +67,7 @@ class OnBoardingPage extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 15),
               child: Text(
                 // textAlign: TextAlign.center, // ask rahma for this feature
-                pageObject['subtitle'].toString(),
+                pageObject.subtitle,
                 style: subtitleStyle,
               ),
             ),

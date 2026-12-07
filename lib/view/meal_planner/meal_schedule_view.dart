@@ -138,11 +138,11 @@ class _MealScheduleViewState extends ConsumerState<MealScheduleView> {
           itemBuilder: (context, index) {
             final entry = entries[index];
             return MealFoodScheduleRow(
-              mObj: {
-                'name': entry.foodName,
-                'time': l10n.mealScheduleEntryCalories(entry.calories),
-                'image': section.image,
-              },
+              meal: MealScheduleRowData(
+                foodName: entry.foodName,
+                timeLabel: l10n.mealScheduleEntryCalories(entry.calories),
+                image: section.image,
+              ),
               index: index,
             );
           },

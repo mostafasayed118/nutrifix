@@ -2,11 +2,24 @@ import 'package:flutter/material.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 
+/// Display data for one scheduled meal row.
+class MealScheduleRowData {
+  const MealScheduleRowData({
+    required this.foodName,
+    required this.timeLabel,
+    required this.image,
+  });
+
+  final String foodName;
+  final String timeLabel;
+  final String image;
+}
+
 class MealFoodScheduleRow extends StatelessWidget {
-  final Map mObj;
+  final MealScheduleRowData meal;
   final int index;
   const MealFoodScheduleRow(
-      {super.key, required this.mObj, required this.index});
+      {super.key, required this.meal, required this.index});
 
   @override
   Widget build(BuildContext context) {
@@ -34,7 +47,7 @@ class MealFoodScheduleRow extends StatelessWidget {
               ),
               alignment: Alignment.center,
               child: Image.asset(
-                mObj["image"].toString(),
+                meal.image,
                 width: imageSize,
                 height: imageSize,
                 fit: BoxFit.contain,
@@ -47,7 +60,7 @@ class MealFoodScheduleRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  mObj["name"].toString(),
+                  meal.foodName,
                   style: TextStyle(
                     color: AppColor.black,
                     fontSize: 16,
@@ -56,7 +69,7 @@ class MealFoodScheduleRow extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  mObj["time"].toString(),
+                  meal.timeLabel,
                   style: TextStyle(
                     color: AppColor.gray,
                     fontSize: 13,

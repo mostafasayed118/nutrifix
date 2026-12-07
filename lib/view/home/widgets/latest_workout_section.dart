@@ -4,7 +4,7 @@ import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
-import 'package:nutrifix/view/workout_tracker/models/workout_schedule_entry.dart';
+import 'package:nutrifix/view/home/latest_workout_rows.dart';
 import 'package:nutrifix/view/workout_tracker/workout_detail_view.dart';
 import 'package:nutrifix/widget/workout_row.dart';
 
@@ -15,7 +15,7 @@ class LatestWorkoutSection extends StatelessWidget {
     required this.contentWidth,
   });
 
-  final List<Map<String, dynamic>> items;
+  final List<LatestWorkoutItem> items;
   final double contentWidth;
 
   @override
@@ -44,11 +44,11 @@ class LatestWorkoutSection extends StatelessWidget {
           shrinkWrap: true,
           itemCount: items.length,
           itemBuilder: (context, index) {
-            var wObj = items[index] as Map? ?? {};
+            final item = items[index];
+            final entry = item.entry;
             return InkWell(
               onTap: () {
-                final entry = wObj["entry"];
-                if (entry is WorkoutScheduleEntry && !entry.done) {
+                if (!entry.done) {
                   // Not finished yet: open the workout itself. The
                   // congratulations screen is only for completed entries.
                   final l10n = AppLocalizations.of(context);
@@ -106,7 +106,7 @@ class LatestWorkoutSection extends StatelessWidget {
                   arguments: entry,
                 );
               },
-              child: WorkoutRow(wObj: wObj),
+              child: WorkoutRow(entry: entry, image: item.image),
             );
           },
         ),

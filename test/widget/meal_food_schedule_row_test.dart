@@ -5,15 +5,15 @@ import 'package:nutrifix/widget/meal_food_schedule_row.dart';
 
 import '../support/pump_app.dart';
 
-const Map<String, String> _oats = <String, String>{
-  'image': 'assets/images/logo_1.png',
-  'name': 'Oats',
-  'time': '08:00',
-};
+const MealScheduleRowData _oats = MealScheduleRowData(
+  image: 'assets/images/logo_1.png',
+  foodName: 'Oats',
+  timeLabel: '08:00',
+);
 
 Widget _row(int index) => MaterialApp(
       home: Scaffold(
-        body: MealFoodScheduleRow(mObj: _oats, index: index),
+        body: MealFoodScheduleRow(meal: _oats, index: index),
       ),
     );
 

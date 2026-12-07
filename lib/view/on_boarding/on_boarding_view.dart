@@ -39,27 +39,27 @@ class _OnBoardingViewState extends ConsumerState<OnBoardingView> {
     super.dispose();
   }
 
-  List<Map<String, String>> pageArea = [
-    {
-      "title": AppStrings.onboardingTitleOne,
-      "subtitle": AppStrings.onboardingSubTitleOne,
-      "image": AppAssets.onboarding1,
-    },
-    {
-      "title": AppStrings.onboardingTitleTwo,
-      "subtitle": AppStrings.onboardingSubTitleTwo,
-      "image": AppAssets.onboarding2,
-    },
-    {
-      "title": AppStrings.onboardingTitleThree,
-      "subtitle": AppStrings.onboardingSubTitleThree,
-      "image": AppAssets.onboarding3,
-    },
-    {
-      "title": AppStrings.onboardingTitleFour,
-      "subtitle": AppStrings.onboardingSubTitleFour,
-      "image": AppAssets.onboarding4,
-    },
+  List<OnboardingPageData> pageArea = [
+    OnboardingPageData(
+      title: AppStrings.onboardingTitleOne,
+      subtitle: AppStrings.onboardingSubTitleOne,
+      image: AppAssets.onboarding1,
+    ),
+    OnboardingPageData(
+      title: AppStrings.onboardingTitleTwo,
+      subtitle: AppStrings.onboardingSubTitleTwo,
+      image: AppAssets.onboarding2,
+    ),
+    OnboardingPageData(
+      title: AppStrings.onboardingTitleThree,
+      subtitle: AppStrings.onboardingSubTitleThree,
+      image: AppAssets.onboarding3,
+    ),
+    OnboardingPageData(
+      title: AppStrings.onboardingTitleFour,
+      subtitle: AppStrings.onboardingSubTitleFour,
+      image: AppAssets.onboarding4,
+    ),
   ];
 
   /// Leaving the slides for good (Skip, or Next on the last page) records

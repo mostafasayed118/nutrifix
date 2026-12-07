@@ -4,10 +4,23 @@ import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/core/utils/responsive.dart';
 
+/// One numbered "how to do it" step.
+class ExerciseStep {
+  const ExerciseStep({
+    required this.number,
+    required this.title,
+    required this.detail,
+  });
+
+  final String number;
+  final String title;
+  final String detail;
+}
+
 class StepDetailRow extends StatelessWidget {
-  final Map sObj;
+  final ExerciseStep step;
   final bool isLast;
-  const StepDetailRow({super.key, required this.sObj, this.isLast = false});
+  const StepDetailRow({super.key, required this.step, this.isLast = false});
 
   @override
   Widget build(BuildContext context) {
@@ -19,7 +32,7 @@ class StepDetailRow extends StatelessWidget {
         SizedBox(
           width: isSmallScreen ? 20 : 25,
           child: Text(
-            sObj["no"].toString(),
+            step.number,
             style: TextStyle(
               color: AppColor.primaryText,
               fontSize: isSmallScreen ? 14 : 16,
@@ -63,7 +76,7 @@ class StepDetailRow extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                sObj["title"].toString(),
+                step.title,
                 style: TextStyle(
                   color: AppColor.black,
                   fontSize: isSmallScreen ? 14 : 16,
@@ -73,7 +86,7 @@ class StepDetailRow extends StatelessWidget {
               ),
               const SizedBox(height: 4),
               Text(
-                sObj["detail"].toString(),
+                step.detail,
                 style: TextStyle(
                   color: AppColor.gray,
                   fontSize: isSmallScreen ? 11 : 13,

@@ -27,19 +27,19 @@ class ExercisesStepDetails extends ConsumerStatefulWidget {
 class _ExercisesStepDetailsState extends ConsumerState<ExercisesStepDetails> {
   /// Steps come from the exercise data when provided; the same generic
   /// steps must never be shown for every exercise as if they applied.
-  List _stepArr() {
+  List<ExerciseStep> _stepArr() {
     final raw = widget.eObj["steps"];
     if (raw is! List) {
       return const [];
     }
-    return <Map>[
+    return <ExerciseStep>[
       for (var i = 0; i < raw.length; i++)
         if (raw[i] is Map)
-          <String, dynamic>{
-            "no": (i + 1).toString().padLeft(2, '0'),
-            "title": (raw[i] as Map)["title"]?.toString() ?? '',
-            "detail": (raw[i] as Map)["detail"]?.toString() ?? '',
-          },
+          ExerciseStep(
+            number: (i + 1).toString().padLeft(2, '0'),
+            title: (raw[i] as Map)["title"]?.toString() ?? '',
+            detail: (raw[i] as Map)["detail"]?.toString() ?? '',
+          ),
     ];
   }
 
@@ -245,11 +245,11 @@ class _ExercisesStepDetailsState extends ConsumerState<ExercisesStepDetails> {
                   shrinkWrap: true,
                   itemCount: stepArr.length,
                   itemBuilder: ((context, index) {
-                    var sObj = stepArr[index] as Map? ?? {};
+                    final step = stepArr[index];
 
                     return StepDetailRow(
-                      sObj: sObj,
-                      isLast: stepArr.last == sObj,
+                      step: step,
+                      isLast: stepArr.last == step,
                     );
                   }),
                 ),

@@ -2,20 +2,22 @@ import 'package:flutter/material.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
+import 'package:nutrifix/view/workout_tracker/models/workout_schedule_entry.dart';
 import 'package:simple_animation_progress_bar/simple_animation_progress_bar.dart';
 
 class WorkoutRow extends StatelessWidget {
-  final Map wObj;
-  const WorkoutRow({super.key, required this.wObj});
+  final WorkoutScheduleEntry entry;
+  final String image;
+  const WorkoutRow({super.key, required this.entry, required this.image});
 
   @override
   Widget build(BuildContext context) {
     var media = MediaQuery.of(context).size;
     var isPortrait = media.height > media.width;
     final l10n = AppLocalizations.of(context);
-    final kcal = wObj["kcal"];
     // "kCal" is a standard symbol: identical in EN and AR, never translated.
-    final kcalText = (kcal == null || kcal == '--') ? '--' : '$kcal kCal';
+    final kcalText =
+        entry.caloriesKcal == null ? '--' : '${entry.caloriesKcal} kCal';
 
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 2),
@@ -31,7 +33,7 @@ class WorkoutRow extends StatelessWidget {
           ClipRRect(
             borderRadius: BorderRadius.circular(12),
             child: Image.asset(
-              wObj["image"].toString(),
+              image,
               width: isPortrait ? 60 : 80,
               height: isPortrait ? 60 : 80,
               fit: BoxFit.cover,
@@ -43,7 +45,7 @@ class WorkoutRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  wObj["name"].toString(),
+                  entry.title,
                   style: TextStyle(
                     color: AppColor.black,
                     fontSize: 14,
@@ -54,7 +56,7 @@ class WorkoutRow extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   '$kcalText | '
-                  '${l10n.workoutRowDurationMinutes(wObj["time"].toString())}',
+                  '${l10n.workoutRowDurationMinutes(entry.durationMinutes?.toString() ?? '--')}',
                   style: TextStyle(
                     color: AppColor.gray,
                     fontSize: 12,
@@ -68,7 +70,7 @@ class WorkoutRow extends StatelessWidget {
                   width: media.width * 0.5,
                   backgroundColor: AppColor.lightGray,
                   foregroundColor: AppColor.primaryColor1,
-                  ratio: wObj["progress"] as double? ?? 0.0,
+                  ratio: entry.done ? 1.0 : 0.0,
                   direction: Axis.horizontal,
                   curve: Curves.fastLinearToSlowEaseIn,
                   duration: const Duration(seconds: 5),

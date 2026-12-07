@@ -13,28 +13,33 @@ class MainSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final medicine = this.medicine;
+    if (medicine == null) {
+      return const SizedBox.shrink();
+    }
+    final String medicineName = medicine.getName;
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceAround,
       children: [
-        MedicineIcon(medicine: medicine!),
+        MedicineIcon(medicine: medicine),
         SizedBox(width: (MediaQuery.of(context).size.width * 0.02)),
         Column(
           children: [
             Hero(
-              tag: medicine!.medicineName!,
+              tag: medicineName,
               child: Material(
                 color: Colors.transparent,
                 child: MainInfoTab(
                   fieldTitle: l10n.reminderMedicineNameTitle,
-                  fieldInfo: medicine!.medicineName!,
+                  fieldInfo: medicineName,
                 ),
               ),
             ),
             MainInfoTab(
               fieldTitle: l10n.reminderDosageFieldTitle,
-              fieldInfo: medicine!.dosage == 0
+              fieldInfo: medicine.dosage == 0
                   ? l10n.reminderNotSpecified
-                  : "${medicine!.dosage} mg",
+                  : "${medicine.dosage} mg",
             ),
           ],
         ),
