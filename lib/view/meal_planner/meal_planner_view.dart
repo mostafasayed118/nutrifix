@@ -2,18 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/core/ui/app_bar.dart';
 import 'package:nutrifix/core/ui/app_feedback.dart';
-import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/core/utils/responsive.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/meal_planner/meal_food_details_view.dart';
 import 'package:nutrifix/view/meal_planner/meal_schedule_form_view.dart';
 import 'package:nutrifix/view/meal_planner/meal_schedule_store.dart';
-import 'package:nutrifix/view/meal_planner/meal_type_labels.dart';
 import 'package:nutrifix/view/meal_planner/models/meal_schedule_entry.dart';
-import 'package:nutrifix/widget/find_eat_cell.dart';
-import 'package:nutrifix/widget/generate_plans.dart';
-import 'package:nutrifix/widget/normal_button.dart';
+import 'package:nutrifix/view/meal_planner/widgets/meal_planner_find_eat_section.dart';
+import 'package:nutrifix/view/meal_planner/widgets/meal_planner_plan_generator_section.dart';
+import 'package:nutrifix/view/meal_planner/widgets/meal_planner_sections.dart';
 
 class MealPlannerView extends StatefulWidget {
   const MealPlannerView({super.key});
@@ -105,6 +103,16 @@ class _MealPlannerViewState extends State<MealPlannerView> {
     setState(() {});
   }
 
+  Future<void> _editEntry(MealScheduleEntry entry) async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => MealScheduleFormView(entry: entry),
+      ),
+    );
+    await _loadEntries();
+  }
+
   Future<void> _deleteEntry(MealScheduleEntry entry) async {
     try {
       await MealScheduleStore.remove(entry.id);
@@ -139,6 +147,7 @@ class _MealPlannerViewState extends State<MealPlannerView> {
     final double planGeneratorBase = (contentWidth * 0.37).clamp(160.0, 240.0);
     final l10n = AppLocalizations.of(context);
     final visibleEntries = _visibleEntries;
+    final double textScale = MediaQuery.textScalerOf(context).scale(1.0) - 1;
 
     return Scaffold(
       appBar: appBar(
@@ -168,383 +177,58 @@ class _MealPlannerViewState extends State<MealPlannerView> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    l10n.mealPlannerNutritionTitle,
-                    style: TextStyle(
-                      color: AppColor.black,
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                      fontFamily: AppStrings.fontFamilyKhand,
-                    ),
+                  MealPlannerNutritionCard(
+                    l10n: l10n,
+                    mediaWidth: media.width,
                   ),
                   SizedBox(height: media.width * 0.05),
-                  Container(
-                    width: double.maxFinite,
-                    padding: const EdgeInsets.all(20),
-                    decoration: BoxDecoration(
-                      color: AppColor.primaryColor4.withValues(alpha: 0.3),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Text(
-                      l10n.mealPlannerNoNutritionData,
-                      style: TextStyle(
-                        color: AppColor.gray,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
-                        fontFamily: AppStrings.fontFamilyPoppins,
-                      ),
-                    ),
+                  MealPlannerScheduleCard(
+                    l10n: l10n,
+                    onOpenSchedule: () {
+                      AppRoutes.navigate(context, AppRoutes.mealSchedule);
+                    },
                   ),
                   SizedBox(height: media.width * 0.05),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 15,
-                      horizontal: 15,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColor.primaryColor4.withValues(alpha: 0.3),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Expanded(
-                          child: Text(
-                            l10n.mealPlannerDailySchedule,
-                            style: TextStyle(
-                              color: AppColor.black,
-                              fontSize: 15,
-                              fontWeight: FontWeight.w600,
-                              fontFamily: AppStrings.fontFamilyPoppins,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        NormalButton(
-                          textColor: AppColor.primaryText,
-                          text: l10n.check,
-                          onPressed: () {
-                            //Go to next page
-                            AppRoutes.navigate(context, AppRoutes.mealSchedule);
-                          },
-                          backgroundColor: AppColor.white,
-                          widthSize: 68,
-                          heightSize: 28,
-                          borderColor: AppColor.primaryText,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ],
-                    ),
+                  MealPlannerTodayMealsSection(
+                    l10n: l10n,
+                    mediaWidth: media.width,
+                    selectedMealType: _selectedMealType,
+                    onMealTypeChanged: (value) {
+                      setState(() {
+                        _selectedMealType = value;
+                      });
+                    },
+                    searchController: _searchController,
+                    onSearchChanged: (value) {
+                      setState(() {
+                        _searchQuery = value;
+                      });
+                    },
+                    entries: visibleEntries,
+                    onToggleDone: _toggleDone,
+                    onEdit: _editEntry,
+                    onDelete: _deleteEntry,
                   ),
-                  SizedBox(height: media.width * 0.05),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        l10n.mealPlannerTodayMeals,
-                        style: TextStyle(
-                          color: AppColor.black,
-                          fontSize: 18,
-                          fontWeight: FontWeight.w700,
-                          fontFamily: AppStrings.fontFamilyPoppins,
-                        ),
-                      ),
-                      Container(
-                        height: 30,
-                        padding: const EdgeInsets.symmetric(horizontal: 8),
-                        decoration: BoxDecoration(
-                          border: Border.all(
-                            color: AppColor.primaryColor1,
-                            width: 1.5,
-                          ),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: DropdownButtonHideUnderline(
-                          child: DropdownButton<String>(
-                            value: _selectedMealType,
-                            items: <String>[
-                              'All',
-                              ...MealScheduleEntry.mealTypes,
-                            ]
-                                .map(
-                                  (name) => DropdownMenuItem(
-                                    value: name,
-                                    child: Text(
-                                      name == 'All'
-                                          ? l10n.mealPlannerFilterAll
-                                          : mealTypeLabel(l10n, name),
-                                      style: TextStyle(
-                                        color: AppColor.primaryColor4,
-                                        fontSize: 14,
-                                        fontFamily:
-                                            AppStrings.fontFamilyPoppins,
-                                      ),
-                                    ),
-                                  ),
-                                )
-                                .toList(),
-                            onChanged: (value) {
-                              if (value == null) {
-                                return;
-                              }
-                              setState(() {
-                                _selectedMealType = value;
-                              });
-                            },
-                            icon: Icon(
-                              Icons.expand_more,
-                              color: AppColor.primaryText,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: media.width * 0.05),
-                  Container(
-                    height: 50,
-                    margin: const EdgeInsets.symmetric(horizontal: 2),
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                    decoration: BoxDecoration(
-                      color: AppColor.white,
-                      borderRadius: BorderRadius.circular(12),
-                      boxShadow: [
-                        BoxShadow(color: AppColor.shadow, blurRadius: 2),
-                      ],
-                    ),
-                    child: TextField(
-                      controller: _searchController,
-                      onChanged: (value) {
-                        setState(() {
-                          _searchQuery = value;
-                        });
-                      },
-                      decoration: InputDecoration(
-                        border: InputBorder.none,
-                        prefixIcon: Icon(
-                          Icons.search,
-                          color: AppColor.gray,
-                          size: 22,
-                        ),
-                        hintText: l10n.mealSearchMeals,
-                        hintStyle: TextStyle(
-                          color: AppColor.gray.withValues(alpha: 0.5),
-                        ),
-                      ),
-                    ),
-                  ),
-                  SizedBox(height: media.width * 0.03),
-                  if (visibleEntries.isEmpty)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 24),
-                      child: Center(
-                        child: Text(
-                          l10n.mealPlannerEmptyToday,
-                          style: TextStyle(
-                            color: AppColor.gray,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w500,
-                            fontFamily: AppStrings.fontFamilyPoppins,
-                          ),
-                        ),
-                      ),
-                    )
-                  else
-                    ListView.builder(
-                      padding: EdgeInsets.zero,
-                      physics: const NeverScrollableScrollPhysics(),
-                      shrinkWrap: true,
-                      itemCount: visibleEntries.length,
-                      itemBuilder: (context, index) {
-                        final entry = visibleEntries[index];
-                        return _MealScheduleTile(
-                          entry: entry,
-                          onToggleDone: () async {
-                            await _toggleDone(entry);
-                          },
-                          onEdit: () async {
-                            await Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) =>
-                                    MealScheduleFormView(entry: entry),
-                              ),
-                            );
-                            await _loadEntries();
-                          },
-                          onDelete: () async {
-                            await _deleteEntry(entry);
-                          },
-                        );
-                      },
-                    ),
                 ],
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20.0),
-              child: Text(
-                l10n.mealPlannerFindSomethingToEat,
-                style: TextStyle(
-                  color: AppColor.black,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                  fontFamily: AppStrings.fontFamilyPoppins,
-                ),
-              ),
-            ),
-            SizedBox(
-              // The cells are forced to the viewport height; at 2.0 their copy
-              // needs the extra room or the column clips.
-              height: findEatStripBase +
-                  (MediaQuery.textScalerOf(context).scale(1.0) - 1)
-                          .clamp(0.0, 1.0) *
-                      72,
-              child: ListView.builder(
-                padding: const EdgeInsets.symmetric(horizontal: 15.0),
-                scrollDirection: Axis.horizontal,
-                itemCount: findEatArr.length,
-                itemBuilder: (context, index) {
-                  var fObj = findEatArr[index] as Map? ?? {};
-                  return InkWell(
-                    onTap: () {
-                      _openMealFoodDetails(fObj);
-                    },
-                    child: FindEatCell(
-                      fObj: fObj,
-                      index: index,
-                      onSelect: () => _openMealFoodDetails(fObj),
-                    ),
-                  );
-                },
-              ),
+            MealPlannerFindEatSection(
+              l10n: l10n,
+              items: findEatArr,
+              stripHeight: findEatStripBase + textScale.clamp(0.0, 1.0) * 72,
+              onOpen: _openMealFoodDetails,
             ),
             SizedBox(height: media.width * 0.05),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20.0),
-              child: Text(
-                l10n.mealPlannerPlanGenerator,
-                style: TextStyle(
-                  color: AppColor.black,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                  fontFamily: AppStrings.fontFamilyPoppins,
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(8.0),
-              child: SizedBox(
-                height: planGeneratorBase +
-                    (MediaQuery.textScalerOf(context).scale(1.0) - 1)
-                            .clamp(0.0, 1.0) *
-                        82,
-                child: PlanGeneratorWidget(
-                  titleText: l10n.mealPlannerPlanGenerator,
-                  subTitleText: l10n.mealPlannerCustomizedPlans,
-                  onPressed: () {
-                    AppRoutes.navigate(context, AppRoutes.mealHomePage);
-                  },
-                ),
-              ),
+            MealPlannerPlanGeneratorSection(
+              l10n: l10n,
+              height: planGeneratorBase + textScale.clamp(0.0, 1.0) * 82,
+              onPressed: () {
+                AppRoutes.navigate(context, AppRoutes.mealHomePage);
+              },
             ),
             SizedBox(height: media.width * 0.05),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _MealScheduleTile extends StatelessWidget {
-  const _MealScheduleTile({
-    required this.entry,
-    required this.onToggleDone,
-    required this.onEdit,
-    required this.onDelete,
-  });
-
-  final MealScheduleEntry entry;
-  final VoidCallback onToggleDone;
-  final VoidCallback onEdit;
-  final VoidCallback onDelete;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return Container(
-      margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 2),
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: AppColor.white,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [BoxShadow(color: AppColor.shadow, blurRadius: 2)],
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: AppColor.primaryColor4.withValues(alpha: 0.2),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              Icons.restaurant,
-              color: AppColor.primaryText,
-              size: 20,
-            ),
-          ),
-          const SizedBox(width: 15),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  entry.foodName,
-                  style: TextStyle(
-                    color: entry.done ? AppColor.gray : AppColor.black,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                    fontFamily: AppStrings.fontFamilyPoppins,
-                    decoration: entry.done ? TextDecoration.lineThrough : null,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  "${mealTypeLabel(l10n, entry.mealType)} | "
-                  "${entry.calories} ${l10n.mealKcalUnit}",
-                  style: TextStyle(
-                    color: AppColor.gray,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          IconButton(
-            tooltip: entry.done
-                ? l10n.mealPlannerMarkAsNotDone
-                : l10n.mealPlannerMarkAsDone,
-            onPressed: onToggleDone,
-            icon: Icon(
-              entry.done ? Icons.check_circle : Icons.check_circle_outline,
-              color: entry.done ? AppColor.primaryText : AppColor.gray,
-            ),
-          ),
-          IconButton(
-            tooltip: l10n.profileEditButton,
-            onPressed: onEdit,
-            icon: Icon(Icons.edit_outlined, color: AppColor.gray),
-          ),
-          IconButton(
-            tooltip: l10n.mealPlannerDeleteMeal,
-            onPressed: onDelete,
-            icon: Icon(Icons.delete_outline, color: AppColor.gray),
-          ),
-        ],
       ),
     );
   }

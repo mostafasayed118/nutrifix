@@ -1,20 +1,15 @@
-import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/common/common.dart';
-import 'package:nutrifix/core/utils/app_assets.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/core/utils/responsive.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/workout_tracker/add_schedule_view.dart';
 import 'package:nutrifix/view/workout_tracker/models/workout_schedule_entry.dart';
+import 'package:nutrifix/view/workout_tracker/widgets/workout_tracker_header.dart';
+import 'package:nutrifix/view/workout_tracker/widgets/workout_tracker_sections.dart';
 import 'package:nutrifix/view/workout_tracker/workout_detail_view.dart';
 import 'package:nutrifix/view/workout_tracker/workout_schedule_store.dart';
-import 'package:nutrifix/widget/generate_plans.dart';
-import 'package:nutrifix/widget/normal_button.dart';
-import 'package:nutrifix/widget/upcoming_workout_row.dart';
-import 'package:nutrifix/widget/what_train_row.dart';
 
 class WorkoutTrackerView extends StatefulWidget {
   const WorkoutTrackerView({super.key});
@@ -46,6 +41,16 @@ class _WorkoutTrackerViewState extends State<WorkoutTrackerView> {
       context,
       MaterialPageRoute(
         builder: (context) => AddScheduleView(date: DateTime.now()),
+      ),
+    );
+    await _loadEntries();
+  }
+
+  Future<void> _openDetail(Map<String, dynamic> wObj) async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => WorkoutDetailView(dObj: wObj),
       ),
     );
     await _loadEntries();
@@ -145,40 +150,6 @@ class _WorkoutTrackerViewState extends State<WorkoutTrackerView> {
     return highest + 1;
   }
 
-  Widget _buildEmptyState(AppLocalizations l10n) {
-    return Column(
-      children: [
-        Icon(
-          Icons.event_note,
-          size: 48,
-          color: AppColor.gray.withValues(alpha: 0.5),
-        ),
-        const SizedBox(height: 12),
-        Text(
-          l10n.workoutScheduleEmpty,
-          style: TextStyle(
-            color: AppColor.gray,
-            fontSize: 16,
-            fontWeight: FontWeight.w500,
-            fontFamily: AppStrings.fontFamilyPoppins,
-          ),
-        ),
-        const SizedBox(height: 16),
-        NormalButton(
-          textColor: AppColor.primaryText,
-          text: l10n.workoutAddSchedule,
-          onPressed: _openAddSchedule,
-          backgroundColor: AppColor.white,
-          widthSize: 180,
-          heightSize: 50,
-          borderColor: AppColor.primaryText,
-          fontSize: 18,
-        ),
-        const SizedBox(height: 20),
-      ],
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     var media = MediaQuery.of(context).size;
@@ -193,6 +164,8 @@ class _WorkoutTrackerViewState extends State<WorkoutTrackerView> {
     final weeklyCounts = _weekdayCounts(doneOnly: false);
     final doneCounts = _weekdayCounts(doneOnly: true);
     final chartMaxY = _chartMaxYFor(weeklyCounts);
+    final upcomingRows = [for (final entry in upcoming) _upcomingRow(entry)];
+    final detailRows = [for (final entry in scheduled) _detailRow(entry)];
     return Container(
       decoration: BoxDecoration(
         gradient: LinearGradient(
@@ -204,109 +177,13 @@ class _WorkoutTrackerViewState extends State<WorkoutTrackerView> {
       child: NestedScrollView(
         headerSliverBuilder: (context, innerBoxIsScrolled) {
           return [
-            SliverAppBar(
-              backgroundColor: Colors.transparent,
-              centerTitle: true,
-              elevation: 0,
-              // pinned: true,
-              leading: InkWell(
-                onTap: () {
-                  Navigator.pop(context);
-                },
-                child: Container(
-                  margin: const EdgeInsets.all(8),
-                  height: 40,
-                  width: 40,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    // color: TColor.lightGray,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Image.asset(
-                    AppAssets.leftArrowIcon,
-                    width: 30,
-                    height: 30,
-                    fit: BoxFit.contain,
-                  ),
-                ),
-              ),
-              title: Text(
-                AppStrings.workoutTracker,
-                style: TextStyle(
-                  color: AppColor.onPrimary,
-                  fontSize: 20,
-                  fontWeight: FontWeight.w700,
-                  fontFamily: AppStrings.fontFamilyPoppins,
-                ),
-              ),
-              actions: [
-                InkWell(
-                  onTap: () {
-                    AppRoutes.navigateToSelectView(context);
-                  },
-                  child: Container(
-                    margin: const EdgeInsets.all(8),
-                    height: 40,
-                    width: 40,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      // color: TColor.lightGray,
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Image.asset(
-                      AppAssets.twoDotsIcon,
-                      width: 30,
-                      height: 30,
-                      fit: BoxFit.contain,
-                    ),
-                  ),
-                ),
-              ],
-            ),
+            const WorkoutTrackerTopBar(),
             if (_entries.isNotEmpty)
-              SliverAppBar(
-                backgroundColor: Colors.transparent,
-                centerTitle: true,
-                elevation: 0,
-                leadingWidth: 0,
-                leading: const SizedBox(),
-                expandedHeight: (contentWidth * 0.5).clamp(200.0, 320.0),
-                flexibleSpace: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  height: (contentWidth * 0.5).clamp(200.0, 320.0),
-                  width: double.maxFinite,
-                  child: LineChart(
-                    LineChartData(
-                      lineTouchData: const LineTouchData(enabled: false),
-                      lineBarsData: _lineBarsData(weeklyCounts, doneCounts),
-                      minY: 0,
-                      maxY: chartMaxY,
-                      titlesData: FlTitlesData(
-                        show: true,
-                        leftTitles: const AxisTitles(),
-                        topTitles: const AxisTitles(),
-                        bottomTitles: AxisTitles(sideTitles: bottomTitles),
-                        rightTitles: AxisTitles(sideTitles: rightTitles),
-                      ),
-                      gridData: FlGridData(
-                        show: true,
-                        drawHorizontalLine: true,
-                        horizontalInterval: 1,
-                        drawVerticalLine: false,
-                        getDrawingHorizontalLine: (value) {
-                          return FlLine(
-                            color: AppColor.white.withValues(alpha: 0.15),
-                            strokeWidth: 2,
-                          );
-                        },
-                      ),
-                      borderData: FlBorderData(
-                        show: true,
-                        border: Border.all(color: Colors.transparent),
-                      ),
-                    ),
-                  ),
-                ),
+              WorkoutChartSliver(
+                contentWidth: contentWidth,
+                weeklyCounts: weeklyCounts,
+                doneCounts: doneCounts,
+                chartMaxY: chartMaxY,
               ),
           ];
         },
@@ -340,134 +217,26 @@ class _WorkoutTrackerViewState extends State<WorkoutTrackerView> {
                       ),
                     ),
                     SizedBox(height: contentWidth * 0.05),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        vertical: 15,
-                        horizontal: 15,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColor.primaryColor4.withValues(alpha: 0.3),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Expanded(
-                            child: Text(
-                              AppStrings.dailyWorkout,
-                              style: TextStyle(
-                                color: AppColor.black,
-                                fontSize: 15,
-                                fontWeight: FontWeight.w600,
-                                fontFamily: AppStrings.fontFamilyBody,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          NormalButton(
-                            textColor: AppColor.primaryText,
-                            text: AppStrings.check,
-                            onPressed: () async {
-                              await AppRoutes.navigate(
-                                  context, AppRoutes.workoutSchedule);
-                              await _loadEntries();
-                            },
-                            backgroundColor: AppColor.white,
-                            widthSize: 72,
-                            heightSize: 32,
-                            borderColor: AppColor.primaryText,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ],
-                      ),
+                    WorkoutDailyScheduleCard(
+                      onCheck: () async {
+                        await AppRoutes.navigate(
+                            context, AppRoutes.workoutSchedule);
+                        await _loadEntries();
+                      },
                     ),
                     SizedBox(height: contentWidth * 0.05),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          AppStrings.upcomingWorkout,
-                          style: TextStyle(
-                            color: AppColor.black,
-                            fontSize: 18,
-                            fontWeight: FontWeight.w700,
-                            fontFamily: AppStrings.fontFamilyPoppins,
-                          ),
-                        ),
-                      ],
+                    WorkoutUpcomingSection(
+                      l10n: l10n,
+                      contentWidth: contentWidth,
+                      hasScheduled: scheduled.isNotEmpty,
+                      upcomingRows: upcomingRows,
+                      detailRows: detailRows,
+                      onAddSchedule: _openAddSchedule,
+                      onOpenDetail: _openDetail,
                     ),
-                    if (scheduled.isEmpty)
-                      _buildEmptyState(l10n)
-                    else ...[
-                      if (upcoming.isNotEmpty)
-                        ListView.builder(
-                          padding: EdgeInsets.zero,
-                          physics: const NeverScrollableScrollPhysics(),
-                          shrinkWrap: true,
-                          itemCount: upcoming.length,
-                          itemBuilder: (context, index) {
-                            return UpcomingWorkoutRow(
-                              wObj: _upcomingRow(upcoming[index]),
-                            );
-                          },
-                        ),
-                      SizedBox(height: contentWidth * 0.05),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            AppStrings.whatDoYouWant,
-                            style: TextStyle(
-                              color: AppColor.black,
-                              fontSize: 18,
-                              fontWeight: FontWeight.w700,
-                              fontFamily: AppStrings.fontFamilyPoppins,
-                            ),
-                          ),
-                        ],
-                      ),
-                      ListView.builder(
-                        padding: EdgeInsets.zero,
-                        physics: const NeverScrollableScrollPhysics(),
-                        shrinkWrap: true,
-                        itemCount: scheduled.length,
-                        itemBuilder: (context, index) {
-                          final wObj = _detailRow(scheduled[index]);
-                          return InkWell(
-                            onTap: () async {
-                              await Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) =>
-                                      WorkoutDetailView(dObj: wObj),
-                                ),
-                              );
-                              await _loadEntries();
-                            },
-                            child: WhatTrainRow(wObj: wObj),
-                          );
-                        },
-                      ),
-                    ],
                     SizedBox(height: contentWidth * 0.02),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          l10n.workoutPlanGenerator,
-                          style: TextStyle(
-                            color: AppColor.black,
-                            fontSize: 18,
-                            fontWeight: FontWeight.w700,
-                            fontFamily: AppStrings.fontFamilyPoppins,
-                          ),
-                        ),
-                      ],
-                    ),
-                    PlanGeneratorWidget(
-                      titleText: l10n.workoutPlanGenerator,
-                      subTitleText: l10n.workoutCustomizedPlans,
+                    WorkoutPlanGeneratorSection(
+                      l10n: l10n,
                       onPressed: () {
                         AppRoutes.navigate(context, AppRoutes.workoutHomePage);
                       },
@@ -481,98 +250,5 @@ class _WorkoutTrackerViewState extends State<WorkoutTrackerView> {
         ),
       ),
     );
-  }
-
-  List<LineChartBarData> _lineBarsData(
-    List<int> weeklyCounts,
-    List<int> doneCounts,
-  ) =>
-      [
-        _barData(weeklyCounts, AppColor.white, 4),
-        _barData(
-          doneCounts,
-          AppColor.white.withValues(alpha: 0.5),
-          2,
-        ),
-      ];
-
-  LineChartBarData _barData(List<int> counts, Color color, double width) {
-    return LineChartBarData(
-      isCurved: true,
-      color: color,
-      barWidth: width,
-      isStrokeCapRound: true,
-      dotData: const FlDotData(show: false),
-      belowBarData: BarAreaData(show: false),
-      spots: [
-        for (var index = 0; index < counts.length; index++)
-          FlSpot((index + 1).toDouble(), counts[index].toDouble()),
-      ],
-    );
-  }
-
-  SideTitles get rightTitles => SideTitles(
-        getTitlesWidget: rightTitleWidgets,
-        showTitles: true,
-        interval: 1,
-        reservedSize: 24,
-      );
-
-  Widget rightTitleWidgets(double value, TitleMeta meta) {
-    return Text(
-      value.toInt().toString(),
-      style: TextStyle(
-        color: AppColor.white,
-        fontSize: 12,
-        fontFamily: AppStrings.fontFamilyBody,
-        fontWeight: FontWeight.w500,
-      ),
-      textAlign: TextAlign.center,
-    );
-  }
-
-  SideTitles get bottomTitles => SideTitles(
-        showTitles: true,
-        reservedSize: 32,
-        interval: 1,
-        getTitlesWidget: bottomTitleWidgets,
-      );
-
-  Widget bottomTitleWidgets(double value, TitleMeta meta) {
-    var style = TextStyle(
-      color: AppColor.white,
-      fontSize: 12,
-      fontFamily: AppStrings.fontFamilyBody,
-      fontWeight: FontWeight.w500,
-    );
-    Widget text;
-    switch (value.toInt()) {
-      case 1:
-        text = Text(AppStrings.sunday, style: style);
-        break;
-      case 2:
-        text = Text(AppStrings.monday, style: style);
-        break;
-      case 3:
-        text = Text(AppStrings.tuesday, style: style);
-        break;
-      case 4:
-        text = Text(AppStrings.wednesday, style: style);
-        break;
-      case 5:
-        text = Text(AppStrings.thursday, style: style);
-        break;
-      case 6:
-        text = Text(AppStrings.friday, style: style);
-        break;
-      case 7:
-        text = Text(AppStrings.saturday, style: style);
-        break;
-      default:
-        text = const Text('');
-        break;
-    }
-
-    return SideTitleWidget(axisSide: meta.axisSide, space: 10, child: text);
   }
 }
