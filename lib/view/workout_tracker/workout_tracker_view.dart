@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/common/common.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
@@ -6,34 +7,35 @@ import 'package:nutrifix/core/utils/responsive.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/workout_tracker/add_schedule_view.dart';
 import 'package:nutrifix/view/workout_tracker/models/workout_schedule_entry.dart';
+import 'package:nutrifix/view/workout_tracker/providers/workout_schedule_provider.dart';
 import 'package:nutrifix/view/workout_tracker/widgets/workout_tracker_header.dart';
 import 'package:nutrifix/view/workout_tracker/widgets/workout_tracker_sections.dart';
 import 'package:nutrifix/view/workout_tracker/workout_detail_view.dart';
-import 'package:nutrifix/view/workout_tracker/workout_schedule_store.dart';
 
-class WorkoutTrackerView extends StatefulWidget {
+class WorkoutTrackerView extends ConsumerStatefulWidget {
   const WorkoutTrackerView({super.key});
 
   @override
-  State<WorkoutTrackerView> createState() => _WorkoutTrackerViewState();
+  ConsumerState<WorkoutTrackerView> createState() => _WorkoutTrackerViewState();
 }
 
-class _WorkoutTrackerViewState extends State<WorkoutTrackerView> {
+class _WorkoutTrackerViewState extends ConsumerState<WorkoutTrackerView> {
   List<WorkoutScheduleEntry> _entries = const [];
 
   @override
   void initState() {
     super.initState();
-    _entries = WorkoutScheduleStore.entries;
+    _entries = ref.read(workoutScheduleProvider).entries;
     _loadEntries();
   }
 
   Future<void> _loadEntries() async {
-    await WorkoutScheduleStore.load();
+    final repository = ref.read(workoutScheduleProvider);
+    await repository.load();
     if (!mounted) {
       return;
     }
-    setState(() => _entries = WorkoutScheduleStore.entries);
+    setState(() => _entries = repository.entries);
   }
 
   Future<void> _openAddSchedule() async {

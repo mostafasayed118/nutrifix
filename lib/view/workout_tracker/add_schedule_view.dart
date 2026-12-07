@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/common/common.dart';
 import 'package:nutrifix/core/ui/app_bar.dart';
@@ -8,12 +9,12 @@ import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/workout_tracker/models/workout_schedule_entry.dart';
-import 'package:nutrifix/view/workout_tracker/workout_schedule_store.dart';
+import 'package:nutrifix/view/workout_tracker/providers/workout_schedule_provider.dart';
 import 'package:nutrifix/widget/icon_title_next_row.dart';
 import 'package:nutrifix/widget/normal_button.dart';
 import 'package:nutrifix/widget/round_textfield.dart';
 
-class AddScheduleView extends StatefulWidget {
+class AddScheduleView extends ConsumerStatefulWidget {
   final DateTime date;
 
   /// When set, the form edits this entry instead of creating a new one:
@@ -23,10 +24,10 @@ class AddScheduleView extends StatefulWidget {
   const AddScheduleView({super.key, required this.date, this.entry});
 
   @override
-  State<AddScheduleView> createState() => _AddScheduleViewState();
+  ConsumerState<AddScheduleView> createState() => _AddScheduleViewState();
 }
 
-class _AddScheduleViewState extends State<AddScheduleView> {
+class _AddScheduleViewState extends ConsumerState<AddScheduleView> {
   late DateTime _selectedDate;
   late TimeOfDay _selectedTime;
   final TextEditingController _titleController = TextEditingController();
@@ -108,12 +109,13 @@ class _AddScheduleViewState extends State<AddScheduleView> {
     }
     _saving = true;
     try {
-      await WorkoutScheduleStore.load();
+      final repository = ref.read(workoutScheduleProvider);
+      await repository.load();
       final editing = widget.entry;
       if (editing != null) {
         // copyWith preserves id/done/metrics/exercises; update() rolls back
         // on a failed write, so a failed edit never corrupts the entry.
-        await WorkoutScheduleStore.update(
+        await repository.update(
           editing.copyWith(
             date: _selectedDate,
             hour: _selectedTime.hour,
@@ -122,9 +124,9 @@ class _AddScheduleViewState extends State<AddScheduleView> {
           ),
         );
       } else {
-        await WorkoutScheduleStore.add(
+        await repository.add(
           WorkoutScheduleEntry(
-            id: WorkoutScheduleStore.nextId,
+            id: repository.nextId,
             date: _selectedDate,
             hour: _selectedTime.hour,
             minute: _selectedTime.minute,

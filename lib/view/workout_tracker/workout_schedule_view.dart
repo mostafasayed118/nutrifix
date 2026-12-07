@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/common/common.dart';
 import 'package:nutrifix/core/ui/app_bar.dart';
@@ -9,18 +10,19 @@ import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/workout_tracker/add_schedule_view.dart';
 import 'package:nutrifix/view/workout_tracker/models/workout_schedule_entry.dart';
-import 'package:nutrifix/view/workout_tracker/workout_schedule_store.dart';
+import 'package:nutrifix/view/workout_tracker/providers/workout_schedule_provider.dart';
 import 'package:nutrifix/widget/normal_button.dart';
 import 'package:nutrifix/widget/week_date_strip.dart';
 
-class WorkoutScheduleView extends StatefulWidget {
+class WorkoutScheduleView extends ConsumerStatefulWidget {
   const WorkoutScheduleView({super.key});
 
   @override
-  State<WorkoutScheduleView> createState() => _WorkoutScheduleViewState();
+  ConsumerState<WorkoutScheduleView> createState() =>
+      _WorkoutScheduleViewState();
 }
 
-class _WorkoutScheduleViewState extends State<WorkoutScheduleView> {
+class _WorkoutScheduleViewState extends ConsumerState<WorkoutScheduleView> {
   late DateTime _selectedDateAppBBar;
 
   @override
@@ -31,7 +33,7 @@ class _WorkoutScheduleViewState extends State<WorkoutScheduleView> {
   }
 
   Future<void> _loadEntries() async {
-    await WorkoutScheduleStore.load();
+    await ref.read(workoutScheduleProvider).load();
     if (mounted) {
       setState(() {});
     }
@@ -67,7 +69,9 @@ class _WorkoutScheduleViewState extends State<WorkoutScheduleView> {
     BuildContext dialogContext,
   ) async {
     try {
-      await WorkoutScheduleStore.update(entry.copyWith(done: true));
+      await ref
+          .read(workoutScheduleProvider)
+          .update(entry.copyWith(done: true));
     } catch (_) {
       // Keep the dialog open so the user can retry or close it themselves.
       if (!mounted) {
@@ -92,7 +96,7 @@ class _WorkoutScheduleViewState extends State<WorkoutScheduleView> {
     BuildContext dialogContext,
   ) async {
     try {
-      await WorkoutScheduleStore.remove(entry.id);
+      await ref.read(workoutScheduleProvider).remove(entry.id);
     } catch (_) {
       if (!mounted) {
         return;
@@ -338,7 +342,8 @@ class _WorkoutScheduleViewState extends State<WorkoutScheduleView> {
   Widget build(BuildContext context) {
     var media = MediaQuery.of(context).size;
     final l10n = AppLocalizations.of(context);
-    final dayEntries = WorkoutScheduleStore.byDate(_selectedDateAppBBar);
+    final dayEntries =
+        ref.watch(workoutScheduleProvider).byDate(_selectedDateAppBBar);
     return Scaffold(
       appBar: appBar(
         leading: appBarBackButton(

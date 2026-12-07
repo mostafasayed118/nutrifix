@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/core/ui/app_bar.dart';
 import 'package:nutrifix/core/ui/app_feedback.dart';
@@ -8,21 +9,22 @@ import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/home/finished_workout_view.dart';
 import 'package:nutrifix/view/workout_tracker/models/workout_schedule_entry.dart';
-import 'package:nutrifix/view/workout_tracker/workout_schedule_store.dart';
+import 'package:nutrifix/view/workout_tracker/providers/workout_schedule_provider.dart';
 import 'package:nutrifix/widget/normal_button.dart';
 import 'package:nutrifix/widget/step_detail_row.dart';
 import 'package:readmore/readmore.dart';
 
-class ExercisesStepDetails extends StatefulWidget {
+class ExercisesStepDetails extends ConsumerStatefulWidget {
   final Map eObj;
   final int? entryId;
   const ExercisesStepDetails({super.key, required this.eObj, this.entryId});
 
   @override
-  State<ExercisesStepDetails> createState() => _ExercisesStepDetailsState();
+  ConsumerState<ExercisesStepDetails> createState() =>
+      _ExercisesStepDetailsState();
 }
 
-class _ExercisesStepDetailsState extends State<ExercisesStepDetails> {
+class _ExercisesStepDetailsState extends ConsumerState<ExercisesStepDetails> {
   /// Steps come from the exercise data when provided; the same generic
   /// steps must never be shown for every exercise as if they applied.
   List _stepArr() {
@@ -42,11 +44,12 @@ class _ExercisesStepDetailsState extends State<ExercisesStepDetails> {
   }
 
   Future<void> _saveCompletion() async {
-    await WorkoutScheduleStore.load();
+    final repository = ref.read(workoutScheduleProvider);
+    await repository.load();
     final entryId = widget.entryId;
     WorkoutScheduleEntry? entry;
     if (entryId != null) {
-      for (final item in WorkoutScheduleStore.entries) {
+      for (final item in repository.entries) {
         if (item.id == entryId) {
           entry = item;
           break;
@@ -68,7 +71,7 @@ class _ExercisesStepDetailsState extends State<ExercisesStepDetails> {
     }
     final completed = entry.copyWith(done: true);
     try {
-      await WorkoutScheduleStore.update(completed);
+      await repository.update(completed);
     } catch (_) {
       if (!mounted) {
         return;

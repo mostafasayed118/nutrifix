@@ -94,6 +94,12 @@ Rule: no commit or push without explicit GO. Every wave is one rollback unit.
 | 2b | 0 issues | 797 passed | 9399d75 |
 | 3 | 0 issues | 797 passed | 3d8b8f4 |
 | 4 | 0 issues | 797 passed | ed68494 |
+| 5 | 0 issues | 805 passed | 94f92b8 |
+| 6a | 0 issues | 805 passed | 928472a |
+| 6b | 0 issues | 805 passed | 36ff0f4 |
+| 7a | 0 issues | 805 passed | c337db4 |
+| 8a | 0 issues | 814 passed | f3ccb7f |
+| 9 | 0 issues | 815 passed | 0ba5683 |
 
 Baseline at 9a012de: analyze 0 issues, 803 tests (6 dead tests pruned in Wave 1).
 
