@@ -3,11 +3,11 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/l10n/app_localizations_en.dart';
 
 const _enArbPath = 'lib/l10n/app_en.arb';
 const _arArbPath = 'lib/l10n/app_ar.arb';
 const _stringsPath = 'lib/core/utils/app_strings.dart';
-const _generatedPath = 'lib/l10n/app_localizations.dart';
 
 Map<String, String> _readArb(String path) {
   final decoded =
@@ -15,51 +15,6 @@ Map<String, String> _readArb(String path) {
   return {
     for (final entry in decoded.entries)
       if (!entry.key.startsWith('@')) entry.key: entry.value as String,
-  };
-}
-
-String _unescapeDartLiteral(String source) {
-  final out = StringBuffer();
-  for (var i = 0; i < source.length; i++) {
-    if (source[i] == r'\' && i + 1 < source.length) {
-      final next = source[++i];
-      switch (next) {
-        case 'n':
-          out.write('\n');
-        case 't':
-          out.write('\t');
-        case 'r':
-          out.write('\r');
-        case "'":
-          out.write("'");
-        case '"':
-          out.write('"');
-        case r'\':
-          out.write(r'\');
-        default:
-          out.write('\\$next');
-      }
-    } else {
-      out.write(source[i]);
-    }
-  }
-  return out.toString();
-}
-
-/// Reads the private `_fallbackEn` map straight from the facade source so the
-/// English literals can be compared against the ARB without widening the API.
-Map<String, String> _readFallbackEn() {
-  final source = File(_stringsPath).readAsStringSync();
-  final region = RegExp(
-    r'static const Map<String, String> _fallbackEn = \{([\s\S]*?)\n  \};',
-  ).firstMatch(source);
-  expect(region, isNotNull,
-      reason: '_fallbackEn map not found in app_strings.dart');
-  final entries = RegExp(r"'([A-Za-z0-9_]+)':\s*'((?:\\.|[^'\\])*)'")
-      .allMatches(region!.group(1)!);
-  return {
-    for (final entry in entries)
-      entry.group(1)!: _unescapeDartLiteral(entry.group(2)!),
   };
 }
 
@@ -85,17 +40,23 @@ List<String> _caseInsensitiveCollisions(Iterable<String> keys) {
     ..sort();
 }
 
-/// Declared facade members: plain getters and placeholder methods.
+/// Members delegated to the attached localization or the English fallback,
+/// e.g. `(_l10n ?? _en).waterIntake`.
+List<String> _delegatedMembers() {
+  final source = File(_stringsPath).readAsStringSync();
+  return RegExp(r'\(_l10n \?\? _en\)\.([A-Za-z0-9_]+)')
+      .allMatches(source)
+      .map((match) => match.group(1)!)
+      .toList();
+}
+
+/// Declared facade members: delegated getters/methods and const identifiers.
 List<String> _readFacadeMembers() {
   final source = File(_stringsPath).readAsStringSync();
-  return {
-    ...RegExp(r'static String get ([A-Za-z0-9_]+)')
-        .allMatches(source)
-        .map((match) => match.group(1)!),
-    ...RegExp(r'static String ([A-Za-z0-9_]+)\(')
-        .allMatches(source)
-        .map((match) => match.group(1)!),
-  }.toList();
+  return RegExp(r'static (?:String get |String |const String )([A-Za-z0-9_]+)')
+      .allMatches(source)
+      .map((match) => match.group(1)!)
+      .toList();
 }
 
 void main() {
@@ -103,62 +64,60 @@ void main() {
   final ar = _readArb(_arArbPath);
 
   // Declared first: nothing in this file attaches localizations, so the
-  // fallback map is what backs these getters.
-  test('members fall back to English when no localizations are attached', () {
-    final fallback = _readFallbackEn();
-    expect(fallback['waterIntake'], isNotEmpty);
-    expect(fallback['footSteps'], isNotEmpty);
-    expect(fallback['getStarted'], isNotEmpty);
+  // generated English localization is what backs these members.
+  test('members fall back to the generated English localization', () {
+    final enL10n = AppLocalizationsEn();
 
-    expect(AppStrings.waterIntake, fallback['waterIntake']);
-    expect(AppStrings.footSteps, fallback['footSteps']);
-    expect(AppStrings.getStarted, fallback['getStarted']);
+    expect(AppStrings.waterIntake, enL10n.waterIntake);
+    expect(AppStrings.footSteps, enL10n.footSteps);
+    expect(AppStrings.getStarted, enL10n.getStarted);
 
     expect(AppStrings.waterIntake, 'Water Intake');
     expect(AppStrings.footSteps, 'Foot Steps');
     expect(AppStrings.getStarted, 'Get Started');
   });
 
+  test('parameterized members delegate to the English localization', () {
+    final enL10n = AppLocalizationsEn();
+
+    expect(
+      AppStrings.validationFieldRequired('Email'),
+      enL10n.validationFieldRequired('Email'),
+    );
+    expect(
+      AppStrings.sleepDuration(2, 30),
+      enL10n.sleepDuration(2, 30),
+    );
+    expect(
+      AppStrings.sleepDuration(2, 30),
+      isNot(AppStrings.sleepDuration(1, 1)),
+    );
+  });
+
+  test('app_strings.dart is generated from the ARB source of truth', () {
+    final source = File(_stringsPath).readAsStringSync();
+    expect(source, startsWith('// GENERATED CODE - DO NOT MODIFY BY HAND'));
+    expect(source, contains('dart run tools/generate_app_strings.dart'));
+  });
+
+  test('every ARB message key is delegated and nothing else is', () {
+    final delegated = _delegatedMembers().toSet();
+
+    final missing = en.keys.where((key) => !delegated.contains(key)).toList()
+      ..sort();
+    expect(missing, isEmpty, reason: 'ARB keys without a delegated member');
+
+    final extra = delegated.where((key) => !en.containsKey(key)).toList()
+      ..sort();
+    expect(extra, isEmpty, reason: 'delegated members that are not ARB keys');
+  });
+
+  test('AppStrings.keys covers every ARB message key', () {
+    expect(AppStrings.keys, en.keys.toSet());
+  });
+
   test('app_en.arb and app_ar.arb carry the same key set', () {
     expect(en.keys.toSet(), ar.keys.toSet());
-  });
-
-  test('every localized AppStrings member exists in the ARB files', () {
-    expect(AppStrings.keys, isNotEmpty);
-    expect(
-      AppStrings.keys.where((key) => !en.containsKey(key)).toList(),
-      isEmpty,
-      reason: 'members missing from app_en.arb',
-    );
-    expect(
-      AppStrings.keys.where((key) => !ar.containsKey(key)).toList(),
-      isEmpty,
-      reason: 'members missing from app_ar.arb',
-    );
-  });
-
-  test('ARB English values match the facade fallback literals', () {
-    final fallback = _readFallbackEn();
-    expect(fallback.keys.toSet(), AppStrings.keys.toSet());
-
-    final drift = <String>[];
-    for (final key in AppStrings.keys) {
-      if (en[key] != fallback[key]) {
-        drift.add('$key -> arb=${en[key]} fallback=${fallback[key]}');
-      }
-    }
-    expect(drift, isEmpty);
-  });
-
-  test('generated AppLocalizations exposes a getter per localized member', () {
-    final generated = File(_generatedPath).readAsStringSync();
-    // Plain members are getters; members backed by a placeholder are methods.
-    final missing = AppStrings.keys.where((key) {
-      final isGetter = generated.contains('String get $key;');
-      final isMethod = generated.contains('String $key(');
-      return !isGetter && !isMethod;
-    }).toList();
-    expect(missing, isEmpty);
   });
 
   test('ARB keys are unique case-insensitively in every locale', () {
@@ -176,7 +135,7 @@ void main() {
 
     final keyCollisions = _caseInsensitiveCollisions(AppStrings.keys);
     expect(keyCollisions, isEmpty,
-        reason: 'AppStrings fallback keys differ only by case: $keyCollisions');
+        reason: 'AppStrings keys differ only by case: $keyCollisions');
   });
 
   test('no ARB key is a case-variant of an AppStrings member', () {
