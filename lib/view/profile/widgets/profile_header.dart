@@ -1,0 +1,86 @@
+import 'package:flutter/material.dart';
+import 'package:nutrifix/core/utils/app_colors.dart';
+import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
+import 'package:nutrifix/widget/normal_button.dart';
+
+/// Avatar, display name and edit action of the profile screen.
+class ProfileHeader extends StatelessWidget {
+  const ProfileHeader({
+    super.key,
+    required this.initials,
+    required this.displayName,
+    required this.onEdit,
+  });
+
+  final String initials;
+  final String displayName;
+  final VoidCallback onEdit;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Row(
+      children: [
+        Container(
+          width: 50,
+          height: 50,
+          decoration: BoxDecoration(
+            color: AppColor.primarySurface,
+            borderRadius: BorderRadius.circular(30),
+          ),
+          alignment: Alignment.center,
+          child: Text(
+            initials.isEmpty ? '?' : initials,
+            style: TextStyle(
+              color: AppColor.onPrimary,
+              fontSize: 18,
+              fontWeight: FontWeight.w700,
+              fontFamily: AppStrings.fontFamilyBody,
+            ),
+          ),
+        ),
+        const SizedBox(width: 15),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                displayName,
+                style: TextStyle(
+                  color: AppColor.black,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                  fontFamily: AppStrings.fontFamilyKhand,
+                ),
+              ),
+              Text(
+                l10n.profileMemberLabel,
+                style: TextStyle(
+                  color: AppColor.gray,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                  fontFamily: AppStrings.fontFamilyBody,
+                ),
+              ),
+            ],
+          ),
+        ),
+        SizedBox(
+          width: 80,
+          height: 30,
+          child: NormalButton(
+            textColor: AppColor.primaryText,
+            text: l10n.profileEditButton,
+            onPressed: onEdit,
+            backgroundColor: AppColor.white,
+            widthSize: 80,
+            heightSize: 25,
+            borderColor: AppColor.primaryText,
+            fontSize: 15,
+          ),
+        ),
+      ],
+    );
+  }
+}

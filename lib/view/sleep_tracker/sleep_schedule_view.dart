@@ -3,20 +3,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/core/ui/app_bar.dart';
 import 'package:nutrifix/core/ui/app_feedback.dart';
-import 'package:nutrifix/core/utils/app_assets.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/core/utils/app_logger.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
-import 'package:nutrifix/core/utils/responsive.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/notification/local_notification_service.dart';
 import 'package:nutrifix/view/sleep_tracker/models/sleep_alarm.dart';
 import 'package:nutrifix/view/sleep_tracker/providers/sleep_alarm_provider.dart';
 import 'package:nutrifix/view/sleep_tracker/sleep_add_alarm_view.dart';
 import 'package:nutrifix/view/sleep_tracker/sleep_alarm_scheduler.dart';
-import 'package:nutrifix/widget/normal_button.dart';
+import 'package:nutrifix/view/sleep_tracker/widgets/sleep_alarm_list.dart';
+import 'package:nutrifix/view/sleep_tracker/widgets/sleep_ideal_hours_card.dart';
+import 'package:nutrifix/view/sleep_tracker/widgets/sleep_tonight_card.dart';
 import 'package:nutrifix/widget/week_date_strip.dart';
-import 'package:simple_animation_progress_bar/simple_animation_progress_bar.dart';
 
 class SleepScheduleView extends ConsumerStatefulWidget {
   const SleepScheduleView({super.key});
@@ -156,9 +155,6 @@ class _SleepScheduleViewState extends ConsumerState<SleepScheduleView> {
     setState(() => _alarms = ref.read(sleepAlarmProvider).alarms);
   }
 
-  /// Ideal night used by the schedule header card (8 h 30 m).
-  static const int _idealSleepMinutes = 8 * 60 + 30;
-
   /// The alarm that governs tonight's sleep.
   ///
   /// Mirrors the enabled/day rules already used by `DashboardStats`: disabled
@@ -186,151 +182,6 @@ class _SleepScheduleViewState extends ConsumerState<SleepScheduleView> {
       }
     }
     return tonight;
-  }
-
-  Widget _tonightCard(SleepAlarm alarm, AppLocalizations l10n, double width) {
-    final duration = alarm.durationMinutes;
-    final rounded = ((duration * 100) / _idealSleepMinutes).round();
-    final percentage = rounded > 100 ? 100 : rounded;
-    return Container(
-      width: double.maxFinite,
-      margin: const EdgeInsets.symmetric(
-        vertical: 10,
-        horizontal: 20,
-      ),
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: AppColor.primaryColor7.withValues(alpha: 0.25),
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            l10n.sleepTonightDuration(duration ~/ 60, duration % 60),
-            style: TextStyle(
-              color: AppColor.black,
-              fontSize: 12,
-              fontWeight: FontWeight.w500,
-              fontFamily: AppStrings.fontFamilyBody,
-            ),
-          ),
-          const SizedBox(height: 15),
-          Stack(
-            alignment: Alignment.center,
-            children: [
-              SimpleAnimationProgressBar(
-                height: 15,
-                width: width - 80,
-                backgroundColor: AppColor.lightGray,
-                foregroundColor: AppColor.primaryColor1,
-                ratio: percentage / 100,
-                direction: Axis.horizontal,
-                curve: Curves.fastLinearToSlowEaseIn,
-                duration: const Duration(seconds: 3),
-                borderRadius: BorderRadius.circular(7.5),
-                gradientColor: LinearGradient(
-                  colors: AppColor.primaryG8,
-                  begin: Alignment.centerLeft,
-                  end: Alignment.centerRight,
-                ),
-              ),
-              Text(
-                '$percentage%',
-                style: TextStyle(
-                  color: AppColor.onPrimary,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w500,
-                  fontFamily: AppStrings.fontFamilyBody,
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _alarmCard(SleepAlarm alarm, AppLocalizations l10n) {
-    final bool isSmallScreen = Responsive.of(context).isCompact;
-
-    return Container(
-      margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 2),
-      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 15),
-      decoration: BoxDecoration(
-        color: AppColor.white,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [BoxShadow(color: AppColor.shadow, blurRadius: 2)],
-      ),
-      child: Row(
-        children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(12),
-            child: Image.asset(
-              "assets/images/bed.png",
-              width: 40,
-              height: 40,
-              fit: BoxFit.cover,
-            ),
-          ),
-          const SizedBox(width: 15),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  "${l10n.bedtime} ${alarm.bedTimeLabel}",
-                  style: TextStyle(
-                    color: AppColor.black,
-                    fontSize: isSmallScreen ? 12 : 14,
-                    fontWeight: FontWeight.w600,
-                    fontFamily: AppStrings.fontFamilyBody,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  "${l10n.wakeUp} ${alarm.wakeTimeLabel} | ${alarm.daysLabel}",
-                  style: TextStyle(
-                    color: AppColor.gray,
-                    fontSize: isSmallScreen ? 10 : 12,
-                    fontWeight: FontWeight.w500,
-                    fontFamily: AppStrings.fontFamilyBody,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Transform.scale(
-                scale: isSmallScreen ? 0.7 : 0.8,
-                child: Semantics(
-                  label: l10n.sleepAlarmEnabled,
-                  child: Switch(
-                    value: alarm.enabled,
-                    onChanged: (value) => _toggleAlarm(alarm, value),
-                  ),
-                ),
-              ),
-              IconButton(
-                tooltip: l10n.profileEditButton,
-                onPressed: () => _openEditAlarm(alarm),
-                icon: const Icon(Icons.edit_outlined, size: 20),
-                color: AppColor.gray,
-              ),
-              IconButton(
-                tooltip: l10n.sleepDeleteAlarm,
-                onPressed: () => _deleteAlarm(alarm),
-                icon: const Icon(Icons.delete_outline, size: 20),
-                color: AppColor.gray,
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
   }
 
   @override
@@ -367,73 +218,7 @@ class _SleepScheduleViewState extends ConsumerState<SleepScheduleView> {
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    vertical: 10,
-                    horizontal: 20,
-                  ),
-                  child: Container(
-                    width: double.maxFinite,
-                    padding: const EdgeInsets.all(20),
-                    decoration: BoxDecoration(
-                      color: AppColor.primaryColor4.withValues(alpha: 0.3),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    // No fixed height: the copy wraps at large text scales and
-                    // the card grows with it instead of clipping.
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Expanded(
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const SizedBox(height: 15),
-                              Text(
-                                l10n.sleepIdealHours,
-                                style: TextStyle(
-                                  color: AppColor.black,
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.w500,
-                                  fontFamily: AppStrings.fontFamilyPoppins,
-                                ),
-                              ),
-                              Text(
-                                l10n.sleepDuration(8, 30),
-                                style: TextStyle(
-                                  color: AppColor.primaryColor2,
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w500,
-                                  fontFamily: AppStrings.fontFamilyBody,
-                                ),
-                              ),
-                              const SizedBox(height: 12),
-                              NormalButton(
-                                textColor: AppColor.primaryText,
-                                text: l10n.sleepLearnMore,
-                                onPressed: () {
-                                  AppRoutes.navigate(
-                                      context, AppRoutes.learnMoreSleep);
-                                },
-                                backgroundColor: AppColor.white,
-                                widthSize: 95,
-                                heightSize: 35,
-                                borderColor: AppColor.primaryText,
-                                fontSize: 14,
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Image.asset(
-                          AppAssets.sleepImage,
-                          width: media.width * 0.25,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
+                SleepIdealHoursCard(width: media.width),
                 SizedBox(height: media.width * 0.05),
                 Padding(
                   padding: const EdgeInsets.symmetric(
@@ -457,50 +242,21 @@ class _SleepScheduleViewState extends ConsumerState<SleepScheduleView> {
                   }),
                 ),
                 SizedBox(height: media.width * 0.03),
-                if (_loading)
-                  const Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 20,
-                      vertical: 24,
-                    ),
-                    child: Center(child: CircularProgressIndicator()),
-                  )
-                else if (_alarms.isEmpty)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 20,
-                      vertical: 24,
-                    ),
-                    child: Center(
-                      child: Text(
-                        l10n.noSleepAlarms,
-                        style: TextStyle(
-                          color: AppColor.gray,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w500,
-                          fontFamily: AppStrings.fontFamilyBody,
-                        ),
-                      ),
-                    ),
-                  )
-                else
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: Column(
-                      children: [
-                        for (final alarm in _alarms.where(
-                          (alarm) =>
-                              alarm.days.isEmpty ||
-                              alarm.days.contains(
-                                _selectedDateAppBBar.weekday,
-                              ),
-                        ))
-                          _alarmCard(alarm, l10n),
-                      ],
-                    ),
-                  ),
+                SleepAlarmList(
+                  loading: _loading,
+                  alarms: _alarms
+                      .where(
+                        (alarm) =>
+                            alarm.days.isEmpty ||
+                            alarm.days.contains(_selectedDateAppBBar.weekday),
+                      )
+                      .toList(),
+                  onToggle: _toggleAlarm,
+                  onEdit: _openEditAlarm,
+                  onDelete: _deleteAlarm,
+                ),
                 if (tonightAlarm != null)
-                  _tonightCard(tonightAlarm, l10n, media.width),
+                  SleepTonightCard(alarm: tonightAlarm, width: media.width),
               ],
             ),
             SizedBox(height: media.width * 0.17),

@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/app/composition/service_providers.dart';
@@ -14,18 +13,18 @@ import 'package:nutrifix/core/settings/theme_controller.dart';
 import 'package:nutrifix/core/ui/app_bar.dart';
 import 'package:nutrifix/core/ui/app_feedback.dart';
 import 'package:nutrifix/core/utils/app_assets.dart';
-import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/core/utils/app_logger.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/core/utils/responsive.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/notification/local_notification_service.dart';
 import 'package:nutrifix/view/login_and_register/complete_profile_view.dart';
+import 'package:nutrifix/view/profile/widgets/account_settings_card.dart';
 import 'package:nutrifix/view/profile/widgets/notification_settings_card.dart';
 import 'package:nutrifix/view/profile/widgets/other_settings_card.dart';
-import 'package:nutrifix/widget/normal_button.dart';
-import 'package:nutrifix/widget/setting_row.dart';
-import 'package:nutrifix/widget/title_subtitle_cell.dart';
+import 'package:nutrifix/view/profile/widgets/profile_dialogs.dart';
+import 'package:nutrifix/view/profile/widgets/profile_header.dart';
+import 'package:nutrifix/view/profile/widgets/profile_measurements_row.dart';
 
 class ProfileView extends ConsumerStatefulWidget {
   const ProfileView({super.key});
@@ -138,7 +137,7 @@ class _ProfileViewState extends ConsumerState<ProfileView> {
       "image": "assets/icons/Icon_Message.png",
       "label": (AppLocalizations l10n) => l10n.contactUs,
       "tag": "5",
-      "onTap": (BuildContext context) => _showContactDialog(context),
+      "onTap": (BuildContext context) => showContactDialog(context),
     },
     {
       "image": "assets/images/Shield_Done.png",
@@ -216,73 +215,6 @@ class _ProfileViewState extends ConsumerState<ProfileView> {
     return RegExp(r'[a-zA-Z]').hasMatch(text) ? text : '$text $unit';
   }
 
-  static Future<void> _showContactDialog(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return showDialog<void>(
-      context: context,
-      builder: (dialogContext) {
-        return AlertDialog(
-          title: Text(l10n.contactUs),
-          content: const SelectableText('support@nutrifix.app'),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Clipboard.setData(
-                  const ClipboardData(text: 'support@nutrifix.app'),
-                );
-                Navigator.of(dialogContext).pop();
-              },
-              child: Text(l10n.copyEmail),
-            ),
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(),
-              child: Text(l10n.close),
-            ),
-          ],
-        );
-      },
-    );
-  }
-
-  Future<void> _showLanguageSheet(BuildContext context) async {
-    final l10n = AppLocalizations.of(context);
-    final current = ref.read(localeProvider).languageCode;
-    await showModalBottomSheet<void>(
-      // Keep the sheet readable on tablets instead of stretching it full width.
-      constraints: const BoxConstraints(maxWidth: 640),
-      context: context,
-      builder: (sheetContext) {
-        return SafeArea(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ListTile(
-                title: Text(l10n.english),
-                trailing: current == 'en' ? const Icon(Icons.check) : null,
-                onTap: () async {
-                  Navigator.of(sheetContext).pop();
-                  await ref
-                      .read(localeProvider.notifier)
-                      .setLocale(const Locale('en'));
-                },
-              ),
-              ListTile(
-                title: Text(l10n.arabic),
-                trailing: current == 'ar' ? const Icon(Icons.check) : null,
-                onTap: () async {
-                  Navigator.of(sheetContext).pop();
-                  await ref
-                      .read(localeProvider.notifier)
-                      .setLocale(const Locale('ar'));
-                },
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -344,147 +276,27 @@ class _ProfileViewState extends ConsumerState<ProfileView> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Row(
-                  children: [
-                    Container(
-                      width: 50,
-                      height: 50,
-                      decoration: BoxDecoration(
-                        color: AppColor.primarySurface,
-                        borderRadius: BorderRadius.circular(30),
-                      ),
-                      alignment: Alignment.center,
-                      child: Text(
-                        initials.isEmpty ? '?' : initials,
-                        style: TextStyle(
-                          color: AppColor.onPrimary,
-                          fontSize: 18,
-                          fontWeight: FontWeight.w700,
-                          fontFamily: AppStrings.fontFamilyBody,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 15),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            displayName,
-                            style: TextStyle(
-                              color: AppColor.black,
-                              fontSize: 15,
-                              fontWeight: FontWeight.w600,
-                              fontFamily: AppStrings.fontFamilyKhand,
-                            ),
-                          ),
-                          Text(
-                            l10n.profileMemberLabel,
-                            style: TextStyle(
-                              color: AppColor.gray,
-                              fontSize: 13,
-                              fontWeight: FontWeight.w500,
-                              fontFamily: AppStrings.fontFamilyBody,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    SizedBox(
-                      width: 80,
-                      height: 30,
-                      child: NormalButton(
-                        textColor: AppColor.primaryText,
-                        text: l10n.profileEditButton,
-                        onPressed: _openProfileEditor,
-                        backgroundColor: AppColor.white,
-                        widthSize: 80,
-                        heightSize: 25,
-                        borderColor: AppColor.primaryText,
-                        fontSize: 15,
-                      ),
-                    ),
-                  ],
+                ProfileHeader(
+                  initials: initials,
+                  displayName: displayName,
+                  onEdit: _openProfileEditor,
                 ),
                 const SizedBox(height: 15),
-                Row(
-                  children: [
-                    Expanded(
-                      child: TitleSubtitleCell(
-                        title: _measure(
-                          profile['height'],
-                          'Cm',
-                          l10n.profileNotSet,
-                        ),
-                        subtitle: l10n.height,
-                      ),
-                    ),
-                    const SizedBox(width: 15),
-                    Expanded(
-                      child: TitleSubtitleCell(
-                        title: _measure(
-                          profile['weight'],
-                          'kg',
-                          l10n.profileNotSet,
-                        ),
-                        subtitle: l10n.weight,
-                      ),
-                    ),
-                    const SizedBox(width: 15),
-                    Expanded(
-                      child: TitleSubtitleCell(
-                        title: ageText,
-                        subtitle: l10n.age,
-                      ),
-                    ),
-                  ],
+                ProfileMeasurementsRow(
+                  heightText: _measure(
+                    profile['height'],
+                    'Cm',
+                    l10n.profileNotSet,
+                  ),
+                  weightText: _measure(
+                    profile['weight'],
+                    'kg',
+                    l10n.profileNotSet,
+                  ),
+                  ageText: ageText,
                 ),
                 const SizedBox(height: 25),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    vertical: 10,
-                    horizontal: 15,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColor.white,
-                    borderRadius: BorderRadius.circular(12),
-                    boxShadow: [
-                      BoxShadow(color: AppColor.shadow, blurRadius: 2),
-                    ],
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        l10n.account,
-                        style: TextStyle(
-                          color: AppColor.black,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                          fontFamily: AppStrings.fontFamilyKhand,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      ListView.builder(
-                        physics: const NeverScrollableScrollPhysics(),
-                        shrinkWrap: true,
-                        itemCount: accountArr.length,
-                        itemBuilder: (context, index) {
-                          var iObj = accountArr[index] as Map? ?? {};
-                          final String Function(AppLocalizations) label =
-                              iObj["label"];
-                          return SettingRow(
-                            icon: iObj["image"].toString(),
-                            title: label(l10n),
-                            onPressed: () {
-                              iObj["onTap"](context);
-                            },
-                          );
-                        },
-                      ),
-                    ],
-                  ),
-                ),
+                AccountSettingsCard(rows: accountArr),
                 const SizedBox(height: 25),
                 NotificationSettingsCard(
                   enabled: positiveNotification,
@@ -496,7 +308,7 @@ class _ProfileViewState extends ConsumerState<ProfileView> {
                   rows: otherArr,
                   locale: locale,
                   isDark: theme.isDark,
-                  onLanguageTap: () => _showLanguageSheet(context),
+                  onLanguageTap: () => showLanguageSheet(context, ref),
                   onDarkModeChanged: (value) =>
                       ref.read(themeProvider.notifier).setDark(value),
                 ),
