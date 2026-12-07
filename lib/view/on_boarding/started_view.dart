@@ -17,7 +17,7 @@ class StartedView extends ConsumerWidget {
     final isPortrait = media.height > media.width;
     final double fontSize = isPortrait ? 40 : 30;
     bool isVisted =
-        ref.read(cacheHelperProvider).getData(key: AppStrings.onBoardingkey) ??
+        ref.read(storageProvider).getRaw(AppStrings.onBoardingkey) as bool? ??
             false;
 
     return Scaffold(

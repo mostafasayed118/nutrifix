@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:nutrifix/core/storage/storage.dart';
 import 'package:nutrifix/core/utils/app_logger.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -10,9 +11,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 ///
 /// Every value is JSON-encoded into a single string, so a caller stores a
 /// `Map` or a `List` the same way it stores an `int`. Keys are namespaced, so
-/// [erase] clears only the app's own values and leaves the entries owned by
-/// other stores (medicine reminders, the cache helper) untouched.
-class AppStorage {
+/// [erase] clears only the app's own values and leaves the raw entries owned by
+/// other stores (medicine reminders, the onboarding flag) untouched.
+///
+/// The raw half of [Storage] ([getRaw], [setRaw], [containsRaw], [removeRaw])
+/// is the one path those legacy entries go through; it keeps their unprefixed
+/// keys and native value types exactly as they were stored.
+class AppStorage implements Storage {
   AppStorage._();
 
   static final AppStorage _instance = AppStorage._();
@@ -34,6 +39,7 @@ class AppStorage {
   SharedPreferences? _prefs;
   bool _ready = false;
 
+  @override
   bool get isReady => _ready;
 
   /// Resolves the preferences instance.
@@ -55,6 +61,9 @@ class AppStorage {
 
   /// Awaitable form kept for callers that guarded on readiness.
   Future<bool> get initStorage => init();
+
+  @override
+  Future<bool> ensureReady() => initStorage;
 
   /// Drops the cached instance and values so a test file starts empty.
   @visibleForTesting
@@ -89,6 +98,7 @@ class AppStorage {
     }
   }
 
+  @override
   T? read<T>(String key) {
     final Object? value =
         _memory.containsKey(key) ? _memory[key] : _decode(_stored(key));
@@ -99,6 +109,7 @@ class AppStorage {
   ///
   /// The in-memory value changes immediately, so a read right after the call
   /// sees it even while the disk write is still pending.
+  @override
   Future<void> write(String key, Object? value) {
     _memory[key] = value;
     return _persist(key, value);
@@ -108,10 +119,12 @@ class AppStorage {
   ///
   /// The saved-plan stores use it to restore the previous list when a write
   /// failed, so a failed save never looks successful to the next read.
+  @override
   void writeInMemory(String key, Object? value) {
     _memory[key] = value;
   }
 
+  @override
   Future<void> remove(String key) async {
     _memory.remove(key);
     final prefs = await _prefsNow();
@@ -123,6 +136,7 @@ class AppStorage {
   }
 
   /// Clears every value this store owns.
+  @override
   Future<void> erase() async {
     _memory.clear();
     final prefs = await _prefsNow();
@@ -133,6 +147,7 @@ class AppStorage {
   }
 
   /// The app keys currently known to the store, without the namespace prefix.
+  @override
   Iterable<String> getKeys() sync* {
     final seen = <String>{};
     for (final key in _memory.keys) {
@@ -153,6 +168,49 @@ class AppStorage {
         yield bare;
       }
     }
+  }
+
+  @override
+  Object? getRaw(String key) {
+    try {
+      return _prefs?.get(key);
+    } catch (error) {
+      AppLogger.error('AppStorage.getRaw $key', error);
+      return null;
+    }
+  }
+
+  @override
+  Future<bool> setRaw(String key, Object? value) async {
+    final prefs = await _prefsNow();
+    if (value is bool) {
+      return prefs.setBool(key, value);
+    }
+    if (value is String) {
+      return prefs.setString(key, value);
+    }
+    if (value is int) {
+      return prefs.setInt(key, value);
+    }
+    if (value is double) {
+      return prefs.setDouble(key, value);
+    }
+    if (value is List<String>) {
+      return prefs.setStringList(key, value);
+    }
+    throw ArgumentError.value(value, 'value', 'Unsupported storage value type');
+  }
+
+  @override
+  Future<bool> containsRaw(String key) async {
+    final prefs = await _prefsNow();
+    return prefs.containsKey(key);
+  }
+
+  @override
+  Future<bool> removeRaw(String key) async {
+    final prefs = await _prefsNow();
+    return prefs.remove(key);
   }
 
   Future<SharedPreferences> _prefsNow() async {

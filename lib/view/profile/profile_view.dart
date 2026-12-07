@@ -11,7 +11,6 @@ import 'package:nutrifix/core/data/repositories/profile_sync_service.dart';
 import 'package:nutrifix/core/settings/local_profile.dart';
 import 'package:nutrifix/core/settings/locale_controller.dart';
 import 'package:nutrifix/core/settings/theme_controller.dart';
-import 'package:nutrifix/core/storage/app_storage.dart';
 import 'package:nutrifix/core/ui/app_bar.dart';
 import 'package:nutrifix/core/ui/app_feedback.dart';
 import 'package:nutrifix/core/utils/app_assets.dart';
@@ -47,7 +46,8 @@ class _ProfileViewState extends ConsumerState<ProfileView> {
   @override
   void initState() {
     super.initState();
-    positiveNotification = AppStorage().read<bool>(_notificationKey) ?? false;
+    positiveNotification =
+        ref.read(storageProvider).read<bool>(_notificationKey) ?? false;
     _profile = LocalProfile.read();
     _syncRemoteProfile();
   }
@@ -55,7 +55,7 @@ class _ProfileViewState extends ConsumerState<ProfileView> {
   Future<void> _setNotificationEnabled(bool value) async {
     setState(() => positiveNotification = value);
     try {
-      await AppStorage().write(_notificationKey, value);
+      await ref.read(storageProvider).write(_notificationKey, value);
     } catch (error) {
       AppLogger.error('ProfileView.persistNotificationToggle', error);
     }

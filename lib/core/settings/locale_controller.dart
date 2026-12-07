@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:nutrifix/core/storage/app_storage.dart';
+import 'package:nutrifix/app/composition/service_providers.dart';
 import 'package:nutrifix/core/utils/app_logger.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/core/utils/ui_reassemble.dart';
@@ -31,7 +31,7 @@ class LocaleController extends Notifier<Locale> {
 
   Future<void> init() async {
     try {
-      await AppStorage.init();
+      await ref.read(storageProvider).ensureReady();
       _storageReady = true;
     } catch (error) {
       AppLogger.error('LocaleController.init', error);
@@ -40,7 +40,7 @@ class LocaleController extends Notifier<Locale> {
     var value = _fallback;
     if (_storageReady) {
       try {
-        final stored = AppStorage().read<String>(storageKey);
+        final stored = ref.read(storageProvider).read<String>(storageKey);
         if (stored == 'en' || stored == 'ar') {
           value = Locale(stored!);
         }
@@ -54,7 +54,7 @@ class LocaleController extends Notifier<Locale> {
   Future<void> setLocale(Locale value) async {
     if (_storageReady) {
       try {
-        await AppStorage().write(storageKey, value.languageCode);
+        await ref.read(storageProvider).write(storageKey, value.languageCode);
       } catch (error) {
         AppLogger.error('LocaleController.setLocale', error);
       }

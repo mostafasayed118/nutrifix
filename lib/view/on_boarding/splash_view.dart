@@ -37,10 +37,9 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
     _timer = Timer(const Duration(milliseconds: 700), () async {
       FlutterNativeSplash.remove();
       if (!mounted) return;
-      bool isVisited = ref
-              .read(cacheHelperProvider)
-              .getData(key: AppStrings.onBoardingkey) ??
-          false;
+      bool isVisited =
+          ref.read(storageProvider).getRaw(AppStrings.onBoardingkey) as bool? ??
+              false;
       var route = isVisited ? AppRoutes.login : AppRoutes.started;
       if (LocalAuth.hasSession) {
         route = AppRoutes.mainTab;

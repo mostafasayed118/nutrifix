@@ -48,7 +48,7 @@ void main() {
     registerAppDependencies();
     final container = ProviderContainer();
     addTearDown(container.dispose);
-    await tester.runAsync(() => container.read(cacheHelperProvider).init());
+    await tester.runAsync(() => container.read(storageProvider).ensureReady());
 
     await tester.pumpApp(
       MaterialApp(

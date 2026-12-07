@@ -1,19 +1,23 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:nutrifix/core/cache/cache_helper.dart';
 import 'package:nutrifix/core/data/repositories/authentication_repository.dart';
 import 'package:nutrifix/core/data/repositories/profile_sync_service.dart';
 import 'package:nutrifix/core/data/repositories/user_profile_repository.dart';
 import 'package:nutrifix/core/services/river_ai_service.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
+import 'package:nutrifix/core/storage/storage.dart';
 import 'package:nutrifix/river_calories/features/services/nutrition_ai_service.dart';
 
 /// Application-level services.
 ///
 /// Screens read them through `ref`; bootstrap code reads them from the root
 /// container. Tests override the ones they need to fake.
-final Provider<CacheHelper> cacheHelperProvider = Provider<CacheHelper>(
-  (ref) => CacheHelper(),
-  name: 'cacheHelper',
+///
+/// The storage seam returns the [AppStorage] singleton, so callers that still
+/// construct `AppStorage()` directly see the same instance.
+final Provider<Storage> storageProvider = Provider<Storage>(
+  (ref) => AppStorage(),
+  name: 'storage',
 );
 
 final Provider<AuthenticationRepository> authenticationRepositoryProvider =

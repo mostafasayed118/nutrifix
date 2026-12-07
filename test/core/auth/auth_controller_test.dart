@@ -3,9 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nutrifix/app/composition/service_providers.dart';
 import 'package:nutrifix/core/auth/auth_controller.dart';
-import 'package:nutrifix/core/cache/cache_helper.dart';
 import 'package:nutrifix/core/data/repositories/authentication_repository.dart';
 import 'package:nutrifix/core/data/repositories/profile_sync_service.dart';
+import 'package:nutrifix/core/storage/storage.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 
 class _FakeAuthRepository extends AuthenticationRepository {
@@ -40,11 +40,11 @@ class _FakeAuthRepository extends AuthenticationRepository {
   }
 }
 
-class _RecordingCache extends CacheHelper {
+class _RecordingStorage extends Fake implements Storage {
   final Map<String, dynamic> writes = <String, dynamic>{};
 
   @override
-  Future<bool> saveData({required String key, required dynamic value}) async {
+  Future<bool> setRaw(String key, Object? value) async {
     writes[key] = value;
     return true;
   }
@@ -67,7 +67,7 @@ class _RecordingSync extends ProfileSyncService {
 
 void main() {
   late _FakeAuthRepository auth;
-  late _RecordingCache cache;
+  late _RecordingStorage cache;
   late _RecordingSync sync;
   late int wipeCalls;
   late Object? wipeError;
@@ -75,14 +75,14 @@ void main() {
 
   setUp(() {
     auth = _FakeAuthRepository();
-    cache = _RecordingCache();
+    cache = _RecordingStorage();
     sync = _RecordingSync();
     wipeCalls = 0;
     wipeError = null;
     container = ProviderContainer(
       overrides: [
         authenticationRepositoryProvider.overrideWithValue(auth),
-        cacheHelperProvider.overrideWithValue(cache),
+        storageProvider.overrideWithValue(cache),
         profileSyncServiceProvider.overrideWithValue(sync),
         userDataResetProvider.overrideWithValue(() async {
           wipeCalls++;

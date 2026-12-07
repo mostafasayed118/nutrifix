@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nutrifix/app/composition/app_dependencies.dart';
@@ -20,7 +20,7 @@ void main() {
   testWidgets('app boots and shows splash', (tester) async {
     final container = ProviderContainer();
     addTearDown(container.dispose);
-    await tester.runAsync(() => container.read(cacheHelperProvider).init());
+    await tester.runAsync(() => container.read(storageProvider).ensureReady());
 
     await tester.pumpApp(const MyApp(), container: container);
     await tester.pump();

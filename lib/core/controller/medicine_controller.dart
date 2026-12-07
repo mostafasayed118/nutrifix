@@ -5,8 +5,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nutrifix/core/models/medicine.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
+import 'package:nutrifix/core/storage/storage.dart';
 import 'package:nutrifix/core/utils/app_logger.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 class MedicineState {
   const MedicineState({
@@ -36,6 +37,12 @@ final NotifierProvider<MedicineController, MedicineState> medicineProvider =
     NotifierProvider<MedicineController, MedicineState>(MedicineController.new);
 
 class MedicineController extends Notifier<MedicineState> {
+  MedicineController({Storage? storage}) : _storage = storage ?? AppStorage();
+
+  /// Raw medicine entries live outside the namespaced store, so this seam
+  /// keeps their key and `StringList` format.
+  final Storage _storage;
+
   static const String storageKey = 'medicines';
 
   /// Test seam for notification cancellation; defaults to the plugin channel.
@@ -73,8 +80,8 @@ class MedicineController extends Notifier<MedicineState> {
     state = state.copyWith(medicines: List<Medicine>.of(medicines));
   }
 
-  /// Drops the in-memory copy when the account is wiped. Storage is removed by
-  /// [UserDataReset] because it lives in `SharedPreferences`.
+  /// Drops the in-memory copy when the account is wiped. The raw entry is
+  /// removed by [UserDataReset].
   void clearAccountState() {
     state = state.copyWith(medicines: const <Medicine>[]);
   }
@@ -84,11 +91,13 @@ class MedicineController extends Notifier<MedicineState> {
 
   Future<void> _load() async {
     try {
-      final SharedPreferences prefs = await SharedPreferences.getInstance();
-      final List<String>? jsonList = prefs.getStringList(storageKey);
-      if (jsonList == null || !ref.mounted) {
+      await _storage.ensureReady();
+      final Object? stored = _storage.getRaw(storageKey);
+      if (stored == null || !ref.mounted) {
         return;
       }
+      final List<String> jsonList =
+          (stored as List<dynamic>).cast<String>().toList();
       final List<Medicine> loaded = <Medicine>[];
       bool skippedCorruptEntry = false;
       for (final String jsonMedicine in jsonList) {
@@ -102,7 +111,7 @@ class MedicineController extends Notifier<MedicineState> {
         }
       }
       state = state.copyWith(medicines: loaded);
-      if (skippedCorruptEntry && !await _persist(prefs)) {
+      if (skippedCorruptEntry && !await _persist()) {
         AppLogger.error(
           'MedicineController.load sanitize',
           'Could not rewrite the cleaned reminder list.',
@@ -120,11 +129,10 @@ class MedicineController extends Notifier<MedicineState> {
   Future<bool> updateMedicineList(Medicine newMedicine) {
     return _serialize(() async {
       try {
-        final SharedPreferences prefs = await SharedPreferences.getInstance();
-        final List<String> jsonList =
-            prefs.getStringList(storageKey) ?? <String>[];
+        await _storage.ensureReady();
+        final List<String> jsonList = _storedList();
         jsonList.add(jsonEncode(newMedicine.toJson()));
-        if (!await prefs.setStringList(storageKey, jsonList)) {
+        if (!await _storage.setRaw(storageKey, jsonList)) {
           AppLogger.error(
             'MedicineController.updateMedicineList',
             'Storage rejected the reminder write.',
@@ -149,9 +157,8 @@ class MedicineController extends Notifier<MedicineState> {
   Future<bool> removeMedicine(Medicine tobeRemoved) {
     return _serialize(() async {
       try {
-        final SharedPreferences prefs = await SharedPreferences.getInstance();
-        final List<String> stored =
-            prefs.getStringList(storageKey) ?? <String>[];
+        await _storage.ensureReady();
+        final List<String> stored = _storedList();
         final List<String> next = stored.where((json) {
           try {
             final Medicine medicine =
@@ -162,7 +169,7 @@ class MedicineController extends Notifier<MedicineState> {
             return true;
           }
         }).toList();
-        if (!await prefs.setStringList(storageKey, next)) {
+        if (!await _storage.setRaw(storageKey, next)) {
           AppLogger.error(
             'MedicineController.removeMedicine',
             'Storage rejected the reminder write.',
@@ -203,9 +210,8 @@ class MedicineController extends Notifier<MedicineState> {
   Future<bool> updateMedicine(Medicine original, Medicine updated) {
     return _serialize(() async {
       try {
-        final SharedPreferences prefs = await SharedPreferences.getInstance();
-        final List<String> stored =
-            prefs.getStringList(storageKey) ?? <String>[];
+        await _storage.ensureReady();
+        final List<String> stored = _storedList();
         final List<String> next = List<String>.of(stored);
         var index = -1;
         for (var i = 0; i < stored.length; i++) {
@@ -224,7 +230,7 @@ class MedicineController extends Notifier<MedicineState> {
           return false;
         }
         next[index] = jsonEncode(updated.toJson());
-        if (!await prefs.setStringList(storageKey, next)) {
+        if (!await _storage.setRaw(storageKey, next)) {
           AppLogger.error(
             'MedicineController.updateMedicine',
             'Storage rejected the reminder write.',
@@ -286,9 +292,18 @@ class MedicineController extends Notifier<MedicineState> {
     }
   }
 
-  Future<bool> _persist(SharedPreferences prefs) async {
+  /// The stored medicine entries, as a mutable copy.
+  List<String> _storedList() {
+    final Object? stored = _storage.getRaw(storageKey);
+    if (stored == null) {
+      return <String>[];
+    }
+    return (stored as List<dynamic>).cast<String>().toList();
+  }
+
+  Future<bool> _persist() async {
     try {
-      return await prefs.setStringList(
+      return await _storage.setRaw(
         storageKey,
         state.medicines.map((Medicine m) => jsonEncode(m.toJson())).toList(),
       );

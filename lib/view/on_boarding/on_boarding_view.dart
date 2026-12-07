@@ -74,9 +74,9 @@ class _OnBoardingViewState extends ConsumerState<OnBoardingView> {
 
   Future<void> _saveVisited() async {
     try {
-      await ref.read(cacheHelperProvider).saveData(
-            key: AppStrings.onBoardingkey,
-            value: true,
+      await ref.read(storageProvider).setRaw(
+            AppStrings.onBoardingkey,
+            true,
           );
     } catch (error) {
       AppLogger.error('OnBoardingView.finish', error);

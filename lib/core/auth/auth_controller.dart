@@ -120,9 +120,9 @@ class AuthController extends Notifier<AuthFlowStatus> {
       }
       final bool needsVerification = _auth.emailNeedsVerification;
       try {
-        await ref.read(cacheHelperProvider).saveData(
-              key: AppStrings.onBoardingkey,
-              value: true,
+        await ref.read(storageProvider).setRaw(
+              AppStrings.onBoardingkey,
+              true,
             );
       } catch (error) {
         AppLogger.error('AuthController.saveVisited', error);

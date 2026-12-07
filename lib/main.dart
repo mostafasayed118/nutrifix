@@ -70,8 +70,8 @@ Future<void> main() async {
     registerAccountDataScopes(container: container);
     await _safeInit('AiModelStore', AiModelStore.init);
     await _safeInit(
-      'CacheHelper',
-      () => container.read(cacheHelperProvider).init(),
+      'Storage',
+      () => container.read(storageProvider).ensureReady(),
     );
     // `get_storage` is gone, so nothing clears its file anymore. Delete it
     // before hardening and before any screen can read the new store, so an

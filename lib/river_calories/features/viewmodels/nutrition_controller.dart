@@ -4,7 +4,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/app/composition/service_providers.dart';
 import 'package:nutrifix/core/settings/ai_consent.dart';
-import 'package:nutrifix/core/storage/app_storage.dart';
+import 'package:nutrifix/core/storage/storage.dart';
 import 'package:nutrifix/core/ui/app_feedback.dart';
 import 'package:nutrifix/core/utils/app_logger.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
@@ -50,7 +50,7 @@ class NutritionControllerNew extends Notifier<NutritionState> {
   static Future<void> Function(String key, Object value)? writeOverride;
 
   final ImagePicker _picker = ImagePicker();
-  final AppStorage _storage = AppStorage();
+  Storage get _storage => ref.read(storageProvider);
 
   late NutritionAiService _aiService;
 

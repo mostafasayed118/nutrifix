@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:nutrifix/core/storage/app_storage.dart';
+import 'package:nutrifix/app/composition/service_providers.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/core/utils/app_logger.dart';
 import 'package:nutrifix/core/utils/ui_reassemble.dart';
@@ -41,7 +41,7 @@ class ThemeController extends Notifier<ThemeState> {
 
   Future<void> init() async {
     try {
-      await AppStorage.init();
+      await ref.read(storageProvider).ensureReady();
       _storageReady = true;
     } catch (error) {
       AppLogger.error('ThemeController.init', error);
@@ -50,7 +50,7 @@ class ThemeController extends Notifier<ThemeState> {
     var value = _fallbackDark;
     if (_storageReady) {
       try {
-        final stored = AppStorage().read<bool>(storageKey);
+        final stored = ref.read(storageProvider).read<bool>(storageKey);
         if (stored != null) {
           value = stored;
         }
@@ -77,7 +77,7 @@ class ThemeController extends Notifier<ThemeState> {
     }
     if (_storageReady) {
       try {
-        await AppStorage().write(storageKey, value);
+        await ref.read(storageProvider).write(storageKey, value);
       } catch (error) {
         AppLogger.error('ThemeController.setDark', error);
       }

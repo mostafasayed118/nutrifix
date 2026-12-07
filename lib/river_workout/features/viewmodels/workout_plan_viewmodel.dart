@@ -5,7 +5,7 @@ import 'package:nutrifix/core/ai/saved_plan_actions.dart';
 import 'package:nutrifix/core/ai/saved_plan_store.dart';
 import 'package:nutrifix/core/services/river_ai_service.dart';
 import 'package:nutrifix/core/settings/locale_controller.dart';
-import 'package:nutrifix/core/storage/app_storage.dart';
+import 'package:nutrifix/core/storage/storage.dart';
 import 'package:nutrifix/core/utils/app_logger.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/river_workout/features/models/workout_plan_model.dart';
@@ -65,7 +65,7 @@ class WorkoutPlanViewModel extends Notifier<WorkoutPlanState>
   @visibleForTesting
   static Future<void> Function(String key, Object value)? writeOverride;
 
-  final workoutPlanStorage = AppStorage();
+  Storage get workoutPlanStorage => ref.read(storageProvider);
 
   late RiverAiService _aiService;
 

@@ -1,4 +1,5 @@
 import 'package:nutrifix/core/storage/app_storage.dart';
+import 'package:nutrifix/core/storage/storage.dart';
 
 /// Local manual health measurements keyed by calendar date.
 ///
@@ -6,14 +7,14 @@ import 'package:nutrifix/core/storage/app_storage.dart';
 /// overwrite these values. Every write records `source: manual`, so a future
 /// migration can decide how automatic and manual values are merged.
 class ManualHealthStore {
-  ManualHealthStore({AppStorage? storage}) : _storage = storage ?? AppStorage();
+  ManualHealthStore({Storage? storage}) : _storage = storage ?? AppStorage();
 
   static const String key = 'manualHealthEntries';
   static const String sourceManual = 'manual';
   static const String stepsField = 'steps';
   static const String heartRateField = 'heartRate';
 
-  final AppStorage _storage;
+  final Storage _storage;
 
   static String dateKey(DateTime date) =>
       '${date.year.toString().padLeft(4, '0')}-'
