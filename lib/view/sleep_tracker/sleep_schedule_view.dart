@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/core/ui/app_bar.dart';
 import 'package:nutrifix/core/ui/app_feedback.dart';
 import 'package:nutrifix/core/utils/app_assets.dart';
@@ -8,8 +9,6 @@ import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/core/utils/responsive.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/notification/local_notification_service.dart';
-import 'package:nutrifix/view/main_tab/select_view.dart';
-import 'package:nutrifix/view/sleep_tracker/learn_more.dart';
 import 'package:nutrifix/view/sleep_tracker/models/sleep_alarm.dart';
 import 'package:nutrifix/view/sleep_tracker/sleep_add_alarm_view.dart';
 import 'package:nutrifix/view/sleep_tracker/sleep_alarm_scheduler.dart';
@@ -354,10 +353,7 @@ class _SleepScheduleViewState extends State<SleepScheduleView> {
           appBarMoreButton(
             semanticLabel: l10n.sleepMoreOptions,
             onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => const SelectView()),
-              );
+              AppRoutes.navigateToSelectView(context);
             },
           ),
         ],
@@ -415,13 +411,8 @@ class _SleepScheduleViewState extends State<SleepScheduleView> {
                                 textColor: AppColor.primaryText,
                                 text: l10n.sleepLearnMore,
                                 onPressed: () {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) =>
-                                          const LearnMoreSleep(),
-                                    ),
-                                  );
+                                  AppRoutes.navigate(
+                                      context, AppRoutes.learnMoreSleep);
                                 },
                                 backgroundColor: AppColor.white,
                                 widthSize: 95,

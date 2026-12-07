@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/core/controller/water_controller.dart';
 import 'package:nutrifix/core/settings/manual_health_store.dart';
 import 'package:nutrifix/core/ui/app_bar.dart';
@@ -13,7 +14,6 @@ import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/home/daily_target_store.dart';
 import 'package:nutrifix/view/home/workout_trend.dart';
-import 'package:nutrifix/view/main_tab/select_view.dart';
 import 'package:nutrifix/view/workout_tracker/models/workout_schedule_entry.dart';
 import 'package:nutrifix/view/workout_tracker/workout_schedule_store.dart';
 import 'package:nutrifix/widget/latest_activity_row.dart';
@@ -242,10 +242,7 @@ class _ActivityTrackerViewState extends ConsumerState<ActivityTrackerView> {
         actions: [
           appBarMoreButton(
             onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => const SelectView()),
-              );
+              AppRoutes.navigateToSelectView(context);
             },
           ),
         ],

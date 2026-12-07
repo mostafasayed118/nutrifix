@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/core/constants.dart';
 import 'package:nutrifix/core/controller/medicine_controller.dart';
 import 'package:nutrifix/core/models/medicine.dart';
@@ -9,8 +10,6 @@ import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/core/utils/responsive.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
-import 'package:nutrifix/view/main_tab/select_view.dart';
-import 'package:nutrifix/view/reminder/home_page_reminder.dart';
 import 'package:nutrifix/view/reminder/medicine_details/extended_section.dart';
 import 'package:nutrifix/view/reminder/medicine_details/main_section.dart';
 import 'package:nutrifix/view/reminder/new_entry/new_entry_page.dart';
@@ -41,10 +40,7 @@ class _MedicineDetailsState extends ConsumerState<MedicineDetails> {
         actions: [
           appBarMoreButton(
             onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => const SelectView()),
-              );
+              AppRoutes.navigateToSelectView(context);
             },
           ),
         ],
@@ -168,14 +164,7 @@ class _MedicineDetailsState extends ConsumerState<MedicineDetails> {
                   );
                   return;
                 }
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) {
-                      return const HomePageReminder();
-                    },
-                  ),
-                );
+                AppRoutes.navigate(context, AppRoutes.homeReminder);
               },
               child: Text(
                 AppStrings.ok,

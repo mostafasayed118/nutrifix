@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/core/utils/app_assets.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
-import 'package:nutrifix/view/main_tab/select_view.dart';
 import 'package:nutrifix/view/workout_tracker/exercises_step_details.dart';
-import 'package:nutrifix/view/workout_tracker/workout_schedule_view.dart';
 import 'package:nutrifix/widget/icon_title_next_row.dart';
 import 'package:nutrifix/widget/normal_button.dart';
 
@@ -90,12 +89,7 @@ class _WorkoutDetailViewState extends State<WorkoutDetailView> {
               actions: [
                 InkWell(
                   onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => const SelectView(),
-                      ),
-                    );
+                    AppRoutes.navigateToSelectView(context);
                   },
                   child: Container(
                     margin: const EdgeInsets.all(8),
@@ -210,13 +204,8 @@ class _WorkoutDetailViewState extends State<WorkoutDetailView> {
                           time: schedule,
                           color: AppColor.primaryColor4.withValues(alpha: 0.4),
                           onPressed: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) =>
-                                    const WorkoutScheduleView(),
-                              ),
-                            );
+                            AppRoutes.navigate(
+                                context, AppRoutes.workoutSchedule);
                           },
                         ),
                         SizedBox(height: media.width * 0.03),

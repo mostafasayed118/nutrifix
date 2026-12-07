@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/core/ui/app_feedback.dart';
 import 'package:nutrifix/core/utils/app_assets.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/core/utils/responsive.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
-import 'package:nutrifix/view/main_tab/select_view.dart';
 import 'package:nutrifix/view/meal_planner/meal_schedule_store.dart';
 import 'package:nutrifix/view/meal_planner/meal_type_labels.dart';
 import 'package:nutrifix/view/meal_planner/models/meal_schedule_entry.dart';
@@ -252,12 +252,7 @@ class _FoodInfoDetailsViewState extends State<FoodInfoDetailsView> {
               actions: [
                 InkWell(
                   onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => const SelectView(),
-                      ),
-                    );
+                    AppRoutes.navigateToSelectView(context);
                   },
                   child: Container(
                     margin: const EdgeInsets.all(8),

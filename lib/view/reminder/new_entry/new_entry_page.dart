@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/core/controller/medicine_controller.dart';
 import 'package:nutrifix/core/models/errors.dart';
 import 'package:nutrifix/core/models/medicine.dart';
@@ -14,7 +15,6 @@ import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/core/utils/responsive.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/notification/local_notification_service.dart';
-import 'package:nutrifix/view/main_tab/select_view.dart';
 import 'package:nutrifix/view/reminder/medicine_reminder_scheduler.dart';
 import 'package:nutrifix/view/reminder/new_entry/new_entry_controller.dart';
 import 'package:nutrifix/view/reminder/new_entry/select_time.dart';
@@ -115,10 +115,7 @@ class _NewEntryPageState extends ConsumerState<NewEntryPage> {
         actions: [
           appBarMoreButton(
             onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => const SelectView()),
-              );
+              AppRoutes.navigateToSelectView(context);
             },
           ),
         ],

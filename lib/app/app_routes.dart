@@ -369,6 +369,13 @@ class AppRoutes {
     return result as T?;
   }
 
+  /// Pushes the SelectView hub on the navigator that owns [context].
+  ///
+  /// SelectView is reached from a "more options" button on many screens; this
+  /// keeps those pushes on the central table instead of rebuilding the route.
+  static Future<T?>? navigateToSelectView<T>(BuildContext context) =>
+      navigate<T>(context, selectView);
+
   /// Pushes [name] in [tabId]'s navigator regardless of [context].
   ///
   /// Used by controllers that navigate after an async call, when the widget

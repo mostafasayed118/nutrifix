@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/core/helper/learn_more_text.dart';
 import 'package:nutrifix/core/ui/app_bar.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
-import 'package:nutrifix/view/main_tab/select_view.dart';
-import 'package:nutrifix/view/sleep_tracker/sleep_tracker_view.dart';
 
 class LearnMoreSleep extends StatelessWidget {
   const LearnMoreSleep({super.key});
@@ -18,24 +17,14 @@ class LearnMoreSleep extends StatelessWidget {
         leading: appBarBackButton(
           margin: const EdgeInsets.all(10),
           onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) {
-                  return const SleepTrackerView();
-                },
-              ),
-            );
+            AppRoutes.navigate(context, AppRoutes.sleepTracker);
           },
         ),
         title: appBarTitle(AppStrings.idealSleep),
         actions: [
           appBarMoreButton(
             onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => const SelectView()),
-              );
+              AppRoutes.navigateToSelectView(context);
             },
           ),
         ],

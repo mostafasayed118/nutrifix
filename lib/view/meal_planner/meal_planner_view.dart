@@ -1,16 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/core/ui/app_bar.dart';
 import 'package:nutrifix/core/ui/app_feedback.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/core/utils/responsive.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
-import 'package:nutrifix/river_meal/features/views/home_page_meal.dart';
-import 'package:nutrifix/view/main_tab/select_view.dart';
 import 'package:nutrifix/view/meal_planner/meal_food_details_view.dart';
 import 'package:nutrifix/view/meal_planner/meal_schedule_form_view.dart';
 import 'package:nutrifix/view/meal_planner/meal_schedule_store.dart';
-import 'package:nutrifix/view/meal_planner/meal_schedule_view.dart';
 import 'package:nutrifix/view/meal_planner/meal_type_labels.dart';
 import 'package:nutrifix/view/meal_planner/models/meal_schedule_entry.dart';
 import 'package:nutrifix/widget/find_eat_cell.dart';
@@ -156,10 +154,7 @@ class _MealPlannerViewState extends State<MealPlannerView> {
           appBarMoreButton(
             semanticLabel: l10n.mealPlannerMoreOptions,
             onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => const SelectView()),
-              );
+              AppRoutes.navigateToSelectView(context);
             },
           ),
         ],
@@ -230,12 +225,7 @@ class _MealPlannerViewState extends State<MealPlannerView> {
                           text: l10n.check,
                           onPressed: () {
                             //Go to next page
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => const MealScheduleView(),
-                              ),
-                            );
+                            AppRoutes.navigate(context, AppRoutes.mealSchedule);
                           },
                           backgroundColor: AppColor.white,
                           widthSize: 68,
@@ -454,14 +444,7 @@ class _MealPlannerViewState extends State<MealPlannerView> {
                   titleText: l10n.mealPlannerPlanGenerator,
                   subTitleText: l10n.mealPlannerCustomizedPlans,
                   onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) {
-                          return const MealHomePage();
-                        },
-                      ),
-                    );
+                    AppRoutes.navigate(context, AppRoutes.mealHomePage);
                   },
                 ),
               ),

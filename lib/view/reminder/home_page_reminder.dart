@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/core/constants.dart';
 import 'package:nutrifix/core/controller/medicine_controller.dart';
 import 'package:nutrifix/core/ui/app_bar.dart';
@@ -8,9 +9,7 @@ import 'package:nutrifix/core/utils/app_logger.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/core/utils/responsive.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
-import 'package:nutrifix/view/main_tab/select_view.dart';
 import 'package:nutrifix/view/reminder/medicine_reminder_scheduler.dart';
-import 'package:nutrifix/view/reminder/new_entry/new_entry_page.dart';
 import 'package:nutrifix/widget/bottom_container.dart';
 import 'package:nutrifix/widget/top_container.dart';
 
@@ -72,10 +71,7 @@ class _HomePageReminderState extends ConsumerState<HomePageReminder> {
         actions: [
           appBarMoreButton(
             onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => const SelectView()),
-              );
+              AppRoutes.navigateToSelectView(context);
             },
           ),
         ],
@@ -115,10 +111,7 @@ class _HomePageReminderState extends ConsumerState<HomePageReminder> {
       floatingActionButton: InkResponse(
         onTap: () {
           // go to new entry page
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (context) => const NewEntryPage()),
-          );
+          AppRoutes.navigate(context, AppRoutes.newEntry);
         },
         child: SizedBox(
           width: (MediaQuery.of(context).size.width * 0.2),

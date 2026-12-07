@@ -3,14 +3,13 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
+import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/core/ui/app_bar.dart';
 import 'package:nutrifix/core/ui/app_feedback.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/core/utils/app_logger.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
-import 'package:nutrifix/view/main_tab/select_view.dart';
-import 'package:nutrifix/view/photo_progress/comparison_view.dart';
 import 'package:nutrifix/view/photo_progress/models/progress_photo.dart';
 import 'package:nutrifix/view/photo_progress/progress_photo_service.dart';
 import 'package:nutrifix/view/photo_progress/progress_photo_store.dart';
@@ -175,15 +174,11 @@ class _PhotoProgressViewState extends State<PhotoProgressView> {
     if (selected.length != 2) {
       return;
     }
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => ComparisonView(
-          before: selected.first,
-          after: selected.last,
-        ),
-      ),
-    );
+    AppRoutes.navigate(context, AppRoutes.comparison,
+        arguments: <String, dynamic>{
+          'before': selected.first,
+          'after': selected.last
+        });
   }
 
   Future<void> _confirmDelete(ProgressPhoto photo) async {
@@ -269,10 +264,7 @@ class _PhotoProgressViewState extends State<PhotoProgressView> {
           appBarMoreButton(
             semanticLabel: l10n.photoProgressMoreOptions,
             onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => const SelectView()),
-              );
+              AppRoutes.navigateToSelectView(context);
             },
           ),
         ],

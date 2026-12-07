@@ -7,7 +7,6 @@ import 'package:nutrifix/core/ui/app_bar.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
-import 'package:nutrifix/view/main_tab/select_view.dart';
 import 'package:nutrifix/widget/age_selector.dart';
 import 'package:nutrifix/widget/height_selector.dart';
 import 'package:nutrifix/widget/primary_button.dart';
@@ -40,10 +39,7 @@ class HomePageBmi extends ConsumerWidget {
           appBarMoreButton(
             screenWidth: screenWidth,
             onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => const SelectView()),
-              );
+              AppRoutes.navigateToSelectView(context);
             },
           ),
         ],

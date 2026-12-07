@@ -1,18 +1,16 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/common/common.dart';
 import 'package:nutrifix/core/utils/app_assets.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/core/utils/responsive.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
-import 'package:nutrifix/river_workout/features/views/home_page_workout.dart';
-import 'package:nutrifix/view/main_tab/select_view.dart';
 import 'package:nutrifix/view/workout_tracker/add_schedule_view.dart';
 import 'package:nutrifix/view/workout_tracker/models/workout_schedule_entry.dart';
 import 'package:nutrifix/view/workout_tracker/workout_detail_view.dart';
 import 'package:nutrifix/view/workout_tracker/workout_schedule_store.dart';
-import 'package:nutrifix/view/workout_tracker/workout_schedule_view.dart';
 import 'package:nutrifix/widget/generate_plans.dart';
 import 'package:nutrifix/widget/normal_button.dart';
 import 'package:nutrifix/widget/upcoming_workout_row.dart';
@@ -240,12 +238,7 @@ class _WorkoutTrackerViewState extends State<WorkoutTrackerView> {
               actions: [
                 InkWell(
                   onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => const SelectView(),
-                      ),
-                    );
+                    AppRoutes.navigateToSelectView(context);
                   },
                   child: Container(
                     margin: const EdgeInsets.all(8),
@@ -371,13 +364,8 @@ class _WorkoutTrackerViewState extends State<WorkoutTrackerView> {
                             textColor: AppColor.primaryText,
                             text: AppStrings.check,
                             onPressed: () async {
-                              await Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) =>
-                                      const WorkoutScheduleView(),
-                                ),
-                              );
+                              await AppRoutes.navigate(
+                                  context, AppRoutes.workoutSchedule);
                               await _loadEntries();
                             },
                             backgroundColor: AppColor.white,
@@ -477,14 +465,7 @@ class _WorkoutTrackerViewState extends State<WorkoutTrackerView> {
                       titleText: l10n.workoutPlanGenerator,
                       subTitleText: l10n.workoutCustomizedPlans,
                       onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) {
-                              return const HomePageWorkout();
-                            },
-                          ),
-                        );
+                        AppRoutes.navigate(context, AppRoutes.workoutHomePage);
                       },
                     ),
                     SizedBox(height: contentWidth * 0.1),
