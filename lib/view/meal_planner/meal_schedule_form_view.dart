@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nutrifix/common/common.dart';
 import 'package:nutrifix/core/ui/app_bar.dart';
 import 'package:nutrifix/core/ui/app_feedback.dart';
@@ -6,9 +7,9 @@ import 'package:nutrifix/core/utils/app_assets.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
-import 'package:nutrifix/view/meal_planner/meal_schedule_store.dart';
 import 'package:nutrifix/view/meal_planner/meal_type_labels.dart';
 import 'package:nutrifix/view/meal_planner/models/meal_schedule_entry.dart';
+import 'package:nutrifix/view/meal_planner/providers/meal_schedule_provider.dart';
 import 'package:nutrifix/widget/normal_button.dart';
 import 'package:nutrifix/widget/round_textfield.dart';
 
@@ -16,15 +17,16 @@ import 'package:nutrifix/widget/round_textfield.dart';
 /// creation form (meals are added from the food catalog), so this form is
 /// edit-only: it pre-fills from the entry and saves via `update`, preserving
 /// the entry's id and done flag.
-class MealScheduleFormView extends StatefulWidget {
+class MealScheduleFormView extends ConsumerStatefulWidget {
   final MealScheduleEntry entry;
   const MealScheduleFormView({super.key, required this.entry});
 
   @override
-  State<MealScheduleFormView> createState() => _MealScheduleFormViewState();
+  ConsumerState<MealScheduleFormView> createState() =>
+      _MealScheduleFormViewState();
 }
 
-class _MealScheduleFormViewState extends State<MealScheduleFormView> {
+class _MealScheduleFormViewState extends ConsumerState<MealScheduleFormView> {
   late final TextEditingController _foodController;
   late final TextEditingController _caloriesController;
   late DateTime _date;
@@ -85,16 +87,16 @@ class _MealScheduleFormViewState extends State<MealScheduleFormView> {
     }
     _saving = true;
     try {
-      await MealScheduleStore.load();
+      await ref.read(mealScheduleProvider).load();
       // copyWith preserves id/done and any recorded detail fields.
-      await MealScheduleStore.update(
-        widget.entry.copyWith(
-          foodName: foodName,
-          mealType: _mealType,
-          calories: calories,
-          date: _date,
-        ),
-      );
+      await ref.read(mealScheduleProvider).update(
+            widget.entry.copyWith(
+              foodName: foodName,
+              mealType: _mealType,
+              calories: calories,
+              date: _date,
+            ),
+          );
       if (mounted) {
         Navigator.pop(context);
       }

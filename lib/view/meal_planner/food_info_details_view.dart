@@ -1,17 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nutrifix/core/ui/app_feedback.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
-import 'package:nutrifix/view/meal_planner/meal_schedule_store.dart';
 import 'package:nutrifix/view/meal_planner/meal_type_labels.dart';
 import 'package:nutrifix/view/meal_planner/models/food_details.dart';
 import 'package:nutrifix/view/meal_planner/models/meal_schedule_entry.dart';
+import 'package:nutrifix/view/meal_planner/providers/meal_schedule_provider.dart';
 import 'package:nutrifix/view/meal_planner/widgets/food_info_add_to_meal_bar.dart';
 import 'package:nutrifix/view/meal_planner/widgets/food_info_header.dart';
 import 'package:nutrifix/view/meal_planner/widgets/food_info_sections.dart';
 
-class FoodInfoDetailsView extends StatefulWidget {
+class FoodInfoDetailsView extends ConsumerStatefulWidget {
   final Map mObj;
   final Map dObj;
   const FoodInfoDetailsView({
@@ -21,10 +22,11 @@ class FoodInfoDetailsView extends StatefulWidget {
   });
 
   @override
-  State<FoodInfoDetailsView> createState() => _FoodInfoDetailsViewState();
+  ConsumerState<FoodInfoDetailsView> createState() =>
+      _FoodInfoDetailsViewState();
 }
 
-class _FoodInfoDetailsViewState extends State<FoodInfoDetailsView> {
+class _FoodInfoDetailsViewState extends ConsumerState<FoodInfoDetailsView> {
   bool _isFavorite = false;
 
   /// `nextId` is read outside the store, so a second submit while the first is
@@ -115,7 +117,8 @@ class _FoodInfoDetailsViewState extends State<FoodInfoDetailsView> {
 
     _saving = true;
     try {
-      await MealScheduleStore.load();
+      final repository = ref.read(mealScheduleProvider);
+      await repository.load();
       if (!mounted) {
         return;
       }
@@ -123,9 +126,9 @@ class _FoodInfoDetailsViewState extends State<FoodInfoDetailsView> {
       // Whatever detail the catalog food actually carries is kept; fields the
       // catalog does not provide stay null instead of being invented.
       final details = _details;
-      await MealScheduleStore.add(
+      await repository.add(
         MealScheduleEntry(
-          id: MealScheduleStore.nextId,
+          id: repository.nextId,
           date: DateTime(now.year, now.month, now.day),
           mealType: selectedMeal,
           foodName: details.scheduleFoodName,

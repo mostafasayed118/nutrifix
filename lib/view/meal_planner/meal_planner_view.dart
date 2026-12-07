@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/core/ui/app_bar.dart';
 import 'package:nutrifix/core/ui/app_feedback.dart';
@@ -7,20 +8,20 @@ import 'package:nutrifix/core/utils/responsive.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/meal_planner/meal_food_details_view.dart';
 import 'package:nutrifix/view/meal_planner/meal_schedule_form_view.dart';
-import 'package:nutrifix/view/meal_planner/meal_schedule_store.dart';
 import 'package:nutrifix/view/meal_planner/models/meal_schedule_entry.dart';
+import 'package:nutrifix/view/meal_planner/providers/meal_schedule_provider.dart';
 import 'package:nutrifix/view/meal_planner/widgets/meal_planner_find_eat_section.dart';
 import 'package:nutrifix/view/meal_planner/widgets/meal_planner_plan_generator_section.dart';
 import 'package:nutrifix/view/meal_planner/widgets/meal_planner_sections.dart';
 
-class MealPlannerView extends StatefulWidget {
+class MealPlannerView extends ConsumerStatefulWidget {
   const MealPlannerView({super.key});
 
   @override
-  State<MealPlannerView> createState() => _MealPlannerViewState();
+  ConsumerState<MealPlannerView> createState() => _MealPlannerViewState();
 }
 
-class _MealPlannerViewState extends State<MealPlannerView> {
+class _MealPlannerViewState extends ConsumerState<MealPlannerView> {
   static const int _mealFoodCatalogCount = 4;
 
   final TextEditingController _searchController = TextEditingController();
@@ -56,7 +57,7 @@ class _MealPlannerViewState extends State<MealPlannerView> {
   }
 
   Future<void> _loadEntries() async {
-    await MealScheduleStore.load();
+    await ref.read(mealScheduleProvider).load();
     if (mounted) {
       setState(() {});
     }
@@ -73,7 +74,7 @@ class _MealPlannerViewState extends State<MealPlannerView> {
   }
 
   List<MealScheduleEntry> get _visibleEntries {
-    final entries = MealScheduleStore.byDate(DateTime.now());
+    final entries = ref.watch(mealScheduleProvider).byDate(DateTime.now());
     final query = _searchQuery.trim().toLowerCase();
     return entries.where((entry) {
       final matchesType =
@@ -86,7 +87,9 @@ class _MealPlannerViewState extends State<MealPlannerView> {
 
   Future<void> _toggleDone(MealScheduleEntry entry) async {
     try {
-      await MealScheduleStore.update(entry.copyWith(done: !entry.done));
+      await ref
+          .read(mealScheduleProvider)
+          .update(entry.copyWith(done: !entry.done));
     } catch (_) {
       if (!mounted) {
         return;
@@ -115,7 +118,7 @@ class _MealPlannerViewState extends State<MealPlannerView> {
 
   Future<void> _deleteEntry(MealScheduleEntry entry) async {
     try {
-      await MealScheduleStore.remove(entry.id);
+      await ref.read(mealScheduleProvider).remove(entry.id);
     } catch (_) {
       if (!mounted) {
         return;

@@ -1,23 +1,24 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/core/ui/app_bar.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
-import 'package:nutrifix/view/meal_planner/meal_schedule_store.dart';
 import 'package:nutrifix/view/meal_planner/models/meal_schedule_entry.dart';
+import 'package:nutrifix/view/meal_planner/providers/meal_schedule_provider.dart';
 import 'package:nutrifix/widget/meal_food_schedule_row.dart';
 import 'package:nutrifix/widget/nutritions_row.dart';
 import 'package:nutrifix/widget/week_date_strip.dart';
 
-class MealScheduleView extends StatefulWidget {
+class MealScheduleView extends ConsumerStatefulWidget {
   const MealScheduleView({super.key});
 
   @override
-  State<MealScheduleView> createState() => _MealScheduleViewState();
+  ConsumerState<MealScheduleView> createState() => _MealScheduleViewState();
 }
 
-class _MealScheduleViewState extends State<MealScheduleView> {
+class _MealScheduleViewState extends ConsumerState<MealScheduleView> {
   DateTime _selectedDate = DateTime.now();
 
   List<_MealSection> get _sections {
@@ -55,12 +56,12 @@ class _MealScheduleViewState extends State<MealScheduleView> {
   }
 
   Future<void> _loadEntries() async {
-    await MealScheduleStore.load();
+    await ref.read(mealScheduleProvider).load();
     if (!mounted) {
       return;
     }
     setState(() {
-      _entries = MealScheduleStore.byDate(_selectedDate);
+      _entries = ref.read(mealScheduleProvider).byDate(_selectedDate);
     });
   }
 
@@ -178,7 +179,7 @@ class _MealScheduleViewState extends State<MealScheduleView> {
             selectedDate: _selectedDate,
             onDateSelected: (date) => setState(() {
               _selectedDate = date;
-              _entries = MealScheduleStore.byDate(date);
+              _entries = ref.read(mealScheduleProvider).byDate(date);
             }),
           ),
           Expanded(
