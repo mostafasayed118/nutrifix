@@ -56,25 +56,14 @@ class LocalAuth {
     );
   }
 
-  /// Marker written next to every stored hash so legacy entries can be
-  /// recognised and upgraded on the next successful sign-in.
+  /// Marker written next to every stored hash. Entries without it predate
+  /// the PBKDF2 format and are rejected instead of being verified.
   static const String kdfId = 'pbkdf2-sha256';
 
   /// Work factor for the derivation: ~0.2 s in the JIT test VM and less in a
   /// release build, while making an offline attack ~100k times slower than the
   /// single SHA-256 round this replaced.
   static const int kdfIterations = 100000;
-
-  /// The pre-PBKDF2 format, kept only to verify and then upgrade stored hashes.
-  static String _legacyHashPassword(
-    String salt,
-    String email,
-    String password,
-  ) {
-    return sha256
-        .convert(utf8.encode('$salt:${email.trim().toLowerCase()}:$password'))
-        .toString();
-  }
 
   /// PBKDF2-HMAC-SHA256 producing a 32-byte key (dkLen == hLen, so a single
   /// block is enough). Checked against the published PBKDF2-SHA256 vectors.
@@ -181,27 +170,39 @@ class LocalAuth {
     }
     final users = _users();
     final saved = users[key];
-    if (saved is Map) {
-      final salt = saved['salt'];
-      final hash = saved['hash'];
-      if (salt is! String || hash is! String) {
-        return false;
-      }
-      if (saved['kdf'] == kdfId) {
-        final iterations = saved['iterations'];
-        if (iterations is! int || iterations < 1) {
-          return false;
-        }
-        return _pbkdf2(password, '$salt:$key', iterations) == hash;
-      }
-      if (_legacyHashPassword(salt, key, password) != hash) {
-        return false;
-      }
-      users[key] = _hashEntry(salt, key, password);
-      unawaited(_saveUsers(users));
-      return true;
+    if (saved is! Map) {
+      return false;
     }
-    return false;
+    final salt = saved['salt'];
+    final hash = saved['hash'];
+    final iterations = saved['iterations'];
+    // Only the current KDF format is accepted: pre-PBKDF2 entries (no kdf
+    // marker) and entries derived with another work factor are rejected
+    // rather than verified or silently upgraded.
+    if (saved['kdf'] != kdfId ||
+        salt is! String ||
+        hash is! String ||
+        iterations is! int ||
+        iterations != kdfIterations) {
+      return false;
+    }
+    return _constantTimeEquals(
+      _pbkdf2(password, '$salt:$key', iterations),
+      hash,
+    );
+  }
+
+  /// Compares two strings without exiting at the first mismatch, so the
+  /// comparison time does not reveal how much of the stored hash matched.
+  static bool _constantTimeEquals(String a, String b) {
+    if (a.length != b.length) {
+      return false;
+    }
+    var difference = 0;
+    for (var i = 0; i < a.length; i++) {
+      difference |= a.codeUnitAt(i) ^ b.codeUnitAt(i);
+    }
+    return difference == 0;
   }
 
   static Future<void> register(String email, String password) async {

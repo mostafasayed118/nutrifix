@@ -61,6 +61,66 @@ void main() {
     expect(NotificationHistoryStore.history.value, hasLength(1));
   });
 
+  test('fromJson keeps legacy defaults and normalizes a numeric-string id', () {
+    final entry = NotificationHistoryEntry.fromJson({
+      'receivedAt': '2026-01-02T03:04:05.000',
+      'notificationId': '7',
+      'title': 'Old tap',
+    });
+
+    expect(entry.notificationId, 7);
+    expect(entry.kind, 'unknown');
+    expect(entry.source, 'tap');
+    expect(entry.body, isNull);
+  });
+
+  test('fromJson rejects malformed payloads', () {
+    expect(
+      () => NotificationHistoryEntry.fromJson({}),
+      throwsFormatException,
+    );
+    expect(
+      () => NotificationHistoryEntry.fromJson({'receivedAt': 'not-a-date'}),
+      throwsFormatException,
+    );
+    expect(
+      () => NotificationHistoryEntry.fromJson({
+        'receivedAt': '2026-01-02T03:04:05.000',
+        'kind': 3,
+      }),
+      throwsFormatException,
+    );
+    expect(
+      () => NotificationHistoryEntry.fromJson({
+        'receivedAt': '2026-01-02T03:04:05.000',
+        'title': <String>['x'],
+      }),
+      throwsFormatException,
+    );
+    expect(
+      () => NotificationHistoryEntry.fromJson({
+        'receivedAt': '2026-01-02T03:04:05.000',
+        'notificationId': 'x',
+      }),
+      throwsFormatException,
+    );
+  });
+
+  test('load keeps valid entries and drops malformed ones', () async {
+    await AppStorage().write(NotificationHistoryStore.storageKey, [
+      {'receivedAt': '2026-01-01T00:00:00.000', 'title': 'kept'},
+      {'receivedAt': 'not-a-date', 'title': 'dropped'},
+      {'title': 'missing date'},
+    ]);
+
+    await NotificationHistoryStore.load();
+
+    expect(
+      NotificationHistoryStore.history.value.map((entry) => entry.title),
+      ['kept'],
+    );
+  });
+
   test('entries persist across a restart and load newest first', () async {
     LocalNotificationService.onTap(
       _tap(id: 1, payload: jsonEncode({'kind': 'medicine', 'title': 'First'})),

@@ -53,22 +53,87 @@ class NotificationHistoryEntry {
         'source': source,
       };
 
+  /// Parses a persisted history entry.
+  ///
+  /// Throws a [FormatException] when `receivedAt` is missing/unparseable or a
+  /// present field has the wrong type: [NotificationHistoryStore.load]
+  /// catches per entry and drops it. Fields added after the first persisted
+  /// entries (`kind`, `source`) keep their defaults, and a numeric-string
+  /// `notificationId` from older JSON is normalized to an int.
   factory NotificationHistoryEntry.fromJson(Map<String, dynamic> json) {
     final rawReceivedAt = json['receivedAt'];
-    final rawId = json['notificationId'];
+    final receivedAt =
+        rawReceivedAt is String ? DateTime.tryParse(rawReceivedAt) : null;
+    if (receivedAt == null) {
+      throw FormatException(
+        'NotificationHistoryEntry.receivedAt is required and must be an '
+        'ISO-8601 string',
+        json,
+      );
+    }
     return NotificationHistoryEntry(
-      receivedAt: rawReceivedAt is String
-          ? DateTime.tryParse(rawReceivedAt) ??
-              DateTime.fromMillisecondsSinceEpoch(0)
-          : DateTime.fromMillisecondsSinceEpoch(0),
-      notificationId: rawId is num ? rawId.toInt() : null,
-      kind: json['kind']?.toString() ?? 'unknown',
-      title: json['title']?.toString(),
-      body: json['body']?.toString(),
-      payload: json['payload']?.toString(),
-      scheduledFor: json['scheduledFor']?.toString(),
-      source: json['source']?.toString() ?? 'tap',
+      receivedAt: receivedAt,
+      notificationId: _intOrNull(json['notificationId'], json),
+      kind: _stringOrDefault(json['kind'], 'unknown', 'kind', json),
+      title: _stringOrNull(json['title'], 'title', json),
+      body: _stringOrNull(json['body'], 'body', json),
+      payload: _stringOrNull(json['payload'], 'payload', json),
+      scheduledFor: _stringOrNull(json['scheduledFor'], 'scheduledFor', json),
+      source: _stringOrDefault(json['source'], 'tap', 'source', json),
     );
+  }
+
+  static int? _intOrNull(Object? value, Map<String, dynamic> json) {
+    if (value == null) {
+      return null;
+    }
+    if (value is int) {
+      return value;
+    }
+    if (value is num) {
+      return value.toInt();
+    }
+    if (value is String) {
+      final parsed = int.tryParse(value);
+      if (parsed != null) {
+        return parsed;
+      }
+    }
+    throw FormatException(
+      'NotificationHistoryEntry.notificationId must be an integer',
+      json,
+    );
+  }
+
+  static String _stringOrDefault(
+    Object? value,
+    String fallback,
+    String key,
+    Map<String, dynamic> json,
+  ) {
+    if (value == null) {
+      return fallback;
+    }
+    if (value is String) {
+      return value;
+    }
+    throw FormatException(
+        'NotificationHistoryEntry.$key must be a string', json);
+  }
+
+  static String? _stringOrNull(
+    Object? value,
+    String key,
+    Map<String, dynamic> json,
+  ) {
+    if (value == null) {
+      return null;
+    }
+    if (value is String) {
+      return value;
+    }
+    throw FormatException(
+        'NotificationHistoryEntry.$key must be a string', json);
   }
 }
 

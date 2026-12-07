@@ -137,7 +137,7 @@ void main() {
       );
     });
 
-    test('upgrades a legacy single-round hash after a successful sign-in', () {
+    test('rejects a legacy single-round hash instead of upgrading it', () {
       const email = 'legacy@example.com';
       const salt = 'a1b2c3d4e5f6';
       const password = 'Secret123';
@@ -146,15 +146,42 @@ void main() {
         email: {'salt': salt, 'hash': legacy},
       });
 
+      expect(LocalAuth.validate(email, password), isFalse);
       expect(_storedEntry(email).containsKey('kdf'), isFalse);
-      expect(LocalAuth.validate(email, password), isTrue);
+      expect(_storedEntry(email)['hash'], legacy);
+    });
 
-      final upgraded = _storedEntry(email);
-      expect(upgraded['kdf'], LocalAuth.kdfId);
-      expect(upgraded['iterations'], LocalAuth.kdfIterations);
-      expect(upgraded['salt'], salt);
-      expect(upgraded['hash'], isNot(legacy));
-      expect(LocalAuth.validate(email, password), isTrue);
+    test('rejects a current-format hash stored without the kdf marker', () {
+      const email = 'no-marker@example.com';
+      const salt = 'a1b2c3d4e5f6';
+      const password = 'Secret123';
+      final hash = LocalAuth.hashPassword(salt, email, password);
+      AppStorage().write('localAuthUsers', {
+        email: {
+          'salt': salt,
+          'hash': hash,
+          'iterations': LocalAuth.kdfIterations,
+        },
+      });
+
+      expect(LocalAuth.validate(email, password), isFalse);
+    });
+
+    test('rejects a stored iteration count that differs from the constant', () {
+      const email = 'old-rounds@example.com';
+      const salt = 'a1b2c3d4e5f6';
+      const password = 'Secret123';
+      final hash = LocalAuth.deriveKey(password, '$salt:$email', 4096);
+      AppStorage().write('localAuthUsers', {
+        email: {
+          'salt': salt,
+          'hash': hash,
+          'kdf': LocalAuth.kdfId,
+          'iterations': 4096,
+        },
+      });
+
+      expect(LocalAuth.validate(email, password), isFalse);
     });
 
     test('reports a corrupt account store instead of treating it as empty', () {
@@ -166,8 +193,7 @@ void main() {
       );
     });
 
-    test('rejects a wrong password for a legacy entry without upgrading it',
-        () {
+    test('rejects a legacy entry for any password without upgrading it', () {
       const email = 'legacy-wrong@example.com';
       const salt = '0f0e0d0c0b0a';
       final legacy = _legacyHash(salt, email, 'Secret123');
@@ -175,6 +201,7 @@ void main() {
         email: {'salt': salt, 'hash': legacy},
       });
 
+      expect(LocalAuth.validate(email, 'Secret123'), isFalse);
       expect(LocalAuth.validate(email, 'not-it'), isFalse);
       expect(_storedEntry(email)['hash'], legacy);
       expect(_storedEntry(email).containsKey('kdf'), isFalse);

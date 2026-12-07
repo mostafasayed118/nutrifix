@@ -205,7 +205,7 @@ The repository lives at `https://github.com/mostafasayed118/nutrifix` (private) 
 - Dark mode: available — Profile → Dark Mode switch, persisted by `ThemeController`.
 - State management: Riverpod for screen state; static stores persist schedules, photos, water and medicines locally.
 - Implemented: sleep alarms, photo progress, workout/meal schedule CRUD, dashboard stats, achievements, contact address, i18n en/ar + RTL, BLoC layer removed, no BlankView/no-op handlers.
-- Accounts use Firebase Authentication (email/password) and write the `users` / `usersExtraInfo` documents scoped by `uid`. `LocalAuth.enabled` is `false`; set it to `true` only to run without a Firebase project, where registration/login instead persist a PBKDF2-HMAC-SHA256 verifier (100k rounds) in `AppStorage` and legacy single-round hashes are upgraded on the next successful sign-in.
+- Accounts use Firebase Authentication (email/password) and write the `users` / `usersExtraInfo` documents scoped by `uid`. `LocalAuth.enabled` is `false`; set it to `true` only to run without a Firebase project, where registration/login instead persist a PBKDF2-HMAC-SHA256 verifier (100k rounds) in `AppStorage`. Entries without the current KDF marker or iteration count (including legacy single-round hashes) are rejected.
 - The profile is written to Firestore at `users/{uid}` / `usersExtraInfo/{uid}` and, in offline mode, persisted through `LocalProfile` (`lib/core/settings/local_profile.dart`), which merges instead of overwriting so editing cannot erase earlier answers. The UI currently reads the local profile; the Firestore copy is a write-only backup until a read-back screen is added.
 - Notifications use `inexactAllowWhileIdle`; Android may delay a reminder under Doze. Exact delivery needs `SCHEDULE_EXACT_ALARM` plus a Play Store justification.
 - Static visuals: step counter and heart rate render `--` because no sensor/health source is wired up; the workout chart series are fixed sample data.
@@ -223,7 +223,11 @@ firebase deploy --only firestore:rules
 
 `.firebaserc` pins the default project to `nutrifix-8650f`, so no `--project` flag is needed. The hardened rules key each document by UID (`users/{uid}`, `usersExtraInfo/{uid}`), require the request `uid` to match the authenticated UID on every write, keep `uid` immutable, allow-list the document fields and cap their sizes, and deny every other path.
 
-These hardened rules still need to be deployed and re-verified against the live project (owner create/read 200, foreign-`uid` create 403, unauthenticated read 403). App Check and email-verification enforcement are Firebase-console steps, not code-only changes.
+Writes additionally require `request.auth.token.email_verified == true`; reads and deletes stay owner-only. These hardened rules still need to be deployed and re-verified against the live project (owner create/read 200, foreign-`uid` create 403, unauthenticated read 403). Deploying the rules and enabling App Check are owner-side Firebase-console steps, not code-only changes.
+
+### Data at rest (PII)
+
+Profile and health data (name, phone, date of birth, weight, height, gender, schedules and reminders) is stored in app-private `SharedPreferences` as plaintext JSON, alongside photo files in the app sandbox. This is accepted as-is: the mitigations are the OS sandbox, `android:allowBackup="false"` with the `data_extraction_rules.xml` cloud-backup / device-transfer exclusions, `FLAG_SECURE` on the Android window (`MainActivity.kt`), and iOS file protection (`FileProtectionType.complete` in `AppDelegate.swift`). `flutter_secure_storage` (Keystore/Keychain-backed) is the upgrade path if Play Data Safety or the threat model requires encrypting these values at rest.
 
 ## License
 

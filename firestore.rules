@@ -17,6 +17,13 @@ service cloud.firestore {
       return signedIn() && uid == request.auth.uid;
     }
 
+    // Writes additionally require a verified email address. Reads and deletes
+    // stay owner-only: the app never reads the Firestore copy back, so
+    // verification is only meaningful for what is written.
+    function emailVerified() {
+      return signedIn() && request.auth.token.email_verified == true;
+    }
+
     function validString(value, maxLength) {
       return value is string && value.size() <= maxLength;
     }
@@ -48,14 +55,14 @@ service cloud.firestore {
 
     match /users/{uid} {
       allow read, delete: if isOwner(uid);
-      allow create: if isOwner(uid) && validAccount(request.resource.data);
-      allow update: if isOwner(uid) && validAccount(request.resource.data);
+      allow create: if isOwner(uid) && emailVerified() && validAccount(request.resource.data);
+      allow update: if isOwner(uid) && emailVerified() && validAccount(request.resource.data);
     }
 
     match /usersExtraInfo/{uid} {
       allow read, delete: if isOwner(uid);
-      allow create: if isOwner(uid) && validExtraInfo(request.resource.data);
-      allow update: if isOwner(uid) && validExtraInfo(request.resource.data);
+      allow create: if isOwner(uid) && emailVerified() && validExtraInfo(request.resource.data);
+      allow update: if isOwner(uid) && emailVerified() && validExtraInfo(request.resource.data);
     }
 
     match /{document=**} {
