@@ -1,22 +1,23 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/core/ui/app_bar.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
-import 'package:nutrifix/view/sleep_tracker/sleep_alarm_store.dart';
+import 'package:nutrifix/view/sleep_tracker/providers/sleep_alarm_provider.dart';
 import 'package:nutrifix/widget/normal_button.dart';
 import 'package:nutrifix/widget/today_sleep_schedule_row.dart';
 
-class SleepTrackerView extends StatefulWidget {
+class SleepTrackerView extends ConsumerStatefulWidget {
   const SleepTrackerView({super.key});
 
   @override
-  State<SleepTrackerView> createState() => _SleepTrackerViewState();
+  ConsumerState<SleepTrackerView> createState() => _SleepTrackerViewState();
 }
 
-class _SleepTrackerViewState extends State<SleepTrackerView> {
+class _SleepTrackerViewState extends ConsumerState<SleepTrackerView> {
   List<Map<String, String>> todaySleepArr = [];
   bool _loadingSchedule = true;
   AppLocalizations? _l10n;
@@ -34,13 +35,14 @@ class _SleepTrackerViewState extends State<SleepTrackerView> {
   }
 
   Future<void> _loadTodaySchedule() async {
-    await SleepAlarmStore.load();
+    final repository = ref.read(sleepAlarmProvider);
+    await repository.load();
     if (!mounted) {
       return;
     }
     final today = DateTime.now();
     final entries = <Map<String, String>>[];
-    for (final alarm in SleepAlarmStore.alarms) {
+    for (final alarm in repository.alarms) {
       // "Today" means enabled alarms scheduled for today's weekday; an
       // empty day list means every day.
       if (!alarm.enabled) {

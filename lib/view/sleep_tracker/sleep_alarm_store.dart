@@ -1,50 +1,45 @@
 import 'package:flutter/foundation.dart';
-import 'package:nutrifix/core/storage/snapshot_entry_store.dart';
 
 import 'package:nutrifix/view/sleep_tracker/models/sleep_alarm.dart';
+import 'package:nutrifix/view/sleep_tracker/sleep_alarm_repository.dart';
 
-/// Sleep alarms persisted under one storage key.
+/// Static façade over the single [SleepAlarmRepository] instance.
 ///
-/// All load/mutation/rollback machinery lives in [SnapshotEntryStore];
-/// this class only supplies the entry conversions.
+/// Callers outside the sleep feature (home dashboard, achievements,
+/// account-data scopes, the alarm scheduler, tests) keep using these statics
+/// unchanged; widgets inside the feature read the same instance through
+/// `sleepAlarmProvider`.
 class SleepAlarmStore {
-  static const String storageKey = 'sleepAlarms';
+  /// The one repository shared by this façade and the provider.
+  static final SleepAlarmRepository instance = SleepAlarmRepository();
 
-  static final SnapshotEntryStore<SleepAlarm> _store =
-      SnapshotEntryStore<SleepAlarm>(
-    storageKey: storageKey,
-    storeName: 'SleepAlarmStore',
-    idOf: (alarm) => alarm.id,
-    fromJson: SleepAlarm.fromJson,
-    toJson: (alarm) => alarm.toJson(),
-    maxEntries: kSnapshotHistoryLimit,
-  );
+  static const String storageKey = SleepAlarmRepository.defaultStorageKey;
 
   /// Test seam for simulating storage write failures.
   @visibleForTesting
   static Future<void> Function(String key, Object value)? get writeOverride =>
-      _store.writeOverride;
+      instance.writeOverride;
 
   @visibleForTesting
   static set writeOverride(
     Future<void> Function(String key, Object value)? override,
   ) =>
-      _store.writeOverride = override;
+      instance.writeOverride = override;
 
-  static List<SleepAlarm> get alarms => _store.entries;
+  static List<SleepAlarm> get alarms => instance.alarms;
 
-  static int get nextId => _store.nextId;
+  static int get nextId => instance.nextId;
 
-  static Future<void> load() => _store.load();
+  static Future<void> load() => instance.load();
 
-  static Future<void> add(SleepAlarm alarm) => _store.add(alarm);
+  static Future<void> add(SleepAlarm alarm) => instance.add(alarm);
 
-  static Future<void> update(SleepAlarm alarm) => _store.update(alarm);
+  static Future<void> update(SleepAlarm alarm) => instance.update(alarm);
 
-  static Future<void> remove(int id) => _store.remove(id);
+  static Future<void> remove(int id) => instance.remove(id);
 
-  static void clear() => _store.clear();
+  static void clear() => instance.clear();
 
   @visibleForTesting
-  static void resetForTest() => _store.resetForTest();
+  static void resetForTest() => instance.resetForTest();
 }

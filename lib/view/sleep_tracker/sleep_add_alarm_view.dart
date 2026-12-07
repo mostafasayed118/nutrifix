@@ -1,5 +1,6 @@
 import 'package:animated_toggle_switch/animated_toggle_switch.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/core/ui/app_bar.dart';
 import 'package:nutrifix/core/ui/app_feedback.dart';
@@ -9,12 +10,12 @@ import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/notification/local_notification_service.dart';
 import 'package:nutrifix/view/sleep_tracker/models/sleep_alarm.dart';
+import 'package:nutrifix/view/sleep_tracker/providers/sleep_alarm_provider.dart';
 import 'package:nutrifix/view/sleep_tracker/sleep_alarm_scheduler.dart';
-import 'package:nutrifix/view/sleep_tracker/sleep_alarm_store.dart';
 import 'package:nutrifix/widget/icon_title_next_row.dart';
 import 'package:nutrifix/widget/normal_button.dart';
 
-class SleepAddAlarmView extends StatefulWidget {
+class SleepAddAlarmView extends ConsumerStatefulWidget {
   final DateTime date;
 
   /// When set, the form edits this alarm instead of creating a new one:
@@ -24,10 +25,10 @@ class SleepAddAlarmView extends StatefulWidget {
   const SleepAddAlarmView({super.key, required this.date, this.alarm});
 
   @override
-  State<SleepAddAlarmView> createState() => _SleepAddAlarmViewState();
+  ConsumerState<SleepAddAlarmView> createState() => _SleepAddAlarmViewState();
 }
 
-class _SleepAddAlarmViewState extends State<SleepAddAlarmView> {
+class _SleepAddAlarmViewState extends ConsumerState<SleepAddAlarmView> {
   bool positive = false;
   bool _saving = false;
   TimeOfDay _bedtime = const TimeOfDay(hour: 21, minute: 0);
@@ -49,7 +50,7 @@ class _SleepAddAlarmViewState extends State<SleepAddAlarmView> {
             editing.days.isEmpty ? const [1, 2, 3, 4, 5, 6, 7] : editing.days);
       positive = editing.vibrate;
     }
-    SleepAlarmStore.load();
+    ref.read(sleepAlarmProvider).load();
   }
 
   Future<void> _pickTime({required bool bed}) async {
@@ -84,14 +85,15 @@ class _SleepAddAlarmViewState extends State<SleepAddAlarmView> {
     }
     setState(() => _saving = true);
     try {
-      await SleepAlarmStore.load();
+      final repository = ref.read(sleepAlarmProvider);
+      await repository.load();
       final editing = widget.alarm;
       if (editing != null) {
         await _saveEdit(editing);
         return;
       }
       final alarm = SleepAlarm(
-        id: SleepAlarmStore.nextId,
+        id: repository.nextId,
         bedHour: _bedtime.hour,
         bedMinute: _bedtime.minute,
         wakeHour: _wakeTime.hour,
@@ -115,7 +117,7 @@ class _SleepAddAlarmViewState extends State<SleepAddAlarmView> {
         return;
       }
       try {
-        await SleepAlarmStore.add(alarm);
+        await repository.add(alarm);
       } catch (error) {
         AppLogger.error('_SleepAddAlarmViewState._save', error);
         // With no stored alarm nothing would ever cancel the OS alarms that
@@ -164,7 +166,7 @@ class _SleepAddAlarmViewState extends State<SleepAddAlarmView> {
       vibrate: positive,
     );
     try {
-      await SleepAlarmStore.update(updated);
+      await ref.read(sleepAlarmProvider).update(updated);
     } catch (_) {
       if (!mounted) {
         return;
@@ -182,7 +184,7 @@ class _SleepAddAlarmViewState extends State<SleepAddAlarmView> {
       }
     } catch (error) {
       try {
-        await SleepAlarmStore.update(editing);
+        await ref.read(sleepAlarmProvider).update(editing);
       } catch (rollbackError) {
         AppLogger.error(
             '_SleepAddAlarmViewState._saveEdit rollback', rollbackError);

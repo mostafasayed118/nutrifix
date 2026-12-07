@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/core/ui/app_bar.dart';
 import 'package:nutrifix/core/ui/app_feedback.dart';
@@ -10,21 +11,21 @@ import 'package:nutrifix/core/utils/responsive.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/notification/local_notification_service.dart';
 import 'package:nutrifix/view/sleep_tracker/models/sleep_alarm.dart';
+import 'package:nutrifix/view/sleep_tracker/providers/sleep_alarm_provider.dart';
 import 'package:nutrifix/view/sleep_tracker/sleep_add_alarm_view.dart';
 import 'package:nutrifix/view/sleep_tracker/sleep_alarm_scheduler.dart';
-import 'package:nutrifix/view/sleep_tracker/sleep_alarm_store.dart';
 import 'package:nutrifix/widget/normal_button.dart';
 import 'package:nutrifix/widget/week_date_strip.dart';
 import 'package:simple_animation_progress_bar/simple_animation_progress_bar.dart';
 
-class SleepScheduleView extends StatefulWidget {
+class SleepScheduleView extends ConsumerStatefulWidget {
   const SleepScheduleView({super.key});
 
   @override
-  State<SleepScheduleView> createState() => _SleepScheduleViewState();
+  ConsumerState<SleepScheduleView> createState() => _SleepScheduleViewState();
 }
 
-class _SleepScheduleViewState extends State<SleepScheduleView> {
+class _SleepScheduleViewState extends ConsumerState<SleepScheduleView> {
   late DateTime _selectedDateAppBBar;
 
   List<SleepAlarm> _alarms = const [];
@@ -38,12 +39,13 @@ class _SleepScheduleViewState extends State<SleepScheduleView> {
   }
 
   Future<void> _loadAlarms() async {
-    await SleepAlarmStore.load();
+    final repository = ref.read(sleepAlarmProvider);
+    await repository.load();
     if (!mounted) {
       return;
     }
     setState(() {
-      _alarms = SleepAlarmStore.alarms;
+      _alarms = repository.alarms;
       _loading = false;
     });
   }
@@ -58,7 +60,7 @@ class _SleepScheduleViewState extends State<SleepScheduleView> {
     if (!mounted) {
       return;
     }
-    setState(() => _alarms = SleepAlarmStore.alarms);
+    setState(() => _alarms = ref.read(sleepAlarmProvider).alarms);
   }
 
   Future<void> _openEditAlarm(SleepAlarm alarm) async {
@@ -72,13 +74,13 @@ class _SleepScheduleViewState extends State<SleepScheduleView> {
     if (!mounted) {
       return;
     }
-    setState(() => _alarms = SleepAlarmStore.alarms);
+    setState(() => _alarms = ref.read(sleepAlarmProvider).alarms);
   }
 
   Future<void> _toggleAlarm(SleepAlarm alarm, bool enabled) async {
     final updated = alarm.copyWith(enabled: enabled);
     try {
-      await SleepAlarmStore.update(updated);
+      await ref.read(sleepAlarmProvider).update(updated);
     } catch (_) {
       if (!mounted) {
         return;
@@ -92,7 +94,7 @@ class _SleepScheduleViewState extends State<SleepScheduleView> {
     if (!mounted) {
       return;
     }
-    setState(() => _alarms = SleepAlarmStore.alarms);
+    setState(() => _alarms = ref.read(sleepAlarmProvider).alarms);
     try {
       if (enabled) {
         await SleepAlarmScheduler.schedule(updated);
@@ -101,7 +103,7 @@ class _SleepScheduleViewState extends State<SleepScheduleView> {
       }
     } catch (error) {
       try {
-        await SleepAlarmStore.update(alarm);
+        await ref.read(sleepAlarmProvider).update(alarm);
       } catch (rollbackError) {
         AppLogger.error(
           '_SleepScheduleViewState._toggleAlarm rollback',
@@ -111,7 +113,7 @@ class _SleepScheduleViewState extends State<SleepScheduleView> {
       if (!mounted) {
         return;
       }
-      setState(() => _alarms = SleepAlarmStore.alarms);
+      setState(() => _alarms = ref.read(sleepAlarmProvider).alarms);
       final l10n = AppLocalizations.of(context);
       showAppMessage(
         error is LocalTimeZoneUnavailableException
@@ -137,7 +139,7 @@ class _SleepScheduleViewState extends State<SleepScheduleView> {
       return;
     }
     try {
-      await SleepAlarmStore.remove(alarm.id);
+      await ref.read(sleepAlarmProvider).remove(alarm.id);
     } catch (_) {
       if (!mounted) {
         return;
@@ -151,7 +153,7 @@ class _SleepScheduleViewState extends State<SleepScheduleView> {
     if (!mounted) {
       return;
     }
-    setState(() => _alarms = SleepAlarmStore.alarms);
+    setState(() => _alarms = ref.read(sleepAlarmProvider).alarms);
   }
 
   /// Ideal night used by the schedule header card (8 h 30 m).
