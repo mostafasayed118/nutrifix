@@ -97,13 +97,15 @@ class _MealScheduleViewState extends ConsumerState<MealScheduleView> {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              section.title,
-              style: TextStyle(
-                color: AppColor.black,
-                fontSize: 18,
-                fontWeight: FontWeight.w600,
-                fontFamily: AppStrings.fontFamilyPoppins,
+            Expanded(
+              child: Text(
+                section.title,
+                style: TextStyle(
+                  color: AppColor.black,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
+                  fontFamily: AppStrings.fontFamilyPoppins,
+                ),
               ),
             ),
             Text(
@@ -194,13 +196,15 @@ class _MealScheduleViewState extends ConsumerState<MealScheduleView> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
-                          l10n.mealScheduleTodayNutrition,
-                          style: TextStyle(
-                            color: AppColor.black,
-                            fontSize: 18,
-                            fontWeight: FontWeight.w600,
-                            fontFamily: AppStrings.fontFamilyPoppins,
+                        Expanded(
+                          child: Text(
+                            l10n.mealScheduleTodayNutrition,
+                            style: TextStyle(
+                              color: AppColor.black,
+                              fontSize: 18,
+                              fontWeight: FontWeight.w600,
+                              fontFamily: AppStrings.fontFamilyPoppins,
+                            ),
                           ),
                         ),
                       ],
