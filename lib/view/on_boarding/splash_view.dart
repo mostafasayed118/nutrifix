@@ -23,6 +23,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
     with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _fadeAnimation;
+  Timer? _timer;
 
   @override
   void initState() {
@@ -34,7 +35,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
     _fadeAnimation = CurvedAnimation(parent: _controller, curve: Curves.easeIn);
     _controller.forward();
 
-    Timer(const Duration(milliseconds: 700), () async {
+    _timer = Timer(const Duration(milliseconds: 700), () async {
       FlutterNativeSplash.remove();
       if (!mounted) return;
       bool isVisited = ref
@@ -63,6 +64,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
 
   @override
   void dispose() {
+    _timer?.cancel();
     _controller.dispose();
     super.dispose();
   }

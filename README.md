@@ -21,6 +21,7 @@ A feature-rich cross-platform fitness and wellness app: workout tracking, meal p
 
 ```
 lib/
+├── app/             # route table + composition roots (service providers, account scopes)
 ├── common/          # shared date/time formatting helpers
 ├── core/            # controllers, repositories, models, services, settings, helpers
 ├── forget_password/ # password recovery screens
@@ -124,7 +125,7 @@ English (`en`) and Arabic (`ar`) are wired through Flutter's `gen-l10n` pipeline
 - `LocaleController` (`lib/core/settings/locale_controller.dart`) owns the active locale, persists it under the `appLocale` storage key, and the root `MaterialApp` consumes it through a provider watch.
 - Profile → Other → Language switches between English and العربية; `GlobalMaterialLocalizations` then flips the app to RTL.
 
-Localized today: the ARB carries 614 keys in both `en` and `ar`, and the UI resolves them through `AppStrings` — a locale-aware facade over `AppLocalizations` that mirrors the English literals from `app_en.arb` as a fallback before the localizations are attached and inside unit tests. Privacy Policy section bodies remain English by design.
+Localized today: the ARB carries 616 keys in both `en` and `ar`, and the UI resolves them through `AppStrings` — a locale-aware facade over `AppLocalizations` that mirrors the English literals from `app_en.arb` as a fallback before the localizations are attached and inside unit tests. Privacy Policy section bodies remain English by design.
 
 ## Android release
 
@@ -197,10 +198,10 @@ The repository lives at `https://github.com/mostafasayed118/nutrifix` (private) 
 
 ## Known limitations
 
-- Tests: 737 passed, 0 skipped.
+- Tests: 797 passed, 0 skipped (803 at the 9a012de baseline minus the 6 tests pruned with the dead code in Wave 1).
 - Coverage: 81.3% lcov of loaded lines (`flutter test --coverage`; CI enforces the 70% floor). Unimported files are absent from lcov.
 - Upgrading from a pre-Riverpod build: the old `get_storage` cache is not migrated. Saved workout/meal plans, water history, the cached local profile, the AI-consent flag, the theme and the locale reset once, because the legacy file is deleted on first launch; Firebase account data, medicines and progress photos are kept. The same file used to survive logout, so the wipe now deletes it too.
-- Localization: 614 ARB keys in `en` and `ar`, RTL included.
+- Localization: 616 ARB keys in `en` and `ar`, RTL included.
 - Dark mode: available — Profile → Dark Mode switch, persisted by `ThemeController`.
 - State management: Riverpod for screen state; static stores persist schedules, photos, water and medicines locally.
 - Implemented: sleep alarms, photo progress, workout/meal schedule CRUD, dashboard stats, achievements, contact address, i18n en/ar + RTL, BLoC layer removed, no BlankView/no-op handlers.

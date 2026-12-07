@@ -293,4 +293,10 @@ class _MealFoodDetailsViewState extends State<MealFoodDetailsView> {
       ),
     );
   }
+
+  @override
+  void dispose() {
+    txtSearch.dispose();
+    super.dispose();
+  }
 }

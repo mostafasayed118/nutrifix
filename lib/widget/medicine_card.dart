@@ -135,9 +135,7 @@ class MedicineCard extends StatelessWidget {
             SizedBox(height: (MediaQuery.of(context).size.height * 0.003)),
             //time interval data with condition, later
             Text(
-              medicine.interval == 1
-                  ? l10n.reminderEveryNHour(medicine.interval.toString())
-                  : l10n.reminderEveryNHour(medicine.interval.toString()),
+              l10n.reminderEveryNHour(medicine.interval.toString()),
               overflow: TextOverflow.fade,
               textAlign: TextAlign.start,
               style: Theme.of(context).textTheme.bodySmall!.copyWith(
