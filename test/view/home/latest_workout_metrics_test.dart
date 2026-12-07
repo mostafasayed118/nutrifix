@@ -2,7 +2,6 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nutrifix/app/app_routes.dart';
-import 'package:nutrifix/app/composition/app_dependencies.dart';
 import 'package:nutrifix/core/storage/app_storage.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/home/finished_workout_view.dart';
@@ -72,7 +71,6 @@ void main() {
 
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
-    registerAppDependencies();
     WorkoutScheduleStore.instance.resetForTest();
     await AppStorage().erase();
   });

@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -19,17 +18,15 @@ class LocalNotificationService {
 
   static FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
       FlutterLocalNotificationsPlugin();
-  static StreamController<NotificationResponse> streamController =
-      StreamController<NotificationResponse>.broadcast();
   static bool permissionGranted = true;
   static bool timeZoneFallback = false;
 
   /// Received notification taps, newest first, capped at [historyLimit].
   ///
-  /// [streamController] is a broadcast stream with no replay, so a screen that
-  /// mounts after a tap happened (or is reopened) would never see it. The
-  /// history lives in [NotificationHistoryStore] instead of in a widget so it
-  /// outlives the screen — and the process: entries persist across restarts.
+  /// A broadcast stream would have no replay, so a screen that mounts after a
+  /// tap happened (or is reopened) would never see it. The history lives in
+  /// [NotificationHistoryStore] instead of in a widget so it outlives the
+  /// screen — and the process: entries persist across restarts.
   static ValueNotifier<List<NotificationHistoryEntry>> get history =>
       NotificationHistoryStore.history;
 
@@ -37,7 +34,6 @@ class LocalNotificationService {
     NotificationHistoryStore.record(
       NotificationHistoryStore.entryForTap(notificationResponse),
     );
-    streamController.add(notificationResponse);
   }
 
   /// Drops every entry in [history] (memory; the account wipe also removes
@@ -46,8 +42,8 @@ class LocalNotificationService {
     NotificationHistoryStore.clearMemory();
   }
 
-  /// Runs in a separate background isolate, so neither the in-memory
-  /// [streamController] nor [history] can reach the UI isolate. Intentionally a
+  /// Runs in a separate background isolate, so neither the in-memory [history]
+  /// nor the foreground tap recording can reach the UI isolate. Intentionally a
   /// no-op: taps that land while the app is backgrounded are not recorded;
   /// only foreground taps and the cold-launch tap replayed in [init] are.
   @pragma('vm:entry-point')

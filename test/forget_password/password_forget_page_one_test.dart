@@ -4,7 +4,6 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nutrifix/app/app_routes.dart';
-import 'package:nutrifix/app/composition/app_dependencies.dart';
 import 'package:nutrifix/core/auth/local_auth.dart';
 import 'package:nutrifix/core/data/repositories/authentication_repository.dart';
 import 'package:nutrifix/forget_password/password_forget_page_one.dart';
@@ -68,7 +67,6 @@ Future<void> _submit(WidgetTester tester) async {
 void main() {
   setUp(() {
     PasswordForgetEmailPage.repositoryFactory = null;
-    registerAppDependencies();
     LocalAuth.enabled = false;
   });
 

@@ -1,7 +1,6 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:nutrifix/app/composition/app_dependencies.dart';
 import 'package:nutrifix/core/settings/manual_health_store.dart';
 import 'package:nutrifix/core/storage/app_storage.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
@@ -45,7 +44,6 @@ void main() {
   });
 
   setUp(() async {
-    registerAppDependencies();
     WorkoutScheduleStore.instance.resetForTest();
     await AppStorage().erase();
     DailyTargetStore.resetForTest();

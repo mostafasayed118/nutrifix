@@ -3,7 +3,6 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nutrifix/app/app_routes.dart';
-import 'package:nutrifix/app/composition/app_dependencies.dart';
 import 'package:nutrifix/core/controller/medicine_controller.dart';
 import 'package:nutrifix/core/models/medicine.dart';
 import 'package:nutrifix/core/models/medicine_type.dart';
@@ -35,7 +34,6 @@ void main() {
   setUp(() async {
     LocalNotificationService.requestPermissionOverride = null;
     SharedPreferences.setMockInitialValues(<String, Object>{});
-    registerAppDependencies();
     container = ProviderContainer();
     addTearDown(container.dispose);
     // Load in the real zone, like the app does at start, so the notifier's

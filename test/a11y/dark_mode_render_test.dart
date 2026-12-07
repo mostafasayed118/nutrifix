@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:nutrifix/app/composition/app_dependencies.dart';
 import 'package:nutrifix/core/settings/theme_controller.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
@@ -14,7 +13,6 @@ void main() {
   setUp(() {
     ThemeController.resetForTest();
     AppColor.isDark = false;
-    registerAppDependencies();
   });
 
   tearDown(() {

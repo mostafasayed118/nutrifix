@@ -115,8 +115,6 @@ Rule: no commit or push without explicit GO. Every wave is one rollback unit.
 - [ ] Model codegen adoption, e.g. json_serializable/freezed (A-11) — larger decision.
 - [ ] `AppColor.isDark` global flag behind a provider (M-7).
 - [ ] Remaining Map-typed widget APIs (list in the Wave 7d report) and `textTheme.*!` unwraps (CQ-6, CQ-9).
-- [ ] `registerAppDependencies` shim (31 test files use it) and the notification broadcast stream (a test listens).
-- [ ] Rename the `test/river_*/new/` mirror directories to `features/`.
 - Owner-side: deploy firestore rules, enforce App Check, confirm GCP API-key restrictions.
 
 Baseline at 9a012de: analyze 0 issues, 803 tests (6 dead tests pruned in Wave 1).
@@ -127,3 +125,4 @@ Wave log:
 - Wave 2b: 666 mechanical fixes / 285 files; 3 file renames; `river_*/new` → `features` (test/ mirror not renamed).
 - Wave 3: 4/4 extractions, net −244 lines.
 - Wave 4: 33 pushes consolidated; 20 left (constructor args, custom transition, typed results).
+- Wave 12: hygiene leftovers: `registerAppDependencies` shim deleted (call sites in `lib/main.dart` + 31 test files removed); never-listened notification broadcast stream removed; `test/river_calories/new` and `test/river_meal/new` renamed to `features/` (no `new/` directory existed under `test/river_workout`).

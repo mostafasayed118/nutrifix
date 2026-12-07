@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:nutrifix/app/composition/app_dependencies.dart';
 import 'package:nutrifix/core/settings/local_profile.dart';
 import 'package:nutrifix/core/storage/app_storage.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
@@ -38,7 +37,6 @@ void main() {
   setUp(() async {
     await AppStorage().erase();
     SharedPreferences.setMockInitialValues(<String, Object>{});
-    registerAppDependencies();
   });
 
   testWidgets('renders the 100 cm height default in light and dark',

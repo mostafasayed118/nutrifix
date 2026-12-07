@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nutrifix/app/app_routes.dart';
-import 'package:nutrifix/app/composition/app_dependencies.dart';
 import 'package:nutrifix/core/models/river_ai_model.dart';
 import 'package:nutrifix/core/settings/ai_consent.dart';
 import 'package:nutrifix/core/storage/app_storage.dart';
@@ -60,8 +59,6 @@ void main() {
     tester.view.physicalSize = const Size(900, 1800);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
-
-    registerAppDependencies();
 
     final container = ProviderContainer();
     addTearDown(container.dispose);

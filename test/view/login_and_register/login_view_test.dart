@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nutrifix/app/app_routes.dart';
-import 'package:nutrifix/app/composition/app_dependencies.dart';
 import 'package:nutrifix/app/composition/service_providers.dart';
 import 'package:nutrifix/core/data/repositories/authentication_repository.dart';
 import 'package:nutrifix/core/data/repositories/profile_sync_service.dart';
@@ -71,7 +70,6 @@ void main() {
   setUp(() async {
     await AppStorage().erase();
     SharedPreferences.setMockInitialValues(<String, Object>{});
-    registerAppDependencies();
   });
 
   Future<void> pumpLogin(

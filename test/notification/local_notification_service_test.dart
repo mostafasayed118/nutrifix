@@ -77,18 +77,6 @@ void main() {
 
       expect(LocalNotificationService.history.value, isEmpty);
     });
-
-    test('still forwards the tap to the stream', () async {
-      final received = <NotificationResponse>[];
-      final subscription =
-          LocalNotificationService.streamController.stream.listen(received.add);
-      addTearDown(subscription.cancel);
-
-      LocalNotificationService.onTap(_tap);
-      await Future<void>.delayed(Duration.zero);
-
-      expect(received, hasLength(1));
-    });
   });
 
   group('LocalNotificationService.nextOccurrence', () {

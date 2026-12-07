@@ -9,7 +9,6 @@ import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/app/composition/account_data_registration.dart';
-import 'package:nutrifix/app/composition/app_dependencies.dart';
 import 'package:nutrifix/app/composition/service_providers.dart';
 import 'package:nutrifix/core/controller/medicine_controller.dart';
 import 'package:nutrifix/core/services/app_check_service.dart';
@@ -108,7 +107,6 @@ Future<void> main() async {
 
     await appCheck;
 
-    registerAppDependencies();
     await _safeInit(
       'LocaleController',
       () => container.read(localeProvider.notifier).init(),
@@ -172,7 +170,6 @@ class _MyAppState extends ConsumerState<MyApp> {
     registerAccountDataScopes(
       container: ProviderScope.containerOf(context, listen: false),
     );
-    registerAppDependencies();
   }
 
   @override

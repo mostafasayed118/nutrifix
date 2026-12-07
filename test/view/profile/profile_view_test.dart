@@ -6,7 +6,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/app/composition/account_data_registration.dart';
-import 'package:nutrifix/app/composition/app_dependencies.dart';
 import 'package:nutrifix/app/composition/service_providers.dart';
 import 'package:nutrifix/core/auth/local_auth.dart';
 import 'package:nutrifix/core/data/repositories/authentication_repository.dart';
@@ -65,7 +64,6 @@ void main() {
     await AppStorage().erase();
     LocalAuth.enabled = true;
     AccountDataRegistry.resetForTest();
-    registerAppDependencies();
     registerAccountDataScopes();
     SharedPreferences.setMockInitialValues(<String, Object>{});
     UserDataReset.cancelNotifications = () async {};

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nutrifix/app/app_routes.dart';
-import 'package:nutrifix/app/composition/app_dependencies.dart';
 import 'package:nutrifix/app/composition/service_providers.dart';
 import 'package:nutrifix/core/auth/local_auth.dart';
 import 'package:nutrifix/core/data/repositories/authentication_repository.dart';
@@ -129,8 +128,6 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
-    registerAppDependencies();
-
     await tester.pumpApp(_host(const RegisterView()));
     await tester.pump();
     expect(find.byType(RegisterView), findsOneWidget);
@@ -160,7 +157,6 @@ void main() {
 
     final auth = _SpyAuthenticationRepository();
     final profile = _FailingUserProfileRepository();
-    registerAppDependencies();
 
     await tester.pumpApp(
       _host(const RegisterView()),

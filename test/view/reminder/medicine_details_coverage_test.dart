@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:nutrifix/app/composition/app_dependencies.dart';
 import 'package:nutrifix/core/models/medicine.dart';
 import 'package:nutrifix/core/storage/app_storage.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
@@ -29,7 +28,6 @@ void main() {
 
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
-    registerAppDependencies();
     await AppStorage().erase();
   });
 
