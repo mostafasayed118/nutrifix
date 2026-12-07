@@ -5,12 +5,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/app/composition/service_providers.dart';
+import 'package:nutrifix/core/auth/auth_controller.dart';
 import 'package:nutrifix/core/data/repositories/authentication_repository.dart';
 import 'package:nutrifix/core/data/repositories/profile_sync_service.dart';
 import 'package:nutrifix/core/settings/local_profile.dart';
 import 'package:nutrifix/core/settings/locale_controller.dart';
 import 'package:nutrifix/core/settings/theme_controller.dart';
-import 'package:nutrifix/core/settings/user_data_reset.dart';
 import 'package:nutrifix/core/storage/app_storage.dart';
 import 'package:nutrifix/core/ui/app_bar.dart';
 import 'package:nutrifix/core/ui/app_feedback.dart';
@@ -180,36 +180,25 @@ class _ProfileViewState extends ConsumerState<ProfileView> {
         }
         _loggingOut = true;
         try {
-          // The session goes first: if sign-out fails the user is still
-          // signed in, and wiping the device would delete this account's
-          // data from a device that keeps the account live.
-          try {
-            await _authRepository().signOut();
-          } catch (error) {
-            AppLogger.error('ProfileView.signOut', error);
-            if (context.mounted) {
-              showAppMessage(
-                l10n.profileCouldNotSignOut,
-                success: false,
-              );
-            }
-            return;
-          }
-          try {
-            await UserDataReset.clear();
-          } catch (error) {
-            // The session is already terminated, so the user must leave this
-            // screen even when the wipe only reported partial failures.
-            AppLogger.error('ProfileView.clearUserData', error);
-            if (context.mounted) {
-              showAppMessage(
-                l10n.profileCouldNotResetData,
-                success: false,
-              );
-            }
-          }
+          final LogoutResult result =
+              await ref.read(authControllerProvider.notifier).signOutAndWipe();
           if (!context.mounted) {
             return;
+          }
+          if (result is LogoutSignOutFailed) {
+            showAppMessage(
+              l10n.profileCouldNotSignOut,
+              success: false,
+            );
+            return;
+          }
+          if (result is LogoutWipeFailed) {
+            // The session is already terminated, so the user must leave this
+            // screen even when the wipe only reported partial failures.
+            showAppMessage(
+              l10n.profileCouldNotResetData,
+              success: false,
+            );
           }
           AppRoutes.restartRoot(AppRoutes.login);
         } finally {

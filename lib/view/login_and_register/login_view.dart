@@ -1,14 +1,11 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:modal_progress_hud_nsn/modal_progress_hud_nsn.dart';
 import 'package:nutrifix/app/app_routes.dart';
-import 'package:nutrifix/app/composition/service_providers.dart';
-import 'package:nutrifix/core/data/repositories/authentication_repository.dart';
+import 'package:nutrifix/core/auth/auth_controller.dart';
 import 'package:nutrifix/core/ui/app_feedback.dart';
 import 'package:nutrifix/core/utils/app_assets.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/core/utils/app_logger.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/core/utils/responsive.dart';
 import 'package:nutrifix/core/utils/validators/validators.dart';
@@ -167,51 +164,45 @@ class _LoginViewState extends ConsumerState<LoginView> {
                             return;
                           }
                           setState(() => isLoading = true);
+                          final AuthController controller =
+                              ref.read(authControllerProvider.notifier);
                           try {
-                            await loginUser();
-                            final auth = _authRepository();
-                            final needsVerification =
-                                auth.emailNeedsVerification;
-                            // Post-auth bookkeeping must never turn a good
-                            // sign-in into a reported failure, so each step
-                            // logs its own errors and carries on.
-                            try {
-                              await ref.read(cacheHelperProvider).saveData(
-                                    key: AppStrings.onBoardingkey,
-                                    value: true,
-                                  );
-                            } catch (error) {
-                              AppLogger.error(
-                                'LoginView.saveVisited',
-                                error,
-                              );
-                            }
+                            final SignInResult result = await controller.signIn(
+                              email: emailController.text,
+                              password: passwordController.text,
+                            );
                             if (!context.mounted) return;
-                            if (needsVerification) {
-                              final verified = await AppRoutes.navigate<bool>(
-                                context,
-                                AppRoutes.verifyEmail,
-                              );
-                              if (!context.mounted) return;
-                              if (verified != true) {
-                                // Still unverified: end this session and
-                                // hold the user at login until the address
-                                // is confirmed.
-                                try {
-                                  await auth.signOut();
-                                } catch (error) {
-                                  AppLogger.error(
-                                    'LoginView.signOutUnverified',
-                                    error,
-                                  );
-                                }
-                                if (!context.mounted) return;
+                            switch (result) {
+                              case SignInFailure(:final reason):
                                 showAppMessage(
-                                  l10n.verificationRequired,
+                                  reason ==
+                                          SignInFailureReason.invalidCredentials
+                                      ? l10n.loginInvalidCredentials
+                                      : l10n.loginCouldNotSignIn,
                                   success: false,
                                 );
                                 return;
-                              }
+                              case SignInNeedsVerification():
+                                final verified = await AppRoutes.navigate<bool>(
+                                  context,
+                                  AppRoutes.verifyEmail,
+                                );
+                                if (!context.mounted) return;
+                                if (verified != true) {
+                                  // Still unverified: end this session and
+                                  // hold the user at login until the address
+                                  // is confirmed.
+                                  await controller.signOutUnverified();
+                                  if (!context.mounted) return;
+                                  showAppMessage(
+                                    l10n.verificationRequired,
+                                    success: false,
+                                  );
+                                  return;
+                                }
+                                break;
+                              case SignInAuthenticated():
+                                break;
                             }
                             if (!context.mounted) return;
                             emailController.clear();
@@ -220,29 +211,9 @@ class _LoginViewState extends ConsumerState<LoginView> {
                             // W7: adopt the remote profile before Profile is
                             // first shown. Failures are silent and never block
                             // the navigation.
-                            try {
-                              await ref.read(profileSyncServiceProvider).sync();
-                            } catch (error) {
-                              AppLogger.error(
-                                'LoginView.profileSync',
-                                error,
-                              );
-                            }
+                            await controller.syncProfile();
                             if (!context.mounted) return;
                             AppRoutes.replace(context, AppRoutes.mainTab);
-                          } on FirebaseAuthException catch (e) {
-                            if (!context.mounted) return;
-                            const invalidCredentials = {
-                              'user-not-found',
-                              'wrong-password',
-                              'invalid-credential',
-                            };
-                            showAppMessage(
-                              invalidCredentials.contains(e.code)
-                                  ? l10n.loginInvalidCredentials
-                                  : l10n.loginCouldNotSignIn,
-                              success: false,
-                            );
                           } catch (_) {
                             if (!context.mounted) return;
                             showAppMessage(
@@ -303,14 +274,4 @@ class _LoginViewState extends ConsumerState<LoginView> {
       ),
     );
   }
-
-  Future<void> loginUser() {
-    return _authRepository().signIn(
-      email: emailController.text,
-      password: passwordController.text,
-    );
-  }
-
-  AuthenticationRepository _authRepository() =>
-      ref.read(authenticationRepositoryProvider);
 }
