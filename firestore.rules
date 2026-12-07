@@ -17,9 +17,9 @@ service cloud.firestore {
       return signedIn() && uid == request.auth.uid;
     }
 
-    // Writes additionally require a verified email address. Reads and deletes
-    // stay owner-only: the app never reads the Firestore copy back, so
-    // verification is only meaningful for what is written.
+    // The app reads its own profile back at sign-in and merges it into the
+    // local copy (local values win), so reads and deletes stay owner-only.
+    // Writes additionally require a verified email address.
     function emailVerified() {
       return signedIn() && request.auth.token.email_verified == true;
     }

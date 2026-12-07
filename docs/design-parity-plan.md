@@ -1,6 +1,6 @@
 # NutriFix design parity plan
 
-Last updated: 2026-12-01
+Last updated: 2026-12-07
 Stitch project: `3574148189311197579` (NutriFix)
 Design system: DS00, primary teal `#005055`, secondary green `#146d24`, Poppins.
 
@@ -86,7 +86,7 @@ fidelity, which needs the on-device visual pass in the backlog.
 | N01 Splash | `lib/view/on_boarding/splash_view.dart` | MATCH |
 | N02 Started | `lib/view/on_boarding/started_view.dart` | MATCH |
 | N03 Onboarding | `lib/view/on_boarding/on_boarding_view.dart` | MATCH |
-| N04 Create Account | `lib/view/login_and_register/create_account.dart` | MATCH |
+| N04 Create Account | `lib/view/on_boarding/create_account.dart` | MATCH |
 | N05 Login | `lib/view/login_and_register/login_view.dart` | MATCH |
 | N06 Register | `lib/view/login_and_register/register_view.dart` | MATCH |
 | N07 Complete Profile | `lib/view/login_and_register/complete_profile_view.dart` | MATCH |
@@ -112,7 +112,7 @@ fidelity, which needs the on-device visual pass in the backlog.
 | N27 Sleep Tracker | `lib/view/sleep_tracker/sleep_tracker_view.dart` | MATCH |
 | N28 Sleep Schedule | `lib/view/sleep_tracker/sleep_schedule_view.dart` | MATCH |
 | N29 Add Alarm | `lib/view/sleep_tracker/sleep_add_alarm_view.dart` | MATCH |
-| N30 Learn More | `lib/view/sleep_tracker/learn_more_sleep_view.dart` | MATCH |
+| N30 Learn More | `lib/view/sleep_tracker/learn_more.dart` | MATCH |
 | N31 Water Tracker | `lib/view/water_tracker/water_tracker_view.dart` | MATCH |
 | N32 BMI Home | `lib/view/bmi/home_page_bmi.dart` | MATCH |
 | N33 BMI Result | `lib/view/bmi/result_page.dart` | MATCH |
@@ -125,18 +125,18 @@ fidelity, which needs the on-device visual pass in the backlog.
 | N40 New Entry | `lib/view/reminder/new_entry/new_entry_page.dart` | MATCH |
 | N41 Success | `lib/view/reminder/success_screen/success_screen.dart` | MATCH |
 | N42 Medicine Details | `lib/view/reminder/medicine_details/medicine_details.dart` | MATCH |
-| N43 Camera Nav | `lib/view/calorie_estimation/cam_nav.dart` | MATCH |
-| N44 AI Calorie Scanner Home | `lib/river_calories/new/views/home_view.dart` | MATCH |
-| N45 Nutrition Result | `lib/river_calories/new/views/nutrition_view.dart` | MATCH |
-| N46 Saved Calorie Requests | `lib/river_calories/new/views/saved_requests_view.dart` | MATCH |
-| N47 AI Meal Plan Home | `lib/river_meal/new/views/home_page_meal.dart` | MATCH |
-| N48 Meal Plan Form | `lib/river_meal/new/views/meal_plan_form.dart` | MATCH |
-| N49 Meal Plan Result | `lib/river_meal/new/views/meal_plan_result.dart` | MATCH |
-| N50 Saved Meal Plans | `lib/river_meal/new/views/saved_requests_page_meal.dart` | MATCH |
-| N51 AI Workout Plan Home | `lib/river_workout/new/views/home_page_workout.dart` | MATCH |
-| N52 Workout Plan Form | `lib/river_workout/new/views/workout_plan_form.dart` | MATCH |
-| N53 Workout Plan Result | `lib/river_workout/new/views/workout_plan_result.dart` | MATCH |
-| N54 Saved Workout Plans | `lib/river_workout/new/views/saved_requests_page_workout.dart` | MATCH |
+| N43 Camera Nav | `lib/view/calorie_estimation/camera_nav.dart` | MATCH |
+| N44 AI Calorie Scanner Home | `lib/river_calories/features/views/home_view.dart` | MATCH |
+| N45 Nutrition Result | `lib/river_calories/features/views/nutrition_view.dart` | MATCH |
+| N46 Saved Calorie Requests | `lib/river_calories/features/views/saved_requests_view.dart` | MATCH |
+| N47 AI Meal Plan Home | `lib/river_meal/features/views/home_page_meal.dart` | MATCH |
+| N48 Meal Plan Form | `lib/river_meal/features/views/meal_plan_form.dart` | MATCH |
+| N49 Meal Plan Result | `lib/river_meal/features/views/meal_plan_result.dart` | MATCH |
+| N50 Saved Meal Plans | `lib/core/ui/saved_requests_page.dart` (route `/mealSavedRequests`, `lib/app/app_routes.dart:238-249`) | MATCH |
+| N51 AI Workout Plan Home | `lib/river_workout/features/views/home_page_workout.dart` | MATCH |
+| N52 Workout Plan Form | `lib/river_workout/features/views/workout_plan_form.dart` | MATCH |
+| N53 Workout Plan Result | `lib/river_workout/features/views/workout_plan_result.dart` | MATCH |
+| N54 Saved Workout Plans | `lib/core/ui/saved_requests_page.dart` (route `/workoutSavedRequests`, `lib/app/app_routes.dart:253-264`) | MATCH |
 
 ## Remaining backlog (priority order)
 
@@ -166,9 +166,11 @@ fidelity, which needs the on-device visual pass in the backlog.
 ## Light-mode findings (resolved in this wave)
 
 - **Theme toggle needed a restart.** `MaterialApp` re-themed itself, but the
-  routes that read `AppColor` directly never became dirty. `setDark` now
-  schedules `Get.forceAppUpdate()` on the next frame (an inline call trips the
-  scheduler-phase assertion). Verified on device: flipping either way repaints
+  routes that read `AppColor` directly never became dirty. `ThemeController`
+  now sets `AppColor.isDark`, updates the Riverpod `ThemeState`, and schedules
+  `reassembleUi()` on the next frame so the directly-reading routes repaint too
+  (`lib/core/settings/theme_controller.dart:64-91`). Verified on device:
+  flipping either way repaints
   immediately (`#FFF8F7`/`#FFFFFF` light, `#101014`/`#1C1C22` dark).
 - **Dialog actions rendered Material indigo.** `_lightTheme()` had no
   `colorScheme`, so every default control fell back to the Material purple;
@@ -312,7 +314,8 @@ opened again. The app reads `Build.MANUFACTURER` over a two-method channel
 (`com.nutrifix.app/device`) instead of adding a plugin dependency, and the
 notification screen shows a dismissible note only on those brands. The note
 has an action that opens the app's system settings page; dismissing it is
-stored in GetStorage, so it never comes back.
+stored in `AppStorage` under the `hiberNoteDismissed` key
+(`lib/view/home/notification_view.dart:17,39,53`), so it never comes back.
 
 Twelve widget tests cover it: the note appears for the three brands, stays
 hidden for other manufacturers and when the manufacturer cannot be read,

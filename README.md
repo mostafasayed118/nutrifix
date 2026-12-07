@@ -1,6 +1,6 @@
 # NutriFix — Fitness & Nutrition AI App
 
-A feature-rich cross-platform fitness and wellness app: workout tracking, meal planning, sleep & water tracking, BMI, medicine reminders, and AI-powered nutrition/workout generators (River). Accounts use Firebase Authentication (email/password) with a write-only Firestore copy of the user profile; an offline fallback lives behind `LocalAuth.enabled` (see `lib/core/auth/local_auth.dart`).
+A feature-rich fitness and wellness app for Android and iOS (the only platform targets in this repo): workout tracking, meal planning, sleep & water tracking, BMI, medicine reminders, and AI-powered nutrition/workout generators (River). Accounts use Firebase Authentication (email/password) with a write-only Firestore copy of the user profile; an offline fallback lives behind `LocalAuth.enabled` (see `lib/core/auth/local_auth.dart`).
 
 ## Features
 
@@ -125,7 +125,7 @@ English (`en`) and Arabic (`ar`) are wired through Flutter's `gen-l10n` pipeline
 - `LocaleController` (`lib/core/settings/locale_controller.dart`) owns the active locale, persists it under the `appLocale` storage key, and the root `MaterialApp` consumes it through a provider watch.
 - Profile → Other → Language switches between English and العربية; `GlobalMaterialLocalizations` then flips the app to RTL.
 
-Localized today: the ARB carries 616 keys in both `en` and `ar`, and the UI resolves them through `AppStrings` — a locale-aware facade over `AppLocalizations` that mirrors the English literals from `app_en.arb` as a fallback before the localizations are attached and inside unit tests. Privacy Policy section bodies remain English by design.
+Localized today: the ARB carries 616 keys in both `en` and `ar`, and the UI resolves them through `AppStrings`, a locale-aware facade over `AppLocalizations` that is generated from the ARB by `tools/generate_app_strings.dart`. Before a localization is attached (and inside unit tests) each member falls back to the generated English `AppLocalizationsEn`, so the ARB remains the single source of truth. Privacy Policy section bodies remain English by design.
 
 ## Android release
 
@@ -194,24 +194,24 @@ controls.
 
 `.github/workflows/ci.yml` runs on pushes to `main` and on pull requests. It installs dependencies, fails on unformatted `lib`/`test`/coverage-gate files, runs `flutter analyze --fatal-infos`, runs `flutter test --coverage`, enforces the 70% coverage floor with `tools/check_coverage.dart 70.0`, runs the River proxy Worker tests with `node --test`, verifies `flutter build apk --debug` still compiles (after freeing runner disk space), and uploads `coverage/lcov.info` as a build artifact.
 
-The repository lives at `https://github.com/mostafasayed118/nutrifix` (private) and `main` is green on every step above.
+The repository lives at `https://github.com/mostafasayed118/nutrifix` (public) and `main` is green on every step above.
 
 ## Known limitations
 
-- Tests: 797 passed, 0 skipped (803 at the 9a012de baseline minus the 6 tests pruned with the dead code in Wave 1).
-- Coverage: 81.3% lcov of loaded lines (`flutter test --coverage`; CI enforces the 70% floor). Unimported files are absent from lcov.
+- Tests: 826 passed, 0 skipped (full suite at `7bd1580`, 2026-12-07).
+- Coverage: 80.18% lcov of loaded lines (11026/13751 at `7bd1580`; `flutter test --coverage`; CI enforces the 70% floor). Unimported files are absent from lcov.
 - Upgrading from a pre-Riverpod build: the old `get_storage` cache is not migrated. Saved workout/meal plans, water history, the cached local profile, the AI-consent flag, the theme and the locale reset once, because the legacy file is deleted on first launch; Firebase account data, medicines and progress photos are kept. The same file used to survive logout, so the wipe now deletes it too.
 - Localization: 616 ARB keys in `en` and `ar`, RTL included.
 - Dark mode: available — Profile → Dark Mode switch, persisted by `ThemeController`.
 - State management: Riverpod for screen state; static stores persist schedules, photos, water and medicines locally.
 - Implemented: sleep alarms, photo progress, workout/meal schedule CRUD, dashboard stats, achievements, contact address, i18n en/ar + RTL, BLoC layer removed, no BlankView/no-op handlers.
 - Accounts use Firebase Authentication (email/password) and write the `users` / `usersExtraInfo` documents scoped by `uid`. `LocalAuth.enabled` is `false`; set it to `true` only to run without a Firebase project, where registration/login instead persist a PBKDF2-HMAC-SHA256 verifier (100k rounds) in `AppStorage`. Entries without the current KDF marker or iteration count (including legacy single-round hashes) are rejected.
-- The profile is written to Firestore at `users/{uid}` / `usersExtraInfo/{uid}` and, in offline mode, persisted through `LocalProfile` (`lib/core/settings/local_profile.dart`), which merges instead of overwriting so editing cannot erase earlier answers. The UI currently reads the local profile; the Firestore copy is a write-only backup until a read-back screen is added.
+- The profile is written to Firestore at `users/{uid}` / `usersExtraInfo/{uid}` and, in offline mode, persisted through `LocalProfile` (`lib/core/settings/local_profile.dart`), which merges instead of overwriting so editing cannot erase earlier answers. It is also read back: at sign-in `ProfileSyncService` fetches both documents and merges them into the local profile, with local values winning on conflict (`lib/core/data/repositories/profile_sync_service.dart:133,165-173`). There is no UI screen that displays the Firestore copy, so the local profile stays what the UI reads.
 - Notifications use `inexactAllowWhileIdle`; Android may delay a reminder under Doze. Exact delivery needs `SCHEDULE_EXACT_ALARM` plus a Play Store justification.
-- Static visuals: step counter and heart rate render `--` because no sensor/health source is wired up; the workout chart series are fixed sample data.
+- Health visuals: the step counter and heart rate show the values entered manually in the app (`ManualHealthStore`), or `--` until the user enters them; no sensor or Health Connect source is wired up. The workout charts are drawn from the real workout schedule (`WorkoutTrend` over `WorkoutScheduleRepository`), not fixed sample data.
 - Remaining deployment work: iOS `DEVELOPMENT_TEAM` signing, App Check plus `email_verified` enforcement in Firebase, and edge attestation on the River proxy (Firebase ID-token verification, per-UID/per-IP limits, model allowlist, body/image caps and upstream timeout are in place).
 - Firebase project `nutrifix-8650f`: Android app `com.nutrifix.app` and iOS app `com.nutrifix.app` are registered, Email/Password is enabled, and the default Firestore database is Native/Standard in `eur3` on the free tier. `google-services.json`, `GoogleService-Info.plist`, and `lib/firebase_options.dart` all point at it. The Gradle `google-services` plugin is intentionally **not** applied: Firebase is initialised from `firebase_options.dart`, so a fresh clone (and CI) builds without the gitignored `google-services.json`. Add the plugin back — plus a CI secret holding the file — only if you introduce native modules such as Messaging or Analytics.
-- Toolchain deprecation warnings on `flutter build`: Gradle 8.14.0 (Flutter wants >= 9.1.0), AGP 8.11.1 (>= 9.0.1), Kotlin 2.2.20 (>= 2.3.20). Builds pass today; plan the upgrade before the next Flutter major.
+- Toolchain deprecation warnings on `flutter build`: Gradle 9.1.0 (wrapper, meets Flutter's >= 9.1.0), AGP 8.11.1 (>= 9.0.1), Kotlin 2.2.20 (>= 2.3.20). Builds pass today; plan the AGP/Kotlin upgrade before the next Flutter major.
 
 ## Security
 
@@ -223,7 +223,7 @@ firebase deploy --only firestore:rules
 
 `.firebaserc` pins the default project to `nutrifix-8650f`, so no `--project` flag is needed. The hardened rules key each document by UID (`users/{uid}`, `usersExtraInfo/{uid}`), require the request `uid` to match the authenticated UID on every write, keep `uid` immutable, allow-list the document fields and cap their sizes, and deny every other path.
 
-Writes additionally require `request.auth.token.email_verified == true`; reads and deletes stay owner-only. These hardened rules still need to be deployed and re-verified against the live project (owner create/read 200, foreign-`uid` create 403, unauthenticated read 403). Deploying the rules and enabling App Check are owner-side Firebase-console steps, not code-only changes.
+Writes additionally require `request.auth.token.email_verified == true`; reads and deletes stay owner-only. The version deployed on 2026-11-29 is the older 2,596 B rules file without that write check; the current 2,991 B version on this commit still needs to be deployed and re-verified against the live project (owner create/read 200, foreign-`uid` create 403, unauthenticated read 403). Deploying the rules and enabling App Check are owner-side Firebase-console steps, not code-only changes.
 
 ### Data at rest (PII)
 
