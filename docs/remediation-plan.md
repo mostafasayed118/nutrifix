@@ -107,6 +107,10 @@ Rule: no commit or push without explicit GO. Every wave is one rollback unit.
 | 7b-5 home/profile | 0 issues | 815 passed | ba42f3f |
 | 7c auth controller | 0 issues | 825 passed | 1e41f8f |
 | 7d typed widgets | 0 issues | 825 passed | 7f977eb |
+| 10 storage seam | 0 issues | 827 passed | 3fdbfca |
+| 11 facade flatten | 0 issues | 827 passed | ddd0d0d |
+| 12 hygiene leftovers | 0 issues | 826 passed | 1068cee |
+| 13 final splits | 0 issues | 826 passed | 22d63d4 |
 
 ## Remaining (not in this campaign)
 - [ ] Facade removal + test migration for the 4 stores (production code is converted; tests and `account_data_registration` still use the facade).
