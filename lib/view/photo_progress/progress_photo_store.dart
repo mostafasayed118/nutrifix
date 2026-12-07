@@ -1,49 +1,42 @@
 import 'package:flutter/foundation.dart';
-import 'package:nutrifix/core/storage/snapshot_entry_store.dart';
 
 import 'package:nutrifix/view/photo_progress/models/progress_photo.dart';
+import 'package:nutrifix/view/photo_progress/progress_photo_repository.dart';
 
-/// Progress photos persisted under one storage key.
+/// Static façade over the single [ProgressPhotoRepository] instance.
 ///
-/// All load/mutation/rollback machinery lives in [SnapshotEntryStore];
-/// this class only supplies the entry conversions.
+/// Callers outside the photo progress feature (account-data scopes, tests)
+/// keep using these statics unchanged; widgets inside the feature read the
+/// same instance through `progressPhotoProvider`.
 class ProgressPhotoStore {
-  static const String storageKey = 'progressPhotos';
+  /// The one repository shared by this façade and the provider.
+  static final ProgressPhotoRepository instance = ProgressPhotoRepository();
 
-  /// Deliberately uncapped: entries are file-backed user artifacts, so
-  /// pruning here would orphan the image files on disk.
-  static final SnapshotEntryStore<ProgressPhoto> _store =
-      SnapshotEntryStore<ProgressPhoto>(
-    storageKey: storageKey,
-    storeName: 'ProgressPhotoStore',
-    idOf: (photo) => photo.id,
-    fromJson: ProgressPhoto.fromJson,
-    toJson: (photo) => photo.toJson(),
-  );
+  static const String storageKey = ProgressPhotoRepository.defaultStorageKey;
 
   /// Test seam for simulating storage write failures.
   @visibleForTesting
   static Future<void> Function(String key, Object value)? get writeOverride =>
-      _store.writeOverride;
+      instance.writeOverride;
 
   @visibleForTesting
   static set writeOverride(
     Future<void> Function(String key, Object value)? override,
   ) =>
-      _store.writeOverride = override;
+      instance.writeOverride = override;
 
-  static List<ProgressPhoto> get photos => _store.entries;
+  static List<ProgressPhoto> get photos => instance.photos;
 
-  static int get nextId => _store.nextId;
+  static int get nextId => instance.nextId;
 
-  static Future<void> load() => _store.load();
+  static Future<void> load() => instance.load();
 
-  static Future<void> add(ProgressPhoto photo) => _store.add(photo);
+  static Future<void> add(ProgressPhoto photo) => instance.add(photo);
 
-  static Future<void> remove(int id) => _store.remove(id);
+  static Future<void> remove(int id) => instance.remove(id);
 
-  static void clear() => _store.clear();
+  static void clear() => instance.clear();
 
   @visibleForTesting
-  static void resetForTest() => _store.resetForTest();
+  static void resetForTest() => instance.resetForTest();
 }

@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:nutrifix/app/app_routes.dart';
@@ -12,18 +13,18 @@ import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/photo_progress/models/progress_photo.dart';
 import 'package:nutrifix/view/photo_progress/progress_photo_service.dart';
-import 'package:nutrifix/view/photo_progress/progress_photo_store.dart';
+import 'package:nutrifix/view/photo_progress/providers/progress_photo_provider.dart';
 import 'package:nutrifix/widget/normal_button.dart';
 
-class PhotoProgressView extends StatefulWidget {
+class PhotoProgressView extends ConsumerStatefulWidget {
   const PhotoProgressView({super.key});
 
   @override
-  State<PhotoProgressView> createState() => _PhotoProgressViewState();
+  ConsumerState<PhotoProgressView> createState() => _PhotoProgressViewState();
 }
 
-class _PhotoProgressViewState extends State<PhotoProgressView> {
-  final ProgressPhotoService _service = ProgressPhotoService();
+class _PhotoProgressViewState extends ConsumerState<PhotoProgressView> {
+  late final ProgressPhotoService _service;
   final Set<int> _selectedIds = <int>{};
   List<ProgressPhoto> _photos = <ProgressPhoto>[];
   bool _loading = true;
@@ -31,16 +32,20 @@ class _PhotoProgressViewState extends State<PhotoProgressView> {
   @override
   void initState() {
     super.initState();
+    _service = ProgressPhotoService(
+      repository: ref.read(progressPhotoProvider),
+    );
     _loadPhotos();
   }
 
   Future<void> _loadPhotos() async {
-    await ProgressPhotoStore.load();
+    final repository = ref.read(progressPhotoProvider);
+    await repository.load();
     if (!mounted) {
       return;
     }
     setState(() {
-      _photos = ProgressPhotoStore.photos.toList()
+      _photos = repository.photos.toList()
         ..sort((a, b) => b.date.compareTo(a.date));
       _loading = false;
     });
@@ -219,7 +224,7 @@ class _PhotoProgressViewState extends State<PhotoProgressView> {
       return;
     }
     try {
-      await ProgressPhotoStore.remove(photo.id);
+      await ref.read(progressPhotoProvider).remove(photo.id);
     } catch (error) {
       AppLogger.error('_PhotoProgressViewState._confirmDelete', error);
       if (!mounted) {

@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/core/ui/app_bar.dart';
@@ -8,20 +9,20 @@ import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/photo_progress/models/progress_photo.dart';
-import 'package:nutrifix/view/photo_progress/progress_photo_store.dart';
+import 'package:nutrifix/view/photo_progress/providers/progress_photo_provider.dart';
 import 'package:nutrifix/widget/normal_button.dart';
 
-class ComparisonView extends StatefulWidget {
+class ComparisonView extends ConsumerStatefulWidget {
   const ComparisonView({super.key, this.before, this.after});
 
   final ProgressPhoto? before;
   final ProgressPhoto? after;
 
   @override
-  State<ComparisonView> createState() => _ComparisonViewState();
+  ConsumerState<ComparisonView> createState() => _ComparisonViewState();
 }
 
-class _ComparisonViewState extends State<ComparisonView> {
+class _ComparisonViewState extends ConsumerState<ComparisonView> {
   ProgressPhoto? _before;
   ProgressPhoto? _after;
   bool _loading = true;
@@ -39,11 +40,12 @@ class _ComparisonViewState extends State<ComparisonView> {
       setState(() => _loading = false);
       return;
     }
-    await ProgressPhotoStore.load();
+    final repository = ref.read(progressPhotoProvider);
+    await repository.load();
     if (!mounted) {
       return;
     }
-    final latest = latestTwo(ProgressPhotoStore.photos);
+    final latest = latestTwo(repository.photos);
     setState(() {
       if (_after == null) {
         final candidates =

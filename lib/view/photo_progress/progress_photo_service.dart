@@ -5,6 +5,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:nutrifix/core/utils/app_logger.dart';
 import 'package:nutrifix/core/utils/backup_exclusion.dart';
 import 'package:nutrifix/view/photo_progress/models/progress_photo.dart';
+import 'package:nutrifix/view/photo_progress/progress_photo_repository.dart';
 import 'package:nutrifix/view/photo_progress/progress_photo_store.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -22,10 +23,15 @@ class ProgressPhotoException implements Exception {
 }
 
 class ProgressPhotoService {
-  ProgressPhotoService({ImagePicker? picker})
-      : _picker = picker ?? ImagePicker();
+  ProgressPhotoService(
+      {ImagePicker? picker, ProgressPhotoRepository? repository})
+      : _picker = picker ?? ImagePicker(),
+        _repository = repository ?? ProgressPhotoStore.instance;
 
   final ImagePicker _picker;
+
+  /// The store shared with the widget that created this service.
+  final ProgressPhotoRepository _repository;
 
   /// Test seam for the store write, so a failing persist can be simulated
   /// without a real storage failure.
@@ -68,9 +74,9 @@ class ProgressPhotoService {
           'photo_${DateTime.now().millisecondsSinceEpoch}.jpg';
       savedPath = path;
       await picked.saveTo(path);
-      await ProgressPhotoStore.load();
+      await _repository.load();
       final photo = ProgressPhoto(
-        id: ProgressPhotoStore.nextId,
+        id: _repository.nextId,
         path: path,
         date: DateTime.now(),
       );
