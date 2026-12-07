@@ -1,40 +1,61 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nutrifix/app/app_routes.dart';
+import 'package:nutrifix/core/ai/saved_plan_actions.dart';
 import 'package:nutrifix/core/ui/app_bar.dart';
 import 'package:nutrifix/core/ui/app_feedback.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
-import 'package:nutrifix/river_workout/features/viewmodels/workout_plan_viewmodel.dart';
 import 'package:nutrifix/widget/normal_button.dart';
 
-class SavedRequestsWorkoutPage extends ConsumerStatefulWidget {
-  const SavedRequestsWorkoutPage({super.key});
+/// The text one saved plan shows in the list tile, detail pane and dialog.
+typedef SavedPlanFields = ({
+  String title,
+  String subtitle,
+  String description,
+});
+
+/// List-detail page shared by the saved meal and workout plans.
+///
+/// The page owns the layout and the in-memory copy of the list; the callbacks
+/// connect it to one pipeline's view model and copy.
+class SavedRequestsPage<T> extends ConsumerStatefulWidget {
+  const SavedRequestsPage({
+    super.key,
+    required this.controllerOf,
+    required this.fieldsOf,
+    required this.emptyMessage,
+  });
+
+  /// The view model that loads and deletes the saved plans.
+  final SavedPlanActions<T> Function(WidgetRef ref) controllerOf;
+
+  /// The text a plan shows in the list, detail pane and dialog.
+  final SavedPlanFields Function(T plan) fieldsOf;
+
+  /// Empty-state copy for the current locale.
+  final String Function(AppLocalizations l10n) emptyMessage;
 
   @override
-  ConsumerState<SavedRequestsWorkoutPage> createState() =>
-      _SavedRequestsWorkoutPageState();
+  ConsumerState<SavedRequestsPage<T>> createState() =>
+      _SavedRequestsPageState<T>();
 }
 
-class _SavedRequestsWorkoutPageState
-    extends ConsumerState<SavedRequestsWorkoutPage> {
+class _SavedRequestsPageState<T> extends ConsumerState<SavedRequestsPage<T>> {
   /// Above this drawn width the page becomes a two-pane list-detail; the tab
   /// shell caps the page at 720/960, so the threshold is on the column, not on
   /// the raw panel.
   static const double _twoPaneBreakpoint = 700;
 
-  WorkoutPlanViewModel get viewModelWorkout =>
-      ref.read(workoutPlanProvider.notifier);
-
   /// The view model is not reactive, so the list lives in state: deleting the
   /// last plan now flips the page to its empty state immediately.
-  late var savedPlans = viewModelWorkout.getSavedWorkoutPlans();
+  late var _plans = widget.controllerOf(ref).getSavedPlans();
 
   int? _selectedIndex;
 
   void _reload() {
-    setState(() => savedPlans = viewModelWorkout.getSavedWorkoutPlans());
+    setState(() => _plans = widget.controllerOf(ref).getSavedPlans());
   }
 
   bool _isTwoPane(BuildContext context) =>
@@ -43,7 +64,6 @@ class _SavedRequestsWorkoutPageState
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-
     return Scaffold(
       appBar: appBar(
         leading: appBarBackButton(
@@ -61,10 +81,10 @@ class _SavedRequestsWorkoutPageState
         ],
       ),
       backgroundColor: AppColor.backgroundColor,
-      body: savedPlans.isEmpty
+      body: _plans.isEmpty
           ? Center(
               child: Text(
-                l10n.aiNoSavedWorkoutPlans,
+                widget.emptyMessage(l10n),
                 style: TextStyle(
                   color: AppColor.gray,
                   fontSize: 14,
@@ -78,7 +98,7 @@ class _SavedRequestsWorkoutPageState
                     SizedBox(
                       width: 300,
                       child: ListView.builder(
-                        itemCount: savedPlans.length,
+                        itemCount: _plans.length,
                         itemBuilder: (context, index) =>
                             _buildTile(context, index, twoPane: true),
                       ),
@@ -88,7 +108,7 @@ class _SavedRequestsWorkoutPageState
                   ],
                 )
               : ListView.builder(
-                  itemCount: savedPlans.length,
+                  itemCount: _plans.length,
                   itemBuilder: (context, index) =>
                       _buildTile(context, index, twoPane: false),
                 ),
@@ -100,7 +120,7 @@ class _SavedRequestsWorkoutPageState
     int index, {
     required bool twoPane,
   }) {
-    final plan = savedPlans[index];
+    final plan = widget.fieldsOf(_plans[index]);
     return ListTile(
       selected: twoPane && (_selectedIndex ?? 0) == index,
       selectedTileColor: AppColor.primaryColor4.withValues(alpha: 0.12),
@@ -123,10 +143,9 @@ class _SavedRequestsWorkoutPageState
         ),
       ),
       trailing: IconButton(
-        // tooltip: 'Delete',
         icon: Icon(Icons.delete, color: AppColor.dangerText, size: 30),
         onPressed: () async {
-          final deleted = await viewModelWorkout.deleteWorkoutPlan(index);
+          final deleted = await widget.controllerOf(ref).deletePlan(index);
           if (!deleted || !mounted) {
             return;
           }
@@ -146,8 +165,8 @@ class _SavedRequestsWorkoutPageState
   /// Wide layout: the detail of the highlighted plan. The first plan is shown
   /// by default so the pane is never blank.
   Widget _buildDetail(BuildContext context) {
-    final int index = (_selectedIndex ?? 0).clamp(0, savedPlans.length - 1);
-    final plan = savedPlans[index];
+    final int index = (_selectedIndex ?? 0).clamp(0, _plans.length - 1);
+    final plan = widget.fieldsOf(_plans[index]);
     return SingleChildScrollView(
       padding: const EdgeInsets.all(20),
       child: Column(
@@ -190,7 +209,7 @@ class _SavedRequestsWorkoutPageState
   /// Narrow layout keeps the dialog so a phone never loses the detail view.
   void _showPlanDialog(BuildContext context, int index) {
     final l10n = AppLocalizations.of(context);
-    final plan = savedPlans[index];
+    final plan = widget.fieldsOf(_plans[index]);
     showAppDialog(
       AlertDialog(
         backgroundColor: AppColor.backgroundColor,

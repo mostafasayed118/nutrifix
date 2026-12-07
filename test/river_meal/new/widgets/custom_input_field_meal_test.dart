@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:nutrifix/river_meal/features/widgets/custom_input_field_meal.dart';
+import 'package:nutrifix/core/utils/app_colors.dart';
+import 'package:nutrifix/widget/custom_input_field.dart';
 
 import '../../../support/pump_app.dart';
 
@@ -16,10 +17,13 @@ void main() {
         home: Scaffold(
           body: Form(
             key: formKey,
-            child: CustomInputFieldMeal(
+            child: CustomInputField(
               label: 'Weight',
               controller: controller,
-              iconData: Icons.monitor_weight_outlined,
+              prefix: Icon(
+                Icons.monitor_weight_outlined,
+                color: AppColor.primaryColor4,
+              ),
               keyboardType: TextInputType.number,
               validator: (value) =>
                   (value == null || value.isEmpty) ? 'Required' : null,

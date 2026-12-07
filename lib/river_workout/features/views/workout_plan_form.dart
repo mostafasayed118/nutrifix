@@ -8,8 +8,8 @@ import 'package:nutrifix/core/utils/app_assets.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/river_workout/features/viewmodels/workout_plan_viewmodel.dart';
-import 'package:nutrifix/river_workout/features/widgets/custom_input_field_workout.dart';
 import 'package:nutrifix/widget/ai_model_dropdown.dart';
+import 'package:nutrifix/widget/custom_input_field.dart';
 import 'package:nutrifix/widget/normal_button.dart';
 
 class WorkoutPlanForm extends ConsumerStatefulWidget {
@@ -107,9 +107,10 @@ class _WorkoutPlanFormState extends ConsumerState<WorkoutPlanForm> {
                 child: Column(
                   children: [
                     ..._controllers.entries.map((entry) {
-                      return CustomInputFieldWorkout(
+                      return CustomInputField(
                         label: fieldLabels[entry.key] ?? entry.key,
                         controller: entry.value,
+                        requireValidator: true,
                         validator: (value) {
                           if (value == null || value.isEmpty) {
                             return l10n.aiWorkoutFieldRequired(
@@ -118,7 +119,12 @@ class _WorkoutPlanFormState extends ConsumerState<WorkoutPlanForm> {
                           }
                           return null;
                         },
-                        iconPath: _iconMapping[entry.key] ?? '',
+                        prefix: Image.asset(
+                          _iconMapping[entry.key] ?? '',
+                          width: MediaQuery.sizeOf(context).width * 0.06,
+                          height: MediaQuery.sizeOf(context).width * 0.06,
+                          fit: BoxFit.contain,
+                        ),
                         keyboardType:
                             keyboardTypes[entry.key] ?? TextInputType.text,
                       );

@@ -7,8 +7,8 @@ import 'package:nutrifix/core/ui/app_feedback.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/river_meal/features/viewmodels/meal_plan_viewmodel.dart';
-import 'package:nutrifix/river_meal/features/widgets/custom_input_field_meal.dart';
 import 'package:nutrifix/widget/ai_model_dropdown.dart';
+import 'package:nutrifix/widget/custom_input_field.dart';
 import 'package:nutrifix/widget/normal_button.dart';
 
 // Form to input user details for generating a meal plan
@@ -123,11 +123,13 @@ class _MealPlanFormState extends ConsumerState<MealPlanForm> {
                 child: Column(
                   children: [
                     ..._controllers.entries.map((entry) {
-                      return CustomInputFieldMeal(
+                      return CustomInputField(
                         keyboardType:
                             keyboardTypes[entry.key] ?? TextInputType.text,
-                        iconData:
-                            _iconMapping[entry.key] ?? Icons.question_mark,
+                        prefix: Icon(
+                          _iconMapping[entry.key] ?? Icons.question_mark,
+                          color: AppColor.primaryColor4,
+                        ),
                         label: fieldLabels[entry.key] ?? entry.key,
                         controller: entry.value,
                         validator: (value) {

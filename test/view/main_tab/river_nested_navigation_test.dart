@@ -12,6 +12,7 @@ import 'package:nutrifix/core/data/repositories/authentication_repository.dart';
 import 'package:nutrifix/core/settings/ai_consent.dart';
 import 'package:nutrifix/core/settings/user_data_reset.dart';
 import 'package:nutrifix/core/storage/app_storage.dart';
+import 'package:nutrifix/core/ui/saved_requests_page.dart';
 import 'package:nutrifix/core/utils/app_assets.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
@@ -22,12 +23,12 @@ import 'package:nutrifix/river_calories/features/viewmodels/nutrition_controller
 import 'package:nutrifix/river_calories/features/views/home_view.dart';
 import 'package:nutrifix/river_calories/features/views/nutrition_view.dart';
 import 'package:nutrifix/river_calories/features/views/saved_requests_view.dart';
+import 'package:nutrifix/river_meal/features/models/meal_plan_model.dart';
 import 'package:nutrifix/river_meal/features/views/home_page_meal.dart';
 import 'package:nutrifix/river_meal/features/views/meal_plan_form.dart';
 import 'package:nutrifix/river_meal/features/views/meal_plan_result.dart';
-import 'package:nutrifix/river_meal/features/views/saved_requests_page_meal.dart';
+import 'package:nutrifix/river_workout/features/models/workout_plan_model.dart';
 import 'package:nutrifix/river_workout/features/views/home_page_workout.dart';
-import 'package:nutrifix/river_workout/features/views/saved_requests_page_workout.dart';
 import 'package:nutrifix/river_workout/features/views/workout_plan_form.dart';
 import 'package:nutrifix/river_workout/features/views/workout_plan_result.dart';
 import 'package:nutrifix/view/bmi/home_page_bmi.dart';
@@ -244,7 +245,8 @@ void main() {
     await tester.tap(find.text(l10n.aiSavedRequestsButton));
     await pumpRoute(tester);
 
-    expectScreenInTab(tester, SavedRequestsMealPage, AppRoutes.workoutTab);
+    expectScreenInTab(
+        tester, SavedRequestsPage<MealPlan>, AppRoutes.workoutTab);
   });
 
   testWidgets('meal form keeps its entered age across a tab round trip', (
@@ -290,8 +292,9 @@ void main() {
 
     AppRoutes.navigateOnTab(AppRoutes.workoutTab, AppRoutes.mealSavedRequests);
     await pumpRoute(tester);
-    expectScreenInTab(tester, SavedRequestsMealPage, AppRoutes.workoutTab);
-    await openSelectViewFrom(tester, SavedRequestsMealPage);
+    expectScreenInTab(
+        tester, SavedRequestsPage<MealPlan>, AppRoutes.workoutTab);
+    await openSelectViewFrom(tester, SavedRequestsPage<MealPlan>);
     expectPushedSelectViewInTab(tester, AppRoutes.workoutTab);
   });
 
@@ -314,7 +317,7 @@ void main() {
 
     expectScreenInTab(
       tester,
-      SavedRequestsWorkoutPage,
+      SavedRequestsPage<WorkoutPlan>,
       AppRoutes.workoutTab,
     );
   });
@@ -368,10 +371,10 @@ void main() {
       await pumpRoute(tester);
       expectScreenInTab(
         tester,
-        SavedRequestsWorkoutPage,
+        SavedRequestsPage<WorkoutPlan>,
         AppRoutes.workoutTab,
       );
-      await openSelectViewFrom(tester, SavedRequestsWorkoutPage);
+      await openSelectViewFrom(tester, SavedRequestsPage<WorkoutPlan>);
       expectPushedSelectViewInTab(tester, AppRoutes.workoutTab);
     },
   );

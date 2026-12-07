@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:nutrifix/core/ai/ai_plan_messenger.dart';
+import 'package:nutrifix/core/ai/saved_plan_actions.dart';
 import 'package:nutrifix/core/ai/saved_plan_store.dart';
 import 'package:nutrifix/core/services/river_ai_service.dart';
 import 'package:nutrifix/core/settings/locale_controller.dart';
@@ -52,7 +52,8 @@ final NotifierProvider<MealPlanViewModel, MealPlanState> mealPlanProvider =
     NotifierProvider<MealPlanViewModel, MealPlanState>(MealPlanViewModel.new);
 
 // ViewModel to handle the business logic for meal plan generation
-class MealPlanViewModel extends Notifier<MealPlanState> {
+class MealPlanViewModel extends Notifier<MealPlanState>
+    with SavedPlanActions<MealPlan> {
   static const String storageKey = 'mealPlans';
 
   /// Test seam for simulating storage write failures.
@@ -80,6 +81,32 @@ class MealPlanViewModel extends Notifier<MealPlanState> {
         storage: mealPlanStorage,
         write: writeOverride,
       );
+
+  @override
+  SavedPlanStore get savedPlans => _savedPlans;
+
+  @override
+  ({String title, String description})? get pendingPlan {
+    final plan = state.plan;
+    return plan == null
+        ? null
+        : (title: plan.title, description: plan.description);
+  }
+
+  @override
+  MealPlan? planFromStoredMap(Object? value) => MealPlan.fromStoredMap(value);
+
+  @override
+  String get savedSuccessMessage => AppStrings.aiMealSavedSuccess;
+
+  @override
+  String get deletedSuccessMessage => AppStrings.aiMealDeletedSuccess;
+
+  @override
+  String get saveLogLabel => 'MealPlanViewModel.saveMealPlan';
+
+  @override
+  String get deleteLogLabel => 'MealPlanViewModel.deleteMealPlan';
 
   Future<void> generateMealPlan(Map<String, String> inputs) async {
     if (state.isLoading) return;
@@ -118,54 +145,9 @@ class MealPlanViewModel extends Notifier<MealPlanState> {
 
   String _activeLanguageCode() => LocaleController.currentLanguageCode;
 
-  Future<bool> saveMealPlan() async {
-    final plan = state.plan;
-    if (plan == null) {
-      return false;
-    }
-    final savedPlans = _savedPlans;
-    if (savedPlans.contains(
-      title: plan.title,
-      description: plan.description,
-    )) {
-      showPlanSavedSnackBar(AppStrings.aiMealSavedSuccess);
-      return true;
-    }
-    try {
-      await savedPlans.save(
-        title: plan.title,
-        description: plan.description,
-      );
-    } catch (error) {
-      AppLogger.error('MealPlanViewModel.saveMealPlan', error);
-      showPlanFailureSnackBar(AppStrings.aiSaveFailed);
-      return false;
-    }
-    showPlanSavedSnackBar(AppStrings.aiMealSavedSuccess);
-    return true;
-  }
+  Future<bool> saveMealPlan() => savePlan();
 
-  Future<bool> deleteMealPlan(int index) async {
-    final savedPlans = _savedPlans;
-    if (index < 0 || index >= savedPlans.read().length) {
-      return false;
-    }
-    try {
-      await savedPlans.deleteAt(index);
-    } catch (error) {
-      AppLogger.error('MealPlanViewModel.deleteMealPlan', error);
-      showPlanFailureSnackBar(AppStrings.aiDeleteFailed);
-      return false;
-    }
-    showPlanSavedSnackBar(AppStrings.aiMealDeletedSuccess);
-    return true;
-  }
+  Future<bool> deleteMealPlan(int index) => deletePlan(index);
 
-  List<MealPlan> getSavedMealPlans() {
-    return _savedPlans
-        .read()
-        .map(MealPlan.fromStoredMap)
-        .whereType<MealPlan>()
-        .toList();
-  }
+  List<MealPlan> getSavedMealPlans() => getSavedPlans();
 }

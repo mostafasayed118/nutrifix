@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:nutrifix/core/ai/ai_plan_messenger.dart';
+import 'package:nutrifix/core/ai/saved_plan_actions.dart';
 import 'package:nutrifix/core/ai/saved_plan_store.dart';
 import 'package:nutrifix/core/services/river_ai_service.dart';
 import 'package:nutrifix/core/settings/locale_controller.dart';
@@ -56,7 +56,8 @@ final NotifierProvider<WorkoutPlanViewModel, WorkoutPlanState>
   WorkoutPlanViewModel.new,
 );
 
-class WorkoutPlanViewModel extends Notifier<WorkoutPlanState> {
+class WorkoutPlanViewModel extends Notifier<WorkoutPlanState>
+    with SavedPlanActions<WorkoutPlan> {
   static const String storageKey = 'workoutPlans';
 
   /// Test seam for simulating storage write failures.
@@ -84,6 +85,33 @@ class WorkoutPlanViewModel extends Notifier<WorkoutPlanState> {
         storage: workoutPlanStorage,
         write: writeOverride,
       );
+
+  @override
+  SavedPlanStore get savedPlans => _savedPlans;
+
+  @override
+  ({String title, String description})? get pendingPlan {
+    final plan = state.plan;
+    return plan == null
+        ? null
+        : (title: plan.title, description: plan.description);
+  }
+
+  @override
+  WorkoutPlan? planFromStoredMap(Object? value) =>
+      WorkoutPlan.fromStoredMap(value);
+
+  @override
+  String get savedSuccessMessage => AppStrings.aiWorkoutSavedSuccess;
+
+  @override
+  String get deletedSuccessMessage => AppStrings.aiWorkoutDeletedSuccess;
+
+  @override
+  String get saveLogLabel => 'WorkoutPlanViewModel.saveWorkoutPlan';
+
+  @override
+  String get deleteLogLabel => 'WorkoutPlanViewModel.deleteWorkoutPlan';
 
   Future<void> generateWorkoutPlan(Map<String, String> inputs) async {
     if (state.isLoading) return;
@@ -124,54 +152,9 @@ class WorkoutPlanViewModel extends Notifier<WorkoutPlanState> {
 
   String _activeLanguageCode() => LocaleController.currentLanguageCode;
 
-  Future<bool> saveWorkoutPlan() async {
-    final plan = state.plan;
-    if (plan == null) {
-      return false;
-    }
-    final savedPlans = _savedPlans;
-    if (savedPlans.contains(
-      title: plan.title,
-      description: plan.description,
-    )) {
-      showPlanSavedSnackBar(AppStrings.aiWorkoutSavedSuccess);
-      return true;
-    }
-    try {
-      await savedPlans.save(
-        title: plan.title,
-        description: plan.description,
-      );
-    } catch (error) {
-      AppLogger.error('WorkoutPlanViewModel.saveWorkoutPlan', error);
-      showPlanFailureSnackBar(AppStrings.aiSaveFailed);
-      return false;
-    }
-    showPlanSavedSnackBar(AppStrings.aiWorkoutSavedSuccess);
-    return true;
-  }
+  Future<bool> saveWorkoutPlan() => savePlan();
 
-  Future<bool> deleteWorkoutPlan(int index) async {
-    final savedPlans = _savedPlans;
-    if (index < 0 || index >= savedPlans.read().length) {
-      return false;
-    }
-    try {
-      await savedPlans.deleteAt(index);
-    } catch (error) {
-      AppLogger.error('WorkoutPlanViewModel.deleteWorkoutPlan', error);
-      showPlanFailureSnackBar(AppStrings.aiDeleteFailed);
-      return false;
-    }
-    showPlanSavedSnackBar(AppStrings.aiWorkoutDeletedSuccess);
-    return true;
-  }
+  Future<bool> deleteWorkoutPlan(int index) => deletePlan(index);
 
-  List<WorkoutPlan> getSavedWorkoutPlans() {
-    return _savedPlans
-        .read()
-        .map(WorkoutPlan.fromStoredMap)
-        .whereType<WorkoutPlan>()
-        .toList();
-  }
+  List<WorkoutPlan> getSavedWorkoutPlans() => getSavedPlans();
 }

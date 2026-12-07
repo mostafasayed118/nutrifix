@@ -1,15 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:nutrifix/core/ui/saved_requests_page.dart';
 import 'package:nutrifix/forget_password/password_forget_page_one.dart';
 import 'package:nutrifix/river_calories/features/views/home_view.dart'
     as river_home;
 import 'package:nutrifix/river_calories/features/views/nutrition_view.dart';
 import 'package:nutrifix/river_calories/features/views/saved_requests_view.dart';
+import 'package:nutrifix/river_meal/features/models/meal_plan_model.dart';
+import 'package:nutrifix/river_meal/features/viewmodels/meal_plan_viewmodel.dart';
 import 'package:nutrifix/river_meal/features/views/home_page_meal.dart';
 import 'package:nutrifix/river_meal/features/views/meal_plan_form.dart';
 import 'package:nutrifix/river_meal/features/views/meal_plan_result.dart';
-import 'package:nutrifix/river_meal/features/views/saved_requests_page_meal.dart';
+import 'package:nutrifix/river_workout/features/models/workout_plan_model.dart';
+import 'package:nutrifix/river_workout/features/viewmodels/workout_plan_viewmodel.dart';
 import 'package:nutrifix/river_workout/features/views/home_page_workout.dart';
-import 'package:nutrifix/river_workout/features/views/saved_requests_page_workout.dart';
 import 'package:nutrifix/river_workout/features/views/workout_plan_form.dart';
 import 'package:nutrifix/river_workout/features/views/workout_plan_result.dart';
 import 'package:nutrifix/view/bmi/home_page_bmi.dart';
@@ -234,14 +237,30 @@ class AppRoutes {
     AppPage(name: mealPlanResult, builder: (_) => const MealPlanResult()),
     AppPage(
       name: mealSavedRequests,
-      builder: (_) => const SavedRequestsMealPage(),
+      builder: (_) => SavedRequestsPage<MealPlan>(
+        controllerOf: (ref) => ref.read(mealPlanProvider.notifier),
+        emptyMessage: (l10n) => l10n.aiNoSavedMealPlans,
+        fieldsOf: (plan) => (
+          title: plan.title,
+          subtitle: plan.subtitle,
+          description: plan.description,
+        ),
+      ),
     ),
     AppPage(name: workoutHomePage, builder: (_) => const HomePageWorkout()),
     AppPage(name: workoutPlanForm, builder: (_) => const WorkoutPlanForm()),
     AppPage(name: workoutPlanResult, builder: (_) => const WorkoutPlanResult()),
     AppPage(
       name: workoutSavedRequests,
-      builder: (_) => const SavedRequestsWorkoutPage(),
+      builder: (_) => SavedRequestsPage<WorkoutPlan>(
+        controllerOf: (ref) => ref.read(workoutPlanProvider.notifier),
+        emptyMessage: (l10n) => l10n.aiNoSavedWorkoutPlans,
+        fieldsOf: (plan) => (
+          title: plan.title,
+          subtitle: plan.subtitle,
+          description: plan.description,
+        ),
+      ),
     ),
     AppPage(name: nutritionView, builder: (_) => const NutritionViewNew()),
     AppPage(

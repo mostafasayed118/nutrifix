@@ -1,27 +1,36 @@
 import 'package:flutter/material.dart';
-
 import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 
-class CustomInputFieldWorkout extends StatelessWidget {
-  final String label;
-  final TextEditingController controller;
-  final String? Function(String?)? validator;
-  final String iconPath;
-  final TextInputType? keyboardType;
-
-  const CustomInputFieldWorkout({
+/// Shared labeled text field used by the meal and workout plan forms.
+///
+/// The pipeline-specific leading icon is passed as [prefix]. [requireValidator]
+/// keeps the workout form's contract that a validator is always supplied; the
+/// meal form leaves fields unvalidated at the widget level.
+class CustomInputField extends StatelessWidget {
+  const CustomInputField({
     super.key,
     required this.label,
     required this.controller,
-    required this.validator,
-    required this.iconPath,
+    required this.prefix,
+    this.validator,
     this.keyboardType,
-  });
+    bool requireValidator = false,
+  }) : assert(
+          !requireValidator || validator != null,
+          'validator is required when requireValidator is true',
+        );
+
+  final String label;
+  final TextEditingController controller;
+  final Widget prefix;
+  final String? Function(String?)? validator;
+  final TextInputType? keyboardType;
 
   @override
   Widget build(BuildContext context) {
     final double screenWidth = MediaQuery.of(context).size.width;
+
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8.0),
       child: TextFormField(
@@ -41,12 +50,7 @@ class CustomInputFieldWorkout extends StatelessWidget {
             alignment: Alignment.center,
             width: screenWidth * 0.05,
             height: screenWidth * 0.05,
-            child: Image.asset(
-              iconPath,
-              width: screenWidth * 0.06,
-              height: screenWidth * 0.06,
-              fit: BoxFit.contain,
-            ),
+            child: prefix,
           ),
           labelText: label,
           labelStyle: TextStyle(

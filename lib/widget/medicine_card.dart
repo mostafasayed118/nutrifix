@@ -1,68 +1,18 @@
 // ignore_for_file: deprecated_member_use
 
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/svg.dart';
 import 'package:nutrifix/core/models/medicine.dart';
-import 'package:nutrifix/core/utils/app_assets.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/core/utils/responsive.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/reminder/medicine_details/medicine_details.dart';
+import 'package:nutrifix/widget/medicine_icon.dart';
 
 class MedicineCard extends StatelessWidget {
   const MedicineCard({super.key, required this.medicine});
   final Medicine medicine;
   //for getting the current details of the saved items
-
-  Hero makeIcon(BuildContext context, double size) {
-    // Stored types are the enum names (Bottle/Pill/Syringe/Tablet) written by
-    // the entry form, independent of locale. Compare against those names,
-    // never the localized labels, or Arabic cards fall through to the error icon.
-
-    if (medicine.medicineType == 'Bottle') {
-      return Hero(
-        tag: medicine.medicineName! + medicine.medicineType!,
-        child: SvgPicture.asset(
-          AppAssets.bottleIcon,
-          color: AppColor.primaryText,
-          height: (MediaQuery.of(context).size.height * 0.07),
-        ),
-      );
-    } else if (medicine.medicineType == 'Pill') {
-      return Hero(
-        tag: medicine.medicineName! + medicine.medicineType!,
-        child: SvgPicture.asset(
-          AppAssets.pillIcon,
-          color: AppColor.primaryColor4,
-          height: (MediaQuery.of(context).size.height * 0.07),
-        ),
-      );
-    } else if (medicine.medicineType == 'Syringe') {
-      return Hero(
-        tag: medicine.medicineName! + medicine.medicineType!,
-        child: SvgPicture.asset(
-          AppAssets.syringeIcon,
-          color: AppColor.primaryText,
-          height: (MediaQuery.of(context).size.height * 0.07),
-        ),
-      );
-    } else if (medicine.medicineType == 'Tablet') {
-      return Hero(
-        tag: medicine.medicineName! + medicine.medicineType!,
-        child: SvgPicture.asset(
-          AppAssets.tabletIcon,
-          color: AppColor.primaryColor4,
-          height: (MediaQuery.of(context).size.height * 0.07),
-        ),
-      );
-    }
-    //in case of no medicine type icon selection
-    return Hero(
-      tag: medicine.medicineName! + medicine.medicineType!,
-      child: Icon(Icons.error, color: AppColor.red, size: size),
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -113,9 +63,7 @@ class MedicineCard extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             const Spacer(),
-            //call the function here icon type
-            //later we will the icon issue
-            makeIcon(context, (MediaQuery.of(context).size.height * 0.07)),
+            MedicineIcon(medicine: medicine),
             const Spacer(),
             //hero tag animation, later
             Hero(
