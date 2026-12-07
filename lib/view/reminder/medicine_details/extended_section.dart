@@ -1,8 +1,8 @@
+import 'package:flutter/material.dart';
 import 'package:nutrifix/core/models/medicine.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/reminder/medicine_details/extended_info_tab.dart';
 import 'package:nutrifix/view/reminder/medicine_type_labels.dart';
-import 'package:flutter/material.dart';
 
 class ExtendedSection extends StatelessWidget {
   const ExtendedSection({super.key, this.medicine});

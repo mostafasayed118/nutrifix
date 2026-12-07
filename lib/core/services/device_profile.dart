@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
-import '../utils/app_logger.dart';
+import 'package:nutrifix/core/utils/app_logger.dart';
 
 /// The two device facts the UI adapts to.
 ///

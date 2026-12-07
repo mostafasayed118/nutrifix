@@ -1,6 +1,7 @@
-import 'package:nutrifix/river_workout/new/widgets/custom_input_field_workout.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nutrifix/river_workout/features/widgets/custom_input_field_workout.dart';
+
 import '../../support/pump_app.dart';
 
 void main() {

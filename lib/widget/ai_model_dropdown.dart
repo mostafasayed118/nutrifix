@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../core/models/river_ai_model.dart';
-import '../core/settings/ai_model_store.dart';
-import '../core/utils/app_colors.dart';
-import '../core/utils/app_strings.dart';
-import '../l10n/app_localizations.dart';
+import 'package:nutrifix/core/models/river_ai_model.dart';
+import 'package:nutrifix/core/settings/ai_model_store.dart';
+import 'package:nutrifix/core/utils/app_colors.dart';
+import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
 
 class AiModelDropdown extends StatefulWidget {
   const AiModelDropdown({super.key});

@@ -1,9 +1,8 @@
 import 'dart:async';
 
-import 'package:nutrifix/core/utils/app_logger.dart';
+import 'package:nutrifix/core/models/river_ai_model.dart';
 import 'package:nutrifix/core/storage/app_storage.dart';
-
-import '../models/river_ai_model.dart';
+import 'package:nutrifix/core/utils/app_logger.dart';
 
 class AiModelStore {
   static const storageKey = 'river_ai_model';

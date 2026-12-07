@@ -4,15 +4,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:nutrifix/core/storage/app_storage.dart';
 import 'package:nutrifix/core/services/device_profile.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/notification/local_notification_service.dart';
 import 'package:nutrifix/view/home/notification_view.dart';
 import 'package:nutrifix/widget/notification_row.dart';
 
-import '../../support/temp_storage.dart';
 import '../../support/pump_app.dart';
+import '../../support/temp_storage.dart';
 
 const _tap = NotificationResponse(
   notificationResponseType: NotificationResponseType.selectedNotification,

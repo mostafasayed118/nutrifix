@@ -1,11 +1,10 @@
-import 'package:nutrifix/core/helper/learn_more_text.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
-import 'package:nutrifix/view/sleep_tracker/sleep_tracker_view.dart';
 import 'package:flutter/material.dart';
+import 'package:nutrifix/core/helper/learn_more_text.dart';
 import 'package:nutrifix/core/ui/app_bar.dart';
-
-import '../../core/utils/app_colors.dart';
-import '../main_tab/select_view.dart';
+import 'package:nutrifix/core/utils/app_colors.dart';
+import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/view/main_tab/select_view.dart';
+import 'package:nutrifix/view/sleep_tracker/sleep_tracker_view.dart';
 
 class LearnMoreSleep extends StatelessWidget {
   const LearnMoreSleep({super.key});

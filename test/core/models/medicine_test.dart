@@ -1,5 +1,5 @@
-import 'package:nutrifix/core/models/medicine.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nutrifix/core/models/medicine.dart';
 
 void main() {
   final medicine = Medicine(

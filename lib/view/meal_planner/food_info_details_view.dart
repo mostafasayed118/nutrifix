@@ -1,17 +1,16 @@
-import 'package:nutrifix/core/utils/app_assets.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
-import 'package:nutrifix/l10n/app_localizations.dart';
-import 'package:nutrifix/widget/normal_button.dart';
 import 'package:flutter/material.dart';
+import 'package:nutrifix/core/ui/app_feedback.dart';
+import 'package:nutrifix/core/utils/app_assets.dart';
+import 'package:nutrifix/core/utils/app_colors.dart';
+import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/core/utils/responsive.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
+import 'package:nutrifix/view/main_tab/select_view.dart';
+import 'package:nutrifix/view/meal_planner/meal_schedule_store.dart';
+import 'package:nutrifix/view/meal_planner/meal_type_labels.dart';
+import 'package:nutrifix/view/meal_planner/models/meal_schedule_entry.dart';
+import 'package:nutrifix/widget/normal_button.dart';
 import 'package:readmore/readmore.dart';
-
-import '../../core/ui/app_feedback.dart';
-import '../../core/utils/app_colors.dart';
-import '../../core/utils/responsive.dart';
-import '../main_tab/select_view.dart';
-import 'meal_schedule_store.dart';
-import 'meal_type_labels.dart';
-import 'models/meal_schedule_entry.dart';
 
 class FoodInfoDetailsView extends StatefulWidget {
   final Map mObj;

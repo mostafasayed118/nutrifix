@@ -1,7 +1,6 @@
-import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:flutter/material.dart';
-
-import '../core/utils/app_colors.dart';
+import 'package:nutrifix/core/utils/app_colors.dart';
+import 'package:nutrifix/core/utils/app_strings.dart';
 
 class OnBoardingPage extends StatelessWidget {
   final Map pageObject;

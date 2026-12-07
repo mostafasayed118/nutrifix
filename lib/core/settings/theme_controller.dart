@@ -1,9 +1,9 @@
-import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/core/utils/app_logger.dart';
-import 'package:nutrifix/core/utils/ui_reassemble.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nutrifix/core/storage/app_storage.dart';
+import 'package:nutrifix/core/utils/app_colors.dart';
+import 'package:nutrifix/core/utils/app_logger.dart';
+import 'package:nutrifix/core/utils/ui_reassemble.dart';
 
 /// The runtime dark/light choice.
 class ThemeState {

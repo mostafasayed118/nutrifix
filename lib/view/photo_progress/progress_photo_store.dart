@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:nutrifix/core/storage/snapshot_entry_store.dart';
 
-import 'models/progress_photo.dart';
+import 'package:nutrifix/view/photo_progress/models/progress_photo.dart';
 
 /// Progress photos persisted under one storage key.
 ///

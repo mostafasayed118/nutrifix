@@ -1,13 +1,12 @@
-﻿import 'package:carousel_slider/carousel_slider.dart';
+import 'package:carousel_slider/carousel_slider.dart';
+import 'package:flutter/material.dart';
 import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/core/settings/local_profile.dart';
 import 'package:nutrifix/core/utils/app_assets.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/core/utils/app_logger.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
-import 'package:flutter/material.dart';
-
-import '../../widget/normal_button.dart';
+import 'package:nutrifix/widget/normal_button.dart';
 
 /// Stable storage ids for the three goals, in carousel order. Titles are
 /// localized display strings; the stored value must never depend on them.

@@ -1,21 +1,21 @@
-import 'package:nutrifix/app/app_routes.dart';
-import 'package:nutrifix/core/services/river_ai_service.dart';
-import 'package:nutrifix/core/settings/ai_consent.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
-import 'package:nutrifix/l10n/app_localizations.dart';
-import 'package:nutrifix/l10n/app_localizations_en.dart';
-import 'package:nutrifix/river_workout/new/viewmodels/workout_plan_viewmodel.dart';
-import 'package:nutrifix/river_workout/new/views/saved_requests_page_workout.dart';
-import 'package:nutrifix/river_workout/new/views/workout_plan_form.dart';
-import 'package:nutrifix/river_workout/new/views/workout_plan_result.dart';
-import 'package:nutrifix/river_workout/new/widgets/custom_input_field_workout.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nutrifix/app/app_routes.dart';
+import 'package:nutrifix/core/services/river_ai_service.dart';
+import 'package:nutrifix/core/settings/ai_consent.dart';
 import 'package:nutrifix/core/storage/app_storage.dart';
+import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
+import 'package:nutrifix/l10n/app_localizations_en.dart';
+import 'package:nutrifix/river_workout/features/viewmodels/workout_plan_viewmodel.dart';
+import 'package:nutrifix/river_workout/features/views/saved_requests_page_workout.dart';
+import 'package:nutrifix/river_workout/features/views/workout_plan_form.dart';
+import 'package:nutrifix/river_workout/features/views/workout_plan_result.dart';
+import 'package:nutrifix/river_workout/features/widgets/custom_input_field_workout.dart';
 
-import '../support/temp_storage.dart';
 import '../support/pump_app.dart';
+import '../support/temp_storage.dart';
 
 const String _aiResponse =
     'Title: Full body starter\nDescription: 3 sets of squats.';

@@ -1,15 +1,14 @@
 import 'dart:async';
 
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/app/composition/service_providers.dart';
 import 'package:nutrifix/core/utils/app_assets.dart';
+import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/core/utils/app_logger.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/widget/on_boarding_page.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import '../../core/utils/app_colors.dart';
 
 class OnBoardingView extends ConsumerStatefulWidget {
   const OnBoardingView({super.key});

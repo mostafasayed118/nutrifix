@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:nutrifix/core/storage/snapshot_entry_store.dart';
 
-import 'models/sleep_alarm.dart';
+import 'package:nutrifix/view/sleep_tracker/models/sleep_alarm.dart';
 
 /// Sleep alarms persisted under one storage key.
 ///

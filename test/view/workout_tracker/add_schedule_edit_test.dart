@@ -1,13 +1,13 @@
-import 'package:nutrifix/view/workout_tracker/add_schedule_view.dart';
-import 'package:nutrifix/view/workout_tracker/models/workout_schedule_entry.dart';
-import 'package:nutrifix/l10n/app_localizations.dart';
-import 'package:nutrifix/view/workout_tracker/workout_schedule_store.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nutrifix/core/storage/app_storage.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
+import 'package:nutrifix/view/workout_tracker/add_schedule_view.dart';
+import 'package:nutrifix/view/workout_tracker/models/workout_schedule_entry.dart';
+import 'package:nutrifix/view/workout_tracker/workout_schedule_store.dart';
 
-import '../../support/temp_storage.dart';
 import '../../support/pump_app.dart';
+import '../../support/temp_storage.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

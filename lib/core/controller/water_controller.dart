@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:nutrifix/core/utils/app_logger.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nutrifix/core/storage/app_storage.dart';
+import 'package:nutrifix/core/utils/app_logger.dart';
 
 /// Supplies the local civil date used for the daily bucket. Tests override it
 /// to walk across midnight without waiting for one.

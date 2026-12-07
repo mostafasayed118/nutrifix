@@ -1,7 +1,8 @@
-import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/widget/meal_food_schedule_row.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nutrifix/core/utils/app_colors.dart';
+import 'package:nutrifix/widget/meal_food_schedule_row.dart';
+
 import '../support/pump_app.dart';
 
 const Map<String, String> _oats = <String, String>{

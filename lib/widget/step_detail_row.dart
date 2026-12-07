@@ -1,9 +1,8 @@
 import 'package:dotted_dashed_line/dotted_dashed_line.dart';
+import 'package:flutter/material.dart';
+import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/core/utils/responsive.dart';
-import 'package:flutter/material.dart';
-
-import '../core/utils/app_colors.dart';
 
 class StepDetailRow extends StatelessWidget {
   final Map sObj;

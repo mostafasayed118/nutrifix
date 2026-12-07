@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:nutrifix/core/ui/app_feedback.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nutrifix/core/ui/app_feedback.dart';
 
 import '../../support/pump_app.dart';
 

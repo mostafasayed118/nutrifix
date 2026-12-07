@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:nutrifix/core/utils/app_logger.dart';
 import 'package:flutter/foundation.dart';
 import 'package:nutrifix/core/storage/app_storage.dart';
+import 'package:nutrifix/core/utils/app_logger.dart';
 
 /// Stores the "today target" the user sets from the activity tracker.
 ///

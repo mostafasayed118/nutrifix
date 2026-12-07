@@ -1,8 +1,9 @@
-import 'package:nutrifix/l10n/app_localizations.dart';
-import 'package:nutrifix/widget/week_date_strip.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
+import 'package:nutrifix/widget/week_date_strip.dart';
+
 import '../support/pump_app.dart';
 
 /// Fixed reference day. Tests must never read the wall clock, and

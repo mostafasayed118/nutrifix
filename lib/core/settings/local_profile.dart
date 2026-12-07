@@ -1,5 +1,5 @@
-import 'package:nutrifix/core/utils/app_logger.dart';
 import 'package:nutrifix/core/storage/app_storage.dart';
+import 'package:nutrifix/core/utils/app_logger.dart';
 
 /// The signed-in user's profile in local-auth mode.
 ///

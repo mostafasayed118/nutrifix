@@ -1,11 +1,12 @@
-﻿import 'package:nutrifix/l10n/app_localizations.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/sleep_tracker/models/sleep_alarm.dart';
 import 'package:nutrifix/view/sleep_tracker/sleep_add_alarm_view.dart';
 import 'package:nutrifix/view/sleep_tracker/sleep_alarm_scheduler.dart';
 import 'package:nutrifix/view/sleep_tracker/sleep_alarm_store.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 import '../../support/pump_app.dart';
 
 void main() {

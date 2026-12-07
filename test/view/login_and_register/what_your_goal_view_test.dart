@@ -1,13 +1,14 @@
-﻿import 'package:nutrifix/app/app_routes.dart';
+import 'package:carousel_slider/carousel_slider.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:nutrifix/app/app_routes.dart';
+import 'package:nutrifix/core/settings/local_profile.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/login_and_register/welcome_view.dart';
 import 'package:nutrifix/view/login_and_register/what_your_goal_view.dart';
-import 'package:carousel_slider/carousel_slider.dart';
-import 'package:nutrifix/core/settings/local_profile.dart';
-import 'package:nutrifix/core/storage/app_storage.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_test/flutter_test.dart';
+
 import '../../support/pump_app.dart';
 import '../../support/temp_storage.dart';
 

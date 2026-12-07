@@ -1,16 +1,16 @@
-import 'package:nutrifix/app/app_routes.dart';
-import 'package:nutrifix/core/controller/water_controller.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
-import 'package:nutrifix/l10n/app_localizations.dart';
-import 'package:nutrifix/view/home/widgets/water_intake_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nutrifix/app/app_routes.dart';
+import 'package:nutrifix/core/controller/water_controller.dart';
 import 'package:nutrifix/core/storage/app_storage.dart';
+import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
+import 'package:nutrifix/view/home/widgets/water_intake_card.dart';
 import 'package:simple_animation_progress_bar/simple_animation_progress_bar.dart';
 
-import '../../../support/temp_storage.dart';
 import '../../../support/pump_app.dart';
+import '../../../support/temp_storage.dart';
 
 void main() {
   setUpAll(() async {

@@ -1,7 +1,7 @@
-import 'package:nutrifix/view/photo_progress/models/progress_photo.dart';
-import 'package:nutrifix/view/photo_progress/progress_photo_store.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nutrifix/core/storage/app_storage.dart';
+import 'package:nutrifix/view/photo_progress/models/progress_photo.dart';
+import 'package:nutrifix/view/photo_progress/progress_photo_store.dart';
 
 import '../../support/temp_storage.dart';
 

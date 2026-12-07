@@ -1,5 +1,5 @@
-import 'package:nutrifix/core/models/river_ai_model.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nutrifix/core/models/river_ai_model.dart';
 
 void main() {
   test('catalog contains the four models in order', () {

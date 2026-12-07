@@ -2,10 +2,9 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:nutrifix/core/utils/app_logger.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
-import '../utils/app_logger.dart';
 
 /// Key/value storage shared by settings, profiles, auth and saved plans.
 ///

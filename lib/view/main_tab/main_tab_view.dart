@@ -1,26 +1,25 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/core/utils/app_assets.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/core/utils/responsive.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-
-import '../../widget/tab_button.dart';
+import 'package:nutrifix/widget/tab_button.dart';
 
 class MainTabView extends StatefulWidget {
   const MainTabView({super.key});
 
-  @override
-  MainTabViewState createState() => MainTabViewState();
-}
-
-class MainTabViewState extends State<MainTabView> {
-  int selectTab = 0;
-
   /// Test seam for the Home-tab-root exit path.
   @visibleForTesting
   static VoidCallback? onExitOverride;
+
+  @override
+  State<MainTabView> createState() => _MainTabViewState();
+}
+
+class _MainTabViewState extends State<MainTabView> {
+  int selectTab = 0;
 
   @override
   Widget build(BuildContext context) {
@@ -194,7 +193,7 @@ class MainTabViewState extends State<MainTabView> {
       _selectTab(0);
       return;
     }
-    final VoidCallback? override = onExitOverride;
+    final VoidCallback? override = MainTabView.onExitOverride;
     if (override != null) {
       override();
     } else {

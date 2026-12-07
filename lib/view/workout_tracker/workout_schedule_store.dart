@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:nutrifix/core/storage/snapshot_entry_store.dart';
 
-import 'models/workout_schedule_entry.dart';
+import 'package:nutrifix/view/workout_tracker/models/workout_schedule_entry.dart';
 
 /// Workout schedule entries persisted under one storage key.
 ///

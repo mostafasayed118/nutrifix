@@ -2,6 +2,11 @@ import 'dart:async';
 import 'dart:ui' show PlatformDispatcher;
 
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_native_splash/flutter_native_splash.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/app/composition/account_data_registration.dart';
 import 'package:nutrifix/app/composition/app_dependencies.dart';
@@ -16,20 +21,15 @@ import 'package:nutrifix/core/storage/app_storage.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/core/utils/app_logger.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/core/utils/responsive.dart';
 import 'package:nutrifix/core/utils/sensitive_storage.dart';
 import 'package:nutrifix/core/utils/system_ui_style.dart';
-import 'package:nutrifix/core/utils/responsive.dart';
 import 'package:nutrifix/firebase_options.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/notification/local_notification_service.dart';
 import 'package:nutrifix/view/on_boarding/splash_view.dart';
 import 'package:nutrifix/view/reminder/medicine_reminder_scheduler.dart';
 import 'package:nutrifix/view/sleep_tracker/sleep_alarm_scheduler.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_native_splash/flutter_native_splash.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Portrait lock is compact-only; medium/expanded and web keep landscape.
 List<DeviceOrientation> orientationsFor({

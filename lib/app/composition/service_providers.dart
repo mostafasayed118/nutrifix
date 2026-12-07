@@ -1,10 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/cache/cache_helper.dart';
-import '../../core/data/repositories/authentication_repository.dart';
-import '../../core/data/repositories/profile_sync_service.dart';
-import '../../core/data/repositories/user_profile_repository.dart';
-import '../../core/services/river_ai_service.dart';
+import 'package:nutrifix/core/cache/cache_helper.dart';
+import 'package:nutrifix/core/data/repositories/authentication_repository.dart';
+import 'package:nutrifix/core/data/repositories/profile_sync_service.dart';
+import 'package:nutrifix/core/data/repositories/user_profile_repository.dart';
+import 'package:nutrifix/core/services/river_ai_service.dart';
 
 /// Application-level services.
 ///

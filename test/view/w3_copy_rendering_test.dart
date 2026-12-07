@@ -1,20 +1,20 @@
 import 'package:carousel_slider/carousel_slider.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/l10n/app_localizations_en.dart';
-import 'package:nutrifix/river_meal/new/views/meal_plan_result.dart';
+import 'package:nutrifix/river_meal/features/views/meal_plan_result.dart';
 import 'package:nutrifix/view/login_and_register/what_your_goal_view.dart';
 import 'package:nutrifix/view/meal_planner/meal_food_details_view.dart';
 import 'package:nutrifix/view/meal_planner/meal_schedule_store.dart';
 import 'package:nutrifix/view/meal_planner/meal_schedule_view.dart';
 import 'package:nutrifix/view/workout_tracker/workout_detail_view.dart';
 import 'package:nutrifix/widget/meal_category_cell.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:nutrifix/core/storage/app_storage.dart';
 
-import '../support/temp_storage.dart';
 import '../support/pump_app.dart';
+import '../support/temp_storage.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

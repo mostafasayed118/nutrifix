@@ -1,6 +1,6 @@
-import 'package:nutrifix/core/utils/app_strings.dart';
-import 'package:nutrifix/river_calories/new/models/nutrition_model.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/river_calories/features/models/nutrition_model.dart';
 
 void main() {
   test('fromMap strips markdown and normalizes spacing', () {

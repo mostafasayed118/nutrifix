@@ -1,13 +1,17 @@
 import 'dart:math';
 
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nutrifix/core/controller/medicine_controller.dart';
 import 'package:nutrifix/core/models/errors.dart';
 import 'package:nutrifix/core/models/medicine.dart';
 import 'package:nutrifix/core/models/medicine_type.dart';
+import 'package:nutrifix/core/ui/app_bar.dart';
 import 'package:nutrifix/core/ui/app_feedback.dart';
 import 'package:nutrifix/core/utils/app_assets.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/core/utils/responsive.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/notification/local_notification_service.dart';
 import 'package:nutrifix/view/main_tab/select_view.dart';
@@ -18,10 +22,6 @@ import 'package:nutrifix/view/reminder/success_screen/success_screen.dart';
 import 'package:nutrifix/widget/interval_selection.dart';
 import 'package:nutrifix/widget/medicine_type_column.dart';
 import 'package:nutrifix/widget/panel_title.dart';
-import 'package:flutter/material.dart';
-import 'package:nutrifix/core/ui/app_bar.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:nutrifix/core/utils/responsive.dart';
 
 class NewEntryPage extends ConsumerStatefulWidget {
   const NewEntryPage({super.key, this.medicine});

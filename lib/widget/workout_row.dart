@@ -1,9 +1,8 @@
+import 'package:flutter/material.dart';
+import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
-import 'package:flutter/material.dart';
 import 'package:simple_animation_progress_bar/simple_animation_progress_bar.dart';
-
-import '../core/utils/app_colors.dart';
 
 class WorkoutRow extends StatelessWidget {
   final Map wObj;

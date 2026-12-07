@@ -1,5 +1,5 @@
-import 'package:nutrifix/view/photo_progress/models/progress_photo.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nutrifix/view/photo_progress/models/progress_photo.dart';
 
 void main() {
   group('ProgressPhoto', () {

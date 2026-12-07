@@ -8,8 +8,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 
-import '../settings/ai_model_store.dart';
-import '../utils/app_logger.dart';
+import 'package:nutrifix/core/settings/ai_model_store.dart';
+import 'package:nutrifix/core/utils/app_logger.dart';
 
 /// Returns the credential for the next River request, or `null` when the
 /// current user cannot produce one.

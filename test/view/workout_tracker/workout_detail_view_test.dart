@@ -1,8 +1,9 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/workout_tracker/exercises_step_details.dart';
 import 'package:nutrifix/view/workout_tracker/workout_detail_view.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_test/flutter_test.dart';
+
 import '../../support/pump_app.dart';
 
 Widget _app(Map<String, dynamic> dObj) {

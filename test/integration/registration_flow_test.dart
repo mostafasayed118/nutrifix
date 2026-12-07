@@ -1,3 +1,5 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/app/composition/app_dependencies.dart';
 import 'package:nutrifix/app/composition/service_providers.dart';
@@ -5,17 +7,15 @@ import 'package:nutrifix/core/auth/local_auth.dart';
 import 'package:nutrifix/core/data/repositories/authentication_repository.dart';
 import 'package:nutrifix/core/data/repositories/user_profile_repository.dart';
 import 'package:nutrifix/core/settings/local_profile.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/l10n/app_localizations_en.dart';
 import 'package:nutrifix/view/login_and_register/complete_profile_view.dart';
 import 'package:nutrifix/view/login_and_register/register_view.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:nutrifix/core/storage/app_storage.dart';
 
-import '../support/temp_storage.dart';
 import '../support/pump_app.dart';
+import '../support/temp_storage.dart';
 
 const String _fullName = 'Yara Hassan';
 const String _phone = '01012345678';

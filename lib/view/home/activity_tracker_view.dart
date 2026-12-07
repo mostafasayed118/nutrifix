@@ -1,24 +1,23 @@
 import 'dart:math' as math;
 
+import 'package:fl_chart/fl_chart.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nutrifix/core/controller/water_controller.dart';
 import 'package:nutrifix/core/settings/manual_health_store.dart';
+import 'package:nutrifix/core/ui/app_bar.dart';
 import 'package:nutrifix/core/utils/app_assets.dart';
+import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/core/utils/app_logger.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
-import 'package:fl_chart/fl_chart.dart';
-import 'package:flutter/material.dart';
-import 'package:nutrifix/core/ui/app_bar.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import '../../core/utils/app_colors.dart';
-import '../../widget/latest_activity_row.dart';
-import '../../widget/today_target_cell.dart';
-import '../main_tab/select_view.dart';
-import '../workout_tracker/models/workout_schedule_entry.dart';
-import '../workout_tracker/workout_schedule_store.dart';
-import 'daily_target_store.dart';
-import 'workout_trend.dart';
+import 'package:nutrifix/view/home/daily_target_store.dart';
+import 'package:nutrifix/view/home/workout_trend.dart';
+import 'package:nutrifix/view/main_tab/select_view.dart';
+import 'package:nutrifix/view/workout_tracker/models/workout_schedule_entry.dart';
+import 'package:nutrifix/view/workout_tracker/workout_schedule_store.dart';
+import 'package:nutrifix/widget/latest_activity_row.dart';
+import 'package:nutrifix/widget/today_target_cell.dart';
 
 enum _ChartRange { weekly, monthly }
 

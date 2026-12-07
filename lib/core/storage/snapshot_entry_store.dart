@@ -1,5 +1,5 @@
-import '../utils/app_logger.dart';
-import 'app_storage.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
+import 'package:nutrifix/core/utils/app_logger.dart';
 
 /// Shared engine behind the static snapshot/rollback entry stores
 /// (workout schedule, meal schedule, sleep alarms, progress photos).

@@ -1,14 +1,13 @@
-import 'package:nutrifix/core/utils/app_strings.dart';
-import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:nutrifix/core/ui/app_bar.dart';
-
-import '../../core/utils/app_colors.dart';
-import '../../widget/meal_category_cell.dart';
-import '../../widget/meal_recommend_cell.dart';
-import '../../widget/popular_meal_row.dart';
-import '../main_tab/select_view.dart';
-import 'food_info_details_view.dart';
+import 'package:nutrifix/core/utils/app_colors.dart';
+import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
+import 'package:nutrifix/view/main_tab/select_view.dart';
+import 'package:nutrifix/view/meal_planner/food_info_details_view.dart';
+import 'package:nutrifix/widget/meal_category_cell.dart';
+import 'package:nutrifix/widget/meal_recommend_cell.dart';
+import 'package:nutrifix/widget/popular_meal_row.dart';
 
 /// The ingredient/step strings in the ARB are one pancake recipe sample with
 /// no per-food association. Only the two pancake entries carry them.

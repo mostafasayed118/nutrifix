@@ -1,8 +1,9 @@
-import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/l10n/app_localizations.dart';
-import 'package:nutrifix/view/calorie_estimation/cam_nav.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nutrifix/core/utils/app_colors.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
+import 'package:nutrifix/view/calorie_estimation/camera_nav.dart';
+
 import '../../support/pump_app.dart';
 
 Future<void> _pumpAt(

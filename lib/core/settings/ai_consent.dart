@@ -1,7 +1,7 @@
-import 'package:nutrifix/core/utils/app_logger.dart';
-import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:nutrifix/core/storage/app_storage.dart';
+import 'package:nutrifix/core/utils/app_logger.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
 
 class AiConsent {
   static const storageKey = 'aiConsentAccepted';

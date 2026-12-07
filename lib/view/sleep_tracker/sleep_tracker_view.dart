@@ -1,15 +1,14 @@
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import 'package:nutrifix/core/ui/app_bar.dart';
+import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/main_tab/select_view.dart';
+import 'package:nutrifix/view/sleep_tracker/sleep_alarm_store.dart';
+import 'package:nutrifix/view/sleep_tracker/sleep_schedule_view.dart';
 import 'package:nutrifix/widget/normal_button.dart';
-import 'package:flutter/material.dart';
-import 'package:nutrifix/core/ui/app_bar.dart';
-import 'package:intl/intl.dart';
-
-import '../../core/utils/app_colors.dart';
-import '../../widget/today_sleep_schedule_row.dart';
-import 'sleep_alarm_store.dart';
-import 'sleep_schedule_view.dart';
+import 'package:nutrifix/widget/today_sleep_schedule_row.dart';
 
 class SleepTrackerView extends StatefulWidget {
   const SleepTrackerView({super.key});

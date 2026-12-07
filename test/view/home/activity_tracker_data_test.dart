@@ -1,4 +1,9 @@
+import 'package:fl_chart/fl_chart.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:nutrifix/app/composition/app_dependencies.dart';
+import 'package:nutrifix/core/settings/manual_health_store.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/home/activity_tracker_view.dart';
@@ -6,14 +11,9 @@ import 'package:nutrifix/view/home/daily_target_store.dart';
 import 'package:nutrifix/view/home/workout_trend.dart';
 import 'package:nutrifix/view/workout_tracker/models/workout_schedule_entry.dart';
 import 'package:nutrifix/view/workout_tracker/workout_schedule_store.dart';
-import 'package:fl_chart/fl_chart.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:nutrifix/core/settings/manual_health_store.dart';
-import 'package:nutrifix/core/storage/app_storage.dart';
 
-import '../../support/temp_storage.dart';
 import '../../support/pump_app.dart';
+import '../../support/temp_storage.dart';
 
 Future<void> _addEntry({
   required int id,

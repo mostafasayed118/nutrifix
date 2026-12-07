@@ -1,5 +1,5 @@
-import 'package:nutrifix/core/utils/validators/validators.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nutrifix/core/utils/validators/validators.dart';
 
 void main() {
   group('TextValidator.validateEmptyText', () {

@@ -1,21 +1,20 @@
 import 'dart:io';
 
+import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:intl/intl.dart';
+import 'package:nutrifix/core/ui/app_bar.dart';
+import 'package:nutrifix/core/ui/app_feedback.dart';
+import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/core/utils/app_logger.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
+import 'package:nutrifix/view/main_tab/select_view.dart';
+import 'package:nutrifix/view/photo_progress/comparison_view.dart';
+import 'package:nutrifix/view/photo_progress/models/progress_photo.dart';
+import 'package:nutrifix/view/photo_progress/progress_photo_service.dart';
+import 'package:nutrifix/view/photo_progress/progress_photo_store.dart';
 import 'package:nutrifix/widget/normal_button.dart';
-import 'package:flutter/material.dart';
-import 'package:nutrifix/core/ui/app_bar.dart';
-import 'package:image_picker/image_picker.dart';
-import 'package:intl/intl.dart';
-
-import '../../core/ui/app_feedback.dart';
-import '../../core/utils/app_colors.dart';
-import '../main_tab/select_view.dart';
-import 'comparison_view.dart';
-import 'models/progress_photo.dart';
-import 'progress_photo_service.dart';
-import 'progress_photo_store.dart';
 
 class PhotoProgressView extends StatefulWidget {
   const PhotoProgressView({super.key});

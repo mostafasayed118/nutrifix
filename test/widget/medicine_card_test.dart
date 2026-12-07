@@ -1,16 +1,16 @@
-import 'package:nutrifix/app/composition/app_dependencies.dart';
-import 'package:nutrifix/core/models/medicine.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
-import 'package:nutrifix/l10n/app_localizations.dart';
-import 'package:nutrifix/widget/medicine_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nutrifix/app/composition/app_dependencies.dart';
+import 'package:nutrifix/core/models/medicine.dart';
 import 'package:nutrifix/core/storage/app_storage.dart';
+import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
+import 'package:nutrifix/widget/medicine_card.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../support/temp_storage.dart';
 import '../support/pump_app.dart';
+import '../support/temp_storage.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

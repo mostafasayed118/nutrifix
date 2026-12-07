@@ -1,14 +1,13 @@
+import 'package:flutter/material.dart';
 import 'package:nutrifix/core/utils/app_assets.dart';
+import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
-import 'package:flutter/material.dart';
-
-import '../../core/utils/app_colors.dart';
-import '../../widget/icon_title_next_row.dart';
-import '../../widget/normal_button.dart';
-import '../main_tab/select_view.dart';
-import 'exercises_step_details.dart';
-import 'workout_schedule_view.dart';
+import 'package:nutrifix/view/main_tab/select_view.dart';
+import 'package:nutrifix/view/workout_tracker/exercises_step_details.dart';
+import 'package:nutrifix/view/workout_tracker/workout_schedule_view.dart';
+import 'package:nutrifix/widget/icon_title_next_row.dart';
+import 'package:nutrifix/widget/normal_button.dart';
 
 class WorkoutDetailView extends StatefulWidget {
   final Map dObj;

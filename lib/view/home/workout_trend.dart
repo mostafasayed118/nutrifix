@@ -1,4 +1,4 @@
-import '../workout_tracker/workout_schedule_store.dart';
+import 'package:nutrifix/view/workout_tracker/workout_schedule_store.dart';
 
 /// Aggregated view of the workout schedule used by the dashboard charts.
 ///

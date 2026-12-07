@@ -1,20 +1,20 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/controller/medicine_controller.dart';
-import '../../core/controller/water_controller.dart';
-import '../../core/settings/account_data_scope.dart';
-import '../../core/settings/ai_consent.dart';
-import '../../core/settings/local_profile.dart';
-import '../../core/settings/manual_health_store.dart';
-import '../../notification/notification_history_store.dart';
-import '../../river_calories/new/viewmodels/nutrition_controller.dart';
-import '../../river_meal/new/viewmodels/meal_plan_viewmodel.dart';
-import '../../river_workout/new/viewmodels/workout_plan_viewmodel.dart';
-import '../../view/home/daily_target_store.dart';
-import '../../view/meal_planner/meal_schedule_store.dart';
-import '../../view/photo_progress/progress_photo_store.dart';
-import '../../view/sleep_tracker/sleep_alarm_store.dart';
-import '../../view/workout_tracker/workout_schedule_store.dart';
+import 'package:nutrifix/core/controller/medicine_controller.dart';
+import 'package:nutrifix/core/controller/water_controller.dart';
+import 'package:nutrifix/core/settings/account_data_scope.dart';
+import 'package:nutrifix/core/settings/ai_consent.dart';
+import 'package:nutrifix/core/settings/local_profile.dart';
+import 'package:nutrifix/core/settings/manual_health_store.dart';
+import 'package:nutrifix/notification/notification_history_store.dart';
+import 'package:nutrifix/river_calories/features/viewmodels/nutrition_controller.dart';
+import 'package:nutrifix/river_meal/features/viewmodels/meal_plan_viewmodel.dart';
+import 'package:nutrifix/river_workout/features/viewmodels/workout_plan_viewmodel.dart';
+import 'package:nutrifix/view/home/daily_target_store.dart';
+import 'package:nutrifix/view/meal_planner/meal_schedule_store.dart';
+import 'package:nutrifix/view/photo_progress/progress_photo_store.dart';
+import 'package:nutrifix/view/sleep_tracker/sleep_alarm_store.dart';
+import 'package:nutrifix/view/workout_tracker/workout_schedule_store.dart';
 
 bool _registered = false;
 

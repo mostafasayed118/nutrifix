@@ -2,17 +2,15 @@ import 'dart:io';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
+import 'package:nutrifix/core/auth/local_auth.dart';
+import 'package:nutrifix/core/controller/medicine_controller.dart';
+import 'package:nutrifix/core/settings/account_data_scope.dart';
+import 'package:nutrifix/core/settings/ai_consent.dart';
 import 'package:nutrifix/core/storage/app_storage.dart';
+import 'package:nutrifix/core/utils/app_logger.dart';
+import 'package:nutrifix/notification/local_notification_service.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
-import '../utils/app_logger.dart';
-
-import '../../notification/local_notification_service.dart';
-import '../auth/local_auth.dart';
-import '../controller/medicine_controller.dart';
-import 'account_data_scope.dart';
-import 'ai_consent.dart';
 
 /// Removes the signed-in user's health data from the device.
 ///

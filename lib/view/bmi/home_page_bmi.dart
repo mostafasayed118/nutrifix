@@ -1,6 +1,9 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/core/controller/bmi_controller.dart';
 import 'package:nutrifix/core/settings/local_profile.dart';
+import 'package:nutrifix/core/ui/app_bar.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
@@ -10,9 +13,6 @@ import 'package:nutrifix/widget/height_selector.dart';
 import 'package:nutrifix/widget/primary_button.dart';
 import 'package:nutrifix/widget/react_button.dart';
 import 'package:nutrifix/widget/weight_selector.dart';
-import 'package:flutter/material.dart';
-import 'package:nutrifix/core/ui/app_bar.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class HomePageBmi extends ConsumerWidget {
   const HomePageBmi({super.key});

@@ -1,12 +1,13 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/login_and_register/login_view.dart';
 import 'package:nutrifix/view/login_and_register/register_view.dart';
-import 'package:nutrifix/view/on_boarding/create_acc.dart';
+import 'package:nutrifix/view/on_boarding/create_account.dart';
 import 'package:nutrifix/widget/normal_button.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_test/flutter_test.dart';
+
 import '../../support/pump_app.dart';
 
 void main() {

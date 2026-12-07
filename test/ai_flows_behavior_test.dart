@@ -1,18 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:nutrifix/core/storage/app_storage.dart';
 import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/app/composition/app_dependencies.dart';
 import 'package:nutrifix/core/settings/ai_consent.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
-import 'package:nutrifix/river_meal/new/views/meal_plan_form.dart';
-import 'package:nutrifix/river_meal/new/views/meal_plan_result.dart';
-import 'package:nutrifix/river_workout/new/views/workout_plan_form.dart';
-import 'package:nutrifix/river_workout/new/views/workout_plan_result.dart';
+import 'package:nutrifix/river_meal/features/views/meal_plan_form.dart';
+import 'package:nutrifix/river_meal/features/views/meal_plan_result.dart';
+import 'package:nutrifix/river_workout/features/views/workout_plan_form.dart';
+import 'package:nutrifix/river_workout/features/views/workout_plan_result.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'support/temp_storage.dart';
 import 'support/pump_app.dart';
+import 'support/temp_storage.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

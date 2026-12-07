@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../app/app_routes.dart';
-import '../utils/app_colors.dart';
+import 'package:nutrifix/app/app_routes.dart';
+import 'package:nutrifix/core/utils/app_colors.dart';
 
 /// The context under the root navigator's overlay.
 ///

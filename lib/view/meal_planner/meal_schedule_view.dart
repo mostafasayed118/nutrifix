@@ -1,15 +1,14 @@
-import 'package:nutrifix/core/utils/app_strings.dart';
-import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:nutrifix/core/ui/app_bar.dart';
-
-import '../../core/utils/app_colors.dart';
-import '../../widget/meal_food_schedule_row.dart';
-import '../../widget/nutritions_row.dart';
-import '../../widget/week_date_strip.dart';
-import '../main_tab/select_view.dart';
-import 'meal_schedule_store.dart';
-import 'models/meal_schedule_entry.dart';
+import 'package:nutrifix/core/utils/app_colors.dart';
+import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
+import 'package:nutrifix/view/main_tab/select_view.dart';
+import 'package:nutrifix/view/meal_planner/meal_schedule_store.dart';
+import 'package:nutrifix/view/meal_planner/models/meal_schedule_entry.dart';
+import 'package:nutrifix/widget/meal_food_schedule_row.dart';
+import 'package:nutrifix/widget/nutritions_row.dart';
+import 'package:nutrifix/widget/week_date_strip.dart';
 
 class MealScheduleView extends StatefulWidget {
   const MealScheduleView({super.key});

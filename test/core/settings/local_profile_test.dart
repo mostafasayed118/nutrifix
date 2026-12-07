@@ -1,8 +1,8 @@
 import 'dart:io';
 
-import 'package:nutrifix/core/settings/local_profile.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nutrifix/core/settings/local_profile.dart';
 import 'package:nutrifix/core/storage/app_storage.dart';
 
 import '../../support/temp_storage.dart';

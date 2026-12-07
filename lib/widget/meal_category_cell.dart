@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../core/utils/app_colors.dart';
+import 'package:nutrifix/core/utils/app_colors.dart';
 
 class MealCategoryCell extends StatelessWidget {
   final Map cObj;

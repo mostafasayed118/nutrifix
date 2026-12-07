@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:nutrifix/core/storage/snapshot_entry_store.dart';
 
-import 'models/meal_schedule_entry.dart';
+import 'package:nutrifix/view/meal_planner/models/meal_schedule_entry.dart';
 
 /// Meal schedule entries persisted under one storage key.
 ///

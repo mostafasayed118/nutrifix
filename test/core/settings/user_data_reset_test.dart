@@ -1,5 +1,9 @@
 import 'dart:io';
 
+import 'package:flutter/services.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:nutrifix/app/composition/account_data_registration.dart';
 import 'package:nutrifix/core/controller/medicine_controller.dart';
 import 'package:nutrifix/core/settings/account_data_scope.dart';
@@ -7,21 +11,17 @@ import 'package:nutrifix/core/settings/ai_consent.dart';
 import 'package:nutrifix/core/settings/local_profile.dart';
 import 'package:nutrifix/core/settings/manual_health_store.dart';
 import 'package:nutrifix/core/settings/user_data_reset.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 import 'package:nutrifix/notification/local_notification_service.dart';
-import 'package:nutrifix/river_calories/new/viewmodels/nutrition_controller.dart';
-import 'package:nutrifix/river_calories/new/models/nutrition_model.dart';
-import 'package:nutrifix/river_meal/new/viewmodels/meal_plan_viewmodel.dart';
-import 'package:nutrifix/river_workout/new/viewmodels/workout_plan_viewmodel.dart';
+import 'package:nutrifix/river_calories/features/models/nutrition_model.dart';
+import 'package:nutrifix/river_calories/features/viewmodels/nutrition_controller.dart';
+import 'package:nutrifix/river_meal/features/viewmodels/meal_plan_viewmodel.dart';
+import 'package:nutrifix/river_workout/features/viewmodels/workout_plan_viewmodel.dart';
 import 'package:nutrifix/view/home/daily_target_store.dart';
 import 'package:nutrifix/view/meal_planner/meal_schedule_store.dart';
 import 'package:nutrifix/view/photo_progress/progress_photo_store.dart';
 import 'package:nutrifix/view/sleep_tracker/sleep_alarm_store.dart';
 import 'package:nutrifix/view/workout_tracker/workout_schedule_store.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:nutrifix/core/storage/app_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../support/temp_storage.dart';

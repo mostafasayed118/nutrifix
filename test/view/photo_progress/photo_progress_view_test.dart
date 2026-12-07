@@ -1,17 +1,17 @@
 import 'dart:io';
 
-import 'package:nutrifix/l10n/app_localizations.dart';
-import 'package:nutrifix/view/photo_progress/comparison_view.dart';
-import 'package:nutrifix/view/photo_progress/models/progress_photo.dart';
-import 'package:nutrifix/view/photo_progress/progress_photo_store.dart';
-import 'package:nutrifix/view/photo_progress/photo_progress_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nutrifix/core/storage/app_storage.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
+import 'package:nutrifix/view/photo_progress/comparison_view.dart';
+import 'package:nutrifix/view/photo_progress/models/progress_photo.dart';
+import 'package:nutrifix/view/photo_progress/photo_progress_view.dart';
+import 'package:nutrifix/view/photo_progress/progress_photo_store.dart';
 
-import '../../support/temp_storage.dart';
 import '../../support/pump_app.dart';
+import '../../support/temp_storage.dart';
 
 void main() {
   setUpAll(() async {

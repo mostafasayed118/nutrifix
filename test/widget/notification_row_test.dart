@@ -1,6 +1,6 @@
-import 'package:nutrifix/widget/notification_row.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nutrifix/widget/notification_row.dart';
 
 import '../support/pump_app.dart';
 

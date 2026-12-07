@@ -1,17 +1,16 @@
+import 'package:flutter/material.dart';
+import 'package:nutrifix/common/common.dart';
+import 'package:nutrifix/core/ui/app_bar.dart';
+import 'package:nutrifix/core/ui/app_feedback.dart';
 import 'package:nutrifix/core/utils/app_assets.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
-import 'package:flutter/material.dart';
-import 'package:nutrifix/core/ui/app_bar.dart';
-
-import '../../common/common.dart';
-import '../../core/ui/app_feedback.dart';
-import '../../widget/normal_button.dart';
-import '../../widget/round_textfield.dart';
-import 'meal_schedule_store.dart';
-import 'meal_type_labels.dart';
-import 'models/meal_schedule_entry.dart';
+import 'package:nutrifix/view/meal_planner/meal_schedule_store.dart';
+import 'package:nutrifix/view/meal_planner/meal_type_labels.dart';
+import 'package:nutrifix/view/meal_planner/models/meal_schedule_entry.dart';
+import 'package:nutrifix/widget/normal_button.dart';
+import 'package:nutrifix/widget/round_textfield.dart';
 
 /// Edit form for an existing [MealScheduleEntry]. There is no manual
 /// creation form (meals are added from the food catalog), so this form is

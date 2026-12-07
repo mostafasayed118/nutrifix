@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../utils/app_assets.dart';
-import '../utils/app_colors.dart';
-import '../utils/app_strings.dart';
+import 'package:nutrifix/core/utils/app_assets.dart';
+import 'package:nutrifix/core/utils/app_colors.dart';
+import 'package:nutrifix/core/utils/app_strings.dart';
 
 /// The app's standard top bar.
 ///

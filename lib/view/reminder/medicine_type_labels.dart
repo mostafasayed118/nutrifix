@@ -1,4 +1,4 @@
-import '../../l10n/app_localizations.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
 
 /// The localized label for a stored medicine type.
 ///

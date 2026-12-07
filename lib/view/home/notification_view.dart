@@ -1,15 +1,14 @@
+import 'package:flutter/material.dart';
 import 'package:nutrifix/core/services/device_profile.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
+import 'package:nutrifix/core/ui/app_bar.dart';
 import 'package:nutrifix/core/utils/app_assets.dart';
+import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/notification/notification_history_store.dart';
-import 'package:flutter/material.dart';
-import 'package:nutrifix/core/ui/app_bar.dart';
-import 'package:nutrifix/core/storage/app_storage.dart';
-
-import '../../core/utils/app_colors.dart';
-import '../../widget/notification_row.dart';
-import '../main_tab/select_view.dart';
+import 'package:nutrifix/view/main_tab/select_view.dart';
+import 'package:nutrifix/widget/notification_row.dart';
 
 class NotificationView extends StatefulWidget {
   const NotificationView({super.key});

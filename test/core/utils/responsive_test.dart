@@ -1,5 +1,5 @@
-import 'package:nutrifix/core/utils/responsive.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nutrifix/core/utils/responsive.dart';
 
 void main() {
   group('sizeClassForWidth', () {

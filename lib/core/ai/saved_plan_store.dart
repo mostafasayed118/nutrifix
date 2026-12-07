@@ -1,6 +1,6 @@
 import 'package:nutrifix/core/storage/app_storage.dart';
 
-import '../utils/app_logger.dart';
+import 'package:nutrifix/core/utils/app_logger.dart';
 
 /// The saved plans of one pipeline, persisted under a single storage key.
 ///

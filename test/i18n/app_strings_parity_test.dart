@@ -1,8 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nutrifix/core/utils/app_strings.dart';
 
 const _enArbPath = 'lib/l10n/app_en.arb';
 const _arArbPath = 'lib/l10n/app_ar.arb';

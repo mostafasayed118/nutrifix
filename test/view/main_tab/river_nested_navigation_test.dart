@@ -1,3 +1,7 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:flutter_test/flutter_test.dart';
 import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/app/composition/app_dependencies.dart';
 import 'package:nutrifix/app/composition/service_providers.dart';
@@ -7,24 +11,25 @@ import 'package:nutrifix/core/controller/water_controller.dart';
 import 'package:nutrifix/core/data/repositories/authentication_repository.dart';
 import 'package:nutrifix/core/settings/ai_consent.dart';
 import 'package:nutrifix/core/settings/user_data_reset.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 import 'package:nutrifix/core/utils/app_assets.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/l10n/app_localizations_en.dart';
 import 'package:nutrifix/notification/local_notification_service.dart';
-import 'package:nutrifix/river_calories/new/viewmodels/nutrition_controller.dart';
-import 'package:nutrifix/river_calories/new/models/nutrition_model.dart';
-import 'package:nutrifix/river_calories/new/views/home_view.dart';
-import 'package:nutrifix/river_calories/new/views/nutrition_view.dart';
-import 'package:nutrifix/river_calories/new/views/saved_requests_view.dart';
-import 'package:nutrifix/river_meal/new/views/home_page_meal.dart';
-import 'package:nutrifix/river_meal/new/views/meal_plan_form.dart';
-import 'package:nutrifix/river_meal/new/views/meal_plan_result.dart';
-import 'package:nutrifix/river_meal/new/views/saved_requests_page_meal.dart';
-import 'package:nutrifix/river_workout/new/views/home_page_workout.dart';
-import 'package:nutrifix/river_workout/new/views/saved_requests_page_workout.dart';
-import 'package:nutrifix/river_workout/new/views/workout_plan_form.dart';
-import 'package:nutrifix/river_workout/new/views/workout_plan_result.dart';
+import 'package:nutrifix/river_calories/features/models/nutrition_model.dart';
+import 'package:nutrifix/river_calories/features/viewmodels/nutrition_controller.dart';
+import 'package:nutrifix/river_calories/features/views/home_view.dart';
+import 'package:nutrifix/river_calories/features/views/nutrition_view.dart';
+import 'package:nutrifix/river_calories/features/views/saved_requests_view.dart';
+import 'package:nutrifix/river_meal/features/views/home_page_meal.dart';
+import 'package:nutrifix/river_meal/features/views/meal_plan_form.dart';
+import 'package:nutrifix/river_meal/features/views/meal_plan_result.dart';
+import 'package:nutrifix/river_meal/features/views/saved_requests_page_meal.dart';
+import 'package:nutrifix/river_workout/features/views/home_page_workout.dart';
+import 'package:nutrifix/river_workout/features/views/saved_requests_page_workout.dart';
+import 'package:nutrifix/river_workout/features/views/workout_plan_form.dart';
+import 'package:nutrifix/river_workout/features/views/workout_plan_result.dart';
 import 'package:nutrifix/view/bmi/home_page_bmi.dart';
 import 'package:nutrifix/view/bmi/result_page.dart';
 import 'package:nutrifix/view/login_and_register/login_view.dart';
@@ -32,15 +37,10 @@ import 'package:nutrifix/view/main_tab/main_tab_view.dart';
 import 'package:nutrifix/view/main_tab/select_view.dart';
 import 'package:nutrifix/view/water_tracker/water_tracker_view.dart';
 import 'package:nutrifix/widget/generate_plans.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/misc.dart' show Override;
-import 'package:flutter_test/flutter_test.dart';
-import 'package:nutrifix/core/storage/app_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../support/temp_storage.dart';
 import '../../support/pump_app.dart';
+import '../../support/temp_storage.dart';
 
 class _NoopAuthRepository extends AuthenticationRepository {
   @override
@@ -67,7 +67,7 @@ void main() {
     UserDataReset.cancelNotifications = LocalNotificationService.cancelAll;
     UserDataReset.resetConsentCache = AiConsent.resetCache;
     UserDataReset.resetActiveSessionProbe();
-    MainTabViewState.onExitOverride = null;
+    MainTabView.onExitOverride = null;
   });
 
   Future<ProviderContainer> pumpApp(

@@ -1,11 +1,12 @@
-import 'package:nutrifix/core/utils/app_strings.dart';
-import 'package:nutrifix/l10n/app_localizations.dart';
-import 'package:nutrifix/view/home/widgets/workout_progress_card.dart';
-import 'package:nutrifix/view/home/workout_trend.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
+import 'package:nutrifix/view/home/widgets/workout_progress_card.dart';
+import 'package:nutrifix/view/home/workout_trend.dart';
+
 import '../../../support/pump_app.dart';
 
 const weeklyTrend = WorkoutTrend(

@@ -1,7 +1,8 @@
-import 'package:nutrifix/l10n/app_localizations.dart';
-import 'package:nutrifix/widget/workout_row.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
+import 'package:nutrifix/widget/workout_row.dart';
+
 import '../support/pump_app.dart';
 
 const Map<String, Object> _squats = <String, Object>{

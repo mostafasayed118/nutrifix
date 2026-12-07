@@ -1,18 +1,17 @@
+import 'package:flutter/material.dart';
+import 'package:nutrifix/common/common.dart';
+import 'package:nutrifix/core/ui/app_bar.dart';
+import 'package:nutrifix/core/ui/app_feedback.dart';
 import 'package:nutrifix/core/utils/app_assets.dart';
+import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
-import 'package:flutter/material.dart';
-import 'package:nutrifix/core/ui/app_bar.dart';
-
-import '../../common/common.dart';
-import '../../core/ui/app_feedback.dart';
-import '../../core/utils/app_colors.dart';
-import '../../widget/normal_button.dart';
-import '../../widget/week_date_strip.dart';
-import '../main_tab/select_view.dart';
-import 'add_schedule_view.dart';
-import 'models/workout_schedule_entry.dart';
-import 'workout_schedule_store.dart';
+import 'package:nutrifix/view/main_tab/select_view.dart';
+import 'package:nutrifix/view/workout_tracker/add_schedule_view.dart';
+import 'package:nutrifix/view/workout_tracker/models/workout_schedule_entry.dart';
+import 'package:nutrifix/view/workout_tracker/workout_schedule_store.dart';
+import 'package:nutrifix/widget/normal_button.dart';
+import 'package:nutrifix/widget/week_date_strip.dart';
 
 class WorkoutScheduleView extends StatefulWidget {
   const WorkoutScheduleView({super.key});

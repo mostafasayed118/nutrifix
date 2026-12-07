@@ -2,12 +2,11 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:nutrifix/core/utils/app_logger.dart';
+import 'package:nutrifix/core/utils/backup_exclusion.dart';
+import 'package:nutrifix/view/photo_progress/models/progress_photo.dart';
+import 'package:nutrifix/view/photo_progress/progress_photo_store.dart';
 import 'package:path_provider/path_provider.dart';
-
-import '../../core/utils/app_logger.dart';
-import '../../core/utils/backup_exclusion.dart';
-import 'models/progress_photo.dart';
-import 'progress_photo_store.dart';
 
 /// Why adding a photo failed, so the UI can show a localized message
 /// instead of raw exception text.

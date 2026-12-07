@@ -1,5 +1,5 @@
-import 'package:nutrifix/view/workout_tracker/models/workout_schedule_entry.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nutrifix/view/workout_tracker/models/workout_schedule_entry.dart';
 
 void main() {
   group('WorkoutScheduleEntry', () {

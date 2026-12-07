@@ -7,7 +7,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:nutrifix/core/storage/app_storage.dart';
 
-import '../utils/app_logger.dart';
+import 'package:nutrifix/core/utils/app_logger.dart';
 
 class LocalAuth {
   LocalAuth._();

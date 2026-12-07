@@ -1,19 +1,19 @@
 import 'dart:async';
 
-import 'package:nutrifix/core/services/river_ai_service.dart';
-import 'package:nutrifix/core/settings/locale_controller.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
-import 'package:nutrifix/l10n/app_localizations.dart';
-import 'package:nutrifix/river_meal/new/models/meal_plan_model.dart';
-import 'package:nutrifix/river_meal/new/viewmodels/meal_plan_viewmodel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nutrifix/core/services/river_ai_service.dart';
+import 'package:nutrifix/core/settings/locale_controller.dart';
 import 'package:nutrifix/core/storage/app_storage.dart';
+import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
+import 'package:nutrifix/river_meal/features/models/meal_plan_model.dart';
+import 'package:nutrifix/river_meal/features/viewmodels/meal_plan_viewmodel.dart';
 
 import '../../../support/fake_river.dart';
-import '../../../support/temp_storage.dart';
 import '../../../support/pump_app.dart';
+import '../../../support/temp_storage.dart';
 
 /// A [RiverAiService] whose reply is completed by the test, so the view-model
 /// can be logged out while the request is still in flight.

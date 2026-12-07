@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:simple_animation_progress_bar/simple_animation_progress_bar.dart';
-
-import '../core/utils/app_colors.dart';
 
 class NutritionRow extends StatelessWidget {
   final Map nObj;

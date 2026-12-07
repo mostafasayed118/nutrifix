@@ -1,8 +1,8 @@
 import 'dart:math' as math;
 
-import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nutrifix/core/utils/app_colors.dart';
 
 /// WCAG 2.2 relative luminance of an sRGB colour.
 double relativeLuminance(Color color) {

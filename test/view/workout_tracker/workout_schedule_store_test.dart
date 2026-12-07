@@ -1,7 +1,7 @@
-import 'package:nutrifix/view/workout_tracker/models/workout_schedule_entry.dart';
-import 'package:nutrifix/view/workout_tracker/workout_schedule_store.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nutrifix/core/storage/app_storage.dart';
+import 'package:nutrifix/view/workout_tracker/models/workout_schedule_entry.dart';
+import 'package:nutrifix/view/workout_tracker/workout_schedule_store.dart';
 
 import '../../support/temp_storage.dart';
 

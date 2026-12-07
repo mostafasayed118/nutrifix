@@ -1,13 +1,12 @@
 // ignore_for_file: deprecated_member_use
 
+import 'package:flutter/material.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:nutrifix/core/models/medicine.dart';
+import 'package:nutrifix/core/utils/app_assets.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/reminder/medicine_details/main_info_tab.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_svg/svg.dart';
-
-import '../../../core/utils/app_assets.dart';
 
 class MainSection extends StatelessWidget {
   const MainSection({super.key, this.medicine});

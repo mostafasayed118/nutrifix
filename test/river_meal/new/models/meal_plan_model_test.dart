@@ -1,6 +1,6 @@
-import 'package:nutrifix/core/utils/app_strings.dart';
-import 'package:nutrifix/river_meal/new/models/meal_plan_model.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/river_meal/features/models/meal_plan_model.dart';
 
 void main() {
   test('fromApiResponse strips markdown markers and keeps the text', () {

@@ -1,7 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 
-import '../../auth/local_auth.dart';
-import '../../utils/app_logger.dart';
+import 'package:nutrifix/core/auth/local_auth.dart';
+import 'package:nutrifix/core/utils/app_logger.dart';
 
 /// Single entry point for sign-in, registration, sign-out and password reset.
 ///

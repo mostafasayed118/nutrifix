@@ -1,5 +1,5 @@
-import 'package:nutrifix/river_calories/new/services/nutrition_ai_service.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nutrifix/river_calories/features/services/nutrition_ai_service.dart';
 
 void main() {
   late NutritionAiService service;

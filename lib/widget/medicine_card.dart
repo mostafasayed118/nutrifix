@@ -1,14 +1,14 @@
 // ignore_for_file: deprecated_member_use
 
+import 'package:flutter/material.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:nutrifix/core/models/medicine.dart';
 import 'package:nutrifix/core/utils/app_assets.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/core/utils/responsive.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/reminder/medicine_details/medicine_details.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_svg/svg.dart';
-import 'package:nutrifix/core/utils/responsive.dart';
 
 class MedicineCard extends StatelessWidget {
   const MedicineCard({super.key, required this.medicine});

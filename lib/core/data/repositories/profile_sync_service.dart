@@ -1,6 +1,6 @@
-import '../../settings/local_profile.dart';
-import '../../utils/app_logger.dart';
-import 'user_profile_repository.dart';
+import 'package:nutrifix/core/data/repositories/user_profile_repository.dart';
+import 'package:nutrifix/core/settings/local_profile.dart';
+import 'package:nutrifix/core/utils/app_logger.dart';
 
 enum ProfileSyncOutcome {
   noSignedInUser,

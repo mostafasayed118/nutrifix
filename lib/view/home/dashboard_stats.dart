@@ -1,12 +1,11 @@
-import 'package:nutrifix/core/utils/app_logger.dart';
+import 'package:nutrifix/core/auth/local_auth.dart';
 import 'package:nutrifix/core/storage/app_storage.dart';
-
-import '../../core/auth/local_auth.dart';
-import '../../core/utils/app_strings.dart';
-import '../meal_planner/meal_schedule_store.dart';
-import '../sleep_tracker/models/sleep_alarm.dart';
-import '../sleep_tracker/sleep_alarm_store.dart';
-import '../workout_tracker/workout_schedule_store.dart';
+import 'package:nutrifix/core/utils/app_logger.dart';
+import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/view/meal_planner/meal_schedule_store.dart';
+import 'package:nutrifix/view/sleep_tracker/models/sleep_alarm.dart';
+import 'package:nutrifix/view/sleep_tracker/sleep_alarm_store.dart';
+import 'package:nutrifix/view/workout_tracker/workout_schedule_store.dart';
 
 class DashboardStats {
   const DashboardStats({

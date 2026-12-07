@@ -1,3 +1,7 @@
+import 'package:fl_chart/fl_chart.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/core/controller/bmi_controller.dart';
 import 'package:nutrifix/core/settings/manual_health_store.dart';
@@ -9,27 +13,22 @@ import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/home/dashboard_stats.dart';
 import 'package:nutrifix/view/home/widgets/water_intake_card.dart';
 import 'package:nutrifix/view/home/widgets/workout_progress_card.dart';
-import 'package:nutrifix/widget/normal_button.dart';
+import 'package:nutrifix/view/home/workout_trend.dart';
+import 'package:nutrifix/view/workout_tracker/models/workout_schedule_entry.dart';
+import 'package:nutrifix/view/workout_tracker/workout_detail_view.dart';
+import 'package:nutrifix/view/workout_tracker/workout_schedule_store.dart';
 import 'package:nutrifix/widget/manual_health_entry_dialog.dart';
-import 'package:fl_chart/fl_chart.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
+import 'package:nutrifix/widget/normal_button.dart';
+import 'package:nutrifix/widget/workout_row.dart';
 import 'package:simple_circular_progress_bar/simple_circular_progress_bar.dart';
-
-import '../../widget/workout_row.dart';
-import '../workout_tracker/models/workout_schedule_entry.dart';
-import '../workout_tracker/workout_detail_view.dart';
-import '../workout_tracker/workout_schedule_store.dart';
-import 'workout_trend.dart';
 
 class HomeView extends ConsumerStatefulWidget {
   const HomeView({super.key});
   @override
-  HomeViewState createState() => HomeViewState();
+  ConsumerState<HomeView> createState() => _HomeViewState();
 }
 
-class HomeViewState extends ConsumerState<HomeView>
+class _HomeViewState extends ConsumerState<HomeView>
     with WidgetsBindingObserver {
   final ManualHealthStore manualHealthStore = ManualHealthStore();
   final TextEditingController textController = TextEditingController();

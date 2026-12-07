@@ -1,6 +1,6 @@
+import 'package:flutter/material.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
-import 'package:flutter/material.dart';
 
 class NormalButton extends StatelessWidget {
   final Color textColor;

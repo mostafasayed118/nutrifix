@@ -1,10 +1,9 @@
+import 'package:flutter/material.dart';
+import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/core/utils/responsive.dart';
 import 'package:nutrifix/view/workout_tracker/workout_detail_view.dart';
-import 'package:flutter/material.dart';
-
-import '../core/utils/app_colors.dart';
-import 'normal_button.dart';
+import 'package:nutrifix/widget/normal_button.dart';
 
 class WhatTrainRow extends StatelessWidget {
   final Map wObj;

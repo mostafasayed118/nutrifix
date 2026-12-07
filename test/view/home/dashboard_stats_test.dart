@@ -1,5 +1,5 @@
-import 'package:nutrifix/view/home/dashboard_stats.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nutrifix/view/home/dashboard_stats.dart';
 
 void main() {
   group('DashboardStats.bmiFor', () {

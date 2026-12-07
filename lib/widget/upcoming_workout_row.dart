@@ -1,9 +1,8 @@
 import 'package:animated_toggle_switch/animated_toggle_switch.dart';
+import 'package:flutter/material.dart';
+import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/core/utils/responsive.dart';
-import 'package:flutter/material.dart';
-
-import '../core/utils/app_colors.dart';
 
 class UpcomingWorkoutRow extends StatefulWidget {
   final Map wObj;

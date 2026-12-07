@@ -1,9 +1,10 @@
-﻿import 'package:nutrifix/core/controller/bmi_controller.dart';
-import 'package:nutrifix/l10n/app_localizations.dart';
-import 'package:nutrifix/view/bmi/result_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nutrifix/core/controller/bmi_controller.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
+import 'package:nutrifix/view/bmi/result_page.dart';
+
 import '../../support/pump_app.dart';
 
 void main() {

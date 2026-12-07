@@ -1,19 +1,18 @@
 import 'package:animated_toggle_switch/animated_toggle_switch.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
-import 'package:nutrifix/l10n/app_localizations.dart';
-import 'package:nutrifix/widget/normal_button.dart';
 import 'package:flutter/material.dart';
 import 'package:nutrifix/core/ui/app_bar.dart';
-
-import '../../core/ui/app_feedback.dart';
-import '../../core/utils/app_colors.dart';
-import '../../core/utils/app_logger.dart';
-import '../../widget/icon_title_next_row.dart';
-import '../main_tab/select_view.dart';
-import 'models/sleep_alarm.dart';
-import '../../notification/local_notification_service.dart';
-import 'sleep_alarm_scheduler.dart';
-import 'sleep_alarm_store.dart';
+import 'package:nutrifix/core/ui/app_feedback.dart';
+import 'package:nutrifix/core/utils/app_colors.dart';
+import 'package:nutrifix/core/utils/app_logger.dart';
+import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
+import 'package:nutrifix/notification/local_notification_service.dart';
+import 'package:nutrifix/view/main_tab/select_view.dart';
+import 'package:nutrifix/view/sleep_tracker/models/sleep_alarm.dart';
+import 'package:nutrifix/view/sleep_tracker/sleep_alarm_scheduler.dart';
+import 'package:nutrifix/view/sleep_tracker/sleep_alarm_store.dart';
+import 'package:nutrifix/widget/icon_title_next_row.dart';
+import 'package:nutrifix/widget/normal_button.dart';
 
 class SleepAddAlarmView extends StatefulWidget {
   final DateTime date;

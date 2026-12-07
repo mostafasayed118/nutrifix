@@ -1,23 +1,22 @@
-import 'package:nutrifix/core/utils/app_assets.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
-import 'package:nutrifix/core/utils/responsive.dart';
-import 'package:nutrifix/river_workout/new/views/home_page_workout.dart';
-import 'package:nutrifix/l10n/app_localizations.dart';
-import 'package:nutrifix/view/workout_tracker/workout_schedule_view.dart';
-import 'package:nutrifix/widget/generate_plans.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
-
-import '../../common/common.dart';
-import '../../core/utils/app_colors.dart';
-import '../../widget/normal_button.dart';
-import '../../widget/upcoming_workout_row.dart';
-import '../../widget/what_train_row.dart';
-import '../main_tab/select_view.dart';
-import 'add_schedule_view.dart';
-import 'models/workout_schedule_entry.dart';
-import 'workout_detail_view.dart';
-import 'workout_schedule_store.dart';
+import 'package:nutrifix/common/common.dart';
+import 'package:nutrifix/core/utils/app_assets.dart';
+import 'package:nutrifix/core/utils/app_colors.dart';
+import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/core/utils/responsive.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
+import 'package:nutrifix/river_workout/features/views/home_page_workout.dart';
+import 'package:nutrifix/view/main_tab/select_view.dart';
+import 'package:nutrifix/view/workout_tracker/add_schedule_view.dart';
+import 'package:nutrifix/view/workout_tracker/models/workout_schedule_entry.dart';
+import 'package:nutrifix/view/workout_tracker/workout_detail_view.dart';
+import 'package:nutrifix/view/workout_tracker/workout_schedule_store.dart';
+import 'package:nutrifix/view/workout_tracker/workout_schedule_view.dart';
+import 'package:nutrifix/widget/generate_plans.dart';
+import 'package:nutrifix/widget/normal_button.dart';
+import 'package:nutrifix/widget/upcoming_workout_row.dart';
+import 'package:nutrifix/widget/what_train_row.dart';
 
 class WorkoutTrackerView extends StatefulWidget {
   const WorkoutTrackerView({super.key});

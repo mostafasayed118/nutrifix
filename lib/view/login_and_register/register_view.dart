@@ -1,4 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:modal_progress_hud_nsn/modal_progress_hud_nsn.dart';
 import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/app/composition/service_providers.dart';
 import 'package:nutrifix/core/data/repositories/authentication_repository.dart';
@@ -11,21 +14,17 @@ import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/core/utils/responsive.dart';
 import 'package:nutrifix/core/utils/validators/validators.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:modal_progress_hud_nsn/modal_progress_hud_nsn.dart';
-
-import '../../widget/normal_button.dart';
-import '../../widget/round_textfield.dart';
+import 'package:nutrifix/widget/normal_button.dart';
+import 'package:nutrifix/widget/round_textfield.dart';
 
 class RegisterView extends ConsumerStatefulWidget {
   const RegisterView({super.key});
 
   @override
-  RegisterViewState createState() => RegisterViewState();
+  ConsumerState<RegisterView> createState() => _RegisterViewState();
 }
 
-class RegisterViewState extends ConsumerState<RegisterView> {
+class _RegisterViewState extends ConsumerState<RegisterView> {
   bool hidePassword = true;
   bool hideConfirmPassword = true;
   final fullNameController = TextEditingController();

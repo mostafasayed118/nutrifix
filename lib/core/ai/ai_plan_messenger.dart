@@ -1,5 +1,5 @@
-import '../ui/app_feedback.dart';
-import '../utils/app_strings.dart';
+import 'package:nutrifix/core/ui/app_feedback.dart';
+import 'package:nutrifix/core/utils/app_strings.dart';
 
 /// Confirms a saved or deleted plan.
 void showPlanSavedSnackBar(String message) {

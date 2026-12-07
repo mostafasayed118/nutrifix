@@ -1,12 +1,12 @@
-import 'package:nutrifix/river_calories/new/models/nutrition_model.dart';
-import 'package:nutrifix/river_calories/new/viewmodels/nutrition_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nutrifix/core/storage/app_storage.dart';
+import 'package:nutrifix/river_calories/features/models/nutrition_model.dart';
+import 'package:nutrifix/river_calories/features/viewmodels/nutrition_controller.dart';
 
-import '../../../support/temp_storage.dart';
 import '../../../support/pump_app.dart';
+import '../../../support/temp_storage.dart';
 
 /// Snackbars need a live `MaterialApp` host, so every case pumps a bare host
 /// and drives the provider through the container it was given.
