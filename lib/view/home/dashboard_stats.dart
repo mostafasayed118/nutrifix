@@ -2,10 +2,10 @@ import 'package:nutrifix/core/auth/local_auth.dart';
 import 'package:nutrifix/core/storage/app_storage.dart';
 import 'package:nutrifix/core/utils/app_logger.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
-import 'package:nutrifix/view/meal_planner/meal_schedule_store.dart';
+import 'package:nutrifix/view/meal_planner/meal_schedule_repository.dart';
 import 'package:nutrifix/view/sleep_tracker/models/sleep_alarm.dart';
-import 'package:nutrifix/view/sleep_tracker/sleep_alarm_store.dart';
-import 'package:nutrifix/view/workout_tracker/workout_schedule_store.dart';
+import 'package:nutrifix/view/sleep_tracker/sleep_alarm_repository.dart';
+import 'package:nutrifix/view/workout_tracker/workout_schedule_repository.dart';
 
 class DashboardStats {
   const DashboardStats({
@@ -28,7 +28,12 @@ class DashboardStats {
   final String nextAlarmLabel;
   final String displayName;
 
-  factory DashboardStats.load({int caloriesGoal = 2000}) {
+  factory DashboardStats.load({
+    required MealScheduleRepository meals,
+    required WorkoutScheduleRepository workouts,
+    required SleepAlarmRepository alarms,
+    int caloriesGoal = 2000,
+  }) {
     var caloriesConsumed = 0;
     var workoutsToday = 0;
     var workoutsDone = 0;
@@ -37,13 +42,13 @@ class DashboardStats {
     double? bmi;
     try {
       final now = DateTime.now();
-      for (final meal in MealScheduleStore.byDate(now)) {
+      for (final meal in meals.byDate(now)) {
         caloriesConsumed += meal.calories;
       }
-      final workouts = WorkoutScheduleStore.byDate(now);
-      workoutsToday = workouts.length;
-      workoutsDone = workouts.where((workout) => workout.done).length;
-      nextAlarmLabel = _nextAlarmLabel(SleepAlarmStore.alarms, now);
+      final todayWorkouts = workouts.byDate(now);
+      workoutsToday = todayWorkouts.length;
+      workoutsDone = todayWorkouts.where((workout) => workout.done).length;
+      nextAlarmLabel = _nextAlarmLabel(alarms.alarms, now);
       final profile = _readProfile();
       displayName = displayNameFor(
         fullName: profile['fullName']?.toString(),
@@ -65,17 +70,27 @@ class DashboardStats {
     );
   }
 
-  static Future<DashboardStats> loadAsync({int caloriesGoal = 2000}) async {
+  static Future<DashboardStats> loadAsync({
+    required MealScheduleRepository meals,
+    required WorkoutScheduleRepository workouts,
+    required SleepAlarmRepository alarms,
+    int caloriesGoal = 2000,
+  }) async {
     try {
       await Future.wait([
-        WorkoutScheduleStore.load(),
-        MealScheduleStore.load(),
-        SleepAlarmStore.load(),
+        workouts.load(),
+        meals.load(),
+        alarms.load(),
       ]);
     } catch (error) {
       AppLogger.error('DashboardStats.loadAsync', error);
     }
-    return DashboardStats.load(caloriesGoal: caloriesGoal);
+    return DashboardStats.load(
+      meals: meals,
+      workouts: workouts,
+      alarms: alarms,
+      caloriesGoal: caloriesGoal,
+    );
   }
 
   static double? bmiFor(num? heightCm, num? weightKg) {

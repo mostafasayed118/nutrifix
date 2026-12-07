@@ -1,3 +1,4 @@
+import 'package:nutrifix/view/workout_tracker/workout_schedule_repository.dart';
 import 'package:nutrifix/view/workout_tracker/workout_schedule_store.dart';
 
 /// Aggregated view of the workout schedule used by the dashboard charts.
@@ -59,7 +60,9 @@ WorkoutTrend buildWorkoutTrend({
   required int daysPerBucket,
   required String Function(DateTime bucketStart) labelBuilder,
   DateTime? now,
+  WorkoutScheduleRepository? schedule,
 }) {
+  final repository = schedule ?? WorkoutScheduleStore.instance;
   final reference = now ?? DateTime.now();
   final today = DateTime(reference.year, reference.month, reference.day);
   final totalDays = bucketCount * daysPerBucket;
@@ -73,7 +76,7 @@ WorkoutTrend buildWorkoutTrend({
   final completed = List<int>.filled(bucketCount, 0);
   var hasCompletion = false;
 
-  for (final entry in WorkoutScheduleStore.entries) {
+  for (final entry in repository.entries) {
     final offset = _dayIndex(entry.date) - firstIndex;
     if (offset < 0 || offset >= totalDays) {
       continue;

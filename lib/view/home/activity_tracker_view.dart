@@ -17,7 +17,7 @@ import 'package:nutrifix/view/home/widgets/activity_target_card.dart';
 import 'package:nutrifix/view/home/widgets/latest_activity_section.dart';
 import 'package:nutrifix/view/home/workout_trend.dart';
 import 'package:nutrifix/view/workout_tracker/models/workout_schedule_entry.dart';
-import 'package:nutrifix/view/workout_tracker/workout_schedule_store.dart';
+import 'package:nutrifix/view/workout_tracker/providers/workout_schedule_provider.dart';
 
 enum _ChartRange { weekly, monthly }
 
@@ -65,7 +65,7 @@ class _ActivityTrackerViewState extends ConsumerState<ActivityTrackerView> {
 
   Future<void> _load() async {
     try {
-      await WorkoutScheduleStore.load();
+      await ref.read(workoutScheduleProvider).load();
       await DailyTargetStore.load();
     } catch (error) {
       AppLogger.error('_ActivityTrackerViewState._load', error);
@@ -85,6 +85,7 @@ class _ActivityTrackerViewState extends ConsumerState<ActivityTrackerView> {
       bucketCount: weekly ? 7 : 4,
       daysPerBucket: weekly ? 1 : 7,
       labelBuilder: weekly ? _weekdayLabel : _weekLabel,
+      schedule: ref.read(workoutScheduleProvider),
     );
   }
 
@@ -160,12 +161,13 @@ class _ActivityTrackerViewState extends ConsumerState<ActivityTrackerView> {
   List<WorkoutScheduleEntry> _completedCache = const <WorkoutScheduleEntry>[];
 
   List<WorkoutScheduleEntry> get _completedWorkouts {
-    if (_completedRevision == WorkoutScheduleStore.revision) {
+    final schedule = ref.read(workoutScheduleProvider);
+    if (_completedRevision == schedule.revision) {
       return _completedCache;
     }
-    final completed = WorkoutScheduleStore.entries.where((e) => e.done).toList()
+    final completed = schedule.entries.where((e) => e.done).toList()
       ..sort((a, b) => _momentOf(b).compareTo(_momentOf(a)));
-    _completedRevision = WorkoutScheduleStore.revision;
+    _completedRevision = schedule.revision;
     _completedCache = completed;
     return completed;
   }

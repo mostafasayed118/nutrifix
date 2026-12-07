@@ -4,9 +4,9 @@ import 'package:nutrifix/core/controller/water_controller.dart';
 import 'package:nutrifix/core/ui/app_bar.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
-import 'package:nutrifix/view/meal_planner/meal_schedule_store.dart';
-import 'package:nutrifix/view/sleep_tracker/sleep_alarm_store.dart';
-import 'package:nutrifix/view/workout_tracker/workout_schedule_store.dart';
+import 'package:nutrifix/view/meal_planner/providers/meal_schedule_provider.dart';
+import 'package:nutrifix/view/sleep_tracker/providers/sleep_alarm_provider.dart';
+import 'package:nutrifix/view/workout_tracker/providers/workout_schedule_provider.dart';
 
 class AchievementsView extends ConsumerStatefulWidget {
   const AchievementsView({super.key});
@@ -20,9 +20,9 @@ class _AchievementsViewState extends ConsumerState<AchievementsView> {
 
   Future<void> _loadData() async {
     await Future.wait([
-      WorkoutScheduleStore.load(),
-      MealScheduleStore.load(),
-      SleepAlarmStore.load(),
+      ref.read(workoutScheduleProvider).load(),
+      ref.read(mealScheduleProvider).load(),
+      ref.read(sleepAlarmProvider).load(),
     ]);
   }
 
@@ -124,8 +124,8 @@ class _AchievementsViewState extends ConsumerState<AchievementsView> {
 
   List<_Achievement> _buildAchievements(AppLocalizations l10n) {
     final today = DateTime.now();
-    final workouts = WorkoutScheduleStore.byDate(today);
-    final meals = MealScheduleStore.byDate(today);
+    final workouts = ref.read(workoutScheduleProvider).byDate(today);
+    final meals = ref.read(mealScheduleProvider).byDate(today);
     ref.watch(waterProvider);
     final WaterController water = ref.read(waterProvider.notifier);
     final waterMl = water.totalMl;
@@ -159,7 +159,7 @@ class _AchievementsViewState extends ConsumerState<AchievementsView> {
         title: l10n.profileAchievementSleepPlanner,
         description: l10n.profileAchievementSleepPlannerDesc,
         icon: Icons.bedtime,
-        unlocked: SleepAlarmStore.alarms.isNotEmpty,
+        unlocked: ref.read(sleepAlarmProvider).alarms.isNotEmpty,
       ),
     ];
   }

@@ -15,6 +15,9 @@ import 'package:nutrifix/view/home/widgets/today_target_bar.dart';
 import 'package:nutrifix/view/home/widgets/water_and_side_cards.dart';
 import 'package:nutrifix/view/home/widgets/workout_progress_card.dart';
 import 'package:nutrifix/view/home/workout_trend.dart';
+import 'package:nutrifix/view/meal_planner/providers/meal_schedule_provider.dart';
+import 'package:nutrifix/view/sleep_tracker/providers/sleep_alarm_provider.dart';
+import 'package:nutrifix/view/workout_tracker/providers/workout_schedule_provider.dart';
 import 'package:nutrifix/widget/manual_health_entry_dialog.dart';
 
 class HomeView extends ConsumerStatefulWidget {
@@ -34,7 +37,7 @@ class _HomeViewState extends ConsumerState<HomeView>
   /// froze the ring) on every Home rebuild.
   final ValueNotifier<double> _caloriesProgress = ValueNotifier<double>(0);
 
-  final LatestWorkoutRows _latestWorkoutRows = LatestWorkoutRows();
+  late final LatestWorkoutRows _latestWorkoutRows;
 
   WorkoutTrend _trend = const WorkoutTrend(
     labels: <String>[],
@@ -55,7 +58,12 @@ class _HomeViewState extends ConsumerState<HomeView>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _stats = DashboardStats.load();
+    _latestWorkoutRows = LatestWorkoutRows(ref.read(workoutScheduleProvider));
+    _stats = DashboardStats.load(
+      meals: ref.read(mealScheduleProvider),
+      workouts: ref.read(workoutScheduleProvider),
+      alarms: ref.read(sleepAlarmProvider),
+    );
     _rebuildTrend();
     _refreshStats();
   }
@@ -65,6 +73,7 @@ class _HomeViewState extends ConsumerState<HomeView>
       bucketCount: _monthly ? 4 : 7,
       daysPerBucket: _monthly ? 7 : 1,
       labelBuilder: _monthly ? _weekLabel : _weekdayLabel,
+      schedule: ref.read(workoutScheduleProvider),
     );
   }
 
@@ -106,7 +115,11 @@ class _HomeViewState extends ConsumerState<HomeView>
   }
 
   Future<void> _refreshStats() async {
-    final stats = await DashboardStats.loadAsync();
+    final stats = await DashboardStats.loadAsync(
+      meals: ref.read(mealScheduleProvider),
+      workouts: ref.read(workoutScheduleProvider),
+      alarms: ref.read(sleepAlarmProvider),
+    );
     if (!mounted) {
       return;
     }
