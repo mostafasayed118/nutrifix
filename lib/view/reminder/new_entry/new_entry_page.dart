@@ -4,6 +4,7 @@ import 'package:nutrifix/core/controller/medicine_controller.dart';
 import 'package:nutrifix/core/models/errors.dart';
 import 'package:nutrifix/core/models/medicine.dart';
 import 'package:nutrifix/core/models/medicine_type.dart';
+import 'package:nutrifix/core/ui/app_feedback.dart';
 import 'package:nutrifix/core/utils/app_assets.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
@@ -546,19 +547,10 @@ class _NewEntryPageState extends ConsumerState<NewEntryPage> {
   }
 
   void displayError(String error) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        backgroundColor: AppColor.red,
-        content: Text(
-          error,
-          style: TextStyle(
-            color: AppColor.onPrimary,
-            fontFamily: AppStrings.fontFamilyBody,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        duration: const Duration(milliseconds: 2000),
-      ),
+    showAppMessage(
+      error,
+      success: false,
+      duration: const Duration(milliseconds: 2000),
     );
   }
 

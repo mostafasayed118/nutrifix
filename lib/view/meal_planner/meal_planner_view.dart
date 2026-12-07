@@ -4,7 +4,7 @@ import 'package:nutrifix/widget/generate_plans.dart';
 import 'package:flutter/material.dart';
 import 'package:nutrifix/core/ui/app_bar.dart';
 
-import '../../core/helper/show_snack_bar.dart';
+import '../../core/ui/app_feedback.dart';
 import '../../core/utils/app_colors.dart';
 import '../../core/utils/responsive.dart';
 import '../../river_meal/new/views/home_page_meal.dart';
@@ -96,10 +96,9 @@ class _MealPlannerViewState extends State<MealPlannerView> {
       if (!mounted) {
         return;
       }
-      showSnackBar(
-        context,
+      showAppMessage(
         AppLocalizations.of(context).errorMessage,
-        AppColor.red,
+        success: false,
       );
       return;
     }
@@ -116,10 +115,9 @@ class _MealPlannerViewState extends State<MealPlannerView> {
       if (!mounted) {
         return;
       }
-      showSnackBar(
-        context,
+      showAppMessage(
         AppLocalizations.of(context).errorMessage,
-        AppColor.red,
+        success: false,
       );
       return;
     }

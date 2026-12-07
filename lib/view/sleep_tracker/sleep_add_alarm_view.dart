@@ -5,7 +5,7 @@ import 'package:nutrifix/widget/normal_button.dart';
 import 'package:flutter/material.dart';
 import 'package:nutrifix/core/ui/app_bar.dart';
 
-import '../../core/helper/show_snack_bar.dart';
+import '../../core/ui/app_feedback.dart';
 import '../../core/utils/app_colors.dart';
 import '../../core/utils/app_logger.dart';
 import '../../widget/icon_title_next_row.dart';
@@ -107,14 +107,11 @@ class _SleepAddAlarmViewState extends State<SleepAddAlarmView> {
           return;
         }
         final l10n = AppLocalizations.of(context);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              error is LocalTimeZoneUnavailableException
-                  ? l10n.notificationTimeZoneUnavailable
-                  : l10n.sleepCouldNotScheduleAlarm,
-            ),
-          ),
+        showAppMessage(
+          error is LocalTimeZoneUnavailableException
+              ? l10n.notificationTimeZoneUnavailable
+              : l10n.sleepCouldNotScheduleAlarm,
+          success: false,
         );
         return;
       }
@@ -135,10 +132,9 @@ class _SleepAddAlarmViewState extends State<SleepAddAlarmView> {
         if (!mounted) {
           return;
         }
-        showSnackBar(
-          context,
+        showAppMessage(
           AppLocalizations.of(context).sleepCouldNotUpdateAlarm,
-          AppColor.red,
+          success: false,
         );
         return;
       }
@@ -174,10 +170,9 @@ class _SleepAddAlarmViewState extends State<SleepAddAlarmView> {
       if (!mounted) {
         return;
       }
-      showSnackBar(
-        context,
+      showAppMessage(
         AppLocalizations.of(context).sleepCouldNotUpdateAlarm,
-        AppColor.red,
+        success: false,
       );
       return;
     }
@@ -207,14 +202,11 @@ class _SleepAddAlarmViewState extends State<SleepAddAlarmView> {
         return;
       }
       final l10n = AppLocalizations.of(context);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            error is LocalTimeZoneUnavailableException
-                ? l10n.notificationTimeZoneUnavailable
-                : l10n.sleepCouldNotScheduleAlarm,
-          ),
-        ),
+      showAppMessage(
+        error is LocalTimeZoneUnavailableException
+            ? l10n.notificationTimeZoneUnavailable
+            : l10n.sleepCouldNotScheduleAlarm,
+        success: false,
       );
       return;
     }

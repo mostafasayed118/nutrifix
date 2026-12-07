@@ -100,7 +100,12 @@ class UserProfileRepository {
     }
     try {
       return _uid;
-    } catch (_) {
+    } catch (error) {
+      // Signed out is the documented normal case (the getter never throws);
+      // anything else is a real failure worth seeing in the logs.
+      if (error is! StateError) {
+        AppLogger.error('UserProfileRepository.currentUidOrNull', error);
+      }
       return null;
     }
   }

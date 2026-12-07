@@ -46,12 +46,13 @@ Future<void> _pumpPage(WidgetTester tester) async {
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.reset);
   await tester.pumpApp(
-    const MaterialApp(
-      locale: Locale('en'),
+    MaterialApp(
+      navigatorKey: AppRoutes.rootNavigatorKey,
+      locale: const Locale('en'),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: [Locale('en'), Locale('ar')],
+      supportedLocales: const [Locale('en'), Locale('ar')],
       onGenerateRoute: AppRoutes.routeFor,
-      home: PasswordForgetEmailPage(),
+      home: const PasswordForgetEmailPage(),
     ),
   );
   await tester.pump();

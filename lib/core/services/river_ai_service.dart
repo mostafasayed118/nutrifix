@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../settings/ai_model_store.dart';
+import '../utils/app_logger.dart';
 
 /// Returns the credential for the next River request, or `null` when the
 /// current user cannot produce one.
@@ -64,7 +65,8 @@ class RiverAiService {
   static Future<String?> _firebaseIdToken() async {
     try {
       return await FirebaseAuth.instance.currentUser?.getIdToken();
-    } catch (_) {
+    } catch (error) {
+      AppLogger.error('RiverAiService._firebaseIdToken', error);
       return null;
     }
   }

@@ -1,6 +1,6 @@
 ﻿import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/app/composition/service_providers.dart';
-import 'package:nutrifix/core/helper/show_snack_bar.dart';
+import 'package:nutrifix/core/ui/app_feedback.dart';
 import 'package:nutrifix/core/settings/local_profile.dart';
 import 'package:nutrifix/core/utils/app_assets.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
@@ -93,10 +93,9 @@ class WelcomeView extends ConsumerWidget {
                       );
                       if (!context.mounted) return;
                       if (confirmed != true) {
-                        showSnackBar(
-                          context,
+                        showAppMessage(
                           l10n.verificationRequired,
-                          AppColor.red,
+                          success: false,
                         );
                         return;
                       }

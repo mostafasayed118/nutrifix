@@ -189,7 +189,8 @@ class AppStorage {
     }
     try {
       return jsonDecode(stored.substring(_jsonPrefix.length));
-    } catch (_) {
+    } catch (error) {
+      AppLogger.error('AppStorage._decode', error);
       return stored;
     }
   }

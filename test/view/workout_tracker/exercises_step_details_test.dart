@@ -1,3 +1,4 @@
+import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/home/finished_workout_view.dart';
 import 'package:nutrifix/view/workout_tracker/exercises_step_details.dart';
@@ -12,6 +13,7 @@ import '../../support/pump_app.dart';
 
 Widget _app(Map<String, String> eObj, {int? entryId}) {
   return MaterialApp(
+    navigatorKey: AppRoutes.rootNavigatorKey,
     locale: const Locale('en'),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: const [Locale('en'), Locale('ar')],

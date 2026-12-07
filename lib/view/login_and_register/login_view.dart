@@ -2,12 +2,13 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/app/composition/service_providers.dart';
 import 'package:nutrifix/core/data/repositories/authentication_repository.dart';
-import 'package:nutrifix/core/helper/show_snack_bar.dart';
+import 'package:nutrifix/core/ui/app_feedback.dart';
 import 'package:nutrifix/core/utils/app_assets.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/core/utils/app_logger.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/core/utils/responsive.dart';
+import 'package:nutrifix/core/utils/validators/validators.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -93,15 +94,7 @@ class _LoginViewState extends ConsumerState<LoginView> {
                         onChanged: (value) {
                           emailController.text = value;
                         },
-                        validator: (value) {
-                          if (value!.isEmpty) {
-                            return l10n.validationEmailRequired;
-                          }
-                          if (!value.contains('@')) {
-                            return l10n.loginInvalidEmail;
-                          }
-                          return null;
-                        },
+                        validator: TextValidator.validateEmail,
                         hintText: AppStrings.emailHint,
                         iconPath: AppAssets.emailIcon,
                         keyboardType: TextInputType.emailAddress,
@@ -214,10 +207,9 @@ class _LoginViewState extends ConsumerState<LoginView> {
                                   );
                                 }
                                 if (!context.mounted) return;
-                                showSnackBar(
-                                  context,
+                                showAppMessage(
                                   l10n.verificationRequired,
-                                  AppColor.red,
+                                  success: false,
                                 );
                                 return;
                               }
@@ -225,11 +217,7 @@ class _LoginViewState extends ConsumerState<LoginView> {
                             if (!context.mounted) return;
                             emailController.clear();
                             passwordController.clear();
-                            showSnackBar(
-                              context,
-                              l10n.loginSuccessToast,
-                              AppColor.primaryColor1,
-                            );
+                            showAppMessage(l10n.loginSuccessToast);
                             // W7: adopt the remote profile before Profile is
                             // first shown. Failures are silent and never block
                             // the navigation.
@@ -250,19 +238,17 @@ class _LoginViewState extends ConsumerState<LoginView> {
                               'wrong-password',
                               'invalid-credential',
                             };
-                            showSnackBar(
-                              context,
+                            showAppMessage(
                               invalidCredentials.contains(e.code)
                                   ? l10n.loginInvalidCredentials
                                   : l10n.loginCouldNotSignIn,
-                              AppColor.red,
+                              success: false,
                             );
                           } catch (_) {
                             if (!context.mounted) return;
-                            showSnackBar(
-                              context,
+                            showAppMessage(
                               l10n.loginCouldNotSignIn,
-                              AppColor.red,
+                              success: false,
                             );
                           } finally {
                             if (mounted) {

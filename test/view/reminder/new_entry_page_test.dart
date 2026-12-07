@@ -1,3 +1,4 @@
+import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/app/composition/app_dependencies.dart';
 import 'package:nutrifix/core/controller/medicine_controller.dart';
 import 'package:nutrifix/core/models/medicine.dart';
@@ -53,11 +54,12 @@ void main() {
     addTearDown(tester.view.reset);
 
     await tester.pumpApp(
-      const MaterialApp(
-        locale: Locale('en'),
+      MaterialApp(
+        navigatorKey: AppRoutes.rootNavigatorKey,
+        locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: [Locale('en'), Locale('ar')],
-        home: NewEntryPage(),
+        supportedLocales: const [Locale('en'), Locale('ar')],
+        home: const NewEntryPage(),
       ),
       container: container,
     );
@@ -79,11 +81,12 @@ void main() {
     addTearDown(tester.view.reset);
 
     await tester.pumpApp(
-      const MaterialApp(
-        locale: Locale('en'),
+      MaterialApp(
+        navigatorKey: AppRoutes.rootNavigatorKey,
+        locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: [Locale('en'), Locale('ar')],
-        home: NewEntryPage(),
+        supportedLocales: const [Locale('en'), Locale('ar')],
+        home: const NewEntryPage(),
       ),
       container: container,
     );
@@ -135,11 +138,12 @@ void main() {
     };
 
     await tester.pumpApp(
-      const MaterialApp(
-        locale: Locale('en'),
+      MaterialApp(
+        navigatorKey: AppRoutes.rootNavigatorKey,
+        locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: [Locale('en'), Locale('ar')],
-        home: NewEntryPage(),
+        supportedLocales: const [Locale('en'), Locale('ar')],
+        home: const NewEntryPage(),
       ),
       container: container,
     );
@@ -196,11 +200,12 @@ void main() {
     LocalNotificationService.requestPermissionOverride = () async => true;
 
     await tester.pumpApp(
-      const MaterialApp(
-        locale: Locale('en'),
+      MaterialApp(
+        navigatorKey: AppRoutes.rootNavigatorKey,
+        locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: [Locale('en'), Locale('ar')],
-        home: NewEntryPage(),
+        supportedLocales: const [Locale('en'), Locale('ar')],
+        home: const NewEntryPage(),
       ),
       container: container,
     );
@@ -232,11 +237,12 @@ void main() {
     addTearDown(tester.view.reset);
 
     await tester.pumpApp(
-      const MaterialApp(
-        locale: Locale('en'),
+      MaterialApp(
+        navigatorKey: AppRoutes.rootNavigatorKey,
+        locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: [Locale('en'), Locale('ar')],
-        home: NewEntryPage(),
+        supportedLocales: const [Locale('en'), Locale('ar')],
+        home: const NewEntryPage(),
       ),
       container: container,
     );
@@ -329,6 +335,7 @@ void main() {
 
     await tester.pumpApp(
       MaterialApp(
+        navigatorKey: AppRoutes.rootNavigatorKey,
         locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: const [Locale('en'), Locale('ar')],
@@ -399,6 +406,7 @@ void main() {
 
     await tester.pumpApp(
       MaterialApp(
+        navigatorKey: AppRoutes.rootNavigatorKey,
         locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: const [Locale('en'), Locale('ar')],

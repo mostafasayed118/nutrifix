@@ -23,7 +23,7 @@ import 'package:nutrifix/core/ui/app_bar.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/helper/show_snack_bar.dart';
+import '../../core/ui/app_feedback.dart';
 import '../../core/utils/app_colors.dart';
 import '../../widget/setting_row.dart';
 import '../../widget/title_subtitle_cell.dart';
@@ -188,10 +188,9 @@ class _ProfileViewState extends ConsumerState<ProfileView> {
           } catch (error) {
             AppLogger.error('ProfileView.signOut', error);
             if (context.mounted) {
-              showSnackBar(
-                context,
+              showAppMessage(
                 l10n.profileCouldNotSignOut,
-                AppColor.red,
+                success: false,
               );
             }
             return;
@@ -203,10 +202,9 @@ class _ProfileViewState extends ConsumerState<ProfileView> {
             // screen even when the wipe only reported partial failures.
             AppLogger.error('ProfileView.clearUserData', error);
             if (context.mounted) {
-              showSnackBar(
-                context,
+              showAppMessage(
                 l10n.profileCouldNotResetData,
-                AppColor.red,
+                success: false,
               );
             }
           }

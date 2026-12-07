@@ -3,7 +3,7 @@ import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/app/composition/service_providers.dart';
 import 'package:nutrifix/core/data/repositories/authentication_repository.dart';
 import 'package:nutrifix/core/data/repositories/user_profile_repository.dart';
-import 'package:nutrifix/core/helper/show_snack_bar.dart';
+import 'package:nutrifix/core/ui/app_feedback.dart';
 import 'package:nutrifix/core/utils/app_assets.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/core/utils/app_logger.dart';
@@ -239,11 +239,7 @@ class RegisterViewState extends ConsumerState<RegisterView> {
                             countryController.clear();
                             passwordController.clear();
                             confirmPasswordController.clear();
-                            showSnackBar(
-                              context,
-                              l10n.registerSuccessToast,
-                              AppColor.primaryColor1,
-                            );
+                            showAppMessage(l10n.registerSuccessToast);
                             AppRoutes.replace(
                                 context, AppRoutes.completeProfile);
                           } on FirebaseAuthException catch (e) {
@@ -258,13 +254,12 @@ class RegisterViewState extends ConsumerState<RegisterView> {
                               'user-disabled' => l10n.registerUserDisabled,
                               _ => l10n.registerCouldNotCreate,
                             };
-                            showSnackBar(context, message, AppColor.red);
+                            showAppMessage(message, success: false);
                           } catch (_) {
                             if (!context.mounted) return;
-                            showSnackBar(
-                              context,
+                            showAppMessage(
                               l10n.registerCouldNotCreate,
-                              AppColor.red,
+                              success: false,
                             );
                           } finally {
                             if (mounted) {

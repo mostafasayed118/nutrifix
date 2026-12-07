@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../../core/utils/app_logger.dart';
 import '../../core/utils/backup_exclusion.dart';
 import 'models/progress_photo.dart';
 import 'progress_photo_store.dart';
@@ -41,7 +42,8 @@ class ProgressPhotoService {
         maxWidth: 1600,
         imageQuality: 85,
       );
-    } catch (_) {
+    } catch (error) {
+      AppLogger.error('ProgressPhotoService.pickImage', error);
       throw const ProgressPhotoException(
         ProgressPhotoFailure.pickerUnavailable,
       );
@@ -77,10 +79,11 @@ class ProgressPhotoService {
       return photo;
     } on ProgressPhotoException {
       rethrow;
-    } catch (_) {
+    } catch (error) {
       // The file may already be on disk while the store write failed; the
       // gallery only reads the store, so leaving it behind would leak
       // invisible files. Remove it before reporting the failure.
+      AppLogger.error('ProgressPhotoService.pickAndSave', error);
       final orphan = savedPath;
       if (orphan != null) {
         try {

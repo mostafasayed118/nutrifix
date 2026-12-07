@@ -3,7 +3,7 @@ import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/app/composition/service_providers.dart';
 import 'package:nutrifix/core/auth/local_auth.dart';
 import 'package:nutrifix/core/data/repositories/authentication_repository.dart';
-import 'package:nutrifix/core/helper/show_snack_bar.dart';
+import 'package:nutrifix/core/ui/app_feedback.dart';
 import 'package:nutrifix/core/utils/app_assets.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
@@ -49,10 +49,9 @@ class _PasswordForgetEmailPageState
       );
     } on LocalAuthException {
       if (!mounted) return false;
-      showSnackBar(
-        context,
+      showAppMessage(
         l10n.forgotPasswordOfflineUnavailable,
-        AppColor.red,
+        success: false,
       );
       return false;
     } on FirebaseAuthException catch (error) {
@@ -60,28 +59,22 @@ class _PasswordForgetEmailPageState
       // visible or the user waits for an email that was never sent.
       if (error.code != 'user-not-found') {
         if (!mounted) return false;
-        showSnackBar(
-          context,
+        showAppMessage(
           l10n.forgotPasswordCouldNotSend,
-          AppColor.red,
+          success: false,
         );
         return false;
       }
     } catch (_) {
       if (!mounted) return false;
-      showSnackBar(
-        context,
+      showAppMessage(
         l10n.forgotPasswordCouldNotSend,
-        AppColor.red,
+        success: false,
       );
       return false;
     }
     if (!mounted) return false;
-    showSnackBar(
-      context,
-      l10n.forgotPasswordCheckEmail,
-      AppColor.primaryColor1,
-    );
+    showAppMessage(l10n.forgotPasswordCheckEmail);
     return true;
   }
 
@@ -172,10 +165,9 @@ class _PasswordForgetEmailPageState
                                 }
                               }
                             } else {
-                              showSnackBar(
-                                context,
+                              showAppMessage(
                                 l10n.forgotPasswordInvalidEmail,
-                                AppColor.red,
+                                success: false,
                               );
                             }
                           },

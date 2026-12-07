@@ -1,4 +1,5 @@
 import '../../settings/local_profile.dart';
+import '../../utils/app_logger.dart';
 import 'user_profile_repository.dart';
 
 enum ProfileSyncOutcome {
@@ -130,7 +131,8 @@ class ProfileSyncService {
     try {
       remote =
           await _repository.fetchProfileForUid(uid).timeout(_remoteTimeout);
-    } catch (_) {
+    } catch (error) {
+      AppLogger.error('ProfileSyncService.sync fetch', error);
       return ProfileSyncResult(
         outcome: ProfileSyncOutcome.failed,
         uid: uid,

@@ -53,6 +53,7 @@ class _FailingUserProfileRepository extends UserProfileRepository {
 
 Widget _host(Widget home) {
   return MaterialApp(
+    navigatorKey: AppRoutes.rootNavigatorKey,
     locale: const Locale('en'),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: const [Locale('en'), Locale('ar')],

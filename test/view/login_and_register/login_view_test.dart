@@ -89,6 +89,7 @@ void main() {
 
     await tester.pumpApp(
       MaterialApp(
+        navigatorKey: AppRoutes.rootNavigatorKey,
         locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: const [Locale('en'), Locale('ar')],

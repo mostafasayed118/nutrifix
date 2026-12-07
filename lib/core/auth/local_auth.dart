@@ -140,7 +140,8 @@ class LocalAuth {
     try {
       final value = _box.read('localAuthSession');
       return value is String ? value : null;
-    } catch (_) {
+    } catch (error) {
+      AppLogger.error('LocalAuth.currentEmail', error);
       return null;
     }
   }

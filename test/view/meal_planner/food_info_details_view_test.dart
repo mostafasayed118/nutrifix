@@ -1,3 +1,4 @@
+import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/l10n/app_localizations_ar.dart';
@@ -60,6 +61,7 @@ Future<void> _pump(
   addTearDown(tester.view.reset);
   await tester.pumpApp(
     MaterialApp(
+      navigatorKey: AppRoutes.rootNavigatorKey,
       locale: locale,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: const [Locale('en'), Locale('ar')],

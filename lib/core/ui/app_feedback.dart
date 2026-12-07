@@ -21,6 +21,57 @@ void showAppSnackBar(
   Duration? duration,
   double margin = 10,
 }) {
+  _showAppBar(
+    success: success,
+    duration: duration,
+    margin: margin,
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: TextStyle(
+            color: AppColor.onPrimary,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        Text(
+          message,
+          style: TextStyle(color: AppColor.onPrimary),
+        ),
+      ],
+    ),
+  );
+}
+
+/// Shows a one-line confirmation/error bar on the root navigator.
+///
+/// The message-only counterpart of [showAppSnackBar] for call sites that have
+/// a single line of text. Same colors, icon and placement.
+void showAppMessage(
+  String message, {
+  bool success = true,
+  Duration? duration,
+  double margin = 10,
+}) {
+  _showAppBar(
+    success: success,
+    duration: duration,
+    margin: margin,
+    child: Text(
+      message,
+      style: TextStyle(color: AppColor.onPrimary),
+    ),
+  );
+}
+
+void _showAppBar({
+  required Widget child,
+  required bool success,
+  Duration? duration,
+  double margin = 10,
+}) {
   final context = _rootOverlayContext();
   if (context == null) {
     return;
@@ -48,25 +99,7 @@ void showAppSnackBar(
               color: AppColor.onPrimary,
             ),
             const SizedBox(width: 8),
-            Expanded(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: TextStyle(
-                      color: AppColor.onPrimary,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  Text(
-                    message,
-                    style: TextStyle(color: AppColor.onPrimary),
-                  ),
-                ],
-              ),
-            ),
+            Expanded(child: child),
           ],
         ),
       ),

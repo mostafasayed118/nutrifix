@@ -19,7 +19,8 @@ class AiConsent {
     }
     try {
       _cached = AppStorage().read<bool>(storageKey) ?? false;
-    } catch (_) {
+    } catch (error) {
+      AppLogger.error('AiConsent.accepted', error);
       _cached = false;
     }
     return _cached!;

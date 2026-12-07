@@ -9,7 +9,7 @@ import 'package:nutrifix/core/ui/app_bar.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 
-import '../../core/helper/show_snack_bar.dart';
+import '../../core/ui/app_feedback.dart';
 import '../../core/utils/app_colors.dart';
 import '../main_tab/select_view.dart';
 import 'comparison_view.dart';
@@ -140,19 +140,17 @@ class _PhotoProgressViewState extends State<PhotoProgressView> {
       if (!mounted) {
         return;
       }
-      showSnackBar(
-        context,
+      showAppMessage(
         AppLocalizations.of(context).photoProgressAddFailed,
-        AppColor.red,
+        success: false,
       );
     } catch (_) {
       if (!mounted) {
         return;
       }
-      showSnackBar(
-        context,
+      showAppMessage(
         AppLocalizations.of(context).photoProgressAddFailed,
-        AppColor.red,
+        success: false,
       );
     }
   }
@@ -233,10 +231,9 @@ class _PhotoProgressViewState extends State<PhotoProgressView> {
       if (!mounted) {
         return;
       }
-      showSnackBar(
-        context,
+      showAppMessage(
         AppLocalizations.of(context).aiDeleteFailed,
-        AppColor.red,
+        success: false,
       );
       return;
     }

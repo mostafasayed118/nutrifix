@@ -28,7 +28,8 @@ class AiModelStore {
       final stored = AppStorage().read<String>(storageKey);
       _cachedId = stored;
       return RiverAiModel.fromId(stored);
-    } catch (_) {
+    } catch (error) {
+      AppLogger.error('AiModelStore.selected', error);
       return RiverAiModel.defaultModel;
     }
   }

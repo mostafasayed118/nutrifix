@@ -56,12 +56,13 @@ void main() {
     addTearDown(tester.view.reset);
 
     await tester.pumpApp(
-      const MaterialApp(
-        locale: Locale('en'),
+      MaterialApp(
+        navigatorKey: AppRoutes.rootNavigatorKey,
+        locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: [Locale('en'), Locale('ar')],
+        supportedLocales: const [Locale('en'), Locale('ar')],
         onGenerateRoute: AppRoutes.routeFor,
-        home: WelcomeView(),
+        home: const WelcomeView(),
       ),
       overrides: [
         authenticationRepositoryProvider.overrideWithValue(

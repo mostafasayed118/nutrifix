@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:nutrifix/core/ui/app_bar.dart';
 import 'package:readmore/readmore.dart';
 
-import '../../core/helper/show_snack_bar.dart';
+import '../../core/ui/app_feedback.dart';
 import '../../core/utils/app_colors.dart';
 import '../../widget/normal_button.dart';
 import '../../widget/step_detail_row.dart';
@@ -61,12 +61,9 @@ class _ExercisesStepDetailsState extends State<ExercisesStepDetails> {
       return;
     }
     if (entry == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            AppLocalizations.of(context).workoutOpenFromSchedule,
-          ),
-        ),
+      showAppMessage(
+        AppLocalizations.of(context).workoutOpenFromSchedule,
+        success: false,
       );
       return;
     }
@@ -77,10 +74,9 @@ class _ExercisesStepDetailsState extends State<ExercisesStepDetails> {
       if (!mounted) {
         return;
       }
-      showSnackBar(
-        context,
+      showAppMessage(
         AppLocalizations.of(context).errorMessage,
-        AppColor.red,
+        success: false,
       );
       return;
     }

@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:nutrifix/core/ui/app_bar.dart';
 
 import '../../common/common.dart';
-import '../../core/helper/show_snack_bar.dart';
+import '../../core/ui/app_feedback.dart';
 import '../../widget/normal_button.dart';
 import '../../widget/round_textfield.dart';
 import 'meal_schedule_store.dart';
@@ -76,16 +76,12 @@ class _MealScheduleFormViewState extends State<MealScheduleFormView> {
     final foodName = _foodController.text.trim();
     final l10n = AppLocalizations.of(context);
     if (foodName.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.workoutTitleRequired)),
-      );
+      showAppMessage(l10n.workoutTitleRequired, success: false);
       return;
     }
     final calories = int.tryParse(_caloriesController.text.trim());
     if (calories == null || calories < 0) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.errorMessage)),
-      );
+      showAppMessage(l10n.errorMessage, success: false);
       return;
     }
     _saving = true;
@@ -107,7 +103,7 @@ class _MealScheduleFormViewState extends State<MealScheduleFormView> {
       if (!mounted) {
         return;
       }
-      showSnackBar(context, l10n.errorMessage, AppColor.red);
+      showAppMessage(l10n.errorMessage, success: false);
     } finally {
       _saving = false;
     }

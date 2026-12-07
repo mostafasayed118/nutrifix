@@ -1,6 +1,6 @@
 import 'package:nutrifix/core/constants.dart';
 import 'package:nutrifix/core/controller/medicine_controller.dart';
-import 'package:nutrifix/core/helper/show_snack_bar.dart';
+import 'package:nutrifix/core/ui/app_feedback.dart';
 import 'package:nutrifix/core/models/medicine.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
@@ -162,10 +162,9 @@ class _MedicineDetailsState extends ConsumerState<MedicineDetails> {
                   return;
                 }
                 if (!removed) {
-                  showSnackBar(
-                    context,
+                  showAppMessage(
                     AppLocalizations.of(context).reminderCouldNotSave,
-                    AppColor.red,
+                    success: false,
                   );
                   return;
                 }

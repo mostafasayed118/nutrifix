@@ -5,7 +5,7 @@ import 'package:nutrifix/widget/normal_button.dart';
 import 'package:flutter/material.dart';
 import 'package:readmore/readmore.dart';
 
-import '../../core/helper/show_snack_bar.dart';
+import '../../core/ui/app_feedback.dart';
 import '../../core/utils/app_colors.dart';
 import '../../core/utils/responsive.dart';
 import '../main_tab/select_view.dart';
@@ -191,21 +191,16 @@ class _FoodInfoDetailsViewState extends State<FoodInfoDetailsView> {
         return;
       }
       final l10n = AppLocalizations.of(context);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            l10n.foodInfoAddedToMeal(mealTypeLabel(l10n, selectedMeal)),
-          ),
-        ),
+      showAppMessage(
+        l10n.foodInfoAddedToMeal(mealTypeLabel(l10n, selectedMeal)),
       );
     } catch (_) {
       if (!mounted) {
         return;
       }
-      showSnackBar(
-        context,
+      showAppMessage(
         AppLocalizations.of(context).errorMessage,
-        AppColor.red,
+        success: false,
       );
     } finally {
       _saving = false;

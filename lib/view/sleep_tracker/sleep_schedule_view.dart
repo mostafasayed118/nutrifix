@@ -9,7 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:nutrifix/core/ui/app_bar.dart';
 import 'package:simple_animation_progress_bar/simple_animation_progress_bar.dart';
 
-import '../../core/helper/show_snack_bar.dart';
+import '../../core/ui/app_feedback.dart';
 import '../../core/utils/app_colors.dart';
 import '../../notification/local_notification_service.dart';
 import '../../widget/week_date_strip.dart';
@@ -85,10 +85,9 @@ class _SleepScheduleViewState extends State<SleepScheduleView> {
       if (!mounted) {
         return;
       }
-      showSnackBar(
-        context,
+      showAppMessage(
         AppLocalizations.of(context).sleepCouldNotUpdateAlarm,
-        AppColor.red,
+        success: false,
       );
       return;
     }
@@ -116,12 +115,11 @@ class _SleepScheduleViewState extends State<SleepScheduleView> {
       }
       setState(() => _alarms = SleepAlarmStore.alarms);
       final l10n = AppLocalizations.of(context);
-      showSnackBar(
-        context,
+      showAppMessage(
         error is LocalTimeZoneUnavailableException
             ? l10n.notificationTimeZoneUnavailable
             : l10n.sleepCouldNotUpdateAlarm,
-        AppColor.red,
+        success: false,
       );
     }
   }
@@ -134,10 +132,9 @@ class _SleepScheduleViewState extends State<SleepScheduleView> {
       if (!mounted) {
         return;
       }
-      showSnackBar(
-        context,
+      showAppMessage(
         AppLocalizations.of(context).sleepCouldNotUpdateAlarm,
-        AppColor.red,
+        success: false,
       );
       return;
     }
@@ -147,10 +144,9 @@ class _SleepScheduleViewState extends State<SleepScheduleView> {
       if (!mounted) {
         return;
       }
-      showSnackBar(
-        context,
+      showAppMessage(
         AppLocalizations.of(context).sleepCouldNotUpdateAlarm,
-        AppColor.red,
+        success: false,
       );
       return;
     }
