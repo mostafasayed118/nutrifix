@@ -1,23 +1,23 @@
 import 'dart:math' as math;
 
-import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/core/controller/water_controller.dart';
 import 'package:nutrifix/core/settings/manual_health_store.dart';
 import 'package:nutrifix/core/ui/app_bar.dart';
-import 'package:nutrifix/core/utils/app_assets.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/core/utils/app_logger.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/home/daily_target_store.dart';
+import 'package:nutrifix/view/home/widgets/activity_bar_chart.dart';
+import 'package:nutrifix/view/home/widgets/activity_progress_header.dart';
+import 'package:nutrifix/view/home/widgets/activity_target_card.dart';
+import 'package:nutrifix/view/home/widgets/latest_activity_section.dart';
 import 'package:nutrifix/view/home/workout_trend.dart';
 import 'package:nutrifix/view/workout_tracker/models/workout_schedule_entry.dart';
 import 'package:nutrifix/view/workout_tracker/workout_schedule_store.dart';
-import 'package:nutrifix/widget/latest_activity_row.dart';
-import 'package:nutrifix/widget/today_target_cell.dart';
 
 enum _ChartRange { weekly, monthly }
 
@@ -86,6 +86,14 @@ class _ActivityTrackerViewState extends ConsumerState<ActivityTrackerView> {
       daysPerBucket: weekly ? 1 : 7,
       labelBuilder: weekly ? _weekdayLabel : _weekLabel,
     );
+  }
+
+  void _onRangeChanged(bool monthly) {
+    setState(() {
+      _range = monthly ? _ChartRange.monthly : _ChartRange.weekly;
+      touchedIndex = -1;
+      _rebuildTrend();
+    });
   }
 
   String _weekdayLabel(DateTime day) {
@@ -266,363 +274,38 @@ class _ActivityTrackerViewState extends ConsumerState<ActivityTrackerView> {
           padding: const EdgeInsets.symmetric(vertical: 35, horizontal: 25),
           child: Column(
             children: [
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  vertical: 25,
-                  horizontal: 15,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColor.primaryColor4.withValues(alpha: 0.3),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Column(
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          AppStrings.todayTarget,
-                          style: TextStyle(
-                            color: AppColor.black,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                            fontFamily: AppStrings.fontFamilyBody,
-                          ),
-                        ),
-                        SizedBox(
-                          width: 30,
-                          height: 30,
-                          child: Container(
-                            decoration: BoxDecoration(
-                              color: AppColor.primarySurface,
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: MaterialButton(
-                              onPressed: _openTargetDialog,
-                              padding: EdgeInsets.zero,
-                              height: 30,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                              textColor: AppColor.primaryText,
-                              minWidth: double.maxFinite,
-                              elevation: 0,
-                              color: Colors.transparent,
-                              child: Icon(
-                                Icons.add,
-                                color: AppColor.onPrimary,
-                                size: 20,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 15),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: TodayTargetCell(
-                            icon: AppAssets.glassIcon,
-                            value: _waterLiters(),
-                            title: AppStrings.waterIntake,
-                          ),
-                        ),
-                        const SizedBox(width: 15),
-                        Expanded(
-                          child: TodayTargetCell(
-                            icon: AppAssets.footIcon,
-                            // Manual steps are the only step source; show a
-                            // placeholder instead of an invented number.
-                            value: ManualHealthStore()
-                                    .stepsFor(DateTime.now())
-                                    ?.toString() ??
-                                '--',
-                            title: AppStrings.footSteps,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
+              ActivityTargetCard(
+                waterLiters: _waterLiters(),
+                // Manual steps are the only step source; show a
+                // placeholder instead of an invented number.
+                steps:
+                    ManualHealthStore().stepsFor(DateTime.now())?.toString() ??
+                        '--',
+                onAddTarget: _openTargetDialog,
               ),
               SizedBox(height: media.width * 0.1),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        AppStrings.activityProgress,
-                        style: TextStyle(
-                          color: AppColor.black,
-                          fontSize: 18,
-                          fontWeight: FontWeight.w700,
-                          fontFamily: AppStrings.fontFamilyPoppins,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        '${AppStrings.todayTarget}: $_target',
-                        style: TextStyle(
-                          color: AppColor.gray,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w500,
-                          fontFamily: AppStrings.fontFamilyBody,
-                        ),
-                      ),
-                    ],
-                  ),
-                  Container(
-                    height: 30,
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                    decoration: BoxDecoration(
-                      color: AppColor.white,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: AppColor.primaryBorder),
-                    ),
-                    child: DropdownButtonHideUnderline(
-                      child: DropdownButton(
-                        value: _range == _ChartRange.monthly
-                            ? AppStrings.monthly
-                            : AppStrings.weekly,
-                        items: [AppStrings.weekly, AppStrings.monthly]
-                            .map(
-                              (name) => DropdownMenuItem(
-                                value: name,
-                                child: Text(
-                                  name,
-                                  style: TextStyle(
-                                    color: AppColor.gray,
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w500,
-                                    fontFamily: AppStrings.fontFamilyBody,
-                                  ),
-                                ),
-                              ),
-                            )
-                            .toList(),
-                        onChanged: (value) {
-                          setState(() {
-                            _range = value == AppStrings.monthly
-                                ? _ChartRange.monthly
-                                : _ChartRange.weekly;
-                            touchedIndex = -1;
-                            _rebuildTrend();
-                          });
-                        },
-                        icon: Icon(
-                          Icons.expand_more,
-                          color: AppColor.primaryText,
-                        ),
-                        hint: Text(
-                          AppStrings.weekly,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: AppColor.primaryText,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w500,
-                            fontFamily: AppStrings.fontFamilyBody,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
+              ActivityProgressHeader(
+                target: _target,
+                monthly: _range == _ChartRange.monthly,
+                onRangeChanged: _onRangeChanged,
               ),
               SizedBox(height: media.width * 0.05),
-              Container(
-                height: media.width * 0.5,
-                padding: const EdgeInsets.symmetric(
-                  vertical: 15,
-                  horizontal: 0,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColor.white,
-                  borderRadius: BorderRadius.circular(12),
-                  boxShadow: [
-                    BoxShadow(color: AppColor.shadow, blurRadius: 3),
-                  ],
-                ),
-                child: BarChart(
-                  BarChartData(
-                    minY: 0,
-                    maxY: maxY,
-                    extraLinesData: ExtraLinesData(
-                      horizontalLines: [
-                        if (_rangeTarget > 0)
-                          HorizontalLine(
-                            y: _rangeTarget.toDouble(),
-                            color:
-                                AppColor.primaryColor1.withValues(alpha: 0.5),
-                            strokeWidth: 1.5,
-                            dashArray: [6, 4],
-                          ),
-                      ],
-                    ),
-                    barTouchData: BarTouchData(
-                      touchTooltipData: BarTouchTooltipData(
-                        getTooltipColor: (_) => Colors.grey,
-                        tooltipHorizontalAlignment: FLHorizontalAlignment.right,
-                        tooltipMargin: 10,
-                        getTooltipItem: (group, groupIndex, rod, rodIndex) {
-                          final index = group.x;
-                          final titles = _tooltipTitles;
-                          final title =
-                              index < titles.length ? titles[index] : '';
-                          final values = _trend.values;
-                          final value =
-                              index < values.length ? values[index] : 0;
-                          return BarTooltipItem(
-                            '$title\n',
-                            TextStyle(
-                              color: AppColor.black,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 14,
-                            ),
-                            children: <TextSpan>[
-                              TextSpan(
-                                text: value.toString(),
-                                style: TextStyle(
-                                  color: AppColor.white,
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                            ],
-                          );
-                        },
-                      ),
-                      touchCallback: (FlTouchEvent event, barTouchResponse) {
-                        setState(() {
-                          if (!event.isInterestedForInteractions ||
-                              barTouchResponse == null ||
-                              barTouchResponse.spot == null) {
-                            touchedIndex = -1;
-                            return;
-                          }
-                          touchedIndex =
-                              barTouchResponse.spot!.touchedBarGroupIndex;
-                        });
-                      },
-                    ),
-                    titlesData: FlTitlesData(
-                      show: true,
-                      rightTitles: const AxisTitles(
-                        sideTitles: SideTitles(showTitles: false),
-                      ),
-                      topTitles: const AxisTitles(
-                        sideTitles: SideTitles(showTitles: false),
-                      ),
-                      bottomTitles: AxisTitles(
-                        sideTitles: SideTitles(
-                          showTitles: true,
-                          getTitlesWidget: getTitles,
-                          reservedSize: 38,
-                        ),
-                      ),
-                      leftTitles: const AxisTitles(
-                        sideTitles: SideTitles(showTitles: false),
-                      ),
-                    ),
-                    borderData: FlBorderData(show: false),
-                    barGroups: showingGroups(maxY),
-                    gridData: const FlGridData(show: false),
-                  ),
-                ),
+              ActivityBarChart(
+                width: media.width,
+                trend: _trend,
+                maxY: maxY,
+                rangeTarget: _rangeTarget,
+                tooltipTitles: _tooltipTitles,
+                touchedIndex: touchedIndex,
+                onTouched: (index) => setState(() => touchedIndex = index),
               ),
               SizedBox(height: media.width * 0.05),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    AppStrings.latestWorkout,
-                    style: TextStyle(
-                      color: AppColor.black,
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                      fontFamily: AppStrings.fontFamilyPoppins,
-                    ),
-                  ),
-                ],
-              ),
-              ListView.builder(
-                padding: EdgeInsets.zero,
-                physics: const NeverScrollableScrollPhysics(),
-                shrinkWrap: true,
-                itemCount: latestArr.length,
-                itemBuilder: (context, index) {
-                  var wObj = latestArr[index];
-                  return LatestActivityRow(wObj: wObj);
-                },
-              ),
+              LatestActivitySection(items: latestArr),
               SizedBox(height: media.width * 0.1),
             ],
           ),
         ),
       ),
-    );
-  }
-
-  Widget getTitles(double value, TitleMeta meta) {
-    var style = TextStyle(
-      color: AppColor.gray,
-      fontWeight: FontWeight.w500,
-      fontSize: 13,
-      fontFamily: AppStrings.fontFamilyBody,
-    );
-    final index = value.toInt();
-    final labels = _trend.labels;
-    final text = index >= 0 && index < labels.length
-        ? Text(labels[index], style: style)
-        : Text('', style: style);
-    return SideTitleWidget(axisSide: meta.axisSide, space: 18, child: text);
-  }
-
-  List<BarChartGroupData> showingGroups(double maxY) =>
-      List.generate(_trend.values.length, (i) {
-        return makeGroupData(
-          i,
-          _trend.values[i].toDouble(),
-          i.isEven ? AppColor.primaryG6 : AppColor.primaryG7,
-          isTouched: i == touchedIndex,
-          maxY: maxY,
-        );
-      });
-
-  BarChartGroupData makeGroupData(
-    int x,
-    double y,
-    List<Color> barColor, {
-    bool isTouched = false,
-    double width = 23,
-    double maxY = 20,
-    List<int> showTooltips = const [],
-  }) {
-    return BarChartGroupData(
-      x: x,
-      barRods: [
-        BarChartRodData(
-          toY: isTouched ? y + 1 : y,
-          gradient: LinearGradient(
-            colors: barColor,
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-          ),
-          width: width,
-          borderSide: isTouched
-              ? BorderSide(color: AppColor.primaryColor1)
-              : BorderSide(color: AppColor.onPrimary, width: 0),
-          backDrawRodData: BackgroundBarChartRodData(
-            show: true,
-            toY: maxY,
-            color: AppColor.black.withValues(alpha: 0.06),
-          ),
-        ),
-      ],
-      showingTooltipIndicators: showTooltips,
     );
   }
 }

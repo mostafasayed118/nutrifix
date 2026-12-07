@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:animated_toggle_switch/animated_toggle_switch.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -23,6 +22,8 @@ import 'package:nutrifix/core/utils/responsive.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/notification/local_notification_service.dart';
 import 'package:nutrifix/view/login_and_register/complete_profile_view.dart';
+import 'package:nutrifix/view/profile/widgets/notification_settings_card.dart';
+import 'package:nutrifix/view/profile/widgets/other_settings_card.dart';
 import 'package:nutrifix/widget/normal_button.dart';
 import 'package:nutrifix/widget/setting_row.dart';
 import 'package:nutrifix/widget/title_subtitle_cell.dart';
@@ -252,10 +253,6 @@ class _ProfileViewState extends ConsumerState<ProfileView> {
         );
       },
     );
-  }
-
-  static String _languageLabel(AppLocalizations l10n, String code) {
-    return code == 'ar' ? l10n.arabic : l10n.english;
   }
 
   Future<void> _showLanguageSheet(BuildContext context) async {
@@ -500,212 +497,19 @@ class _ProfileViewState extends ConsumerState<ProfileView> {
                   ),
                 ),
                 const SizedBox(height: 25),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    vertical: 10,
-                    horizontal: 15,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColor.white,
-                    borderRadius: BorderRadius.circular(12),
-                    boxShadow: [
-                      BoxShadow(color: AppColor.shadow, blurRadius: 2),
-                    ],
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        l10n.notifications,
-                        style: TextStyle(
-                          color: AppColor.black,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      SizedBox(
-                        height: 30,
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            Image.asset(
-                              "assets/images/Icon_Notif.png",
-                              height: 15,
-                              width: 15,
-                              fit: BoxFit.contain,
-                            ),
-                            const SizedBox(width: 15),
-                            Expanded(
-                              child: Text(
-                                l10n.popUpNotification,
-                                style: TextStyle(
-                                  color: AppColor.black,
-                                  fontSize: 12,
-                                  fontFamily: AppStrings.fontFamilyBody,
-                                ),
-                              ),
-                            ),
-                            CustomAnimatedToggleSwitch<bool>(
-                              current: positiveNotification,
-                              values: const [false, true],
-                              dif: 0.0,
-                              indicatorSize: const Size.square(30.0),
-                              animationDuration: const Duration(
-                                milliseconds: 200,
-                              ),
-                              animationCurve: Curves.linear,
-                              onChanged: (b) =>
-                                  unawaited(_setNotificationEnabled(b)),
-                              iconBuilder: (context, local, global) {
-                                return const SizedBox();
-                              },
-                              defaultCursor: SystemMouseCursors.click,
-                              onTap: () => unawaited(
-                                _setNotificationEnabled(
-                                  !positiveNotification,
-                                ),
-                              ),
-                              iconsTappable: false,
-                              wrapperBuilder: (context, global, child) {
-                                return Stack(
-                                  alignment: Alignment.center,
-                                  children: [
-                                    Positioned(
-                                      left: 2.0,
-                                      right: 2.0,
-                                      height: 30.0,
-                                      child: DecoratedBox(
-                                        decoration: BoxDecoration(
-                                          color: positiveNotification
-                                              ? AppColor.primaryColor1
-                                              : AppColor.gray
-                                                  .withValues(alpha: 0.3),
-                                          borderRadius: const BorderRadius.all(
-                                            Radius.circular(50.0),
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                    child,
-                                  ],
-                                );
-                              },
-                              foregroundIndicatorBuilder: (context, global) {
-                                return SizedBox.fromSize(
-                                  size: const Size(10, 10),
-                                  child: DecoratedBox(
-                                    decoration: BoxDecoration(
-                                      color: AppColor.white,
-                                      borderRadius: const BorderRadius.all(
-                                        Radius.circular(50.0),
-                                      ),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: AppColor.shadow,
-                                          spreadRadius: 0.05,
-                                          blurRadius: 1.1,
-                                          offset: const Offset(0.0, 0.8),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                );
-                              },
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
+                NotificationSettingsCard(
+                  enabled: positiveNotification,
+                  onChanged: (value) =>
+                      unawaited(_setNotificationEnabled(value)),
                 ),
                 const SizedBox(height: 25),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    vertical: 10,
-                    horizontal: 15,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColor.white,
-                    borderRadius: BorderRadius.circular(12),
-                    boxShadow: [
-                      BoxShadow(color: AppColor.shadow, blurRadius: 2),
-                    ],
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        l10n.other,
-                        style: TextStyle(
-                          color: AppColor.black,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                          fontFamily: AppStrings.fontFamilyBody,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      ListView.builder(
-                        physics: const NeverScrollableScrollPhysics(),
-                        padding: EdgeInsets.zero,
-                        shrinkWrap: true,
-                        itemCount: otherArr.length,
-                        itemBuilder: (context, index) {
-                          var iObj = otherArr[index] as Map? ?? {};
-                          final String Function(AppLocalizations) label =
-                              iObj["label"];
-                          return SettingRow(
-                            icon: iObj["image"].toString(),
-                            title: label(l10n),
-                            onPressed: () {
-                              final onTap = iObj["onTap"];
-                              if (onTap is Function) {
-                                onTap(context);
-                              }
-                            },
-                          );
-                        },
-                      ),
-                      SettingRow(
-                        icon: 'assets/icons/country_icon.png',
-                        title:
-                            '${l10n.language}: ${_languageLabel(l10n, locale.languageCode)}',
-                        onPressed: () => _showLanguageSheet(context),
-                      ),
-                      SizedBox(
-                        height: 48,
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            Image.asset(
-                              'assets/images/dark_mode.png',
-                              height: 15,
-                              width: 15,
-                              fit: BoxFit.contain,
-                            ),
-                            const SizedBox(width: 15),
-                            Expanded(
-                              child: Text(
-                                l10n.darkMode,
-                                style: TextStyle(
-                                  color: AppColor.black,
-                                  fontSize: 12,
-                                  fontFamily: AppStrings.fontFamilyBody,
-                                ),
-                              ),
-                            ),
-                            Switch(
-                              value: theme.isDark,
-                              activeThumbColor: AppColor.primaryColor1,
-                              onChanged: (value) {
-                                ref.read(themeProvider.notifier).setDark(value);
-                              },
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
+                OtherSettingsCard(
+                  rows: otherArr,
+                  locale: locale,
+                  isDark: theme.isDark,
+                  onLanguageTap: () => _showLanguageSheet(context),
+                  onDarkModeChanged: (value) =>
+                      ref.read(themeProvider.notifier).setDark(value),
                 ),
               ],
             ),

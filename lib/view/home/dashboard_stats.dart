@@ -93,6 +93,12 @@ class DashboardStats {
     return double.parse(value.toStringAsFixed(1));
   }
 
+  /// The BMI the dashboard can honestly show: a value calculated in this
+  /// session if one exists, otherwise the value derived from the saved profile.
+  static double? resolvedBmi({String? sessionBmi, double? profileBmi}) {
+    return double.tryParse(sessionBmi ?? '') ?? profileBmi;
+  }
+
   static int remaining(int consumed, int goal) {
     final left = goal - consumed;
     return left < 0 ? 0 : left;
