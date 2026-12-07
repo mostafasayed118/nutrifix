@@ -27,13 +27,21 @@ class WorkoutProgressCard extends StatefulWidget {
 class _WorkoutProgressCardState extends State<WorkoutProgressCard> {
   List<int> showingTooltipOnSpots = [];
 
-  @override
-  Widget build(BuildContext context) {
+  WorkoutTrend? _chartTrend;
+  List<LineChartBarData> _chartBars = const <LineChartBarData>[];
+
+  /// Rebuilds the chart bars only when the trend actually changes: tooltip
+  /// taps also rebuild the card, and the spots/bars were allocated every time.
+  void _ensureChartData() {
+    if (identical(_chartTrend, widget.trend)) {
+      return;
+    }
     final trendSpots = <FlSpot>[
       for (var i = 0; i < widget.trend.values.length; i++)
         FlSpot(i.toDouble(), widget.trend.values[i].toDouble()),
     ];
-    final progressBarsData = [
+    _chartTrend = widget.trend;
+    _chartBars = [
       LineChartBarData(
         spots: trendSpots,
         isCurved: true,
@@ -54,7 +62,12 @@ class _WorkoutProgressCardState extends State<WorkoutProgressCard> {
         color: AppColor.primaryColor4.withValues(alpha: 0.4),
       ),
     ];
+  }
 
+  @override
+  Widget build(BuildContext context) {
+    _ensureChartData();
+    final progressBarsData = _chartBars;
     final tooltipsOnBar = progressBarsData[0];
 
     return Column(

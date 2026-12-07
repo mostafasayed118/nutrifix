@@ -87,6 +87,19 @@ Rule: no commit or push without explicit GO. Every wave is one rollback unit.
 - `shrinkWrap` on bounded lists (P-5) — only P-1 needs action.
 
 ## Verification ledger
-| Wave | analyze | tests | commit |
-|------|---------|-------|--------|
-| 0-1 | pending | pending | pending |
+| Wave | analyze | full suite | commit |
+|------|---------|------------|--------|
+| 0-1 | 0 issues | 797 passed | 65caeaa |
+| 2a | 0 issues | 797 passed | e12946c |
+| 2b | 0 issues | 797 passed | 9399d75 |
+| 3 | 0 issues | 797 passed | 3d8b8f4 |
+| 4 | 0 issues | 797 passed | ed68494 |
+
+Baseline at 9a012de: analyze 0 issues, 803 tests (6 dead tests pruned in Wave 1).
+
+Wave log:
+- Wave 1: 8/11 done. Skipped: `registerAppDependencies` (31 test files still use it), notification broadcast stream (a test listens to it), carousel controller dispose (carousel_slider 5.1.2 has no dispose API).
+- Wave 2a: 42 snackbar sites unified; 9 of 37 catches logged, 28 left (18 user-reported, 8 deliberate, 2 rethrow).
+- Wave 2b: 666 mechanical fixes / 285 files; 3 file renames; `river_*/new` → `features` (test/ mirror not renamed).
+- Wave 3: 4/4 extractions, net −244 lines.
+- Wave 4: 33 pushes consolidated; 20 left (constructor args, custom transition, typed results).

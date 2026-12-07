@@ -100,6 +100,39 @@ void main() {
     expect(find.text('Progress Photo'), findsOneWidget);
   });
 
+  testWidgets('the gallery builds only the visible photo tiles', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    await tester.runAsync(ProgressPhotoStore.load);
+    for (var id = 1; id <= 60; id++) {
+      await ProgressPhotoStore.add(
+        ProgressPhoto(
+          id: id,
+          path: 'assets/images/logo_1.png',
+          date: DateTime(2026, 1, 1).add(Duration(days: id)),
+        ),
+      );
+    }
+
+    await tester.pumpApp(
+      const MaterialApp(
+        locale: Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: [Locale('en'), Locale('ar')],
+        home: PhotoProgressView(),
+      ),
+    );
+    await tester.pump();
+
+    // A shrink-wrapped grid would have built all 60 tiles up front.
+    expect(find.byType(Image), findsWidgets);
+    expect(tester.widgetList(find.byType(Image)).length, lessThan(60));
+  });
+
   testWidgets('the photo progress back control pops to the host route', (
     tester,
   ) async {

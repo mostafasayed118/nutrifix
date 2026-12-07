@@ -38,9 +38,17 @@ class _MealFoodDetailsViewState extends State<MealFoodDetailsView> {
   TextEditingController txtSearch = TextEditingController();
   String _query = '';
 
-  List<Map<String, String>> get categoryArr {
+  // Localized catalog rows, rebuilt only when the locale (or another
+  // inherited dependency) changes instead of on every build/access.
+  List<Map<String, String>> _categoryArr = const [];
+  List<Map<String, String>> _popularArr = const [];
+  List<Map<String, String>> _recommendArr = const [];
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
     final l10n = AppLocalizations.of(context);
-    return [
+    _categoryArr = [
       {"name": l10n.mealFoodCategorySalad, "image": "assets/images/c_1.png"},
       {"name": l10n.mealFoodCategoryCake, "image": "assets/images/c_2.png"},
       {"name": l10n.mealFoodCategoryPie, "image": "assets/images/c_3.png"},
@@ -49,11 +57,7 @@ class _MealFoodDetailsViewState extends State<MealFoodDetailsView> {
         "image": "assets/images/c_4.png"
       },
     ];
-  }
-
-  List<Map<String, String>> get popularArr {
-    final l10n = AppLocalizations.of(context);
-    return [
+    _popularArr = [
       {
         "name": l10n.mealFoodNameBlueberryPancake,
         "image": "assets/images/f_1.png",
@@ -72,11 +76,7 @@ class _MealFoodDetailsViewState extends State<MealFoodDetailsView> {
         "kcal": l10n.mealFoodKcal(120),
       },
     ];
-  }
-
-  List<Map<String, String>> get recommendArr {
-    final l10n = AppLocalizations.of(context);
-    return [
+    _recommendArr = [
       {
         "name": l10n.mealFoodNameHoneyPancake,
         "image": "assets/images/rd_1.png",
@@ -100,10 +100,10 @@ class _MealFoodDetailsViewState extends State<MealFoodDetailsView> {
     var media = MediaQuery.of(context).size;
     final l10n = AppLocalizations.of(context);
     final query = _query.trim().toLowerCase();
-    final visiblePopular = popularArr
+    final visiblePopular = _popularArr
         .where((item) => item["name"]!.toLowerCase().contains(query))
         .toList();
-    final visibleRecommend = recommendArr
+    final visibleRecommend = _recommendArr
         .where((item) => item["name"]!.toLowerCase().contains(query))
         .toList();
 
@@ -192,9 +192,9 @@ class _MealFoodDetailsViewState extends State<MealFoodDetailsView> {
               child: ListView.builder(
                 padding: const EdgeInsets.symmetric(horizontal: 15.0),
                 scrollDirection: Axis.horizontal,
-                itemCount: categoryArr.length,
+                itemCount: _categoryArr.length,
                 itemBuilder: (context, index) {
-                  var cObj = categoryArr[index];
+                  var cObj = _categoryArr[index];
                   return MealCategoryCell(cObj: cObj, index: index);
                 },
               ),

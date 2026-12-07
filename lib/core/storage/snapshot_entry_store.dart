@@ -1,6 +1,12 @@
 import 'package:nutrifix/core/storage/app_storage.dart';
 import 'package:nutrifix/core/utils/app_logger.dart';
 
+/// History cap for the entry stores that accumulate one row per scheduled
+/// item (meal, workout and sleep schedules). Generous on purpose: it exists
+/// to stop unbounded growth of the persisted JSON list, not as a
+/// user-facing limit.
+const int kSnapshotHistoryLimit = 1000;
+
 /// Shared engine behind the static snapshot/rollback entry stores
 /// (workout schedule, meal schedule, sleep alarms, progress photos).
 ///
@@ -24,7 +30,8 @@ class SnapshotEntryStore<T> {
     required this.fromJson,
     required this.toJson,
     this.trackRevision = false,
-  });
+    this.maxEntries,
+  }) : assert(maxEntries == null || maxEntries > 0);
 
   /// The `AppStorage` key the entries persist under.
   final String storageKey;
@@ -43,6 +50,10 @@ class SnapshotEntryStore<T> {
 
   /// Whether [revision] is bumped on load, mutation, rollback, and clear.
   final bool trackRevision;
+
+  /// Optional retention cap. When set, [add] prunes the oldest entries after
+  /// the list grows past this many; reads never prune.
+  final int? maxEntries;
 
   /// Test seam for simulating storage write failures. Unannotated here
   /// because the static façades are the public surface and carry the
@@ -119,10 +130,22 @@ class SnapshotEntryStore<T> {
     if (id >= _nextId) {
       _nextId = id + 1;
     }
+    _pruneToCap();
     if (trackRevision) {
       _revision++;
     }
     await _persistOrRollback(snapshot, previousNextId);
+  }
+
+  /// Drops the oldest entries (the front of the insertion-ordered list) once
+  /// the optional [maxEntries] cap is exceeded. Only [add] calls this, and its
+  /// rollback snapshot still holds the pruned entries if the persist fails.
+  void _pruneToCap() {
+    final cap = maxEntries;
+    if (cap == null || _entries.length <= cap) {
+      return;
+    }
+    _entries.removeRange(0, _entries.length - cap);
   }
 
   Future<void> update(T entry) async {

@@ -17,6 +17,9 @@ class MealScheduleStore {
     idOf: (entry) => entry.id,
     fromJson: MealScheduleEntry.fromJson,
     toJson: (entry) => entry.toJson(),
+    // byDate memoizes on the revision, so mutations must bump it.
+    trackRevision: true,
+    maxEntries: kSnapshotHistoryLimit,
   );
 
   /// Test seam for simulating storage write failures.
@@ -34,6 +37,8 @@ class MealScheduleStore {
 
   static int get nextId => _store.nextId;
 
+  static int get revision => _store.revision;
+
   static Future<void> load() => _store.load();
 
   static Future<void> add(MealScheduleEntry entry) => _store.add(entry);
@@ -42,7 +47,18 @@ class MealScheduleStore {
 
   static Future<void> remove(int id) => _store.remove(id);
 
+  /// Memoized day query: the planner reaches [byDate] from build paths, so
+  /// re-scanning and re-sorting the whole history every frame is wasted work.
+  /// The store revision invalidates it on any load/mutation/rollback.
+  static int _byDateRevision = -1;
+  static int _byDateDay = 0;
+  static List<MealScheduleEntry> _byDateCache = const <MealScheduleEntry>[];
+
   static List<MealScheduleEntry> byDate(DateTime date) {
+    final day = date.year * 10000 + date.month * 100 + date.day;
+    if (_byDateRevision == _store.revision && _byDateDay == day) {
+      return List<MealScheduleEntry>.of(_byDateCache);
+    }
     final matches = _store.entries.where((entry) {
       return entry.date.year == date.year &&
           entry.date.month == date.month &&
@@ -57,7 +73,11 @@ class MealScheduleStore {
       }
       return a.id.compareTo(b.id);
     });
-    return matches;
+    _byDateRevision = _store.revision;
+    _byDateDay = day;
+    _byDateCache = matches;
+    // A fresh list keeps callers free to mutate their copy.
+    return List<MealScheduleEntry>.of(matches);
   }
 
   static List<MealScheduleEntry> byDateAndType(

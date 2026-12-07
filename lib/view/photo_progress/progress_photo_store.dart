@@ -10,6 +10,8 @@ import 'package:nutrifix/view/photo_progress/models/progress_photo.dart';
 class ProgressPhotoStore {
   static const String storageKey = 'progressPhotos';
 
+  /// Deliberately uncapped: entries are file-backed user artifacts, so
+  /// pruning here would orphan the image files on disk.
   static final SnapshotEntryStore<ProgressPhoto> _store =
       SnapshotEntryStore<ProgressPhoto>(
     storageKey: storageKey,

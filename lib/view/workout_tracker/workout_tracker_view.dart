@@ -135,9 +135,9 @@ class _WorkoutTrackerViewState extends State<WorkoutTrackerView> {
     return counts;
   }
 
-  double get _chartMaxY {
+  double _chartMaxYFor(List<int> counts) {
     var highest = 1;
-    for (final count in _weekdayCounts(doneOnly: false)) {
+    for (final count in counts) {
       if (count > highest) {
         highest = count;
       }
@@ -189,6 +189,10 @@ class _WorkoutTrackerViewState extends State<WorkoutTrackerView> {
     final l10n = AppLocalizations.of(context);
     final upcoming = _upcoming;
     final scheduled = _allSorted;
+    // One pass per series for this build; the chart max reuses the first.
+    final weeklyCounts = _weekdayCounts(doneOnly: false);
+    final doneCounts = _weekdayCounts(doneOnly: true);
+    final chartMaxY = _chartMaxYFor(weeklyCounts);
     return Container(
       decoration: BoxDecoration(
         gradient: LinearGradient(
@@ -274,9 +278,9 @@ class _WorkoutTrackerViewState extends State<WorkoutTrackerView> {
                   child: LineChart(
                     LineChartData(
                       lineTouchData: const LineTouchData(enabled: false),
-                      lineBarsData: lineBarsData1,
+                      lineBarsData: _lineBarsData(weeklyCounts, doneCounts),
                       minY: 0,
-                      maxY: _chartMaxY,
+                      maxY: chartMaxY,
                       titlesData: FlTitlesData(
                         show: true,
                         leftTitles: const AxisTitles(),
@@ -479,10 +483,14 @@ class _WorkoutTrackerViewState extends State<WorkoutTrackerView> {
     );
   }
 
-  List<LineChartBarData> get lineBarsData1 => [
-        _barData(_weekdayCounts(doneOnly: false), AppColor.white, 4),
+  List<LineChartBarData> _lineBarsData(
+    List<int> weeklyCounts,
+    List<int> doneCounts,
+  ) =>
+      [
+        _barData(weeklyCounts, AppColor.white, 4),
         _barData(
-          _weekdayCounts(doneOnly: true),
+          doneCounts,
           AppColor.white.withValues(alpha: 0.5),
           2,
         ),

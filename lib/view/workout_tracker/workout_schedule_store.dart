@@ -18,6 +18,7 @@ class WorkoutScheduleStore {
     fromJson: WorkoutScheduleEntry.fromJson,
     toJson: (entry) => entry.toJson(),
     trackRevision: true,
+    maxEntries: kSnapshotHistoryLimit,
   );
 
   /// Test seam for simulating storage write failures.
@@ -46,7 +47,20 @@ class WorkoutScheduleStore {
 
   static Future<void> remove(int id) => _store.remove(id);
 
+  /// Memoized day query shared by the dashboard, achievements and the
+  /// schedule views: re-scanning and re-sorting the whole history on every
+  /// call is wasted work. The store revision invalidates it on any
+  /// load/mutation/rollback.
+  static int _byDateRevision = -1;
+  static int _byDateDay = 0;
+  static List<WorkoutScheduleEntry> _byDateCache =
+      const <WorkoutScheduleEntry>[];
+
   static List<WorkoutScheduleEntry> byDate(DateTime date) {
+    final day = date.year * 10000 + date.month * 100 + date.day;
+    if (_byDateRevision == _store.revision && _byDateDay == day) {
+      return List<WorkoutScheduleEntry>.of(_byDateCache);
+    }
     final matches = _store.entries.where((entry) {
       return entry.date.year == date.year &&
           entry.date.month == date.month &&
@@ -63,7 +77,11 @@ class WorkoutScheduleStore {
       }
       return a.minute.compareTo(b.minute);
     });
-    return matches;
+    _byDateRevision = _store.revision;
+    _byDateDay = day;
+    _byDateCache = matches;
+    // A fresh list keeps callers free to mutate their copy.
+    return List<WorkoutScheduleEntry>.of(matches);
   }
 
   static void clear() => _store.clear();

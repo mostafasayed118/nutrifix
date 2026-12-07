@@ -146,11 +146,25 @@ class _ActivityTrackerViewState extends ConsumerState<ActivityTrackerView> {
     return math.max(math.max(target * 1.5, dataMax * 1.25), 4);
   }
 
-  List<Map<String, String>> _latestActivities(AppLocalizations l10n) {
-    final now = DateTime.now();
+  /// Completed workouts newest first, re-scanned only when the schedule
+  /// store changes (the same revision-memo pattern as `home_view`).
+  int _completedRevision = -1;
+  List<WorkoutScheduleEntry> _completedCache = const <WorkoutScheduleEntry>[];
+
+  List<WorkoutScheduleEntry> get _completedWorkouts {
+    if (_completedRevision == WorkoutScheduleStore.revision) {
+      return _completedCache;
+    }
     final completed = WorkoutScheduleStore.entries.where((e) => e.done).toList()
       ..sort((a, b) => _momentOf(b).compareTo(_momentOf(a)));
-    return completed.take(3).map((entry) {
+    _completedRevision = WorkoutScheduleStore.revision;
+    _completedCache = completed;
+    return completed;
+  }
+
+  List<Map<String, String>> _latestActivities(AppLocalizations l10n) {
+    final now = DateTime.now();
+    return _completedWorkouts.take(3).map((entry) {
       final minutes = math.max(0, now.difference(_momentOf(entry)).inMinutes);
       return <String, String>{
         "image": "assets/images/latest_workout_1.png",

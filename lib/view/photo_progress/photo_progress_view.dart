@@ -367,118 +367,122 @@ class _PhotoProgressViewState extends State<PhotoProgressView> {
 
   Widget _buildPhotoList() {
     final l10n = AppLocalizations.of(context);
-    return ListView(
-      padding: const EdgeInsets.only(bottom: 100),
-      children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 20),
-          child: Container(
-            width: double.maxFinite,
-            padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 15),
-            decoration: BoxDecoration(
-              color: AppColor.primaryColor7.withValues(alpha: 0.3),
-              borderRadius: BorderRadius.circular(12),
+    return CustomScrollView(
+      slivers: [
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 20),
+            child: Container(
+              width: double.maxFinite,
+              padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 15),
+              decoration: BoxDecoration(
+                color: AppColor.primaryColor7.withValues(alpha: 0.3),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          l10n.photoProgressCompareMyPhoto,
+                          style: TextStyle(
+                            color: AppColor.black,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            fontFamily: AppStrings.fontFamilyPoppins,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          _selectedIds.length == 2
+                              ? l10n.photoProgressReadyToCompare
+                              : l10n.photoProgressSelectTwo,
+                          style: TextStyle(
+                            color: AppColor.gray,
+                            fontSize: 11,
+                            fontFamily: AppStrings.fontFamilyBody,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  SizedBox(
+                    width: 100,
+                    height: 48,
+                    child: Opacity(
+                      opacity: _selectedIds.length == 2 ? 1 : 0.5,
+                      child: NormalButton(
+                        textColor: AppColor.primaryText,
+                        text: l10n.compare,
+                        onPressed:
+                            _selectedIds.length == 2 ? _compareSelected : () {},
+                        backgroundColor: AppColor.white,
+                        widthSize: 100,
+                        heightSize: 45,
+                        borderColor: AppColor.primaryText,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
+          ),
+        ),
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 20),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        l10n.photoProgressCompareMyPhoto,
-                        style: TextStyle(
-                          color: AppColor.black,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          fontFamily: AppStrings.fontFamilyPoppins,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        _selectedIds.length == 2
-                            ? l10n.photoProgressReadyToCompare
-                            : l10n.photoProgressSelectTwo,
-                        style: TextStyle(
-                          color: AppColor.gray,
-                          fontSize: 11,
-                          fontFamily: AppStrings.fontFamilyBody,
-                        ),
-                      ),
-                    ],
+                Text(
+                  l10n.photoProgressGallery,
+                  style: TextStyle(
+                    color: AppColor.black,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                    fontFamily: AppStrings.fontFamilyPoppins,
                   ),
                 ),
-                SizedBox(
-                  width: 100,
-                  height: 48,
-                  child: Opacity(
-                    opacity: _selectedIds.length == 2 ? 1 : 0.5,
-                    child: NormalButton(
-                      textColor: AppColor.primaryText,
-                      text: l10n.compare,
-                      onPressed:
-                          _selectedIds.length == 2 ? _compareSelected : () {},
-                      backgroundColor: AppColor.white,
-                      widthSize: 100,
-                      heightSize: 45,
-                      borderColor: AppColor.primaryText,
-                      fontSize: 12,
-                    ),
+                Text(
+                  _photos.length == 1
+                      ? l10n.photoProgressPhotoCount(_photos.length)
+                      : l10n.photoProgressPhotosCount(_photos.length),
+                  style: TextStyle(
+                    color: AppColor.gray,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
               ],
             ),
           ),
         ),
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 20),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                l10n.photoProgressGallery,
-                style: TextStyle(
-                  color: AppColor.black,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                  fontFamily: AppStrings.fontFamilyPoppins,
-                ),
-              ),
-              Text(
-                _photos.length == 1
-                    ? l10n.photoProgressPhotoCount(_photos.length)
-                    : l10n.photoProgressPhotosCount(_photos.length),
-                style: TextStyle(
-                  color: AppColor.gray,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ],
-          ),
-        ),
-        GridView.builder(
+        SliverPadding(
           padding: const EdgeInsets.symmetric(horizontal: 20),
-          physics: const NeverScrollableScrollPhysics(),
-          shrinkWrap: true,
-          itemCount: _photos.length,
-          // Three tiles on a phone, four on a tablet and six on a wide panel;
-          // a fixed count left 260dp-wide tiles on an 800dp screen.
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: switch (MediaQuery.sizeOf(context).width) {
-              < 600 => 3,
-              < 1024 => 4,
-              _ => 6,
+          sliver: SliverGrid.builder(
+            itemCount: _photos.length,
+            // Three tiles on a phone, four on a tablet and six on a wide panel;
+            // a fixed count left 260dp-wide tiles on an 800dp screen.
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: switch (MediaQuery.sizeOf(context).width) {
+                < 600 => 3,
+                < 1024 => 4,
+                _ => 6,
+              },
+              mainAxisSpacing: 8,
+              crossAxisSpacing: 8,
+              childAspectRatio: 0.72,
+            ),
+            itemBuilder: (context, index) {
+              return _buildPhotoTile(_photos[index]);
             },
-            mainAxisSpacing: 8,
-            crossAxisSpacing: 8,
-            childAspectRatio: 0.72,
           ),
-          itemBuilder: (context, index) {
-            return _buildPhotoTile(_photos[index]);
-          },
         ),
+        const SliverToBoxAdapter(child: SizedBox(height: 100)),
       ],
     );
   }

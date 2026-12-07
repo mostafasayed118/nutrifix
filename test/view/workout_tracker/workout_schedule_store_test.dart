@@ -165,6 +165,27 @@ void main() {
       );
     });
 
+    test('byDate reflects mutations after a cached read', () async {
+      await WorkoutScheduleStore.load();
+      final date = DateTime(2026, 10, 21);
+
+      expect(WorkoutScheduleStore.byDate(date), isEmpty);
+
+      await WorkoutScheduleStore.add(_entry(1, date: date, hour: 9));
+      expect(
+        WorkoutScheduleStore.byDate(date).map((entry) => entry.id),
+        <int>[1],
+      );
+
+      await WorkoutScheduleStore.update(
+        _entry(1, date: date, hour: 9, title: 'Renamed'),
+      );
+      expect(WorkoutScheduleStore.byDate(date).single.title, 'Renamed');
+
+      await WorkoutScheduleStore.remove(1);
+      expect(WorkoutScheduleStore.byDate(date), isEmpty);
+    });
+
     test('legacy stored rows load with null metrics and survive an update',
         () async {
       await AppStorage().write(WorkoutScheduleStore.storageKey, <Object>[

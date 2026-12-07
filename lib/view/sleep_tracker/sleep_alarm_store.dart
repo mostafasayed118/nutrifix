@@ -17,6 +17,7 @@ class SleepAlarmStore {
     idOf: (alarm) => alarm.id,
     fromJson: SleepAlarm.fromJson,
     toJson: (alarm) => alarm.toJson(),
+    maxEntries: kSnapshotHistoryLimit,
   );
 
   /// Test seam for simulating storage write failures.

@@ -153,6 +153,23 @@ void main() {
       );
     });
 
+    test('byDate reflects mutations after a cached read', () async {
+      await MealScheduleStore.load();
+      final date = DateTime(2026, 10, 21);
+
+      expect(MealScheduleStore.byDate(date), isEmpty);
+
+      final entry = _entry(1, date: date);
+      await MealScheduleStore.add(entry);
+      expect(MealScheduleStore.byDate(date), hasLength(1));
+
+      await MealScheduleStore.update(entry.copyWith(done: true));
+      expect(MealScheduleStore.byDate(date).single.done, isTrue);
+
+      await MealScheduleStore.remove(1);
+      expect(MealScheduleStore.byDate(date), isEmpty);
+    });
+
     test('byDateAndType filters by day and matches type ignoring case',
         () async {
       await MealScheduleStore.load();

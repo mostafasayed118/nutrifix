@@ -229,6 +229,9 @@ class _ComparisonPhotoColumn extends StatelessWidget {
               child: Image.file(
                 File(photo.path),
                 fit: BoxFit.cover,
+                // The column is at most ~half the content width; 800px keeps
+                // full-res originals from being decoded into memory.
+                cacheWidth: 800,
                 errorBuilder: (context, error, stackTrace) => Container(
                   color: AppColor.lightGray,
                   alignment: Alignment.center,
