@@ -10,26 +10,33 @@ class ExtendedSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final med = medicine;
+    final interval = med?.getInterval ?? 0;
+    final start = med?.getStartTime ?? '';
+    final startText = start.length == 4
+        ? '${start[0]}${start[1]}:${start[2]}${start[3]}'
+        : start;
     return ListView(
       shrinkWrap: true,
       children: [
         ExtendedInfoTab(
           fieldTitle: l10n.reminderMedicineTypeField,
-          fieldInfo: medicineTypeLabel(l10n, medicine!.medicineType),
+          fieldInfo: medicineTypeLabel(l10n, med?.getType),
         ),
         ExtendedInfoTab(
           fieldTitle: l10n.reminderDoseIntervalTitle,
           fieldInfo: l10n.reminderDoseIntervalInfo(
-            medicine!.interval.toString(),
-            medicine!.interval == 24
+            interval.toString(),
+            interval == 24
                 ? l10n.reminderOneTimeADay
-                : l10n.reminderTimesADay((24 / medicine!.interval!).floor()),
+                : interval > 0
+                    ? l10n.reminderTimesADay((24 / interval).floor())
+                    : '',
           ),
         ),
         ExtendedInfoTab(
           fieldTitle: l10n.reminderStartTimeTitle,
-          fieldInfo:
-              '${medicine!.startTime![0]}${medicine!.startTime![1]}:${medicine!.startTime![2]}${medicine!.startTime![3]}',
+          fieldInfo: startText,
         ),
       ],
     );

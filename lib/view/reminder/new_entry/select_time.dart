@@ -84,7 +84,7 @@ class _SelectTimeState extends ConsumerState<SelectTime> {
                 _clicked == false
                     ? l10n.reminderSelectTime
                     : "${convertTime(_time.hour.toString())}:${convertTime(_time.minute.toString())}",
-                style: Theme.of(context).textTheme.titleSmall!.copyWith(
+                style: Theme.of(context).textTheme.titleSmall?.copyWith(
                       color: AppColor.primaryColor4,
                       fontFamily: AppStrings.fontFamilyBody,
                       fontWeight: FontWeight.w700,

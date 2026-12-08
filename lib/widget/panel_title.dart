@@ -17,7 +17,7 @@ class PanelTitle extends StatelessWidget {
           children: <TextSpan>[
             TextSpan(
               text: title,
-              style: Theme.of(context).textTheme.labelMedium!.copyWith(
+              style: Theme.of(context).textTheme.labelMedium?.copyWith(
                     color: AppColor.black,
                     fontFamily: AppStrings.fontFamilyBody,
                     fontWeight: FontWeight.w700,
@@ -26,7 +26,7 @@ class PanelTitle extends StatelessWidget {
             ),
             TextSpan(
               text: isRequired ? " *" : "",
-              style: Theme.of(context).textTheme.labelMedium!.copyWith(
+              style: Theme.of(context).textTheme.labelMedium?.copyWith(
                     color: AppColor.red,
                     fontFamily: AppStrings.fontFamilyBody,
                     fontWeight: FontWeight.w700,

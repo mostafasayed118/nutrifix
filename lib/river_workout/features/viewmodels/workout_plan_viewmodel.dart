@@ -114,6 +114,12 @@ class WorkoutPlanViewModel extends Notifier<WorkoutPlanState>
   @override
   String get deleteLogLabel => 'WorkoutPlanViewModel.deleteWorkoutPlan';
 
+  @override
+  int get planAccountEpoch => _accountEpoch;
+
+  @override
+  bool get planActionMounted => ref.mounted;
+
   Future<void> generateWorkoutPlan(Map<String, String> inputs) async {
     if (state.isLoading) return;
     state = const WorkoutPlanState(isLoading: true);

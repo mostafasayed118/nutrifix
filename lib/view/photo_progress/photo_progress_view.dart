@@ -28,6 +28,7 @@ class _PhotoProgressViewState extends ConsumerState<PhotoProgressView> {
   final Set<int> _selectedIds = <int>{};
   List<ProgressPhoto> _photos = <ProgressPhoto>[];
   bool _loading = true;
+  bool _error = false;
 
   @override
   void initState() {
@@ -40,13 +41,26 @@ class _PhotoProgressViewState extends ConsumerState<PhotoProgressView> {
 
   Future<void> _loadPhotos() async {
     final repository = ref.read(progressPhotoProvider);
-    await repository.load();
+    try {
+      await repository.load();
+    } catch (error) {
+      AppLogger.error('_PhotoProgressViewState._loadPhotos', error);
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _error = true;
+        _loading = false;
+      });
+      return;
+    }
     if (!mounted) {
       return;
     }
     setState(() {
       _photos = repository.photos.toList()
         ..sort((a, b) => b.date.compareTo(a.date));
+      _error = false;
       _loading = false;
     });
   }
@@ -206,15 +220,35 @@ class _PhotoProgressViewState extends ConsumerState<PhotoProgressView> {
           ? Center(
               child: CircularProgressIndicator(color: AppColor.primaryColor1),
             )
-          : _photos.isEmpty
-              ? PhotoProgressEmptyState(onAddPhoto: _showAddSheet)
-              : PhotoProgressGallery(
-                  photos: _photos,
-                  selectedIds: _selectedIds,
-                  onCompare: _compareSelected,
-                  onToggleSelection: _toggleSelection,
-                  onDelete: _confirmDelete,
-                ),
+          : _error
+              ? Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(l10n.errorMessage),
+                      const SizedBox(height: 12),
+                      TextButton(
+                        onPressed: () {
+                          setState(() {
+                            _loading = true;
+                            _error = false;
+                          });
+                          _loadPhotos();
+                        },
+                        child: Text(l10n.commonRetry),
+                      ),
+                    ],
+                  ),
+                )
+              : _photos.isEmpty
+                  ? PhotoProgressEmptyState(onAddPhoto: _showAddSheet)
+                  : PhotoProgressGallery(
+                      photos: _photos,
+                      selectedIds: _selectedIds,
+                      onCompare: _compareSelected,
+                      onToggleSelection: _toggleSelection,
+                      onDelete: _confirmDelete,
+                    ),
       floatingActionButton: Semantics(
         button: true,
         label: l10n.photoProgressAddPhoto,

@@ -1,6 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nutrifix/app/composition/service_providers.dart';
+import 'package:nutrifix/core/auth/local_auth.dart';
 import 'package:nutrifix/core/data/repositories/authentication_repository.dart';
 import 'package:nutrifix/core/settings/user_data_reset.dart';
 import 'package:nutrifix/core/utils/app_logger.dart';
@@ -115,7 +116,15 @@ class AuthController extends Notifier<AuthFlowStatus> {
               ? SignInFailureReason.invalidCredentials
               : SignInFailureReason.couldNotSignIn,
         );
-      } catch (_) {
+      } on LocalAuthException catch (error) {
+        AppLogger.error('AuthController.signIn', error);
+        return SignInFailure(
+          error.message == 'Wrong email or password'
+              ? SignInFailureReason.invalidCredentials
+              : SignInFailureReason.couldNotSignIn,
+        );
+      } catch (error) {
+        AppLogger.error('AuthController.signIn', error);
         return const SignInFailure(SignInFailureReason.couldNotSignIn);
       }
       final bool needsVerification = _auth.emailNeedsVerification;

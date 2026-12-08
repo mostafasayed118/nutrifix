@@ -154,10 +154,17 @@ class _PasswordForgetEmailPageState
                                 if (!context.mounted || !sent) {
                                   return;
                                 }
-                                AppRoutes.navigate(
-                                  context,
-                                  AppRoutes.login,
-                                );
+                                // Normal flow: Login is underneath, so pop
+                                // back to it. Direct entry (no Login below)
+                                // replaces with a fresh Login instead.
+                                if (Navigator.of(context).canPop()) {
+                                  Navigator.of(context).pop();
+                                } else {
+                                  AppRoutes.navigate(
+                                    context,
+                                    AppRoutes.login,
+                                  );
+                                }
                               } finally {
                                 if (mounted) {
                                   setState(() => _sending = false);

@@ -45,11 +45,14 @@ class AppStrings {
     'other',
     'waterTracker',
     'waterGoal',
+    'waterLiters',
     'reset',
     'sleepAlarms',
     'noSleepAlarms',
     'bedtime',
     'wakeUp',
+    'sleepBedtimeAt',
+    'sleepWakeUpAt',
     'repeat',
     'save',
     'delete',
@@ -408,6 +411,9 @@ class AppStrings {
     'commonError',
     'commonSuccess',
     'commonLoading',
+    'commonRetry',
+    'showPassword',
+    'hidePassword',
     'commonGuest',
     'aiMealHomeTitle',
     'aiMealFormTitle',
@@ -663,11 +669,17 @@ class AppStrings {
   static String get other => (_l10n ?? _en).other;
   static String get waterTracker => (_l10n ?? _en).waterTracker;
   static String waterGoal(String liters) => (_l10n ?? _en).waterGoal(liters);
+  static String waterLiters(String liters) =>
+      (_l10n ?? _en).waterLiters(liters);
   static String get reset => (_l10n ?? _en).reset;
   static String get sleepAlarms => (_l10n ?? _en).sleepAlarms;
   static String get noSleepAlarms => (_l10n ?? _en).noSleepAlarms;
   static String get bedtime => (_l10n ?? _en).bedtime;
   static String get wakeUp => (_l10n ?? _en).wakeUp;
+  static String sleepBedtimeAt(String time) =>
+      (_l10n ?? _en).sleepBedtimeAt(time);
+  static String sleepWakeUpAt(String time) =>
+      (_l10n ?? _en).sleepWakeUpAt(time);
   static String get repeat => (_l10n ?? _en).repeat;
   static String get save => (_l10n ?? _en).save;
   static String get delete => (_l10n ?? _en).delete;
@@ -1145,6 +1157,9 @@ class AppStrings {
   static String get commonError => (_l10n ?? _en).commonError;
   static String get commonSuccess => (_l10n ?? _en).commonSuccess;
   static String get commonLoading => (_l10n ?? _en).commonLoading;
+  static String get commonRetry => (_l10n ?? _en).commonRetry;
+  static String get showPassword => (_l10n ?? _en).showPassword;
+  static String get hidePassword => (_l10n ?? _en).hidePassword;
   static String get commonGuest => (_l10n ?? _en).commonGuest;
   static String get aiMealHomeTitle => (_l10n ?? _en).aiMealHomeTitle;
   static String get aiMealFormTitle => (_l10n ?? _en).aiMealFormTitle;
@@ -1244,8 +1259,9 @@ class AppStrings {
       (_l10n ?? _en).profileAchievementHydration;
   static String get profileAchievementHydrationDesc =>
       (_l10n ?? _en).profileAchievementHydrationDesc;
-  static String profileAchievementHydrationProgress(String liters) =>
-      (_l10n ?? _en).profileAchievementHydrationProgress(liters);
+  static String profileAchievementHydrationProgress(
+          String liters, String goal) =>
+      (_l10n ?? _en).profileAchievementHydrationProgress(liters, goal);
   static String get profileAchievementFirstWorkout =>
       (_l10n ?? _en).profileAchievementFirstWorkout;
   static String get profileAchievementFirstWorkoutDesc =>

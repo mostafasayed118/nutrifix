@@ -66,6 +66,12 @@ class WaterController extends Notifier<WaterState> {
 
   String get litersText => '${(totalMl / 1000).toStringAsFixed(1)} Liters';
 
+  /// The intake in liters for the localized `waterLiters` template.
+  double get litersValue => totalMl / 1000;
+
+  /// The daily goal in liters for the localized goal templates.
+  double get goalLitersValue => dailyGoalMl / 1000;
+
   int get _glassesToday => state.date == _todayKey ? state.glasses : 0;
 
   Future<void> _loadToday() async {

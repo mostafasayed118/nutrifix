@@ -209,14 +209,19 @@ class MedicineReminderScheduler {
     if (!await canScheduleExact()) {
       return names;
     }
+    final skipped = <String>[];
     for (final medicine in medicines) {
       try {
         await scheduleMedicine(medicine, l10n);
       } catch (error) {
         AppLogger.error('MedicineReminderScheduler.reschedule', error);
+        final name = medicine.medicineName ?? '';
+        if (name.isNotEmpty) {
+          skipped.add(name);
+        }
       }
     }
-    return const <String>[];
+    return skipped;
   }
 
   @visibleForTesting

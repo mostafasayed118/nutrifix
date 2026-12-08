@@ -109,6 +109,12 @@ class MealPlanViewModel extends Notifier<MealPlanState>
   @override
   String get deleteLogLabel => 'MealPlanViewModel.deleteMealPlan';
 
+  @override
+  int get planAccountEpoch => _accountEpoch;
+
+  @override
+  bool get planActionMounted => ref.mounted;
+
   Future<void> generateMealPlan(Map<String, String> inputs) async {
     if (state.isLoading) return;
     state = const MealPlanState(isLoading: true);

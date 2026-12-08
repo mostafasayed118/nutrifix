@@ -96,7 +96,10 @@ class _SleepScheduleViewState extends ConsumerState<SleepScheduleView> {
     setState(() => _alarms = ref.read(sleepAlarmProvider).alarms);
     try {
       if (enabled) {
-        await SleepAlarmScheduler.schedule(updated);
+        await SleepAlarmScheduler.schedule(
+          updated,
+          mounted ? AppLocalizations.of(context) : null,
+        );
       } else {
         await SleepAlarmScheduler.cancel(updated);
       }

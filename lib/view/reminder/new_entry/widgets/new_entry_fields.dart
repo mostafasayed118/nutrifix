@@ -28,7 +28,7 @@ class MedicineNameField extends StatelessWidget {
         ),
         border: const UnderlineInputBorder(),
       ),
-      style: Theme.of(context).textTheme.titleSmall!.copyWith(
+      style: Theme.of(context).textTheme.titleSmall?.copyWith(
             color: AppColor.primaryText,
             fontFamily: AppStrings.fontFamilyBody,
             fontWeight: FontWeight.w600,
@@ -63,7 +63,7 @@ class MedicineDosageField extends StatelessWidget {
         ),
         border: const UnderlineInputBorder(),
       ),
-      style: Theme.of(context).textTheme.titleSmall!.copyWith(
+      style: Theme.of(context).textTheme.titleSmall?.copyWith(
             color: AppColor.primaryText,
             fontFamily: AppStrings.fontFamilyBody,
             fontWeight: FontWeight.w600,

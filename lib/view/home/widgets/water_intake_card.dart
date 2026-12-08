@@ -89,7 +89,9 @@ class WaterIntakeCard extends ConsumerWidget {
                         ),
                       ),
                       Text(
-                        waterController.litersText,
+                        l10n.waterLiters(
+                          waterController.litersValue.toStringAsFixed(1),
+                        ),
                         style: TextStyle(
                           color: AppColor.primaryText,
                           fontSize: 14,
@@ -206,7 +208,9 @@ class WaterIntakeCard extends ConsumerWidget {
                         textController.clear();
                         showAppSnackBar(
                           AppStrings.waterIntake,
-                          waterController.litersText,
+                          l10n.waterLiters(
+                            waterController.litersValue.toStringAsFixed(1),
+                          ),
                         );
                       },
                       tooltip: AppStrings.addWaterIntake,

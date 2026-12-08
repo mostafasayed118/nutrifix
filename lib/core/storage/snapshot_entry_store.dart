@@ -122,7 +122,11 @@ class SnapshotEntryStore<T> {
   }
 
   Future<void> add(T entry) async {
+    final generation = _generation;
     await load();
+    if (generation != _generation) {
+      return;
+    }
     final snapshot = List<T>.of(_entries);
     final previousNextId = _nextId;
     _entries.add(entry);
@@ -134,7 +138,7 @@ class SnapshotEntryStore<T> {
     if (trackRevision) {
       _revision++;
     }
-    await _persistOrRollback(snapshot, previousNextId);
+    await _persistOrRollback(snapshot, previousNextId, generation);
   }
 
   /// Drops the oldest entries (the front of the insertion-ordered list) once
@@ -149,7 +153,11 @@ class SnapshotEntryStore<T> {
   }
 
   Future<void> update(T entry) async {
+    final generation = _generation;
     await load();
+    if (generation != _generation) {
+      return;
+    }
     final index = _entries.indexWhere((item) => idOf(item) == idOf(entry));
     if (index == -1) {
       return;
@@ -160,18 +168,22 @@ class SnapshotEntryStore<T> {
     if (trackRevision) {
       _revision++;
     }
-    await _persistOrRollback(snapshot, previousNextId);
+    await _persistOrRollback(snapshot, previousNextId, generation);
   }
 
   Future<void> remove(int id) async {
+    final generation = _generation;
     await load();
+    if (generation != _generation) {
+      return;
+    }
     final snapshot = List<T>.of(_entries);
     final previousNextId = _nextId;
     _entries.removeWhere((entry) => idOf(entry) == id);
     if (trackRevision) {
       _revision++;
     }
-    await _persistOrRollback(snapshot, previousNextId);
+    await _persistOrRollback(snapshot, previousNextId, generation);
   }
 
   void clear() {
@@ -193,22 +205,27 @@ class SnapshotEntryStore<T> {
   Future<void> _persistOrRollback(
     List<T> snapshot,
     int previousNextId,
+    int generation,
   ) async {
     try {
       await _persist();
     } catch (error) {
-      _entries
-        ..clear()
-        ..addAll(snapshot);
-      _nextId = previousNextId;
-      if (trackRevision) {
-        _revision++;
+      // A clear (logout) during the write owns the store now: restoring the
+      // pre-mutation snapshot would resurrect the previous account's rows.
+      if (generation == _generation) {
+        _entries
+          ..clear()
+          ..addAll(snapshot);
+        _nextId = previousNextId;
+        if (trackRevision) {
+          _revision++;
+        }
+        // `write` already put the failed payload in the container map.
+        AppStorage().writeInMemory(
+          storageKey,
+          snapshot.map(toJson).toList(),
+        );
       }
-      // `write` already put the failed payload in the container map.
-      AppStorage().writeInMemory(
-        storageKey,
-        snapshot.map(toJson).toList(),
-      );
       rethrow;
     }
   }

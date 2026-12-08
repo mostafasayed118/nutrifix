@@ -212,6 +212,12 @@ abstract class AppLocalizations {
   /// **'Goal: {liters} Liters'**
   String waterGoal(String liters);
 
+  /// No description provided for @waterLiters.
+  ///
+  /// In en, this message translates to:
+  /// **'{liters} Liters'**
+  String waterLiters(String liters);
+
   /// No description provided for @reset.
   ///
   /// In en, this message translates to:
@@ -241,6 +247,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Wake up'**
   String get wakeUp;
+
+  /// No description provided for @sleepBedtimeAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Bedtime at {time}'**
+  String sleepBedtimeAt(String time);
+
+  /// No description provided for @sleepWakeUpAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Wake up at {time}'**
+  String sleepWakeUpAt(String time);
 
   /// No description provided for @repeat.
   ///
@@ -2390,6 +2408,24 @@ abstract class AppLocalizations {
   /// **'Loading'**
   String get commonLoading;
 
+  /// No description provided for @commonRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get commonRetry;
+
+  /// No description provided for @showPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get showPassword;
+
+  /// No description provided for @hidePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get hidePassword;
+
   /// No description provided for @commonGuest.
   ///
   /// In en, this message translates to:
@@ -2759,8 +2795,8 @@ abstract class AppLocalizations {
   /// No description provided for @profileAchievementHydrationProgress.
   ///
   /// In en, this message translates to:
-  /// **'{liters} of 2.0 L today'**
-  String profileAchievementHydrationProgress(String liters);
+  /// **'{liters} of {goal} L today'**
+  String profileAchievementHydrationProgress(String liters, String goal);
 
   /// No description provided for @profileAchievementFirstWorkout.
   ///

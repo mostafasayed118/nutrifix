@@ -26,11 +26,35 @@
       }
     }
   },
+  "waterLiters": "{liters} Liters",
+  "@waterLiters": {
+    "placeholders": {
+      "liters": {
+        "type": "String"
+      }
+    }
+  },
   "reset": "Reset",
   "sleepAlarms": "Sleep Alarms",
   "noSleepAlarms": "No sleep alarms yet",
   "bedtime": "Bedtime",
   "wakeUp": "Wake up",
+  "sleepBedtimeAt": "Bedtime at {time}",
+  "@sleepBedtimeAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "sleepWakeUpAt": "Wake up at {time}",
+  "@sleepWakeUpAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "repeat": "Repeat",
   "save": "Save",
   "delete": "Delete",
@@ -572,6 +596,9 @@
   "commonError": "Error",
   "commonSuccess": "Success",
   "commonLoading": "Loading",
+  "commonRetry": "Retry",
+  "showPassword": "Show password",
+  "hidePassword": "Hide password",
   "commonGuest": "Guest",
   "aiMealHomeTitle": "Meal Plan Generator",
   "aiMealFormTitle": "Meal Plan Form",
@@ -647,10 +674,13 @@
   "profileAchievementLocked": "Locked",
   "profileAchievementHydration": "Hydration",
   "profileAchievementHydrationDesc": "Drink 2.0 L of water today",
-  "profileAchievementHydrationProgress": "{liters} of 2.0 L today",
+  "profileAchievementHydrationProgress": "{liters} of {goal} L today",
   "@profileAchievementHydrationProgress": {
     "placeholders": {
       "liters": {
+        "type": "String"
+      },
+      "goal": {
         "type": "String"
       }
     }

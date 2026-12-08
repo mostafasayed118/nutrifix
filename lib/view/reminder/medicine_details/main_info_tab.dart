@@ -22,7 +22,7 @@ class MainInfoTab extends StatelessWidget {
           children: [
             Text(
               fieldTitle,
-              style: Theme.of(context).textTheme.titleSmall!.copyWith(
+              style: Theme.of(context).textTheme.titleSmall?.copyWith(
                     color: AppColor.gray,
                     fontWeight: FontWeight.w500,
                     fontFamily: AppStrings.fontFamilyBody,
@@ -32,7 +32,7 @@ class MainInfoTab extends StatelessWidget {
             SizedBox(height: (MediaQuery.of(context).size.height * 0.003)),
             Text(
               fieldInfo,
-              style: Theme.of(context).textTheme.headlineSmall!.copyWith(
+              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                     color: AppColor.black,
                     fontWeight: FontWeight.w700,
                     fontFamily: AppStrings.fontFamilyBody,

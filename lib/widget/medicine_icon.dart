@@ -20,7 +20,7 @@ class MedicineIcon extends StatelessWidget {
   /// Tag shared by every icon of one medicine, so the card-to-details Hero
   /// flight connects.
   static String heroTag(Medicine medicine) =>
-      medicine.medicineName! + medicine.medicineType!;
+      medicine.getName + medicine.getType;
 
   @override
   Widget build(BuildContext context) {

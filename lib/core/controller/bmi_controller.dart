@@ -17,11 +17,7 @@ class BmiState {
     this.bmi = '',
     this.tempBmi = 0.0,
     this.bmiStatus = '',
-    Color? statusColor,
-    Color? statusTextColor,
-  })  : gender = gender ?? AppStrings.male,
-        statusColor = statusColor ?? AppColor.primaryColor1,
-        statusTextColor = statusTextColor ?? AppColor.primaryText;
+  }) : gender = gender ?? AppStrings.male;
 
   final String gender;
   final int weight;
@@ -31,12 +27,28 @@ class BmiState {
   final double tempBmi;
   final String bmiStatus;
 
-  /// The ring fill for the current band.
-  final Color statusColor;
+  /// The ring fill for the current band. Computed from [bmiStatus] on every
+  /// read, so a palette flip recolours an already-calculated result instead
+  /// of leaving colours captured at calculation time.
+  Color get statusColor => switch (bmiStatus) {
+        'UnderWeight' => AppColor.warning,
+        'Normal' => AppColor.success,
+        'OverWeight' => AppColor.dangerSoft,
+        'OBESE' => AppColor.red,
+        'Extremely OBESE' => AppColor.black,
+        _ => AppColor.primaryColor1,
+      };
 
   /// Text-safe twin of [statusColor]; the labels use ink that clears WCAG
   /// body text on the card.
-  final Color statusTextColor;
+  Color get statusTextColor => switch (bmiStatus) {
+        'UnderWeight' => AppColor.warningText,
+        'Normal' => AppColor.successText,
+        'OverWeight' => AppColor.dangerSoftText,
+        'OBESE' => AppColor.dangerText,
+        'Extremely OBESE' => AppColor.black,
+        _ => AppColor.primaryText,
+      };
 
   BmiState copyWith({
     String? gender,
@@ -46,8 +58,6 @@ class BmiState {
     String? bmi,
     double? tempBmi,
     String? bmiStatus,
-    Color? statusColor,
-    Color? statusTextColor,
   }) {
     return BmiState(
       gender: gender ?? this.gender,
@@ -57,8 +67,6 @@ class BmiState {
       bmi: bmi ?? this.bmi,
       tempBmi: tempBmi ?? this.tempBmi,
       bmiStatus: bmiStatus ?? this.bmiStatus,
-      statusColor: statusColor ?? this.statusColor,
-      statusTextColor: statusTextColor ?? this.statusTextColor,
     );
   }
 }
@@ -139,8 +147,6 @@ class BMIController extends Notifier<BmiState> {
     state = state.copyWith(
       tempBmi: tempBmi,
       bmiStatus: band.label,
-      statusColor: band.ring,
-      statusTextColor: band.ink,
     );
   }
 

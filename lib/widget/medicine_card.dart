@@ -73,7 +73,7 @@ class MedicineCard extends StatelessWidget {
                 medicineName,
                 overflow: TextOverflow.fade,
                 textAlign: TextAlign.start,
-                style: Theme.of(context).textTheme.titleLarge!.copyWith(
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(
                       fontWeight: FontWeight.w700,
                       fontFamily: AppStrings.fontFamilyPoppins,
                       color: AppColor.black,
@@ -87,7 +87,7 @@ class MedicineCard extends StatelessWidget {
               l10n.reminderEveryNHour(medicine.interval.toString()),
               overflow: TextOverflow.fade,
               textAlign: TextAlign.start,
-              style: Theme.of(context).textTheme.bodySmall!.copyWith(
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     fontWeight: FontWeight.w500,
                     fontFamily: AppStrings.fontFamilyPoppins,
                     color: AppColor.black.withValues(alpha: 0.7),

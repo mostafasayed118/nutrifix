@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/core/ui/app_bar.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
+import 'package:nutrifix/core/utils/app_logger.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/photo_progress/models/progress_photo.dart';
@@ -26,6 +27,7 @@ class _ComparisonViewState extends ConsumerState<ComparisonView> {
   ProgressPhoto? _before;
   ProgressPhoto? _after;
   bool _loading = true;
+  bool _error = false;
 
   @override
   void initState() {
@@ -37,11 +39,26 @@ class _ComparisonViewState extends ConsumerState<ComparisonView> {
 
   Future<void> _load() async {
     if (_before != null && _after != null) {
-      setState(() => _loading = false);
+      setState(() {
+        _error = false;
+        _loading = false;
+      });
       return;
     }
     final repository = ref.read(progressPhotoProvider);
-    await repository.load();
+    try {
+      await repository.load();
+    } catch (error) {
+      AppLogger.error('_ComparisonViewState._load', error);
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _error = true;
+        _loading = false;
+      });
+      return;
+    }
     if (!mounted) {
       return;
     }
@@ -57,6 +74,7 @@ class _ComparisonViewState extends ConsumerState<ComparisonView> {
             latest.where((photo) => photo.id != _after?.id).toList();
         _before = candidates.isNotEmpty ? candidates.first : null;
       }
+      _error = false;
       _loading = false;
     });
   }
@@ -97,9 +115,29 @@ class _ComparisonViewState extends ConsumerState<ComparisonView> {
           ? Center(
               child: CircularProgressIndicator(color: AppColor.primaryColor1),
             )
-          : _before == null || _after == null || _before!.id == _after!.id
-              ? _buildEmptyState()
-              : _buildComparison(),
+          : _error
+              ? Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(l10n.errorMessage),
+                      const SizedBox(height: 12),
+                      TextButton(
+                        onPressed: () {
+                          setState(() {
+                            _loading = true;
+                            _error = false;
+                          });
+                          _load();
+                        },
+                        child: Text(l10n.commonRetry),
+                      ),
+                    ],
+                  ),
+                )
+              : _before == null || _after == null || _before!.id == _after!.id
+                  ? _buildEmptyState()
+                  : _buildComparison(),
     );
   }
 

@@ -31,7 +31,7 @@ class WaterTrackerView extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              controller.litersText,
+              l10n.waterLiters(controller.litersValue.toStringAsFixed(1)),
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: AppColor.primaryText,
@@ -41,7 +41,9 @@ class WaterTrackerView extends ConsumerWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              l10n.waterGoal('2.0'),
+              l10n.waterGoal(
+                controller.goalLitersValue.toStringAsFixed(1),
+              ),
               textAlign: TextAlign.center,
               style: TextStyle(color: AppColor.gray, fontSize: 14),
             ),

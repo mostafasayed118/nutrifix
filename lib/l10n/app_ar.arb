@@ -26,11 +26,35 @@
       }
     }
   },
+  "waterLiters": "{liters} لتر",
+  "@waterLiters": {
+    "placeholders": {
+      "liters": {
+        "type": "String"
+      }
+    }
+  },
   "reset": "إعادة تعيين",
   "sleepAlarms": "منبهات النوم",
   "noSleepAlarms": "لا توجد منبهات نوم بعد",
   "bedtime": "وقت النوم",
   "wakeUp": "الاستيقاظ",
+  "sleepBedtimeAt": "وقت النوم {time}",
+  "@sleepBedtimeAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "sleepWakeUpAt": "الاستيقاظ {time}",
+  "@sleepWakeUpAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "repeat": "التكرار",
   "save": "حفظ",
   "delete": "حذف",
@@ -572,6 +596,9 @@
   "commonError": "خطأ",
   "commonSuccess": "نجاح",
   "commonLoading": "جارٍ التحميل",
+  "commonRetry": "إعادة المحاولة",
+  "showPassword": "إظهار كلمة المرور",
+  "hidePassword": "إخفاء كلمة المرور",
   "commonGuest": "زائر",
   "aiMealHomeTitle": "مولّد خطة الوجبات",
   "aiMealFormTitle": "نموذج خطة الوجبات",
@@ -647,10 +674,13 @@
   "profileAchievementLocked": "مقفل",
   "profileAchievementHydration": "الترطيب",
   "profileAchievementHydrationDesc": "اشرب 2.0 لتر من الماء اليوم",
-  "profileAchievementHydrationProgress": "{liters} من 2.0 لتر اليوم",
+  "profileAchievementHydrationProgress": "{liters} من {goal} لتر اليوم",
   "@profileAchievementHydrationProgress": {
     "placeholders": {
       "liters": {
+        "type": "String"
+      },
+      "goal": {
         "type": "String"
       }
     }

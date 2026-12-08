@@ -73,7 +73,7 @@ class _MedicineDetailsState extends ConsumerState<MedicineDetails> {
                 },
                 child: Text(
                   AppLocalizations.of(context).profileEditButton,
-                  style: Theme.of(context).textTheme.titleMedium!.copyWith(
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
                         color: AppColor.primaryText,
                         fontSize: Responsive.of(context).resolveFontSize(15),
                         fontWeight: FontWeight.w700,
@@ -98,7 +98,7 @@ class _MedicineDetailsState extends ConsumerState<MedicineDetails> {
                 },
                 child: Text(
                   AppStrings.delete,
-                  style: Theme.of(context).textTheme.titleMedium!.copyWith(
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
                         color: AppColor.onPrimary,
                         fontSize: Responsive.of(context).resolveFontSize(15),
                         fontWeight: FontWeight.w700,
@@ -141,7 +141,7 @@ class _MedicineDetailsState extends ConsumerState<MedicineDetails> {
               },
               child: Text(
                 AppStrings.cancel,
-                style: Theme.of(context).textTheme.bodySmall!.copyWith(
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       fontWeight: FontWeight.w500,
                       fontFamily: AppStrings.fontFamilyBody,
                       fontSize: Responsive.of(context).resolveFontSize(12),
@@ -168,7 +168,7 @@ class _MedicineDetailsState extends ConsumerState<MedicineDetails> {
               },
               child: Text(
                 AppStrings.ok,
-                style: Theme.of(context).textTheme.bodySmall!.copyWith(
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       color: kSecondaryColor,
                       fontWeight: FontWeight.w500,
                       fontFamily: AppStrings.fontFamilyBody,

@@ -112,24 +112,29 @@ class _LoginViewState extends ConsumerState<LoginView> {
                         obscureText: hidePassword,
                         iconPath: AppAssets.passwordIcon,
                         keyboardType: TextInputType.visiblePassword,
-                        rightIcon: TextButton(
-                          onPressed: () {
-                            setState(() {
-                              hidePassword = !hidePassword;
-                            });
-                          },
-                          child: Container(
-                            alignment: Alignment.center,
-                            width: 22,
-                            height: 22,
-                            child: hidePassword
-                                ? Image.asset(
-                                    AppAssets.passwordEyeIcon,
-                                    width: 22,
-                                    height: 22,
-                                    fit: BoxFit.contain,
-                                  )
-                                : Image.asset(AppAssets.passwordOfEyeIcon),
+                        rightIcon: Tooltip(
+                          message: hidePassword
+                              ? l10n.showPassword
+                              : l10n.hidePassword,
+                          child: TextButton(
+                            onPressed: () {
+                              setState(() {
+                                hidePassword = !hidePassword;
+                              });
+                            },
+                            child: Container(
+                              alignment: Alignment.center,
+                              width: 48,
+                              height: 48,
+                              child: hidePassword
+                                  ? Image.asset(
+                                      AppAssets.passwordEyeIcon,
+                                      width: 22,
+                                      height: 22,
+                                      fit: BoxFit.contain,
+                                    )
+                                  : Image.asset(AppAssets.passwordOfEyeIcon),
+                            ),
                           ),
                         ),
                       ),

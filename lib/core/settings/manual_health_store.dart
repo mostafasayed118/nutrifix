@@ -21,8 +21,12 @@ class ManualHealthStore {
       '${date.month.toString().padLeft(2, '0')}-'
       '${date.day.toString().padLeft(2, '0')}';
 
-  Map<String, dynamic> _all() =>
-      Map<String, dynamic>.from(_storage.read<Map>(key) ?? <String, dynamic>{});
+  Map<String, dynamic> _all() {
+    final Object? stored = _storage.read<Object?>(key);
+    return stored is Map
+        ? Map<String, dynamic>.from(stored)
+        : <String, dynamic>{};
+  }
 
   Map<String, dynamic>? entryFor(DateTime date) {
     final value = _all()[dateKey(date)];
@@ -47,9 +51,10 @@ class ManualHealthStore {
   Future<void> _write(DateTime date, String field, int value) async {
     final all = _all();
     final entryKey = dateKey(date);
-    final entry = Map<String, dynamic>.from(
-      all[entryKey] as Map? ?? <String, dynamic>{},
-    );
+    final storedEntry = all[entryKey];
+    final entry = storedEntry is Map
+        ? Map<String, dynamic>.from(storedEntry)
+        : <String, dynamic>{};
     entry[field] = value;
     entry['source'] = sourceManual;
     entry['updatedAt'] = DateTime.now().toIso8601String();

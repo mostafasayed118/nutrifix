@@ -25,7 +25,7 @@ class ExtendedInfoTab extends StatelessWidget {
                 bottom: (MediaQuery.of(context).size.height * 0.01)),
             child: Text(
               fieldTitle,
-              style: Theme.of(context).textTheme.titleSmall!.copyWith(
+              style: Theme.of(context).textTheme.titleSmall?.copyWith(
                     color: AppColor.primaryColor4,
                     fontWeight: FontWeight.w500,
                     fontFamily: AppStrings.fontFamilyBody,
@@ -35,7 +35,7 @@ class ExtendedInfoTab extends StatelessWidget {
           ),
           Text(
             fieldInfo,
-            style: Theme.of(context).textTheme.bodySmall!.copyWith(
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: AppColor.primaryText,
                   fontWeight: FontWeight.w700,
                   fontFamily: AppStrings.fontFamilyBody,

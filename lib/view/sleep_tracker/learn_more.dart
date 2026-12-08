@@ -17,7 +17,7 @@ class LearnMoreSleep extends StatelessWidget {
         leading: appBarBackButton(
           margin: const EdgeInsets.all(10),
           onTap: () {
-            AppRoutes.navigate(context, AppRoutes.sleepTracker);
+            AppRoutes.pop(context);
           },
         ),
         title: appBarTitle(AppStrings.idealSleep),

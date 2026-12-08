@@ -5,55 +5,34 @@ class AppColor {
   /// flag re-themes the whole app on the next rebuild.
   static bool isDark = false;
 
-  /// Dark counterpart of every palette member. Brand hues stay close to their
-  /// light values (only lifted where the dark surface needs the contrast);
-  /// surfaces and text are inverted.
-  static const Map<String, Color> _dark = <String, Color>{
-    'primaryColor1': Color(0xff2FA3AB),
-    'primaryColor2': Color(0xff2FA3AB),
-    'primaryColor3': Color(0xff45B3B8),
-    'primaryColor4': Color(0xff006692),
-    'primaryColor6': Color(0xff48AB5F),
-    'primaryColor7': Color(0xff00FF0A),
-    'primaryColor8': Color(0xffC58BF2),
-    'secondaryColor1': Color(0xff2A2A33),
-    'secondaryColor2': Color(0xff3A3A44),
-    'secondaryColor3': Color(0xffE89770),
-    'secondaryColor4': Color(0xffA9D4FF),
-    'secondaryColor5': Color(0xffA3B1FF),
-    'black': Color(0xfff2f2f4),
-    'gray': Color(0xffB4AEB6),
-    'lightGray': Color(0xff1E1E24),
-    'red': Color(0xffFFB4AB),
-    'white': Color(0xff1C1C22),
-    'backgroundColor': Color(0xff101014),
-  };
-
+  // Dark counterparts are inlined per getter: brand hues stay close to their
+  // light values (only lifted where the dark surface needs the contrast);
+  // surfaces and text are inverted.
   static Color get primaryColor1 =>
-      isDark ? _dark['primaryColor1']! : const Color(0xff016A70);
+      isDark ? const Color(0xFF2FA3AB) : const Color(0xFF016A70);
   static Color get primaryColor2 =>
-      isDark ? _dark['primaryColor2']! : const Color(0xff016A70);
+      isDark ? const Color(0xFF2FA3AB) : const Color(0xFF016A70);
   static Color get primaryColor3 =>
-      isDark ? _dark['primaryColor3']! : const Color(0xff349A9F);
+      isDark ? const Color(0xFF45B3B8) : const Color(0xFF349A9F);
   static Color get primaryColor4 =>
-      isDark ? _dark['primaryColor4']! : const Color(0xff006692);
+      isDark ? const Color(0xFF006692) : const Color(0xFF006692);
   static Color get primaryColor6 =>
-      isDark ? _dark['primaryColor6']! : const Color(0xff146D24);
+      isDark ? const Color(0xFF48AB5F) : const Color(0xFF146D24);
   static Color get primaryColor7 =>
-      isDark ? _dark['primaryColor7']! : const Color(0xff00FF0A);
+      isDark ? const Color(0xFF00FF0A) : const Color(0xFF00FF0A);
   static Color get primaryColor8 =>
-      isDark ? _dark['primaryColor8']! : const Color(0xffC58BF2);
+      isDark ? const Color(0xFFC58BF2) : const Color(0xFFC58BF2);
   //
   static Color get secondaryColor1 =>
-      isDark ? _dark['secondaryColor1']! : const Color(0xffFFFFFF);
+      isDark ? const Color(0xFF2A2A33) : const Color(0xFFFFFFFF);
   static Color get secondaryColor2 =>
-      isDark ? _dark['secondaryColor2']! : const Color(0xffF9EAEB);
+      isDark ? const Color(0xFF3A3A44) : const Color(0xFFF9EAEB);
   static Color get secondaryColor3 =>
-      isDark ? _dark['secondaryColor3']! : const Color(0xffE0855C);
+      isDark ? const Color(0xFFE89770) : const Color(0xFFE0855C);
   static Color get secondaryColor4 =>
-      isDark ? _dark['secondaryColor4']! : const Color(0xff9DCEFF);
+      isDark ? const Color(0xFFA9D4FF) : const Color(0xFF9DCEFF);
   static Color get secondaryColor5 =>
-      isDark ? _dark['secondaryColor5']! : const Color(0xff92A3FD);
+      isDark ? const Color(0xFFA3B1FF) : const Color(0xFF92A3FD);
 
   static List<Color> get primaryG1 => isDark
       ? const [Color(0xff1A5F88), Color(0xff357A3C)]
@@ -75,14 +54,18 @@ class AppColor {
       ? const [Color(0xff357A3C), Color(0xff1A5F88)]
       : [primaryColor1, primaryColor4];
 
-  static Color get black => isDark ? _dark['black']! : const Color(0xff211A1B);
-  static Color get gray => isDark ? _dark['gray']! : const Color(0xff3E4949);
+  static Color get black =>
+      isDark ? const Color(0xFFF2F2F4) : const Color(0xFF211A1B);
+  static Color get gray =>
+      isDark ? const Color(0xFFB4AEB6) : const Color(0xFF3E4949);
   static Color get lightGray =>
-      isDark ? _dark['lightGray']! : const Color(0xffFFF0F1);
-  static Color get red => isDark ? _dark['red']! : const Color(0xffBA1A1A);
-  static Color get white => isDark ? _dark['white']! : const Color(0xffFFFFFF);
+      isDark ? const Color(0xFF1E1E24) : const Color(0xFFFFF0F1);
+  static Color get red =>
+      isDark ? const Color(0xFFFFB4AB) : const Color(0xFFBA1A1A);
+  static Color get white =>
+      isDark ? const Color(0xFF1C1C22) : const Color(0xFFFFFFFF);
   static Color get backgroundColor =>
-      isDark ? _dark['backgroundColor']! : const Color(0xffFFF8F7);
+      isDark ? const Color(0xFF101014) : const Color(0xFFFFF8F7);
 
   /// Foreground for content drawn ON a primary/brand surface (button label,
   /// icon, text on a brand card or gradient). Stays light in both themes so

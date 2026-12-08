@@ -68,6 +68,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String waterLiters(String liters) {
+    return '$liters Liters';
+  }
+
+  @override
   String get reset => 'Reset';
 
   @override
@@ -81,6 +86,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get wakeUp => 'Wake up';
+
+  @override
+  String sleepBedtimeAt(String time) {
+    return 'Bedtime at $time';
+  }
+
+  @override
+  String sleepWakeUpAt(String time) {
+    return 'Wake up at $time';
+  }
 
   @override
   String get repeat => 'Repeat';
@@ -1241,6 +1256,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonLoading => 'Loading';
 
   @override
+  String get commonRetry => 'Retry';
+
+  @override
+  String get showPassword => 'Show password';
+
+  @override
+  String get hidePassword => 'Hide password';
+
+  @override
   String get commonGuest => 'Guest';
 
   @override
@@ -1429,8 +1453,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileAchievementHydrationDesc => 'Drink 2.0 L of water today';
 
   @override
-  String profileAchievementHydrationProgress(String liters) {
-    return '$liters of 2.0 L today';
+  String profileAchievementHydrationProgress(String liters, String goal) {
+    return '$liters of $goal L today';
   }
 
   @override

@@ -25,6 +25,7 @@ class NutritionViewNew extends ConsumerWidget {
         title: appBarTitle(l10n.aiNutritionInformationTitle),
         actions: [
           IconButton(
+            tooltip: l10n.save,
             icon: Icon(Icons.save, color: AppColor.primaryText, size: 30),
             onPressed: ref.read(nutritionProvider.notifier).saveRequest,
           ),
@@ -37,7 +38,6 @@ class NutritionViewNew extends ConsumerWidget {
       ),
       backgroundColor: AppColor.backgroundColor,
       body: SingleChildScrollView(
-        physics: const NeverScrollableScrollPhysics(),
         child: Center(
           child: NutritionCardNew(
             title: data.title,

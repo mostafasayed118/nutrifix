@@ -102,7 +102,10 @@ class _SleepAddAlarmViewState extends ConsumerState<SleepAddAlarmView> {
         vibrate: positive,
       );
       try {
-        await SleepAlarmScheduler.schedule(alarm);
+        await SleepAlarmScheduler.schedule(
+          alarm,
+          mounted ? AppLocalizations.of(context) : null,
+        );
       } catch (error) {
         if (!mounted) {
           return;
@@ -180,7 +183,10 @@ class _SleepAddAlarmViewState extends ConsumerState<SleepAddAlarmView> {
     try {
       await SleepAlarmScheduler.cancel(editing);
       if (updated.enabled) {
-        await SleepAlarmScheduler.schedule(updated);
+        await SleepAlarmScheduler.schedule(
+          updated,
+          mounted ? AppLocalizations.of(context) : null,
+        );
       }
     } catch (error) {
       try {
@@ -191,7 +197,10 @@ class _SleepAddAlarmViewState extends ConsumerState<SleepAddAlarmView> {
       }
       if (editing.enabled) {
         try {
-          await SleepAlarmScheduler.schedule(editing);
+          await SleepAlarmScheduler.schedule(
+            editing,
+            mounted ? AppLocalizations.of(context) : null,
+          );
         } catch (rollbackError) {
           AppLogger.error(
             '_SleepAddAlarmViewState._saveEdit reschedule',

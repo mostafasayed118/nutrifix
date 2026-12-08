@@ -42,7 +42,7 @@ class _IntervalSelectionState extends ConsumerState<IntervalSelection> {
         children: [
           Text(
             l10n.reminderIntervalPrompt,
-            style: Theme.of(context).textTheme.titleSmall!.copyWith(
+            style: Theme.of(context).textTheme.titleSmall?.copyWith(
                   color: kTextColor,
                   fontFamily: AppStrings.fontFamilyBody,
                   fontWeight: FontWeight.w600,
@@ -56,7 +56,7 @@ class _IntervalSelectionState extends ConsumerState<IntervalSelection> {
             hint: _selected == 0
                 ? Text(
                     l10n.reminderIntervalHint,
-                    style: Theme.of(context).textTheme.bodySmall!.copyWith(
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           fontFamily: AppStrings.fontFamilyBody,
                           fontWeight: FontWeight.w500,
                           fontSize: Responsive.of(context).resolveFontSize(11),
@@ -71,7 +71,7 @@ class _IntervalSelectionState extends ConsumerState<IntervalSelection> {
                 value: value,
                 child: Text(
                   value.toString(),
-                  style: Theme.of(context).textTheme.bodySmall!.copyWith(
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         color: AppColor.primaryText,
                         fontFamily: AppStrings.fontFamilyBody,
                         fontWeight: FontWeight.w700,
@@ -81,8 +81,11 @@ class _IntervalSelectionState extends ConsumerState<IntervalSelection> {
               );
             }).toList(),
             onChanged: (newVal) {
+              if (newVal == null) {
+                return;
+              }
               setState(() {
-                _selected = newVal!;
+                _selected = newVal;
                 ref.read(newEntryProvider.notifier).updateInterval(newVal);
               });
             },
@@ -91,7 +94,7 @@ class _IntervalSelectionState extends ConsumerState<IntervalSelection> {
             _selected == 1
                 ? l10n.reminderIntervalHour
                 : l10n.reminderIntervalHours,
-            style: Theme.of(context).textTheme.titleSmall!.copyWith(
+            style: Theme.of(context).textTheme.titleSmall?.copyWith(
                   color: kTextColor,
                   fontFamily: AppStrings.fontFamilyBody,
                   fontWeight: FontWeight.w700,

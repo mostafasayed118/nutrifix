@@ -43,7 +43,7 @@ class NewEntrySubmitButton extends StatelessWidget {
             child: Center(
               child: Text(
                 l10n.confirm,
-                style: Theme.of(context).textTheme.titleSmall!.copyWith(
+                style: Theme.of(context).textTheme.titleSmall?.copyWith(
                       color: AppColor.primaryText,
                       fontFamily: AppStrings.fontFamilyBody,
                       fontWeight: FontWeight.w700,

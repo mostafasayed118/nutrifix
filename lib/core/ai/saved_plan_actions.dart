@@ -23,11 +23,20 @@ mixin SavedPlanActions<T> {
   String get saveLogLabel;
   String get deleteLogLabel;
 
+  /// Account epoch of the owning view model; bumped on logout so a save or
+  /// delete that finishes afterwards does not report success into the next
+  /// account. Defaults keep non-Riverpod implementers compiling.
+  int get planAccountEpoch => 0;
+
+  /// Whether the owning view model is still mounted.
+  bool get planActionMounted => true;
+
   Future<bool> savePlan() async {
     final plan = pendingPlan;
     if (plan == null) {
       return false;
     }
+    final epoch = planAccountEpoch;
     final store = savedPlans;
     if (store.contains(title: plan.title, description: plan.description)) {
       showPlanSavedSnackBar(savedSuccessMessage);
@@ -36,8 +45,14 @@ mixin SavedPlanActions<T> {
     try {
       await store.save(title: plan.title, description: plan.description);
     } catch (error) {
+      if (epoch != planAccountEpoch || !planActionMounted) {
+        return false;
+      }
       AppLogger.error(saveLogLabel, error);
       showPlanFailureSnackBar(AppStrings.aiSaveFailed);
+      return false;
+    }
+    if (epoch != planAccountEpoch || !planActionMounted) {
       return false;
     }
     showPlanSavedSnackBar(savedSuccessMessage);
@@ -45,6 +60,7 @@ mixin SavedPlanActions<T> {
   }
 
   Future<bool> deletePlan(int index) async {
+    final epoch = planAccountEpoch;
     final store = savedPlans;
     if (index < 0 || index >= store.read().length) {
       return false;
@@ -52,8 +68,14 @@ mixin SavedPlanActions<T> {
     try {
       await store.deleteAt(index);
     } catch (error) {
+      if (epoch != planAccountEpoch || !planActionMounted) {
+        return false;
+      }
       AppLogger.error(deleteLogLabel, error);
       showPlanFailureSnackBar(AppStrings.aiDeleteFailed);
+      return false;
+    }
+    if (epoch != planAccountEpoch || !planActionMounted) {
       return false;
     }
     showPlanSavedSnackBar(deletedSuccessMessage);

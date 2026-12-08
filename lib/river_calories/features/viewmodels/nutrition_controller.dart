@@ -176,7 +176,7 @@ class NutritionControllerNew extends Notifier<NutritionState> {
       _showFailure(AppStrings.aiSaveFailed);
       return false;
     }
-    if (!ref.mounted) {
+    if (epoch != _accountEpoch || !ref.mounted) {
       return false;
     }
     _showSuccess(AppStrings.aiCaloriesRequestSaved);
@@ -205,7 +205,7 @@ class NutritionControllerNew extends Notifier<NutritionState> {
       _showFailure(AppStrings.aiDeleteFailed);
       return false;
     }
-    if (!ref.mounted) {
+    if (epoch != _accountEpoch || !ref.mounted) {
       return false;
     }
     _showSuccess(AppStrings.aiCaloriesRequestDeleted);

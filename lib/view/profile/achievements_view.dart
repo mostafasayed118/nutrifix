@@ -16,7 +16,13 @@ class AchievementsView extends ConsumerStatefulWidget {
 }
 
 class _AchievementsViewState extends ConsumerState<AchievementsView> {
-  late final Future<void> _loading = _loadData();
+  late Future<void> _loading;
+
+  @override
+  void initState() {
+    super.initState();
+    _loading = _loadData();
+  }
 
   Future<void> _loadData() async {
     await Future.wait([
@@ -48,6 +54,23 @@ class _AchievementsViewState extends ConsumerState<AchievementsView> {
         builder: (context, snapshot) {
           if (snapshot.connectionState != ConnectionState.done) {
             return const Center(child: CircularProgressIndicator());
+          }
+          if (snapshot.hasError) {
+            return Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(l10n.errorMessage),
+                  const SizedBox(height: 12),
+                  TextButton(
+                    onPressed: () {
+                      setState(() => _loading = _loadData());
+                    },
+                    child: Text(l10n.commonRetry),
+                  ),
+                ],
+              ),
+            );
           }
           final achievements = _buildAchievements(l10n);
           final unlockedCount =
@@ -133,7 +156,10 @@ class _AchievementsViewState extends ConsumerState<AchievementsView> {
     return [
       _Achievement(
         title: l10n.profileAchievementHydration,
-        description: l10n.profileAchievementHydrationProgress(water.litersText),
+        description: l10n.profileAchievementHydrationProgress(
+          water.litersValue.toStringAsFixed(1),
+          water.goalLitersValue.toStringAsFixed(1),
+        ),
         icon: Icons.water_drop,
         unlocked: waterMl >= WaterController.dailyGoalMl,
       ),

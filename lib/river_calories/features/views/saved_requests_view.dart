@@ -50,7 +50,7 @@ class SavedRequestsView extends ConsumerWidget {
               itemBuilder: (context, index) {
                 final request = requests[index];
                 return Dismissible(
-                  key: UniqueKey(),
+                  key: ObjectKey(request),
                   confirmDismiss: (direction) =>
                       ref.read(nutritionProvider.notifier).deleteRequest(index),
                   onDismissed: (direction) {},

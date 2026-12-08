@@ -77,7 +77,7 @@ class MedicineTypeColumn extends ConsumerWidget {
               child: Center(
                 child: Text(
                   name,
-                  style: Theme.of(context).textTheme.titleSmall!.copyWith(
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
                         color: isSelected
                             ? AppColor.onPrimary
                             : AppColor.primaryText,

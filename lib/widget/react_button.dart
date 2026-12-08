@@ -17,8 +17,7 @@ class MyReactButton extends StatelessWidget {
     return InkWell(
       onTap: onPress,
       child: Container(
-        height: 56,
-        width: 320,
+        constraints: const BoxConstraints(maxWidth: 320, minHeight: 56),
         padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(14),
@@ -35,13 +34,18 @@ class MyReactButton extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const SizedBox(width: 10),
-            Text(
-              btnName,
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-                color: AppColor.primaryText,
+            Icon(icon, color: AppColor.primaryText),
+            const SizedBox(width: 8),
+            Flexible(
+              child: Text(
+                btnName,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  color: AppColor.primaryText,
+                ),
               ),
             ),
           ],
