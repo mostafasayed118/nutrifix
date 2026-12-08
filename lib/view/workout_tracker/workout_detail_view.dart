@@ -5,11 +5,13 @@ import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/workout_tracker/exercises_step_details.dart';
+import 'package:nutrifix/view/workout_tracker/models/exercise_step_details_data.dart';
+import 'package:nutrifix/view/workout_tracker/models/workout_detail_data.dart';
 import 'package:nutrifix/widget/icon_title_next_row.dart';
 import 'package:nutrifix/widget/normal_button.dart';
 
 class WorkoutDetailView extends StatefulWidget {
-  final Map dObj;
+  final WorkoutDetailData dObj;
   const WorkoutDetailView({super.key, required this.dObj});
 
   @override
@@ -25,35 +27,22 @@ class _WorkoutDetailViewState extends State<WorkoutDetailView> {
     final l10n = AppLocalizations.of(context);
     // Equipment/exercises/difficulty come from the scheduled entry when the
     // creating flow recorded them; nothing is invented when they are absent.
-    final equipment = widget.dObj["equipment"] is List
-        ? (widget.dObj["equipment"] as List)
-            .map((item) => item.toString())
-            .where((item) => item.trim().isNotEmpty)
-            .toList()
-        : const <String>[];
-    final difficulty = widget.dObj["difficulty"]?.toString().trim() ?? '';
+    final data = widget.dObj;
+    final equipment =
+        data.equipment.where((item) => item.trim().isNotEmpty).toList();
+    final difficulty = data.difficulty.trim();
 
     final metrics = <String>[
-      if (widget.dObj["exercises"]?.toString().trim().isNotEmpty ?? false)
-        widget.dObj["exercises"].toString(),
-      if (widget.dObj["time"]?.toString().trim().isNotEmpty ?? false)
-        widget.dObj["time"].toString(),
-      if (widget.dObj["duration"] is num)
-        l10n.workoutRowDurationMinutes(
-          (widget.dObj["duration"] as num).toInt().toString(),
-        ),
-      if (widget.dObj["calories"] is num)
-        l10n.workoutCaloriesBurn((widget.dObj["calories"] as num).toInt()),
+      if (data.exercisesLabel.trim().isNotEmpty) data.exercisesLabel,
+      if (data.time.trim().isNotEmpty) data.time,
+      if (data.durationMinutes != null)
+        l10n.workoutRowDurationMinutes(data.durationMinutes.toString()),
+      if (data.calories != null) l10n.workoutCaloriesBurn(data.calories!),
     ];
-    final schedule = widget.dObj["schedule"]?.toString().trim() ?? '';
-    final entryId = (widget.dObj["id"] as num?)?.toInt();
+    final schedule = data.schedule.trim();
+    final entryId = data.id;
 
-    final exerciseList = widget.dObj["exerciseList"] is List
-        ? [
-            for (final item in widget.dObj["exerciseList"] as List)
-              if (item is Map) Map<String, dynamic>.from(item),
-          ]
-        : const <Map<String, dynamic>>[];
+    final exerciseList = data.exercises;
     return Container(
       decoration: BoxDecoration(
         gradient: LinearGradient(colors: AppColor.primaryG1),
@@ -163,7 +152,7 @@ class _WorkoutDetailViewState extends State<WorkoutDetailView> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  widget.dObj["title"].toString(),
+                                  data.title,
                                   style: TextStyle(
                                     color: AppColor.black,
                                     fontSize: 16,
@@ -316,20 +305,19 @@ class _WorkoutDetailViewState extends State<WorkoutDetailView> {
                             final exercise = exerciseList[index];
                             return ListTile(
                               leading: const Icon(Icons.fitness_center),
-                              title: Text(exercise["name"]?.toString() ?? ''),
-                              trailing: (exercise["detail"]
-                                          ?.toString()
-                                          .trim()
-                                          .isNotEmpty ??
-                                      false)
-                                  ? Text(exercise["detail"].toString())
+                              title: Text(exercise.name),
+                              trailing: exercise.detail.trim().isNotEmpty
+                                  ? Text(exercise.detail)
                                   : null,
                               onTap: () {
                                 Navigator.push(
                                   context,
                                   MaterialPageRoute(
                                     builder: (context) => ExercisesStepDetails(
-                                      eObj: exercise,
+                                      eObj: WorkoutStepDetailsData(
+                                        title: exercise.name,
+                                        value: exercise.detail,
+                                      ),
                                       entryId: entryId,
                                     ),
                                   ),
@@ -363,7 +351,9 @@ class _WorkoutDetailViewState extends State<WorkoutDetailView> {
                               context,
                               MaterialPageRoute(
                                 builder: (context) => ExercisesStepDetails(
-                                  eObj: {"title": l10n.workoutExerciseWarmUp},
+                                  eObj: WorkoutStepDetailsData(
+                                    title: l10n.workoutExerciseWarmUp,
+                                  ),
                                   entryId: entryId,
                                 ),
                               ),

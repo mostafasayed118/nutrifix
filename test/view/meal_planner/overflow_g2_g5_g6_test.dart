@@ -9,6 +9,7 @@ import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/meal_planner/food_info_details_view.dart';
 import 'package:nutrifix/view/meal_planner/meal_schedule_store.dart';
 import 'package:nutrifix/view/meal_planner/meal_schedule_view.dart';
+import 'package:nutrifix/view/meal_planner/models/meal_catalog_item.dart';
 import 'package:nutrifix/widget/meal_category_cell.dart';
 
 import '../../support/pump_app.dart';
@@ -45,8 +46,8 @@ void main() {
       _host(
         home: const Scaffold(
           body: FoodInfoDetailsView(
-            dObj: <String, Object>{},
-            mObj: <String, Object>{},
+            dObj: MealCatalogItem(),
+            mObj: MealCatalogItem(),
           ),
         ),
       ),
@@ -74,10 +75,10 @@ void main() {
                 for (int i = 0; i < 4; i++)
                   MealCategoryCell(
                     index: i,
-                    cObj: const <String, Object>{
-                      'image': 'assets/images/logo_1.png',
-                      'name': 'Category',
-                    },
+                    cObj: const MealCatalogItem(
+                      image: 'assets/images/logo_1.png',
+                      name: 'Category',
+                    ),
                   ),
               ],
             ),

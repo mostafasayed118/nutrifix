@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
+import 'package:nutrifix/view/meal_planner/models/meal_catalog_item.dart';
 import 'package:nutrifix/widget/find_eat_cell.dart';
 
 /// Horizontally scrolling "find something to eat" catalog strip.
@@ -15,9 +16,9 @@ class MealPlannerFindEatSection extends StatelessWidget {
   });
 
   final AppLocalizations l10n;
-  final List items;
+  final List<MealCatalogItem> items;
   final double stripHeight;
-  final ValueChanged<Map> onOpen;
+  final ValueChanged<MealCatalogItem> onOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -45,7 +46,7 @@ class MealPlannerFindEatSection extends StatelessWidget {
             scrollDirection: Axis.horizontal,
             itemCount: items.length,
             itemBuilder: (context, index) {
-              var fObj = items[index] as Map? ?? {};
+              var fObj = items[index];
               return InkWell(
                 onTap: () {
                   onOpen(fObj);

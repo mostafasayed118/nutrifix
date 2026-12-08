@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/view/meal_planner/models/meal_catalog_item.dart';
 import 'package:nutrifix/widget/normal_button.dart';
 
 class MealRecommendCell extends StatelessWidget {
-  final Map fObj;
+  final MealCatalogItem fObj;
   final int index;
   final VoidCallback onPressed;
   const MealRecommendCell({
@@ -34,8 +35,14 @@ class MealRecommendCell extends StatelessWidget {
               final imageSize = constraints.hasBoundedWidth
                   ? constraints.maxWidth * 0.6
                   : 120.0;
+              if (fObj.image.isEmpty) {
+                return SizedBox(
+                  width: imageSize,
+                  height: imageSize * 0.85,
+                );
+              }
               return Image.asset(
-                fObj["image"].toString(),
+                fObj.image,
                 width: imageSize,
                 height: imageSize * 0.85,
                 fit: BoxFit.contain,
@@ -46,7 +53,7 @@ class MealRecommendCell extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 15),
             child: Text(
-              fObj["name"],
+              fObj.name,
               style: TextStyle(
                 color: AppColor.black,
                 fontSize: 16,
@@ -59,7 +66,7 @@ class MealRecommendCell extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 15),
             child: Text(
-              "${fObj["size"]} | ${fObj["time"]} | ${fObj["kcal"]}",
+              "${fObj.size} | ${fObj.time} | ${fObj.kcal}",
               style: TextStyle(
                 color: AppColor.gray,
                 fontSize: 12,

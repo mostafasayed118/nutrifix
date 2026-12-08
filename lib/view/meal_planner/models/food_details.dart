@@ -1,3 +1,5 @@
+import 'package:nutrifix/view/meal_planner/models/meal_catalog_item.dart';
+
 /// One macro chip in the food details nutrition strip.
 class NutritionFact {
   const NutritionFact({required this.image, required this.value});
@@ -14,14 +16,11 @@ class FoodIngredient {
   final String amount;
 }
 
-/// Typed view over the stringly-typed food catalog maps.
+/// Typed view over the food catalog entries.
 ///
-/// The catalog (`meal_food_details_view.dart`) still hands the route two
-/// plain maps:
 /// [meal] is the schedule meal the CTA adds to, [food] is the selected
-/// catalog food. This model is the only place that knows their string keys,
-/// including the positional `ingredientName$i` / `ingredientAmount$i` /
-/// `step$i` pairs, so the view and its section widgets never index a raw map.
+/// catalog food. Both arrive as typed [MealCatalogItem]s, so this model
+/// only derives the display and schedule values from typed fields.
 class FoodDetails {
   const FoodDetails({
     required this.mealName,
@@ -44,8 +43,8 @@ class FoodDetails {
   /// `mObj` name, shown in the add-to-meal CTA.
   final String mealName;
 
-  /// `dObj` name as the header renders it (`toString()`, so a missing name
-  /// still shows the old `null` label instead of silently disappearing).
+  /// The selected food name as the header renders it (empty when absent,
+  /// never the literal `null` the old map rendering produced).
   final String title;
 
   /// `dObj` name as the schedule entry stores it (empty when absent).
@@ -76,73 +75,71 @@ class FoodDetails {
   final String? scheduleDescription;
 
   factory FoodDetails.fromCatalog({
-    required Map meal,
-    required Map food,
+    required MealCatalogItem meal,
+    required MealCatalogItem food,
   }) {
-    final ingredients = <FoodIngredient>[];
-    final steps = <String>[];
-    for (var i = 1; i <= 4; i++) {
-      final name = _field(food, 'ingredientName$i');
-      final amount = _field(food, 'ingredientAmount$i');
-      if (name != null && amount != null) {
-        ingredients.add(FoodIngredient(name: name, amount: amount));
-      }
-      final step = _field(food, 'step$i');
-      if (step != null) {
-        steps.add(step);
-      }
-    }
+    final ingredients = <FoodIngredient>[
+      for (final ingredient in food.ingredients)
+        if (_clean(ingredient.name) != null &&
+            _clean(ingredient.amount) != null)
+          FoodIngredient(
+            name: _clean(ingredient.name)!,
+            amount: _clean(ingredient.amount)!,
+          ),
+    ];
+    final steps = <String>[
+      for (final step in food.steps)
+        if (_clean(step) != null) _clean(step)!,
+    ];
 
     final nutrition = <NutritionFact>[];
-    void addFact(String key, String image) {
-      final value = _field(food, key);
-      if (value != null) {
-        nutrition.add(NutritionFact(image: image, value: value));
+    void addFact(String value, String image) {
+      final cleaned = _clean(value);
+      if (cleaned != null) {
+        nutrition.add(NutritionFact(image: image, value: cleaned));
       }
     }
 
-    addFact('kcal', 'assets/images/burn.png');
-    addFact('fats', 'assets/images/egg.png');
-    addFact('proteins', 'assets/images/proteins.png');
-    addFact('carbs', 'assets/images/carbo.png');
+    addFact(food.kcal, 'assets/images/burn.png');
+    addFact(food.fats, 'assets/images/egg.png');
+    addFact(food.proteins, 'assets/images/proteins.png');
+    addFact(food.carbs, 'assets/images/carbo.png');
 
     final rawScheduleImage =
-        food['b_image']?.toString() ?? food['image']?.toString();
-    final trimmedScheduleImage = rawScheduleImage?.trim();
+        food.bigImage.isNotEmpty ? food.bigImage : food.image;
+    final trimmedScheduleImage = rawScheduleImage.trim();
 
     return FoodDetails(
-      mealName: meal['name'].toString(),
-      title: food['name'].toString(),
-      scheduleFoodName: food['name']?.toString() ?? '',
-      imagePath: _field(food, 'b_image') ?? _field(food, 'image'),
-      description: _field(food, 'description'),
-      facts: <String?>[_field(food, 'size'), _field(food, 'time')]
+      mealName: meal.name,
+      title: food.name,
+      scheduleFoodName: food.name,
+      imagePath: _clean(food.bigImage) ?? _clean(food.image),
+      description: _clean(food.description),
+      facts: <String?>[_clean(food.size), _clean(food.time)]
           .whereType<String>()
           .join(' · '),
       nutrition: nutrition,
       ingredients: ingredients,
       steps: steps,
-      calories: _firstInt(food['kcal']?.toString() ?? ''),
-      proteinGrams: _grams(food, 'proteins'),
-      carbsGrams: _grams(food, 'carbs'),
-      fatsGrams: _grams(food, 'fats'),
+      calories: _firstInt(food.kcal),
+      proteinGrams: _grams(food.proteins),
+      carbsGrams: _grams(food.carbs),
+      fatsGrams: _grams(food.fats),
       scheduleImagePath:
-          trimmedScheduleImage == null || trimmedScheduleImage.isEmpty
-              ? null
-              : trimmedScheduleImage,
-      scheduleDescription: food['description']?.toString(),
+          trimmedScheduleImage.isEmpty ? null : trimmedScheduleImage,
+      scheduleDescription: food.description.isEmpty ? null : food.description,
     );
   }
 }
 
 /// A catalog field as display text: trimmed, with empty and literal `null`
 /// values treated as absent.
-String? _field(Map food, String key) {
-  final value = food[key]?.toString().trim();
-  if (value == null || value.isEmpty || value == 'null') {
+String? _clean(String value) {
+  final trimmed = value.trim();
+  if (trimmed.isEmpty || trimmed == 'null') {
     return null;
   }
-  return value;
+  return trimmed;
 }
 
 int _firstInt(String raw) {
@@ -153,11 +150,7 @@ int _firstInt(String raw) {
   return int.tryParse(match.group(0)!) ?? 0;
 }
 
-int? _grams(Map food, String key) {
-  final raw = food[key];
-  if (raw is num) {
-    return raw.toInt();
-  }
-  final digits = RegExp(r'\d+').firstMatch(raw?.toString() ?? '');
+int? _grams(String raw) {
+  final digits = RegExp(r'\d+').firstMatch(raw);
   return int.tryParse(digits?.group(0) ?? '');
 }

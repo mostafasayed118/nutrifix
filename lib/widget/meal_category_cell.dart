@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
 import 'package:nutrifix/core/utils/app_colors.dart';
+import 'package:nutrifix/view/meal_planner/models/meal_catalog_item.dart';
 
 class MealCategoryCell extends StatelessWidget {
-  final Map cObj;
+  final MealCatalogItem cObj;
   final int index;
   const MealCategoryCell({super.key, required this.index, required this.cObj});
 
@@ -36,19 +37,21 @@ class MealCategoryCell extends StatelessWidget {
                   color: AppColor.white,
                   borderRadius: BorderRadius.circular(17.5),
                 ),
-                child: Image.asset(
-                  cObj["image"].toString(),
-                  width: imageSide,
-                  height: imageSide,
-                  fit: BoxFit.contain,
-                ),
+                child: cObj.image.isEmpty
+                    ? SizedBox(width: imageSide, height: imageSide)
+                    : Image.asset(
+                        cObj.image,
+                        width: imageSide,
+                        height: imageSide,
+                        fit: BoxFit.contain,
+                      ),
               ),
             ),
           ),
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
             child: Text(
-              cObj["name"],
+              cObj.name,
               maxLines: 1,
               style: TextStyle(
                 color: AppColor.black,

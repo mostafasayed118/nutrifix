@@ -74,16 +74,16 @@ class _MealScheduleViewState extends ConsumerState<MealScheduleView> {
         .toList();
   }
 
-  Map<String, String> get _nutritionObj {
+  NutritionRowData get _nutritionObj {
     final l10n = AppLocalizations.of(context);
     final total = _entries.fold<int>(0, (sum, entry) => sum + entry.calories);
-    return {
-      'title': l10n.calories,
-      'image': 'assets/images/burn.png',
-      'unit_name': l10n.mealKcalUnit,
-      'value': '$total',
-      'max_value': '${total > 2000 ? total : 2000}',
-    };
+    return NutritionRowData(
+      title: l10n.calories,
+      image: 'assets/images/burn.png',
+      unitName: l10n.mealKcalUnit,
+      value: total.toDouble(),
+      maxValue: (total > 2000 ? total : 2000).toDouble(),
+    );
   }
 
   List<Widget> _buildSection(_MealSection section) {

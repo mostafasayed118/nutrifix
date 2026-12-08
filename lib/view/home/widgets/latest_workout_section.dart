@@ -5,6 +5,7 @@ import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/home/latest_workout_rows.dart';
+import 'package:nutrifix/view/workout_tracker/models/workout_detail_data.dart';
 import 'package:nutrifix/view/workout_tracker/workout_detail_view.dart';
 import 'package:nutrifix/widget/workout_row.dart';
 
@@ -76,25 +77,19 @@ class LatestWorkoutSection extends StatelessWidget {
                     context,
                     MaterialPageRoute<void>(
                       builder: (context) => WorkoutDetailView(
-                        dObj: <String, dynamic>{
-                          'id': entry.id,
-                          'image': 'assets/images/Workout_Pic.png',
-                          'title': entry.title,
-                          'exercises': day,
-                          'time': time,
-                          'schedule': '$day, $time',
-                          if (entry.durationMinutes != null)
-                            'duration': entry.durationMinutes,
-                          if (entry.caloriesKcal != null)
-                            'calories': entry.caloriesKcal,
-                          if (entry.exercises.isNotEmpty)
-                            'exerciseList':
-                                entry.exercises.map((e) => e.toJson()).toList(),
-                          if (entry.equipment.isNotEmpty)
-                            'equipment': entry.equipment,
-                          if (entry.difficulty != null)
-                            'difficulty': entry.difficulty,
-                        },
+                        dObj: WorkoutDetailData(
+                          id: entry.id,
+                          image: 'assets/images/Workout_Pic.png',
+                          title: entry.title,
+                          exercisesLabel: day,
+                          time: time,
+                          schedule: '$day, $time',
+                          durationMinutes: entry.durationMinutes,
+                          calories: entry.caloriesKcal,
+                          exercises: entry.exercises,
+                          equipment: entry.equipment,
+                          difficulty: entry.difficulty ?? '',
+                        ),
                       ),
                     ),
                   );

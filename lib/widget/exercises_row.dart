@@ -2,8 +2,29 @@ import 'package:flutter/material.dart';
 import 'package:nutrifix/core/utils/app_assets.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
 
+/// Typed data for one exercises row.
+class ExercisesRowData {
+  const ExercisesRowData({
+    this.image = '',
+    this.title = '',
+    this.value = '',
+  });
+
+  final String image;
+  final String title;
+  final String value;
+
+  factory ExercisesRowData.fromMap(Map<String, dynamic> map) {
+    return ExercisesRowData(
+      image: map['image']?.toString() ?? '',
+      title: map['title']?.toString() ?? '',
+      value: map['value']?.toString() ?? '',
+    );
+  }
+}
+
 class ExercisesRow extends StatelessWidget {
-  final Map eObj;
+  final ExercisesRowData eObj;
   final VoidCallback onPressed;
   const ExercisesRow({super.key, required this.eObj, required this.onPressed});
 
@@ -17,12 +38,14 @@ class ExercisesRow extends StatelessWidget {
         children: [
           ClipRRect(
             borderRadius: BorderRadius.circular(5),
-            child: Image.asset(
-              eObj["image"].toString(),
-              width: 60,
-              height: 60,
-              fit: BoxFit.cover,
-            ),
+            child: eObj.image.isEmpty
+                ? const SizedBox(width: 60, height: 60)
+                : Image.asset(
+                    eObj.image,
+                    width: 60,
+                    height: 60,
+                    fit: BoxFit.cover,
+                  ),
           ),
           const SizedBox(width: 15),
           Expanded(
@@ -30,7 +53,7 @@ class ExercisesRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  eObj["title"].toString(),
+                  eObj.title,
                   style: TextStyle(
                     color: AppColor.black,
                     fontSize: 14,
@@ -39,7 +62,7 @@ class ExercisesRow extends StatelessWidget {
                 ),
                 const SizedBox(height: 5),
                 Text(
-                  eObj["value"].toString(),
+                  eObj.value,
                   style: TextStyle(color: AppColor.gray, fontSize: 12),
                 ),
               ],

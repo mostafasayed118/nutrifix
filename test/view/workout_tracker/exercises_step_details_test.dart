@@ -5,13 +5,14 @@ import 'package:nutrifix/core/storage/app_storage.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/home/finished_workout_view.dart';
 import 'package:nutrifix/view/workout_tracker/exercises_step_details.dart';
+import 'package:nutrifix/view/workout_tracker/models/exercise_step_details_data.dart';
 import 'package:nutrifix/view/workout_tracker/models/workout_schedule_entry.dart';
 import 'package:nutrifix/view/workout_tracker/workout_schedule_store.dart';
 
 import '../../support/pump_app.dart';
 import '../../support/temp_storage.dart';
 
-Widget _app(Map<String, String> eObj, {int? entryId}) {
+Widget _app(WorkoutStepDetailsData eObj, {int? entryId}) {
   return MaterialApp(
     navigatorKey: AppRoutes.rootNavigatorKey,
     locale: const Locale('en'),
@@ -38,7 +39,7 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
-    await tester.pumpApp(_app(const {'title': 'Leg day'}));
+    await tester.pumpApp(_app(const WorkoutStepDetailsData(title: 'Leg day')));
     await tester.pump();
 
     expect(tester.takeException(), isNull);
@@ -51,7 +52,7 @@ void main() {
     addTearDown(tester.view.reset);
 
     await tester.pumpApp(
-      _app(const {'title': 'Leg day', 'value': '05:00'}),
+      _app(const WorkoutStepDetailsData(title: 'Leg day', value: '05:00')),
     );
     await tester.pump();
 
@@ -92,7 +93,7 @@ void main() {
     navigatorKey.currentState!.push(
       MaterialPageRoute<void>(
         builder: (context) => const ExercisesStepDetails(
-          eObj: {'title': 'Leg day'},
+          eObj: WorkoutStepDetailsData(title: 'Leg day'),
           entryId: 1,
         ),
       ),
@@ -128,7 +129,7 @@ void main() {
       ),
     );
 
-    await tester.pumpApp(_app(const {'title': 'Leg day'}));
+    await tester.pumpApp(_app(const WorkoutStepDetailsData(title: 'Leg day')));
     await tester.pump();
     await tester.ensureVisible(find.text('Save'));
     await tester.tap(find.text('Save'));

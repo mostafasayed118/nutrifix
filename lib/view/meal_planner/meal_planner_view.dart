@@ -8,6 +8,7 @@ import 'package:nutrifix/core/utils/responsive.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/meal_planner/meal_food_details_view.dart';
 import 'package:nutrifix/view/meal_planner/meal_schedule_form_view.dart';
+import 'package:nutrifix/view/meal_planner/models/meal_catalog_item.dart';
 import 'package:nutrifix/view/meal_planner/models/meal_schedule_entry.dart';
 import 'package:nutrifix/view/meal_planner/providers/meal_schedule_provider.dart';
 import 'package:nutrifix/view/meal_planner/widgets/meal_planner_find_eat_section.dart';
@@ -28,19 +29,19 @@ class _MealPlannerViewState extends ConsumerState<MealPlannerView> {
   String _selectedMealType = 'All';
   String _searchQuery = '';
 
-  List get findEatArr {
+  List<MealCatalogItem> get findEatArr {
     final l10n = AppLocalizations.of(context);
     return [
-      {
-        "name": l10n.mealTypeBreakfast,
-        "image": "assets/images/m_3.png",
-        "number": l10n.mealPlannerFoodsCount(_mealFoodCatalogCount),
-      },
-      {
-        "name": l10n.mealTypeLunch,
-        "image": "assets/images/m_4.png",
-        "number": l10n.mealPlannerFoodsCount(_mealFoodCatalogCount),
-      },
+      MealCatalogItem(
+        name: l10n.mealTypeBreakfast,
+        image: 'assets/images/m_3.png',
+        number: l10n.mealPlannerFoodsCount(_mealFoodCatalogCount),
+      ),
+      MealCatalogItem(
+        name: l10n.mealTypeLunch,
+        image: 'assets/images/m_4.png',
+        number: l10n.mealPlannerFoodsCount(_mealFoodCatalogCount),
+      ),
     ];
   }
 
@@ -63,7 +64,7 @@ class _MealPlannerViewState extends ConsumerState<MealPlannerView> {
     }
   }
 
-  Future<void> _openMealFoodDetails(Map fObj) async {
+  Future<void> _openMealFoodDetails(MealCatalogItem fObj) async {
     await Navigator.push(
       context,
       MaterialPageRoute(

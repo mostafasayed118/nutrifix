@@ -3,8 +3,32 @@ import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/core/utils/responsive.dart';
 
+/// Typed data for one notification row.
+class NotificationRowData {
+  const NotificationRowData({
+    this.image = '',
+    this.title = '',
+    this.body = '',
+    this.time = '',
+  });
+
+  final String image;
+  final String title;
+  final String body;
+  final String time;
+
+  factory NotificationRowData.fromMap(Map<String, dynamic> map) {
+    return NotificationRowData(
+      image: map['image']?.toString() ?? '',
+      title: map['title']?.toString() ?? '',
+      body: map['body']?.toString() ?? '',
+      time: map['time']?.toString() ?? '',
+    );
+  }
+}
+
 class NotificationRow extends StatelessWidget {
-  final Map nObj;
+  final NotificationRowData nObj;
   const NotificationRow({super.key, required this.nObj});
 
   @override
@@ -17,12 +41,17 @@ class NotificationRow extends StatelessWidget {
         children: [
           ClipRRect(
             borderRadius: BorderRadius.circular(12),
-            child: Image.asset(
-              nObj["image"].toString(),
-              width: isSmallScreen ? 30 : 40,
-              height: isSmallScreen ? 30 : 40,
-              fit: BoxFit.cover,
-            ),
+            child: nObj.image.isEmpty
+                ? SizedBox(
+                    width: isSmallScreen ? 30 : 40,
+                    height: isSmallScreen ? 30 : 40,
+                  )
+                : Image.asset(
+                    nObj.image,
+                    width: isSmallScreen ? 30 : 40,
+                    height: isSmallScreen ? 30 : 40,
+                    fit: BoxFit.cover,
+                  ),
           ),
           const SizedBox(width: 15),
           Expanded(
@@ -30,7 +59,7 @@ class NotificationRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  nObj["title"].toString(),
+                  nObj.title,
                   style: TextStyle(
                     color: AppColor.black,
                     fontWeight: FontWeight.w500,
@@ -38,10 +67,9 @@ class NotificationRow extends StatelessWidget {
                     fontFamily: AppStrings.fontFamilyBody,
                   ),
                 ),
-                if (nObj["body"] != null &&
-                    nObj["body"].toString().trim().isNotEmpty)
+                if (nObj.body.trim().isNotEmpty)
                   Text(
-                    nObj["body"].toString(),
+                    nObj.body,
                     style: TextStyle(
                       color: AppColor.gray,
                       fontSize: isSmallScreen ? 11 : 13,
@@ -49,7 +77,7 @@ class NotificationRow extends StatelessWidget {
                     ),
                   ),
                 Text(
-                  nObj["time"].toString(),
+                  nObj.time,
                   style: TextStyle(
                     color: AppColor.gray,
                     fontSize: isSmallScreen ? 10 : 12,

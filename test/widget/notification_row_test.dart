@@ -16,11 +16,11 @@ void main() {
       const MaterialApp(
         home: Scaffold(
           body: NotificationRow(
-            nObj: <String, String>{
-              'image': 'assets/images/Workout_1.png',
-              'title': 'Medicine reminder',
-              'time': '08:00',
-            },
+            nObj: NotificationRowData(
+              image: 'assets/images/Workout_1.png',
+              title: 'Medicine reminder',
+              time: '08:00',
+            ),
           ),
         ),
       ),

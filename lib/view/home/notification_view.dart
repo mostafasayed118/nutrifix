@@ -135,16 +135,16 @@ class _NotificationViewState extends State<NotificationView> {
                     final title = entry.title?.trim();
                     final body = entry.body?.trim();
                     return NotificationRow(
-                      nObj: {
-                        "image": AppAssets.notificationActiveIcon,
+                      nObj: NotificationRowData(
+                        image: AppAssets.notificationActiveIcon,
                         // Real recorded title when the tap carried one;
                         // otherwise the generic label, never invented text.
-                        "title": (title != null && title.isNotEmpty)
+                        title: (title != null && title.isNotEmpty)
                             ? title
                             : l10n.notifications,
-                        if (body != null && body.isNotEmpty) "body": body,
-                        "time": _receivedLabel(context, entry.receivedAt),
-                      },
+                        body: (body != null && body.isNotEmpty) ? body : '',
+                        time: _receivedLabel(context, entry.receivedAt),
+                      ),
                     );
                   },
                   separatorBuilder: (context, index) {

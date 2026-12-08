@@ -10,6 +10,8 @@ import 'package:nutrifix/view/login_and_register/what_your_goal_view.dart';
 import 'package:nutrifix/view/meal_planner/meal_food_details_view.dart';
 import 'package:nutrifix/view/meal_planner/meal_schedule_store.dart';
 import 'package:nutrifix/view/meal_planner/meal_schedule_view.dart';
+import 'package:nutrifix/view/meal_planner/models/meal_catalog_item.dart';
+import 'package:nutrifix/view/workout_tracker/models/workout_detail_data.dart';
 import 'package:nutrifix/view/workout_tracker/workout_detail_view.dart';
 import 'package:nutrifix/widget/meal_category_cell.dart';
 
@@ -84,14 +86,14 @@ void main() {
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: [Locale('en'), Locale('ar')],
         home: WorkoutDetailView(
-          dObj: {
-            'name': 'Full Body Workout',
-            'exercises': '3 Sets',
-            'time': '30 mins',
-            'calories': 230,
-            'schedule': 'Today, 07:00 PM',
-            'difficulty': 'Beginner',
-          },
+          dObj: WorkoutDetailData(
+            title: 'Full Body Workout',
+            exercisesLabel: '3 Sets',
+            time: '30 mins',
+            calories: 230,
+            schedule: 'Today, 07:00 PM',
+            difficulty: 'Beginner',
+          ),
         ),
       ),
     );
@@ -162,7 +164,7 @@ void main() {
         locale: Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: [Locale('en'), Locale('ar')],
-        home: MealFoodDetailsView(eObj: {'name': 'Breakfast'}),
+        home: MealFoodDetailsView(eObj: MealCatalogItem(name: 'Breakfast')),
       ),
     );
     await tester.pump();

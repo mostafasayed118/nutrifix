@@ -5,8 +5,32 @@ import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/core/utils/responsive.dart';
 
+/// Typed data for one today-sleep-schedule row.
+class TodaySleepScheduleData {
+  const TodaySleepScheduleData({
+    this.image = '',
+    this.name = '',
+    this.time = '',
+    this.duration = '',
+  });
+
+  final String image;
+  final String name;
+  final String time;
+  final String duration;
+
+  factory TodaySleepScheduleData.fromMap(Map<String, dynamic> map) {
+    return TodaySleepScheduleData(
+      image: map['image']?.toString() ?? '',
+      name: map['name']?.toString() ?? '',
+      time: map['time']?.toString() ?? '',
+      duration: map['duration']?.toString() ?? '',
+    );
+  }
+}
+
 class TodaySleepScheduleRow extends StatefulWidget {
-  final Map sObj;
+  final TodaySleepScheduleData sObj;
 
   const TodaySleepScheduleRow({super.key, required this.sObj});
 
@@ -16,6 +40,20 @@ class TodaySleepScheduleRow extends StatefulWidget {
 
 class _TodaySleepScheduleRowState extends State<TodaySleepScheduleRow> {
   bool positiveNotification = false;
+
+  /// Formats the stored alarm time for display; an empty or unparseable
+  /// value renders as-is instead of throwing (the old map rendering parsed
+  /// the literal `null` text and crashed).
+  String _formattedTime(String raw) {
+    if (raw.trim().isEmpty) {
+      return '';
+    }
+    try {
+      return getStringDateToOtherFormate(raw);
+    } catch (_) {
+      return raw;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -34,12 +72,14 @@ class _TodaySleepScheduleRowState extends State<TodaySleepScheduleRow> {
           const SizedBox(width: 15),
           ClipRRect(
             borderRadius: BorderRadius.circular(12),
-            child: Image.asset(
-              widget.sObj["image"].toString(),
-              width: 40,
-              height: 40,
-              fit: BoxFit.cover,
-            ),
+            child: widget.sObj.image.isEmpty
+                ? const SizedBox(width: 40, height: 40)
+                : Image.asset(
+                    widget.sObj.image,
+                    width: 40,
+                    height: 40,
+                    fit: BoxFit.cover,
+                  ),
           ),
           const SizedBox(width: 15),
           Expanded(
@@ -49,7 +89,7 @@ class _TodaySleepScheduleRowState extends State<TodaySleepScheduleRow> {
                 Row(
                   children: [
                     Text(
-                      widget.sObj["name"].toString(),
+                      widget.sObj.name,
                       style: TextStyle(
                         color: AppColor.black,
                         fontSize: isSmallScreen ? 12 : 14,
@@ -58,7 +98,7 @@ class _TodaySleepScheduleRowState extends State<TodaySleepScheduleRow> {
                       ),
                     ),
                     Text(
-                      " | ${getStringDateToOtherFormate(widget.sObj["time"].toString())}",
+                      " | ${_formattedTime(widget.sObj.time)}",
                       style: TextStyle(
                         color: AppColor.gray,
                         fontSize: isSmallScreen ? 10 : 12,
@@ -70,7 +110,7 @@ class _TodaySleepScheduleRowState extends State<TodaySleepScheduleRow> {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  widget.sObj["duration"].toString(),
+                  widget.sObj.duration,
                   style: TextStyle(
                     color: AppColor.gray,
                     fontSize: isSmallScreen ? 12 : 14,

@@ -18,6 +18,7 @@ import 'package:nutrifix/view/home/widgets/latest_activity_section.dart';
 import 'package:nutrifix/view/home/workout_trend.dart';
 import 'package:nutrifix/view/workout_tracker/models/workout_schedule_entry.dart';
 import 'package:nutrifix/view/workout_tracker/providers/workout_schedule_provider.dart';
+import 'package:nutrifix/widget/latest_activity_row.dart';
 
 enum _ChartRange { weekly, monthly }
 
@@ -172,17 +173,17 @@ class _ActivityTrackerViewState extends ConsumerState<ActivityTrackerView> {
     return completed;
   }
 
-  List<Map<String, String>> _latestActivities(AppLocalizations l10n) {
+  List<LatestActivityData> _latestActivities(AppLocalizations l10n) {
     final now = DateTime.now();
     return _completedWorkouts.take(3).map((entry) {
       final minutes = math.max(0, now.difference(_momentOf(entry)).inMinutes);
-      return <String, String>{
-        "image": "assets/images/latest_workout_1.png",
-        "title": entry.title,
-        "kcal": entry.caloriesKcal?.toString() ?? "--",
-        "duration": entry.durationMinutes?.toString() ?? "--",
-        "time": l10n.homeMinsAgo(minutes),
-      };
+      return LatestActivityData(
+        image: 'assets/images/latest_workout_1.png',
+        title: entry.title,
+        kcal: entry.caloriesKcal?.toString(),
+        duration: entry.durationMinutes?.toString(),
+        time: l10n.homeMinsAgo(minutes),
+      );
     }).toList();
   }
 

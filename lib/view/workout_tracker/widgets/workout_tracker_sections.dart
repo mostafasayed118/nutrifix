@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
+import 'package:nutrifix/view/workout_tracker/models/workout_detail_data.dart';
 import 'package:nutrifix/widget/generate_plans.dart';
 import 'package:nutrifix/widget/normal_button.dart';
 import 'package:nutrifix/widget/upcoming_workout_row.dart';
@@ -72,10 +73,10 @@ class WorkoutUpcomingSection extends StatelessWidget {
   final AppLocalizations l10n;
   final double contentWidth;
   final bool hasScheduled;
-  final List<Map<String, String>> upcomingRows;
-  final List<Map<String, dynamic>> detailRows;
+  final List<UpcomingWorkoutData> upcomingRows;
+  final List<WorkoutDetailData> detailRows;
   final VoidCallback onAddSchedule;
-  final Future<void> Function(Map<String, dynamic> wObj) onOpenDetail;
+  final Future<void> Function(WorkoutDetailData wObj) onOpenDetail;
 
   @override
   Widget build(BuildContext context) {

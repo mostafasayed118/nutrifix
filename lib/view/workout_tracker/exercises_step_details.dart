@@ -8,6 +8,7 @@ import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/home/finished_workout_view.dart';
+import 'package:nutrifix/view/workout_tracker/models/exercise_step_details_data.dart';
 import 'package:nutrifix/view/workout_tracker/models/workout_schedule_entry.dart';
 import 'package:nutrifix/view/workout_tracker/providers/workout_schedule_provider.dart';
 import 'package:nutrifix/widget/normal_button.dart';
@@ -15,7 +16,7 @@ import 'package:nutrifix/widget/step_detail_row.dart';
 import 'package:readmore/readmore.dart';
 
 class ExercisesStepDetails extends ConsumerStatefulWidget {
-  final Map eObj;
+  final WorkoutStepDetailsData eObj;
   final int? entryId;
   const ExercisesStepDetails({super.key, required this.eObj, this.entryId});
 
@@ -27,21 +28,7 @@ class ExercisesStepDetails extends ConsumerStatefulWidget {
 class _ExercisesStepDetailsState extends ConsumerState<ExercisesStepDetails> {
   /// Steps come from the exercise data when provided; the same generic
   /// steps must never be shown for every exercise as if they applied.
-  List<ExerciseStep> _stepArr() {
-    final raw = widget.eObj["steps"];
-    if (raw is! List) {
-      return const [];
-    }
-    return <ExerciseStep>[
-      for (var i = 0; i < raw.length; i++)
-        if (raw[i] is Map)
-          ExerciseStep(
-            number: (i + 1).toString().padLeft(2, '0'),
-            title: (raw[i] as Map)["title"]?.toString() ?? '',
-            detail: (raw[i] as Map)["detail"]?.toString() ?? '',
-          ),
-    ];
-  }
+  List<ExerciseStep> _stepArr() => widget.eObj.steps;
 
   Future<void> _saveCompletion() async {
     final repository = ref.read(workoutScheduleProvider);
@@ -98,8 +85,8 @@ class _ExercisesStepDetailsState extends ConsumerState<ExercisesStepDetails> {
     var media = MediaQuery.of(context).size;
     final l10n = AppLocalizations.of(context);
     final stepArr = _stepArr();
-    final description = widget.eObj["description"]?.toString().trim() ?? '';
-    final mediaImage = widget.eObj["image"]?.toString().trim() ?? '';
+    final description = widget.eObj.description.trim();
+    final mediaImage = widget.eObj.image.trim();
     return Scaffold(
       appBar: appBar(
         leading: appBarBackButton(
@@ -162,7 +149,7 @@ class _ExercisesStepDetailsState extends ConsumerState<ExercisesStepDetails> {
                 const SizedBox(height: 15),
               ],
               Text(
-                widget.eObj["title"].toString(),
+                widget.eObj.title,
                 style: TextStyle(
                   color: AppColor.black,
                   fontSize: 20,
@@ -170,11 +157,10 @@ class _ExercisesStepDetailsState extends ConsumerState<ExercisesStepDetails> {
                   fontFamily: AppStrings.fontFamilyPoppins,
                 ),
               ),
-              if (widget.eObj["value"]?.toString().trim().isNotEmpty ??
-                  false) ...[
+              if (widget.eObj.value.trim().isNotEmpty) ...[
                 const SizedBox(height: 4),
                 Text(
-                  widget.eObj["value"].toString(),
+                  widget.eObj.value,
                   style: TextStyle(
                     color: AppColor.gray,
                     fontSize: 13,

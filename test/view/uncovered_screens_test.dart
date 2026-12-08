@@ -13,10 +13,13 @@ import 'package:nutrifix/view/bmi/home_page_bmi.dart';
 import 'package:nutrifix/view/login_and_register/complete_profile_view.dart';
 import 'package:nutrifix/view/main_tab/select_view.dart';
 import 'package:nutrifix/view/meal_planner/meal_food_details_view.dart';
+import 'package:nutrifix/view/meal_planner/models/meal_catalog_item.dart';
 import 'package:nutrifix/view/photo_progress/comparison_view.dart';
 import 'package:nutrifix/view/photo_progress/models/progress_photo.dart';
 import 'package:nutrifix/view/workout_tracker/add_schedule_view.dart';
 import 'package:nutrifix/view/workout_tracker/exercises_step_details.dart';
+import 'package:nutrifix/view/workout_tracker/models/exercise_step_details_data.dart';
+import 'package:nutrifix/widget/step_detail_row.dart';
 
 import '../support/pump_app.dart';
 import '../support/temp_storage.dart';
@@ -131,7 +134,7 @@ void main() {
       await tester.pumpApp(
         _app(
           const MealFoodDetailsView(
-            eObj: <String, String>{'name': 'Oatmeal'},
+            eObj: MealCatalogItem(name: 'Oatmeal'),
           ),
         ),
       );
@@ -168,15 +171,16 @@ void main() {
       await tester.pumpApp(
         _app(
           ExercisesStepDetails(
-            eObj: <String, dynamic>{
-              'title': 'Leg day',
-              'steps': [
-                {
-                  'title': l10n.workoutStepSpreadArmsTitle,
-                  'detail': l10n.workoutStepSpreadArmsDetail,
-                },
+            eObj: WorkoutStepDetailsData(
+              title: 'Leg day',
+              steps: [
+                ExerciseStep(
+                  number: '01',
+                  title: l10n.workoutStepSpreadArmsTitle,
+                  detail: l10n.workoutStepSpreadArmsDetail,
+                ),
               ],
-            },
+            ),
           ),
         ),
       );

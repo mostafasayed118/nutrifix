@@ -5,29 +5,42 @@ import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/meal_planner/food_info_details_view.dart';
+import 'package:nutrifix/view/meal_planner/models/food_details.dart';
+import 'package:nutrifix/view/meal_planner/models/meal_catalog_item.dart';
 import 'package:nutrifix/widget/meal_category_cell.dart';
 import 'package:nutrifix/widget/meal_recommend_cell.dart';
 import 'package:nutrifix/widget/popular_meal_row.dart';
 
 /// The ingredient/step strings in the ARB are one pancake recipe sample with
 /// no per-food association. Only the two pancake entries carry them.
-Map<String, String> _pancakeRecipeFields(AppLocalizations l10n) => {
-      'ingredientName1': l10n.foodInfoIngredientFlour,
-      'ingredientAmount1': l10n.foodInfoAmountGrams,
-      'ingredientName2': l10n.foodInfoIngredientSugar,
-      'ingredientAmount2': l10n.foodInfoAmountTablespoon,
-      'ingredientName3': l10n.foodInfoIngredientBakingSoda,
-      'ingredientAmount3': l10n.foodInfoAmountTeaspoon,
-      'ingredientName4': l10n.foodInfoIngredientEggs,
-      'ingredientAmount4': l10n.foodInfoAmountItems,
-      'step1': l10n.foodInfoStepPrepare,
-      'step2': l10n.foodInfoStepMixDry,
-      'step3': l10n.foodInfoStepMixEggsMilk,
-      'step4': l10n.foodInfoStepCombine,
-    };
+List<FoodIngredient> _pancakeIngredients(AppLocalizations l10n) => [
+      FoodIngredient(
+        name: l10n.foodInfoIngredientFlour,
+        amount: l10n.foodInfoAmountGrams,
+      ),
+      FoodIngredient(
+        name: l10n.foodInfoIngredientSugar,
+        amount: l10n.foodInfoAmountTablespoon,
+      ),
+      FoodIngredient(
+        name: l10n.foodInfoIngredientBakingSoda,
+        amount: l10n.foodInfoAmountTeaspoon,
+      ),
+      FoodIngredient(
+        name: l10n.foodInfoIngredientEggs,
+        amount: l10n.foodInfoAmountItems,
+      ),
+    ];
+
+List<String> _pancakeSteps(AppLocalizations l10n) => [
+      l10n.foodInfoStepPrepare,
+      l10n.foodInfoStepMixDry,
+      l10n.foodInfoStepMixEggsMilk,
+      l10n.foodInfoStepCombine,
+    ];
 
 class MealFoodDetailsView extends StatefulWidget {
-  final Map eObj;
+  final MealCatalogItem eObj;
   const MealFoodDetailsView({super.key, required this.eObj});
 
   @override
@@ -40,58 +53,61 @@ class _MealFoodDetailsViewState extends State<MealFoodDetailsView> {
 
   // Localized catalog rows, rebuilt only when the locale (or another
   // inherited dependency) changes instead of on every build/access.
-  List<Map<String, String>> _categoryArr = const [];
-  List<Map<String, String>> _popularArr = const [];
-  List<Map<String, String>> _recommendArr = const [];
+  List<MealCatalogItem> _categoryArr = const [];
+  List<MealCatalogItem> _popularArr = const [];
+  List<MealCatalogItem> _recommendArr = const [];
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     final l10n = AppLocalizations.of(context);
     _categoryArr = [
-      {"name": l10n.mealFoodCategorySalad, "image": "assets/images/c_1.png"},
-      {"name": l10n.mealFoodCategoryCake, "image": "assets/images/c_2.png"},
-      {"name": l10n.mealFoodCategoryPie, "image": "assets/images/c_3.png"},
-      {
-        "name": l10n.mealFoodCategorySmoothies,
-        "image": "assets/images/c_4.png"
-      },
+      MealCatalogItem(
+          name: l10n.mealFoodCategorySalad, image: 'assets/images/c_1.png'),
+      MealCatalogItem(
+          name: l10n.mealFoodCategoryCake, image: 'assets/images/c_2.png'),
+      MealCatalogItem(
+          name: l10n.mealFoodCategoryPie, image: 'assets/images/c_3.png'),
+      MealCatalogItem(
+          name: l10n.mealFoodCategorySmoothies, image: 'assets/images/c_4.png'),
     ];
     _popularArr = [
-      {
-        "name": l10n.mealFoodNameBlueberryPancake,
-        "image": "assets/images/f_1.png",
-        "b_image": "assets/images/pancake_1.png",
-        "size": l10n.mealFoodSizeMedium,
-        "time": l10n.mealFoodTimeMinutes(30),
-        "kcal": l10n.mealFoodKcal(230),
-        ..._pancakeRecipeFields(l10n),
-      },
-      {
-        "name": l10n.mealFoodNameSalmonNigiri,
-        "image": "assets/images/f_2.png",
-        "b_image": "assets/images/nigiri.png",
-        "size": l10n.mealFoodSizeMedium,
-        "time": l10n.mealFoodTimeMinutes(20),
-        "kcal": l10n.mealFoodKcal(120),
-      },
+      MealCatalogItem(
+        name: l10n.mealFoodNameBlueberryPancake,
+        image: 'assets/images/f_1.png',
+        bigImage: 'assets/images/pancake_1.png',
+        size: l10n.mealFoodSizeMedium,
+        time: l10n.mealFoodTimeMinutes(30),
+        kcal: l10n.mealFoodKcal(230),
+        ingredients: _pancakeIngredients(l10n),
+        steps: _pancakeSteps(l10n),
+      ),
+      MealCatalogItem(
+        name: l10n.mealFoodNameSalmonNigiri,
+        image: 'assets/images/f_2.png',
+        bigImage: 'assets/images/nigiri.png',
+        size: l10n.mealFoodSizeMedium,
+        time: l10n.mealFoodTimeMinutes(20),
+        kcal: l10n.mealFoodKcal(120),
+      ),
     ];
     _recommendArr = [
-      {
-        "name": l10n.mealFoodNameHoneyPancake,
-        "image": "assets/images/rd_1.png",
-        "size": l10n.mealFoodSizeEasy,
-        "time": l10n.mealFoodTimeMinutes(30),
-        "kcal": l10n.mealFoodKcal(180),
-        ..._pancakeRecipeFields(l10n),
-      },
-      {
-        "name": l10n.mealFoodNameCanaiBread,
-        "image": "assets/images/m_4.png",
-        "size": l10n.mealFoodSizeEasy,
-        "time": l10n.mealFoodTimeMinutes(20),
-        "kcal": l10n.mealFoodKcal(230),
-      },
+      MealCatalogItem(
+        name: l10n.mealFoodNameHoneyPancake,
+        image: 'assets/images/rd_1.png',
+        size: l10n.mealFoodSizeEasy,
+        time: l10n.mealFoodTimeMinutes(30),
+        kcal: l10n.mealFoodKcal(180),
+        ingredients: _pancakeIngredients(l10n),
+        steps: _pancakeSteps(l10n),
+      ),
+      MealCatalogItem(
+        name: l10n.mealFoodNameCanaiBread,
+        image: 'assets/images/m_4.png',
+        size: l10n.mealFoodSizeEasy,
+        time: l10n.mealFoodTimeMinutes(20),
+        kcal: l10n.mealFoodKcal(230),
+      ),
     ];
   }
 
@@ -101,10 +117,10 @@ class _MealFoodDetailsViewState extends State<MealFoodDetailsView> {
     final l10n = AppLocalizations.of(context);
     final query = _query.trim().toLowerCase();
     final visiblePopular = _popularArr
-        .where((item) => item["name"]!.toLowerCase().contains(query))
+        .where((item) => item.name.toLowerCase().contains(query))
         .toList();
     final visibleRecommend = _recommendArr
-        .where((item) => item["name"]!.toLowerCase().contains(query))
+        .where((item) => item.name.toLowerCase().contains(query))
         .toList();
 
     return Scaffold(
@@ -114,7 +130,7 @@ class _MealFoodDetailsViewState extends State<MealFoodDetailsView> {
             Navigator.pop(context);
           },
         ),
-        title: appBarTitle(widget.eObj["name"].toString(), fontSize: 22),
+        title: appBarTitle(widget.eObj.name, fontSize: 22),
         actions: [
           appBarMoreButton(
             onTap: () {

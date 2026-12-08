@@ -8,6 +8,8 @@ import 'package:nutrifix/l10n/app_localizations_ar.dart';
 import 'package:nutrifix/l10n/app_localizations_en.dart';
 import 'package:nutrifix/view/meal_planner/food_info_details_view.dart';
 import 'package:nutrifix/view/meal_planner/meal_schedule_store.dart';
+import 'package:nutrifix/view/meal_planner/models/food_details.dart';
+import 'package:nutrifix/view/meal_planner/models/meal_catalog_item.dart';
 
 import '../../support/pump_app.dart';
 import '../../support/temp_storage.dart';
@@ -28,31 +30,35 @@ const _steps = <String>[
   'Put the egg and milk mixture into the dry ingredients, Stir until smooth and smooth',
 ];
 
-Map<String, String> _pancakeFields(AppLocalizations l10n) => {
-      'ingredientName1': l10n.foodInfoIngredientFlour,
-      'ingredientAmount1': l10n.foodInfoAmountGrams,
-      'ingredientName2': l10n.foodInfoIngredientSugar,
-      'ingredientAmount2': l10n.foodInfoAmountTablespoon,
-      'ingredientName3': l10n.foodInfoIngredientBakingSoda,
-      'ingredientAmount3': l10n.foodInfoAmountTeaspoon,
-      'ingredientName4': l10n.foodInfoIngredientEggs,
-      'ingredientAmount4': l10n.foodInfoAmountItems,
-      'step1': l10n.foodInfoStepPrepare,
-      'step2': l10n.foodInfoStepMixDry,
-      'step3': l10n.foodInfoStepMixEggsMilk,
-      'step4': l10n.foodInfoStepCombine,
-    };
-
-Map<String, String> _pancakeFood(AppLocalizations l10n) => {
-      'name': l10n.mealFoodNameBlueberryPancake,
-      'b_image': 'assets/images/pancake_1.png',
-      'kcal': l10n.mealFoodKcal(230),
-      ..._pancakeFields(l10n),
-    };
+MealCatalogItem _pancakeFood(AppLocalizations l10n) => MealCatalogItem(
+      name: l10n.mealFoodNameBlueberryPancake,
+      bigImage: 'assets/images/pancake_1.png',
+      kcal: l10n.mealFoodKcal(230),
+      ingredients: [
+        FoodIngredient(
+            name: l10n.foodInfoIngredientFlour,
+            amount: l10n.foodInfoAmountGrams),
+        FoodIngredient(
+            name: l10n.foodInfoIngredientSugar,
+            amount: l10n.foodInfoAmountTablespoon),
+        FoodIngredient(
+            name: l10n.foodInfoIngredientBakingSoda,
+            amount: l10n.foodInfoAmountTeaspoon),
+        FoodIngredient(
+            name: l10n.foodInfoIngredientEggs,
+            amount: l10n.foodInfoAmountItems),
+      ],
+      steps: [
+        l10n.foodInfoStepPrepare,
+        l10n.foodInfoStepMixDry,
+        l10n.foodInfoStepMixEggsMilk,
+        l10n.foodInfoStepCombine,
+      ],
+    );
 
 Future<void> _pump(
   WidgetTester tester, {
-  required Map<String, String> dObj,
+  required MealCatalogItem dObj,
   Size size = const Size(390, 844),
   Locale locale = const Locale('en'),
 }) async {
@@ -66,7 +72,7 @@ Future<void> _pump(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: const [Locale('en'), Locale('ar')],
       home: FoodInfoDetailsView(
-        mObj: const {'name': 'Breakfast'},
+        mObj: const MealCatalogItem(name: 'Breakfast'),
         dObj: dObj,
       ),
     ),
@@ -92,11 +98,11 @@ void main() {
     tester,
   ) async {
     await _pump(tester,
-        dObj: {
-          'name': 'Pancakes',
-          'kcal': '230 kCal',
-          'b_image': 'assets/images/m_3.png',
-        },
+        dObj: const MealCatalogItem(
+          name: 'Pancakes',
+          kcal: '230 kCal',
+          bigImage: 'assets/images/m_3.png',
+        ),
         size: const Size(800, 1200));
 
     expect(tester.takeException(), isNull);
@@ -117,10 +123,10 @@ void main() {
     tester,
   ) async {
     await _pump(tester,
-        dObj: {
-          'name': 'Water',
-          'b_image': 'assets/images/m_3.png',
-        },
+        dObj: const MealCatalogItem(
+          name: 'Water',
+          bigImage: 'assets/images/m_3.png',
+        ),
         size: const Size(800, 1200));
 
     expect(tester.takeException(), isNull);
@@ -166,13 +172,14 @@ void main() {
 
   for (final food in ['Salmon Nigiri', 'Canai Bread']) {
     testWidgets('hides both sections for $food', (tester) async {
-      await _pump(tester, dObj: {
-        'name': food,
-        'image': 'assets/images/f_2.png',
-        'size': 'Medium',
-        'time': '20 mins',
-        'kcal': '120 kCal',
-      });
+      await _pump(tester,
+          dObj: MealCatalogItem(
+            name: food,
+            image: 'assets/images/f_2.png',
+            size: 'Medium',
+            time: '20 mins',
+            kcal: '120 kCal',
+          ));
 
       expect(tester.takeException(), isNull);
       expect(find.text(food), findsOneWidget);

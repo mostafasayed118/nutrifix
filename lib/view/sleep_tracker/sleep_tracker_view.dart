@@ -18,7 +18,7 @@ class SleepTrackerView extends ConsumerStatefulWidget {
 }
 
 class _SleepTrackerViewState extends ConsumerState<SleepTrackerView> {
-  List<Map<String, String>> todaySleepArr = [];
+  List<TodaySleepScheduleData> todaySleepArr = [];
   bool _loadingSchedule = true;
   AppLocalizations? _l10n;
 
@@ -41,7 +41,7 @@ class _SleepTrackerViewState extends ConsumerState<SleepTrackerView> {
       return;
     }
     final today = DateTime.now();
-    final entries = <Map<String, String>>[];
+    final entries = <TodaySleepScheduleData>[];
     for (final alarm in repository.alarms) {
       // "Today" means enabled alarms scheduled for today's weekday; an
       // empty day list means every day.
@@ -51,18 +51,22 @@ class _SleepTrackerViewState extends ConsumerState<SleepTrackerView> {
       if (alarm.days.isNotEmpty && !alarm.days.contains(today.weekday)) {
         continue;
       }
-      entries.add({
-        'name': _l10n?.bedtime ?? AppStrings.bedtime,
-        'image': 'assets/images/bed.png',
-        'time': _alarmDateTime(today, alarm.bedHour, alarm.bedMinute),
-        'duration': alarm.durationLabel,
-      });
-      entries.add({
-        'name': _l10n?.sleepAlarm ?? AppStrings.sleepAlarm,
-        'image': 'assets/images/alarm.png',
-        'time': _alarmDateTime(today, alarm.wakeHour, alarm.wakeMinute),
-        'duration': alarm.daysLabel,
-      });
+      entries.add(
+        TodaySleepScheduleData(
+          name: _l10n?.bedtime ?? AppStrings.bedtime,
+          image: 'assets/images/bed.png',
+          time: _alarmDateTime(today, alarm.bedHour, alarm.bedMinute),
+          duration: alarm.durationLabel,
+        ),
+      );
+      entries.add(
+        TodaySleepScheduleData(
+          name: _l10n?.sleepAlarm ?? AppStrings.sleepAlarm,
+          image: 'assets/images/alarm.png',
+          time: _alarmDateTime(today, alarm.wakeHour, alarm.wakeMinute),
+          duration: alarm.daysLabel,
+        ),
+      );
     }
     setState(() {
       todaySleepArr = entries;

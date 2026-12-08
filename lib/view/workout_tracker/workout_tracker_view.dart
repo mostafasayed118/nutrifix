@@ -6,6 +6,7 @@ import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/core/utils/responsive.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/workout_tracker/add_schedule_view.dart';
+import 'package:nutrifix/view/workout_tracker/models/workout_detail_data.dart';
 import 'package:nutrifix/view/workout_tracker/models/workout_schedule_entry.dart';
 import 'package:nutrifix/view/workout_tracker/providers/workout_schedule_provider.dart';
 import 'package:nutrifix/view/workout_tracker/widgets/workout_tracker_header.dart';
@@ -48,7 +49,7 @@ class _WorkoutTrackerViewState extends ConsumerState<WorkoutTrackerView> {
     await _loadEntries();
   }
 
-  Future<void> _openDetail(Map<String, dynamic> wObj) async {
+  Future<void> _openDetail(WorkoutDetailData wObj) async {
     await Navigator.push(
       context,
       MaterialPageRoute(
@@ -104,31 +105,30 @@ class _WorkoutTrackerViewState extends ConsumerState<WorkoutTrackerView> {
     return upcoming;
   }
 
-  Map<String, String> _upcomingRow(WorkoutScheduleEntry entry) {
-    return {
-      'image': 'assets/images/Workout_Pic.png',
-      'title': entry.title,
-      'time': '${_dayLabel(entry)}, ${_timeLabel(entry)}',
-    };
+  UpcomingWorkoutData _upcomingRow(WorkoutScheduleEntry entry) {
+    return UpcomingWorkoutData(
+      image: 'assets/images/Workout_Pic.png',
+      title: entry.title,
+      time: '${_dayLabel(entry)}, ${_timeLabel(entry)}',
+    );
   }
 
-  Map<String, dynamic> _detailRow(WorkoutScheduleEntry entry) {
+  WorkoutDetailData _detailRow(WorkoutScheduleEntry entry) {
     final day = _dayLabel(entry);
     final time = _timeLabel(entry);
-    return {
-      'id': entry.id,
-      'image': 'assets/images/Workout_Pic.png',
-      'title': entry.title,
-      'exercises': day,
-      'time': time,
-      'schedule': '$day, $time',
-      if (entry.durationMinutes != null) 'duration': entry.durationMinutes,
-      if (entry.caloriesKcal != null) 'calories': entry.caloriesKcal,
-      if (entry.exercises.isNotEmpty)
-        'exerciseList': entry.exercises.map((e) => e.toJson()).toList(),
-      if (entry.equipment.isNotEmpty) 'equipment': entry.equipment,
-      if (entry.difficulty != null) 'difficulty': entry.difficulty,
-    };
+    return WorkoutDetailData(
+      id: entry.id,
+      image: 'assets/images/Workout_Pic.png',
+      title: entry.title,
+      exercisesLabel: day,
+      time: time,
+      schedule: '$day, $time',
+      durationMinutes: entry.durationMinutes,
+      calories: entry.caloriesKcal,
+      exercises: entry.exercises,
+      equipment: entry.equipment,
+      difficulty: entry.difficulty ?? '',
+    );
   }
 
   List<int> _weekdayCounts({required bool doneOnly}) {

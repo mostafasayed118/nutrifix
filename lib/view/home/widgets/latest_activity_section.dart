@@ -6,7 +6,7 @@ import 'package:nutrifix/widget/latest_activity_row.dart';
 class LatestActivitySection extends StatelessWidget {
   const LatestActivitySection({super.key, required this.items});
 
-  final List<Map<String, String>> items;
+  final List<LatestActivityData> items;
 
   @override
   Widget build(BuildContext context) {

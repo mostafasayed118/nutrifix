@@ -6,6 +6,7 @@ import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/meal_planner/meal_type_labels.dart';
 import 'package:nutrifix/view/meal_planner/models/food_details.dart';
+import 'package:nutrifix/view/meal_planner/models/meal_catalog_item.dart';
 import 'package:nutrifix/view/meal_planner/models/meal_schedule_entry.dart';
 import 'package:nutrifix/view/meal_planner/providers/meal_schedule_provider.dart';
 import 'package:nutrifix/view/meal_planner/widgets/food_info_add_to_meal_bar.dart';
@@ -13,8 +14,8 @@ import 'package:nutrifix/view/meal_planner/widgets/food_info_header.dart';
 import 'package:nutrifix/view/meal_planner/widgets/food_info_sections.dart';
 
 class FoodInfoDetailsView extends ConsumerStatefulWidget {
-  final Map mObj;
-  final Map dObj;
+  final MealCatalogItem mObj;
+  final MealCatalogItem dObj;
   const FoodInfoDetailsView({
     super.key,
     required this.dObj,

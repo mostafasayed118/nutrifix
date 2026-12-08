@@ -3,9 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/core/utils/responsive.dart';
+import 'package:nutrifix/view/workout_tracker/models/workout_detail_data.dart';
 
 class UpcomingWorkoutRow extends StatefulWidget {
-  final Map wObj;
+  final UpcomingWorkoutData wObj;
   const UpcomingWorkoutRow({super.key, required this.wObj});
 
   @override
@@ -31,12 +32,17 @@ class _UpcomingWorkoutRowState extends State<UpcomingWorkoutRow> {
         children: [
           ClipRRect(
             borderRadius: BorderRadius.circular(12),
-            child: Image.asset(
-              widget.wObj["image"].toString(),
-              width: isSmallScreen ? 40 : 50,
-              height: isSmallScreen ? 40 : 50,
-              fit: BoxFit.cover,
-            ),
+            child: widget.wObj.image.isEmpty
+                ? SizedBox(
+                    width: isSmallScreen ? 40 : 50,
+                    height: isSmallScreen ? 40 : 50,
+                  )
+                : Image.asset(
+                    widget.wObj.image,
+                    width: isSmallScreen ? 40 : 50,
+                    height: isSmallScreen ? 40 : 50,
+                    fit: BoxFit.cover,
+                  ),
           ),
           const SizedBox(width: 15),
           Expanded(
@@ -44,7 +50,7 @@ class _UpcomingWorkoutRowState extends State<UpcomingWorkoutRow> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  widget.wObj["title"].toString(),
+                  widget.wObj.title,
                   style: TextStyle(
                     color: AppColor.black,
                     fontSize: isSmallScreen ? 12 : 15,
@@ -53,7 +59,7 @@ class _UpcomingWorkoutRowState extends State<UpcomingWorkoutRow> {
                   ),
                 ),
                 Text(
-                  widget.wObj["time"].toString(),
+                  widget.wObj.time,
                   style: TextStyle(
                     color: AppColor.gray.withValues(alpha: 0.7),
                     fontSize: isSmallScreen ? 9 : 11,

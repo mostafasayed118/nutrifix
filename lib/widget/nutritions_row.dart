@@ -2,14 +2,51 @@ import 'package:flutter/material.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:simple_animation_progress_bar/simple_animation_progress_bar.dart';
 
+/// Typed data for the today-nutrition summary row.
+class NutritionRowData {
+  const NutritionRowData({
+    this.title = '',
+    this.image = '',
+    this.value = 0,
+    this.unitName = '',
+    this.maxValue = 0,
+  });
+
+  final String title;
+  final String image;
+  final double value;
+  final String unitName;
+  final double maxValue;
+
+  factory NutritionRowData.fromMap(Map<String, dynamic> map) {
+    double parseNum(Object? raw) => raw is num
+        ? raw.toDouble()
+        : double.tryParse(raw?.toString() ?? '') ?? 0;
+    return NutritionRowData(
+      title: map['title']?.toString() ?? '',
+      image: map['image']?.toString() ?? '',
+      value: parseNum(map['value']),
+      unitName: map['unit_name']?.toString() ?? '',
+      maxValue: parseNum(map['max_value']),
+    );
+  }
+}
+
 class NutritionRow extends StatelessWidget {
-  final Map nObj;
+  final NutritionRowData nObj;
   const NutritionRow({super.key, required this.nObj});
+
+  String _formatValue(double value) {
+    if (value == value.truncateToDouble()) {
+      return value.toInt().toString();
+    }
+    return value.toString();
+  }
 
   @override
   Widget build(BuildContext context) {
-    var val = double.tryParse(nObj["value"].toString()) ?? 1;
-    var maxVal = double.tryParse(nObj["max_value"].toString()) ?? 1;
+    var val = nObj.value;
+    var maxVal = nObj.maxValue;
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 15),
       child: Column(
@@ -17,7 +54,7 @@ class NutritionRow extends StatelessWidget {
           Row(
             children: [
               Text(
-                nObj["title"].toString(),
+                nObj.title,
                 style: TextStyle(
                   color: AppColor.black,
                   fontSize: 12,
@@ -25,10 +62,13 @@ class NutritionRow extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 4),
-              Image.asset(nObj["image"].toString(), width: 15, height: 15),
+              if (nObj.image.isNotEmpty)
+                Image.asset(nObj.image, width: 15, height: 15)
+              else
+                const SizedBox(width: 15, height: 15),
               const Spacer(),
               Text(
-                "${nObj["value"].toString()} ${nObj["unit_name"].toString()}",
+                "${_formatValue(nObj.value)} ${nObj.unitName}",
                 style: TextStyle(
                   color: AppColor.gray,
                   fontSize: 11,
@@ -45,7 +85,7 @@ class NutritionRow extends StatelessWidget {
                 width: constraints.maxWidth,
                 backgroundColor: AppColor.lightGray,
                 foregroundColor: AppColor.primaryColor1,
-                ratio: val / maxVal,
+                ratio: maxVal > 0 ? val / maxVal : 0,
                 direction: Axis.horizontal,
                 curve: Curves.fastLinearToSlowEaseIn,
                 duration: const Duration(seconds: 5),
