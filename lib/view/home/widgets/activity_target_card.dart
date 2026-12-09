@@ -43,28 +43,39 @@ class ActivityTargetCard extends StatelessWidget {
                 ),
               ),
               SizedBox(
-                width: 30,
-                height: 30,
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: context.appColors.primarySurface,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: MaterialButton(
-                    onPressed: onAddTarget,
-                    padding: EdgeInsets.zero,
-                    height: 30,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    textColor: context.appColors.primaryText,
-                    minWidth: double.maxFinite,
-                    elevation: 0,
-                    color: Colors.transparent,
-                    child: Icon(
-                      Icons.add,
-                      color: context.appColors.onPrimary,
-                      size: 20,
+                key: const ValueKey('activity-target-add-hit'),
+                width: 48,
+                height: 48,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: onAddTarget,
+                  child: Center(
+                    child: SizedBox(
+                      width: 30,
+                      height: 30,
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: context.appColors.primarySurface,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: MaterialButton(
+                          onPressed: onAddTarget,
+                          padding: EdgeInsets.zero,
+                          height: 30,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          textColor: context.appColors.primaryText,
+                          minWidth: double.maxFinite,
+                          elevation: 0,
+                          color: Colors.transparent,
+                          child: Icon(
+                            Icons.add,
+                            color: context.appColors.onPrimary,
+                            size: 20,
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                 ),

@@ -68,14 +68,14 @@ class ProfileHeader extends StatelessWidget {
         ),
         SizedBox(
           width: 80,
-          height: 30,
+          height: 48,
           child: NormalButton(
             textColor: context.appColors.primaryText,
             text: l10n.profileEditButton,
             onPressed: onEdit,
             backgroundColor: context.appColors.white,
             widthSize: 80,
-            heightSize: 25,
+            heightSize: 48,
             borderColor: context.appColors.primaryText,
             fontSize: 15,
           ),

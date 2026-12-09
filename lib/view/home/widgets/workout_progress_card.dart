@@ -88,7 +88,7 @@ class _WorkoutProgressCardState extends State<WorkoutProgressCard> {
               ),
             ),
             Container(
-              height: 30,
+              height: 52,
               padding: const EdgeInsets.symmetric(horizontal: 8),
               decoration: BoxDecoration(
                 color: context.appColors.white.withValues(alpha: 0.3),

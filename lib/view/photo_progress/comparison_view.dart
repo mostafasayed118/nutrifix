@@ -218,14 +218,14 @@ class _ComparisonViewState extends ConsumerState<ComparisonView> {
             ),
             const SizedBox(height: 22),
             SizedBox(
-              height: 45,
+              height: 48,
               child: NormalButton(
                 textColor: context.appColors.primaryText,
                 text: l10n.photoProgressBackToPhotos,
                 onPressed: () => Navigator.pop(context),
                 backgroundColor: context.appColors.white,
                 widthSize: 180,
-                heightSize: 45,
+                heightSize: 48,
                 borderColor: context.appColors.primaryText,
                 fontSize: 14,
               ),

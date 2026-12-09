@@ -10,13 +10,19 @@ class SecondaryButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onPress,
-      child: Container(
-        padding: const EdgeInsets.all(10),
-        decoration: BoxDecoration(
-          color: context.appColors.primarySurface,
-          borderRadius: BorderRadius.circular(12),
+      child: SizedBox(
+        width: 48,
+        height: 48,
+        child: Center(
+          child: Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: context.appColors.primarySurface,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(icon, color: context.appColors.onPrimary, size: 23),
+          ),
         ),
-        child: Icon(icon, color: context.appColors.onPrimary, size: 23),
       ),
     );
   }

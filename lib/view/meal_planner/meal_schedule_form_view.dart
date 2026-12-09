@@ -133,22 +133,26 @@ class _MealScheduleFormViewState extends ConsumerState<MealScheduleFormView> {
           children: [
             InkWell(
               onTap: _pickDate,
-              child: Row(
-                children: [
-                  Image.asset("assets/images/date.png", width: 20, height: 20),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      dateToString(_date, formatStr: "E, dd MMMM yyyy"),
-                      style: TextStyle(
-                        color: context.appColors.gray.withValues(alpha: 0.8),
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
-                        fontFamily: AppConstants.fontFamilyBody,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 15),
+                child: Row(
+                  children: [
+                    Image.asset("assets/images/date.png",
+                        width: 20, height: 20),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        dateToString(_date, formatStr: "E, dd MMMM yyyy"),
+                        style: TextStyle(
+                          color: context.appColors.gray.withValues(alpha: 0.8),
+                          fontSize: 14,
+                          fontWeight: FontWeight.w500,
+                          fontFamily: AppConstants.fontFamilyBody,
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
             const SizedBox(height: 20),

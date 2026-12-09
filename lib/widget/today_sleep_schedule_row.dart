@@ -125,73 +125,83 @@ class _TodaySleepScheduleRowState extends State<TodaySleepScheduleRow> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              SizedBox(
-                height: 30,
-                child: Transform.scale(
-                  scale: isSmallScreen ? 0.5 : 0.7,
-                  child: CustomAnimatedToggleSwitch<bool>(
-                    current: positiveNotification,
-                    values: const [false, true],
-                    dif: 0.0,
-                    indicatorSize: const Size.square(30.0),
-                    animationDuration: const Duration(milliseconds: 900),
-                    animationCurve: Curves.linear,
-                    onChanged: (b) => setState(() => positiveNotification = b),
-                    iconBuilder: (context, local, global) {
-                      return const SizedBox();
-                    },
-                    defaultCursor: SystemMouseCursors.click,
-                    onTap: () {
-                      setState(() {
-                        positiveNotification = !positiveNotification;
-                      });
-                    },
-                    iconsTappable: false,
-                    wrapperBuilder: (context, global, child) {
-                      return Stack(
-                        alignment: Alignment.center,
-                        children: [
-                          Positioned(
-                            left: 10.0,
-                            right: 10.0,
-                            height: 30.0,
+              GestureDetector(
+                key: const ValueKey('today-sleep-toggle-hit'),
+                behavior: HitTestBehavior.opaque,
+                onTap: () => setState(
+                  () => positiveNotification = !positiveNotification,
+                ),
+                child: SizedBox(
+                  height: 48,
+                  child: Center(
+                    child: Transform.scale(
+                      scale: isSmallScreen ? 0.5 : 0.7,
+                      child: CustomAnimatedToggleSwitch<bool>(
+                        current: positiveNotification,
+                        values: const [false, true],
+                        dif: 0.0,
+                        indicatorSize: const Size.square(30.0),
+                        animationDuration: const Duration(milliseconds: 900),
+                        animationCurve: Curves.linear,
+                        onChanged: (b) =>
+                            setState(() => positiveNotification = b),
+                        iconBuilder: (context, local, global) {
+                          return const SizedBox();
+                        },
+                        defaultCursor: SystemMouseCursors.click,
+                        onTap: () {
+                          setState(() {
+                            positiveNotification = !positiveNotification;
+                          });
+                        },
+                        iconsTappable: false,
+                        wrapperBuilder: (context, global, child) {
+                          return Stack(
+                            alignment: Alignment.center,
+                            children: [
+                              Positioned(
+                                left: 10.0,
+                                right: 10.0,
+                                height: 30.0,
+                                child: DecoratedBox(
+                                  decoration: BoxDecoration(
+                                    color: positiveNotification
+                                        ? context.appColors.primaryColor1
+                                        : context.appColors.gray
+                                            .withValues(alpha: 0.3),
+                                    borderRadius: const BorderRadius.all(
+                                      Radius.circular(50.0),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              child,
+                            ],
+                          );
+                        },
+                        foregroundIndicatorBuilder: (context, global) {
+                          return SizedBox.fromSize(
+                            size: const Size(10, 10),
                             child: DecoratedBox(
                               decoration: BoxDecoration(
-                                color: positiveNotification
-                                    ? context.appColors.primaryColor1
-                                    : context.appColors.gray
-                                        .withValues(alpha: 0.3),
+                                color: context.appColors.white,
                                 borderRadius: const BorderRadius.all(
                                   Radius.circular(50.0),
                                 ),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: context.appColors.shadow,
+                                    spreadRadius: 0.05,
+                                    blurRadius: 1.1,
+                                    offset: const Offset(0.0, 0.8),
+                                  ),
+                                ],
                               ),
                             ),
-                          ),
-                          child,
-                        ],
-                      );
-                    },
-                    foregroundIndicatorBuilder: (context, global) {
-                      return SizedBox.fromSize(
-                        size: const Size(10, 10),
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            color: context.appColors.white,
-                            borderRadius: const BorderRadius.all(
-                              Radius.circular(50.0),
-                            ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: context.appColors.shadow,
-                                spreadRadius: 0.05,
-                                blurRadius: 1.1,
-                                offset: const Offset(0.0, 0.8),
-                              ),
-                            ],
-                          ),
-                        ),
-                      );
-                    },
+                          );
+                        },
+                      ),
+                    ),
                   ),
                 ),
               ),

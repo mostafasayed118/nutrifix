@@ -51,7 +51,9 @@ class _IntervalSelectionState extends ConsumerState<IntervalSelection> {
           DropdownButton(
             iconEnabledColor: context.appColors.primaryText,
             dropdownColor: context.appColors.white,
-            itemHeight: (MediaQuery.of(context).size.height * 0.08),
+            itemHeight: MediaQuery.of(context).size.height * 0.08 < 48
+                ? 48
+                : MediaQuery.of(context).size.height * 0.08,
             hint: _selected == 0
                 ? Text(
                     l10n.reminderIntervalHint,

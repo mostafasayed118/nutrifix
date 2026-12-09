@@ -42,7 +42,7 @@ class NotificationSettingsCard extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           SizedBox(
-            height: 30,
+            height: 48,
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [

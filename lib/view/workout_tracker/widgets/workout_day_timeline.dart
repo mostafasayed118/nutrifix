@@ -39,7 +39,7 @@ class WorkoutDayTimeline extends StatelessWidget {
 
           return Container(
             padding: const EdgeInsets.symmetric(horizontal: 20),
-            height: 40,
+            height: 48,
             child: Row(
               mainAxisAlignment: MainAxisAlignment.start,
               children: [
@@ -67,43 +67,47 @@ class WorkoutDayTimeline extends StatelessWidget {
                             onTap: () {
                               onEntryTap(entry);
                             },
-                            child: Container(
-                              height: 35,
-                              width: availWidth * 0.6,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                              ),
-                              alignment: Alignment.centerLeft,
-                              decoration: BoxDecoration(
-                                color: context.appColors.white,
-                                borderRadius: BorderRadius.circular(17.5),
-                                border: Border.all(
-                                  color: context.appColors.primaryText,
-                                  width: 1,
+                            child: Padding(
+                              padding:
+                                  const EdgeInsets.symmetric(vertical: 6.5),
+                              child: Container(
+                                height: 35,
+                                width: availWidth * 0.6,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
                                 ),
-                              ),
-                              child: Row(
-                                children: [
-                                  Expanded(
-                                    child: Text(
-                                      "${entry.title}, ${timeLabel(entry)}",
-                                      maxLines: 1,
-                                      style: TextStyle(
-                                        color: context.appColors.primaryText,
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.w500,
-                                        fontFamily:
-                                            AppConstants.fontFamilyPoppins,
+                                alignment: Alignment.centerLeft,
+                                decoration: BoxDecoration(
+                                  color: context.appColors.white,
+                                  borderRadius: BorderRadius.circular(17.5),
+                                  border: Border.all(
+                                    color: context.appColors.primaryText,
+                                    width: 1,
+                                  ),
+                                ),
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        "${entry.title}, ${timeLabel(entry)}",
+                                        maxLines: 1,
+                                        style: TextStyle(
+                                          color: context.appColors.primaryText,
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w500,
+                                          fontFamily:
+                                              AppConstants.fontFamilyPoppins,
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                  if (entry.done)
-                                    Icon(
-                                      Icons.check_circle,
-                                      size: 16,
-                                      color: context.appColors.primaryText,
-                                    ),
-                                ],
+                                    if (entry.done)
+                                      Icon(
+                                        Icons.check_circle,
+                                        size: 16,
+                                        color: context.appColors.primaryText,
+                                      ),
+                                  ],
+                                ),
                               ),
                             ),
                           ),

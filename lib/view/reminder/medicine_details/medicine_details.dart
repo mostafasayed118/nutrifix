@@ -26,6 +26,10 @@ class _MedicineDetailsState extends ConsumerState<MedicineDetails> {
   Widget build(BuildContext context) {
     final MedicineController medicineController =
         ref.read(medicineProvider.notifier);
+    final double actionButtonHeight =
+        MediaQuery.of(context).size.height * 0.07 < 48
+            ? 48
+            : MediaQuery.of(context).size.height * 0.07;
     return Scaffold(
       backgroundColor: context.appColors.backgroundColor,
       appBar: context.appBar(
@@ -55,7 +59,7 @@ class _MedicineDetailsState extends ConsumerState<MedicineDetails> {
             const SizedBox(height: 24),
             SizedBox(
               width: (MediaQuery.of(context).size.width * 1.0),
-              height: (MediaQuery.of(context).size.height * 0.07),
+              height: actionButtonHeight,
               child: TextButton(
                 style: TextButton.styleFrom(
                   backgroundColor: context.appColors.white,
@@ -84,7 +88,7 @@ class _MedicineDetailsState extends ConsumerState<MedicineDetails> {
             const SizedBox(height: 12),
             SizedBox(
               width: (MediaQuery.of(context).size.width * 1.0),
-              height: (MediaQuery.of(context).size.height * 0.07),
+              height: actionButtonHeight,
               child: TextButton(
                 style: TextButton.styleFrom(
                   backgroundColor: context.appColors.red.withValues(alpha: 0.7),

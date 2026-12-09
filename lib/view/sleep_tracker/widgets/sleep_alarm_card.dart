@@ -75,14 +75,11 @@ class SleepAlarmCard extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Transform.scale(
-                scale: isSmallScreen ? 0.7 : 0.8,
-                child: Semantics(
-                  label: l10n.sleepAlarmEnabled,
-                  child: Switch(
-                    value: alarm.enabled,
-                    onChanged: onToggle,
-                  ),
+              Semantics(
+                label: l10n.sleepAlarmEnabled,
+                child: Switch(
+                  value: alarm.enabled,
+                  onChanged: onToggle,
                 ),
               ),
               IconButton(

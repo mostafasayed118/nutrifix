@@ -143,19 +143,23 @@ class _LoginViewState extends ConsumerState<LoginView> {
                       Align(
                         alignment: AlignmentDirectional.centerEnd,
                         child: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
                           onTap: () {
                             AppRoutes.navigate(
                                 context, AppRoutes.forgotPassword);
                           },
-                          child: Text(
-                            AppLocalizations.of(context).forgotPassword,
-                            textAlign: TextAlign.end,
-                            style: TextStyle(
-                              color: context.appColors.primaryColor2,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w500,
-                              fontFamily: AppConstants.fontFamilyBody,
-                              decoration: TextDecoration.underline,
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 16),
+                            child: Text(
+                              AppLocalizations.of(context).forgotPassword,
+                              textAlign: TextAlign.end,
+                              style: TextStyle(
+                                color: context.appColors.primaryColor2,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w500,
+                                fontFamily: AppConstants.fontFamilyBody,
+                                decoration: TextDecoration.underline,
+                              ),
                             ),
                           ),
                         ),

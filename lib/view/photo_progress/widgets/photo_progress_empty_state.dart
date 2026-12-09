@@ -47,14 +47,14 @@ class PhotoProgressEmptyState extends StatelessWidget {
             ),
             const SizedBox(height: 22),
             SizedBox(
-              height: 45,
+              height: 48,
               child: NormalButton(
                 textColor: context.appColors.primaryText,
                 text: l10n.addPhoto,
                 onPressed: onAddPhoto,
                 backgroundColor: context.appColors.white,
                 widthSize: 170,
-                heightSize: 45,
+                heightSize: 48,
                 borderColor: context.appColors.primaryText,
                 fontSize: 14,
               ),

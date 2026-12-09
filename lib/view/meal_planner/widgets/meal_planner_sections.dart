@@ -150,7 +150,7 @@ class MealPlannerTodayMealsSection extends StatelessWidget {
               ),
             ),
             Container(
-              height: 30,
+              height: 51,
               padding: const EdgeInsets.symmetric(horizontal: 8),
               decoration: BoxDecoration(
                 border: Border.all(

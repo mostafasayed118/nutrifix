@@ -56,12 +56,18 @@ class _SelectTimeState extends ConsumerState<SelectTime> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final double screenHeight = MediaQuery.of(context).size.height;
+    final double topPadding = screenHeight * 0.02;
+    // Keep at least 48dp for the button below the top padding; 49 leaves
+    // a 1dp tolerance for the padding subtraction.
+    final double boxHeight = screenHeight * 0.07 < 49 + topPadding
+        ? 49 + topPadding
+        : screenHeight * 0.07;
     return SizedBox(
-      height: (MediaQuery.of(context).size.height * 0.07),
+      height: boxHeight,
       width: (MediaQuery.of(context).size.width * 0.5),
       child: Padding(
-        padding:
-            EdgeInsets.only(top: (MediaQuery.of(context).size.height * 0.02)),
+        padding: EdgeInsets.only(top: topPadding),
         child: Container(
           width: (MediaQuery.of(context).size.width * 0.4),
           decoration: BoxDecoration(

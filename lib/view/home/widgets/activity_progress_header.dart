@@ -46,7 +46,7 @@ class ActivityProgressHeader extends StatelessWidget {
           ],
         ),
         Container(
-          height: 30,
+          height: 50,
           padding: const EdgeInsets.symmetric(horizontal: 8),
           decoration: BoxDecoration(
             color: context.appColors.white,

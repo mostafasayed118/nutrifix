@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import 'package:nutrifix/core/utils/app_assets.dart';
@@ -68,7 +70,8 @@ Widget appBarBackButton({
   bool decorated = true,
   bool excludeSemantics = true,
 }) {
-  final double boxSize = screenWidth == null ? 40 : screenWidth * 0.1;
+  final double boxSize =
+      screenWidth == null ? 40 : math.max(32, screenWidth * 0.1);
   final double iconSize = screenWidth == null ? 30 : screenWidth * 0.08;
   final double radius = screenWidth == null ? 10 : screenWidth * 0.02;
   Widget child = InkWell(
@@ -112,7 +115,8 @@ Widget appBarMoreButton({
   EdgeInsetsGeometry margin = const EdgeInsets.all(8),
   double? screenWidth,
 }) {
-  final double boxSize = screenWidth == null ? 40 : screenWidth * 0.1;
+  final double boxSize =
+      screenWidth == null ? 40 : math.max(32, screenWidth * 0.1);
   final double iconSize = screenWidth == null ? 30 : screenWidth * 0.08;
   final double radius = screenWidth == null ? 10 : screenWidth * 0.02;
   Widget child = InkWell(

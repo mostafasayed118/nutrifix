@@ -72,34 +72,38 @@ class WaterIntakeCard extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 GestureDetector(
+                  behavior: HitTestBehavior.opaque,
                   onTap: () => AppRoutes.navigate(
                     context,
                     AppRoutes.waterTracker,
                   ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        AppLocalizations.of(context).waterIntake,
-                        style: TextStyle(
-                          color: context.appColors.black,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                          fontFamily: AppConstants.fontFamilyBody,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 6),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          AppLocalizations.of(context).waterIntake,
+                          style: TextStyle(
+                            color: context.appColors.black,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                            fontFamily: AppConstants.fontFamilyBody,
+                          ),
                         ),
-                      ),
-                      Text(
-                        l10n.waterLiters(
-                          waterController.litersValue.toStringAsFixed(1),
+                        Text(
+                          l10n.waterLiters(
+                            waterController.litersValue.toStringAsFixed(1),
+                          ),
+                          style: TextStyle(
+                            color: context.appColors.primaryText,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                            fontFamily: AppConstants.fontFamilyPoppins,
+                          ),
                         ),
-                        style: TextStyle(
-                          color: context.appColors.primaryText,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w700,
-                          fontFamily: AppConstants.fontFamilyPoppins,
-                        ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
                 const SizedBox(height: 10),
