@@ -3,8 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nutrifix/core/controller/medicine_controller.dart';
 import 'package:nutrifix/core/models/medicine.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
+import 'package:nutrifix/l10n/app_localizations_en.dart';
 import 'package:nutrifix/widget/bottom_container.dart';
 import 'package:nutrifix/widget/medicine_card.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -46,7 +46,7 @@ void main() {
   ) async {
     await pump(tester);
 
-    expect(find.text(AppStrings.noMedicine), findsOneWidget);
+    expect(find.text(AppLocalizationsEn().noMedicine), findsOneWidget);
     expect(find.byType(GridView), findsNothing);
     expect(find.byType(MedicineCard), findsNothing);
   });
@@ -65,7 +65,7 @@ void main() {
 
     await pump(tester);
 
-    expect(find.text(AppStrings.noMedicine), findsNothing);
+    expect(find.text(AppLocalizationsEn().noMedicine), findsNothing);
     expect(find.byType(GridView), findsOneWidget);
     expect(find.byType(MedicineCard), findsOneWidget);
   });

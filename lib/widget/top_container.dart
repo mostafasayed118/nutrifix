@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nutrifix/core/controller/medicine_controller.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 import 'package:nutrifix/core/utils/responsive.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
 
 class TopContainer extends ConsumerWidget {
   const TopContainer({super.key});
@@ -19,13 +20,13 @@ class TopContainer extends ConsumerWidget {
           padding: EdgeInsets.only(
               bottom: (MediaQuery.of(context).size.height * 0.01)),
           child: Text(
-            AppStrings.worryLess,
+            AppLocalizations.of(context).worryLess,
             textAlign: TextAlign.start,
             style: TextStyle(
-              color: AppColor.primaryText,
+              color: context.appColors.primaryText,
               fontSize: Responsive.of(context).resolveFontSize(18),
               fontWeight: FontWeight.w700,
-              fontFamily: AppStrings.fontFamilyPoppins,
+              fontFamily: AppConstants.fontFamilyPoppins,
             ),
           ),
         ),
@@ -34,12 +35,12 @@ class TopContainer extends ConsumerWidget {
           padding: EdgeInsets.only(
               bottom: (MediaQuery.of(context).size.height * 0.01)),
           child: Text(
-            AppStrings.welcomeToDailyDose,
+            AppLocalizations.of(context).welcomeToDailyDose,
             style: TextStyle(
-              color: AppColor.primaryColor4,
+              color: context.appColors.primaryColor4,
               fontSize: Responsive.of(context).resolveFontSize(13),
               fontWeight: FontWeight.w500,
-              fontFamily: AppStrings.fontFamilyPoppins,
+              fontFamily: AppConstants.fontFamilyPoppins,
             ),
           ),
         ),
@@ -52,10 +53,10 @@ class TopContainer extends ConsumerWidget {
           child: Text(
             medicineCount.toString(),
             style: TextStyle(
-              color: AppColor.primaryText,
+              color: context.appColors.primaryText,
               fontSize: Responsive.of(context).resolveFontSize(18),
               fontWeight: FontWeight.w700,
-              fontFamily: AppStrings.fontFamilyPoppins,
+              fontFamily: AppConstants.fontFamilyPoppins,
             ),
           ),
         ),

@@ -7,7 +7,7 @@ import 'package:nutrifix/core/services/river_ai_service.dart';
 import 'package:nutrifix/core/settings/locale_controller.dart';
 import 'package:nutrifix/core/storage/storage.dart';
 import 'package:nutrifix/core/utils/app_logger.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/river_workout/features/models/workout_plan_model.dart';
 
 String _languageName(String code) => code == 'ar' ? 'Arabic' : 'English';
@@ -100,19 +100,22 @@ class WorkoutPlanViewModel extends Notifier<WorkoutPlanState>
 
   @override
   WorkoutPlan? planFromStoredMap(Object? value) =>
-      WorkoutPlan.fromStoredMap(value);
+      WorkoutPlan.fromStoredMap(value, l10n: planLocalizations);
 
   @override
-  String get savedSuccessMessage => AppStrings.aiWorkoutSavedSuccess;
+  String get savedSuccessMessage => planLocalizations.aiWorkoutSavedSuccess;
 
   @override
-  String get deletedSuccessMessage => AppStrings.aiWorkoutDeletedSuccess;
+  String get deletedSuccessMessage => planLocalizations.aiWorkoutDeletedSuccess;
 
   @override
   String get saveLogLabel => 'WorkoutPlanViewModel.saveWorkoutPlan';
 
   @override
   String get deleteLogLabel => 'WorkoutPlanViewModel.deleteWorkoutPlan';
+
+  @override
+  AppLocalizations get planLocalizations => ref.read(appLocalizationsProvider);
 
   @override
   int get planAccountEpoch => _accountEpoch;
@@ -132,7 +135,8 @@ class WorkoutPlanViewModel extends Notifier<WorkoutPlanState>
         return;
       }
       state = WorkoutPlanState(
-        plan: WorkoutPlan.fromApiResponse(responseText),
+        plan:
+            WorkoutPlan.fromApiResponse(responseText, l10n: planLocalizations),
       );
     } catch (e) {
       if (epoch != _accountEpoch || !ref.mounted) {
@@ -140,7 +144,7 @@ class WorkoutPlanViewModel extends Notifier<WorkoutPlanState>
       }
       AppLogger.error('WorkoutPlanViewModel.generateWorkoutPlan', e);
       state = WorkoutPlanState(
-        errorMessage: AppStrings.aiWorkoutGenerateFailed,
+        errorMessage: planLocalizations.aiWorkoutGenerateFailed,
       );
     }
   }
@@ -157,7 +161,7 @@ class WorkoutPlanViewModel extends Notifier<WorkoutPlanState>
     state = WorkoutPlanState(plan: plan);
   }
 
-  String _activeLanguageCode() => LocaleController.currentLanguageCode;
+  String _activeLanguageCode() => ref.read(localeProvider).languageCode;
 
   Future<bool> saveWorkoutPlan() => savePlan();
 

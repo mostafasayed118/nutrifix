@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/core/ui/app_bar.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/meal_planner/food_info_details_view.dart';
 import 'package:nutrifix/view/meal_planner/models/food_details.dart';
@@ -124,13 +124,13 @@ class _MealFoodDetailsViewState extends State<MealFoodDetailsView> {
         .toList();
 
     return Scaffold(
-      appBar: appBar(
+      appBar: context.appBar(
         leading: appBarBackButton(
           onTap: () {
             Navigator.pop(context);
           },
         ),
-        title: appBarTitle(widget.eObj.name, fontSize: 22),
+        title: context.appBarTitle(widget.eObj.name, fontSize: 22),
         actions: [
           appBarMoreButton(
             onTap: () {
@@ -147,11 +147,11 @@ class _MealFoodDetailsViewState extends State<MealFoodDetailsView> {
               margin: const EdgeInsets.symmetric(horizontal: 20),
               padding: const EdgeInsets.symmetric(horizontal: 8),
               decoration: BoxDecoration(
-                color: AppColor.white,
+                color: context.appColors.white,
                 borderRadius: BorderRadius.circular(12),
                 boxShadow: [
                   BoxShadow(
-                    color: AppColor.shadow,
+                    color: context.appColors.shadow,
                     blurRadius: 2,
                     offset: const Offset(0, 1),
                   ),
@@ -177,7 +177,7 @@ class _MealFoodDetailsViewState extends State<MealFoodDetailsView> {
                         ),
                         hintText: l10n.mealSearchMeals,
                         hintStyle: TextStyle(
-                          color: AppColor.gray.withValues(alpha: 0.5),
+                          color: context.appColors.gray.withValues(alpha: 0.5),
                         ),
                       ),
                     ),
@@ -194,10 +194,10 @@ class _MealFoodDetailsViewState extends State<MealFoodDetailsView> {
                   Text(
                     l10n.mealFoodCategory,
                     style: TextStyle(
-                      color: AppColor.black,
+                      color: context.appColors.black,
                       fontSize: 20,
                       fontWeight: FontWeight.w600,
-                      fontFamily: AppStrings.fontFamilyPoppins,
+                      fontFamily: AppConstants.fontFamilyPoppins,
                     ),
                   ),
                 ],
@@ -221,10 +221,10 @@ class _MealFoodDetailsViewState extends State<MealFoodDetailsView> {
               child: Text(
                 l10n.mealFoodRecommendationForDiet,
                 style: TextStyle(
-                  color: AppColor.black,
+                  color: context.appColors.black,
                   fontSize: 20,
                   fontWeight: FontWeight.w600,
-                  fontFamily: AppStrings.fontFamilyPoppins,
+                  fontFamily: AppConstants.fontFamilyPoppins,
                 ),
               ),
             ),
@@ -260,10 +260,10 @@ class _MealFoodDetailsViewState extends State<MealFoodDetailsView> {
               child: Text(
                 l10n.mealFoodPopular,
                 style: TextStyle(
-                  color: AppColor.black,
+                  color: context.appColors.black,
                   fontSize: 20,
                   fontWeight: FontWeight.w600,
-                  fontFamily: AppStrings.fontFamilyBody,
+                  fontFamily: AppConstants.fontFamilyBody,
                 ),
               ),
             ),
@@ -275,7 +275,7 @@ class _MealFoodDetailsViewState extends State<MealFoodDetailsView> {
                 ),
                 child: Text(
                   l10n.mealFoodNoMealsFound,
-                  style: TextStyle(color: AppColor.gray, fontSize: 14),
+                  style: TextStyle(color: context.appColors.gray, fontSize: 14),
                 ),
               ),
             ListView.builder(

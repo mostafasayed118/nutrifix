@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 
 class NutritionCardNew extends StatelessWidget {
@@ -36,7 +36,7 @@ class NutritionCardNew extends StatelessWidget {
     return Card(
       elevation: 10,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      color: AppColor.backgroundColor,
+      color: context.appColors.backgroundColor,
       margin: const EdgeInsets.all(10),
       child: Padding(
         padding: const EdgeInsets.all(10),
@@ -48,7 +48,7 @@ class NutritionCardNew extends StatelessWidget {
               style: TextStyle(
                 fontSize: 24,
                 fontWeight: FontWeight.bold,
-                color: AppColor.primaryText,
+                color: context.appColors.primaryText,
               ),
             ),
             const SizedBox(height: 10),
@@ -58,8 +58,8 @@ class NutritionCardNew extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w600,
-                  color: AppColor.black,
-                  fontFamily: AppStrings.fontFamilyBody,
+                  color: context.appColors.black,
+                  fontFamily: AppConstants.fontFamilyBody,
                 ),
               ),
             if (macros.isNotEmpty)
@@ -75,7 +75,7 @@ class NutritionCardNew extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
-                          color: AppColor.black,
+                          color: context.appColors.black,
                         ),
                       ),
                   ],
@@ -88,8 +88,8 @@ class NutritionCardNew extends StatelessWidget {
                   l10n.aiCaloriesNoValues,
                   style: TextStyle(
                     fontSize: 16,
-                    color: AppColor.gray,
-                    fontFamily: AppStrings.fontFamilyBody,
+                    color: context.appColors.gray,
+                    fontFamily: AppConstants.fontFamilyBody,
                   ),
                 ),
               ),

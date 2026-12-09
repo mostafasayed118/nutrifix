@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
+import 'package:nutrifix/l10n/app_localizations_en.dart';
 import 'package:nutrifix/view/home/activity_tracker_view.dart';
 
 import '../../support/pump_app.dart';
@@ -32,10 +32,10 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
 
     expect(tester.takeException(), isNull);
-    expect(find.text(AppStrings.activityTracker), findsOneWidget);
-    expect(find.text(AppStrings.todayTarget), findsOneWidget);
-    expect(find.text(AppStrings.activityProgress), findsOneWidget);
-    expect(find.text(AppStrings.latestWorkout), findsOneWidget);
+    expect(find.text(AppLocalizationsEn().activityTracker), findsOneWidget);
+    expect(find.text(AppLocalizationsEn().todayTarget), findsOneWidget);
+    expect(find.text(AppLocalizationsEn().activityProgress), findsOneWidget);
+    expect(find.text(AppLocalizationsEn().latestWorkout), findsOneWidget);
   });
 
   testWidgets('the activity tracker back control pops to the host route', (

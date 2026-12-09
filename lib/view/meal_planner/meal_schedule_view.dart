@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/core/ui/app_bar.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/meal_planner/models/meal_schedule_entry.dart';
 import 'package:nutrifix/view/meal_planner/providers/meal_schedule_provider.dart';
@@ -101,17 +101,17 @@ class _MealScheduleViewState extends ConsumerState<MealScheduleView> {
               child: Text(
                 section.title,
                 style: TextStyle(
-                  color: AppColor.black,
+                  color: context.appColors.black,
                   fontSize: 18,
                   fontWeight: FontWeight.w600,
-                  fontFamily: AppStrings.fontFamilyPoppins,
+                  fontFamily: AppConstants.fontFamilyPoppins,
                 ),
               ),
             ),
             Text(
               l10n.mealScheduleItemsCalories(entries.length, calories),
               style: TextStyle(
-                color: AppColor.gray,
+                color: context.appColors.gray,
                 fontSize: 12,
                 fontWeight: FontWeight.w500,
               ),
@@ -125,7 +125,7 @@ class _MealScheduleViewState extends ConsumerState<MealScheduleView> {
           child: Text(
             l10n.mealScheduleNoMeals,
             style: TextStyle(
-              color: AppColor.gray,
+              color: context.appColors.gray,
               fontSize: 13,
               fontWeight: FontWeight.w500,
             ),
@@ -157,14 +157,14 @@ class _MealScheduleViewState extends ConsumerState<MealScheduleView> {
     var media = MediaQuery.of(context).size;
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: appBar(
+      appBar: context.appBar(
         leading: appBarBackButton(
           onTap: () {
             Navigator.pop(context);
           },
         ),
-        title: appBarTitle(l10n.mealScheduleTitle,
-            fontFamily: AppStrings.fontFamilyKhand),
+        title: context.appBarTitle(l10n.mealScheduleTitle,
+            fontFamily: AppConstants.fontFamilyKhand),
         actions: [
           appBarMoreButton(
             onTap: () {
@@ -200,10 +200,10 @@ class _MealScheduleViewState extends ConsumerState<MealScheduleView> {
                           child: Text(
                             l10n.mealScheduleTodayNutrition,
                             style: TextStyle(
-                              color: AppColor.black,
+                              color: context.appColors.black,
                               fontSize: 18,
                               fontWeight: FontWeight.w600,
-                              fontFamily: AppStrings.fontFamilyPoppins,
+                              fontFamily: AppConstants.fontFamilyPoppins,
                             ),
                           ),
                         ),

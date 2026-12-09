@@ -171,7 +171,7 @@ class _WorkoutTrackerViewState extends ConsumerState<WorkoutTrackerView> {
     return Container(
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: AppColor.primaryG1,
+          colors: context.appColors.primaryG1,
           begin: Alignment.bottomCenter,
           end: Alignment.topCenter,
         ),
@@ -192,7 +192,7 @@ class _WorkoutTrackerViewState extends ConsumerState<WorkoutTrackerView> {
         body: Container(
           padding: const EdgeInsets.symmetric(horizontal: 20),
           decoration: BoxDecoration(
-            color: AppColor.backgroundColor,
+            color: context.appColors.backgroundColor,
             borderRadius: const BorderRadius.only(
               topLeft: Radius.circular(25),
               topRight: Radius.circular(25),
@@ -214,7 +214,7 @@ class _WorkoutTrackerViewState extends ConsumerState<WorkoutTrackerView> {
                       width: 50,
                       height: 4,
                       decoration: BoxDecoration(
-                        color: AppColor.gray.withValues(alpha: 0.3),
+                        color: context.appColors.gray.withValues(alpha: 0.3),
                         borderRadius: BorderRadius.circular(3),
                       ),
                     ),

@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/core/ui/app_bar.dart';
 import 'package:nutrifix/core/ui/app_feedback.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 import 'package:nutrifix/core/utils/responsive.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/meal_planner/meal_food_details_view.dart';
@@ -154,15 +154,15 @@ class _MealPlannerViewState extends ConsumerState<MealPlannerView> {
     final double textScale = MediaQuery.textScalerOf(context).scale(1.0) - 1;
 
     return Scaffold(
-      appBar: appBar(
+      appBar: context.appBar(
         leading: appBarBackButton(
           semanticLabel: l10n.back,
           onTap: () {
             Navigator.pop(context);
           },
         ),
-        title: appBarTitle(l10n.mealPlanner,
-            fontFamily: AppStrings.fontFamilyKhand),
+        title: context.appBarTitle(l10n.mealPlanner,
+            fontFamily: AppConstants.fontFamilyKhand),
         actions: [
           appBarMoreButton(
             semanticLabel: l10n.mealPlannerMoreOptions,

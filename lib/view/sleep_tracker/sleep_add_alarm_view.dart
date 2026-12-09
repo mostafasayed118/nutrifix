@@ -5,8 +5,8 @@ import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/core/ui/app_bar.dart';
 import 'package:nutrifix/core/ui/app_feedback.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 import 'package:nutrifix/core/utils/app_logger.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/notification/local_notification_service.dart';
 import 'package:nutrifix/view/sleep_tracker/models/sleep_alarm.dart';
@@ -255,19 +255,22 @@ class _SleepAddAlarmViewState extends ConsumerState<SleepAddAlarmView> {
         height: 38,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: selected ? AppColor.primarySurface : AppColor.white,
+          color: selected
+              ? context.appColors.primarySurface
+              : context.appColors.white,
           borderRadius: BorderRadius.circular(10),
           border: Border.all(
-            color: AppColor.primaryColor1.withValues(alpha: 0.4),
+            color: context.appColors.primaryColor1.withValues(alpha: 0.4),
           ),
         ),
         child: Text(
           _dayLabels(l10n)[day - 1],
           style: TextStyle(
-            color: selected ? AppColor.onPrimary : AppColor.gray,
+            color:
+                selected ? context.appColors.onPrimary : context.appColors.gray,
             fontSize: 13,
             fontWeight: FontWeight.w600,
-            fontFamily: AppStrings.fontFamilyBody,
+            fontFamily: AppConstants.fontFamilyBody,
           ),
         ),
       ),
@@ -278,16 +281,16 @@ class _SleepAddAlarmViewState extends ConsumerState<SleepAddAlarmView> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: appBar(
+      appBar: context.appBar(
         leading: appBarBackButton(
           onTap: () {
             Navigator.pop(context);
           },
         ),
-        title: appBarTitle(
+        title: context.appBarTitle(
           widget.alarm != null ? l10n.profileEditButton : l10n.addAlarm,
           fontSize: 16,
-          fontFamily: AppStrings.fontFamilyBody,
+          fontFamily: AppConstants.fontFamilyBody,
         ),
         actions: [
           appBarMoreButton(
@@ -318,7 +321,7 @@ class _SleepAddAlarmViewState extends ConsumerState<SleepAddAlarmView> {
                         _bedtime.hour,
                         _bedtime.minute,
                       ),
-                      color: AppColor.gray,
+                      color: context.appColors.gray,
                       onPressed: () => _pickTime(bed: true),
                     ),
                     const SizedBox(height: 10),
@@ -326,7 +329,7 @@ class _SleepAddAlarmViewState extends ConsumerState<SleepAddAlarmView> {
                       icon: "assets/images/HoursTime.png",
                       title: l10n.sleepHoursOfSleep,
                       time: _durationLabel,
-                      color: AppColor.gray,
+                      color: context.appColors.gray,
                     ),
                     const SizedBox(height: 10),
                     IconTitleNextRow(
@@ -336,7 +339,7 @@ class _SleepAddAlarmViewState extends ConsumerState<SleepAddAlarmView> {
                         _wakeTime.hour,
                         _wakeTime.minute,
                       ),
-                      color: AppColor.gray,
+                      color: context.appColors.gray,
                       onPressed: () => _pickTime(bed: false),
                     ),
                     const SizedBox(height: 10),
@@ -346,7 +349,7 @@ class _SleepAddAlarmViewState extends ConsumerState<SleepAddAlarmView> {
                         horizontal: 12,
                       ),
                       decoration: BoxDecoration(
-                        color: AppColor.lightGray,
+                        color: context.appColors.lightGray,
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Column(
@@ -360,10 +363,10 @@ class _SleepAddAlarmViewState extends ConsumerState<SleepAddAlarmView> {
                             child: Text(
                               l10n.repeat,
                               style: TextStyle(
-                                color: AppColor.gray,
+                                color: context.appColors.gray,
                                 fontSize: 12,
                                 fontWeight: FontWeight.w500,
-                                fontFamily: AppStrings.fontFamilyBody,
+                                fontFamily: AppConstants.fontFamilyBody,
                               ),
                             ),
                           ),
@@ -382,7 +385,7 @@ class _SleepAddAlarmViewState extends ConsumerState<SleepAddAlarmView> {
                     Container(
                       padding: const EdgeInsets.symmetric(vertical: 8),
                       decoration: BoxDecoration(
-                        color: AppColor.lightGray,
+                        color: context.appColors.lightGray,
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Row(
@@ -405,7 +408,7 @@ class _SleepAddAlarmViewState extends ConsumerState<SleepAddAlarmView> {
                             child: Text(
                               l10n.sleepVibrateWhenAlarmSound,
                               style: TextStyle(
-                                color: AppColor.gray,
+                                color: context.appColors.gray,
                                 fontSize: 12,
                               ),
                             ),
@@ -442,8 +445,10 @@ class _SleepAddAlarmViewState extends ConsumerState<SleepAddAlarmView> {
                                         child: DecoratedBox(
                                           decoration: BoxDecoration(
                                             color: positive
-                                                ? AppColor.primaryColor1
-                                                : AppColor.gray.withValues(
+                                                ? context
+                                                    .appColors.primaryColor1
+                                                : context.appColors.gray
+                                                    .withValues(
                                                     alpha: 0.3,
                                                   ),
                                             borderRadius:
@@ -462,13 +467,13 @@ class _SleepAddAlarmViewState extends ConsumerState<SleepAddAlarmView> {
                                     size: const Size(10, 10),
                                     child: DecoratedBox(
                                       decoration: BoxDecoration(
-                                        color: AppColor.white,
+                                        color: context.appColors.white,
                                         borderRadius: const BorderRadius.all(
                                           Radius.circular(50.0),
                                         ),
                                         boxShadow: [
                                           BoxShadow(
-                                            color: AppColor.shadow,
+                                            color: context.appColors.shadow,
                                             spreadRadius: 0.05,
                                             blurRadius: 1.1,
                                             offset: const Offset(0.0, 0.8),
@@ -486,13 +491,13 @@ class _SleepAddAlarmViewState extends ConsumerState<SleepAddAlarmView> {
                     ),
                     const SizedBox(height: 24),
                     NormalButton(
-                      textColor: AppColor.primaryText,
+                      textColor: context.appColors.primaryText,
                       text: widget.alarm != null ? l10n.save : l10n.add,
                       onPressed: _saving ? () {} : _save,
-                      backgroundColor: AppColor.white,
+                      backgroundColor: context.appColors.white,
                       widthSize: 315,
                       heightSize: 60,
-                      borderColor: AppColor.primaryText,
+                      borderColor: context.appColors.primaryText,
                       fontSize: 18,
                     ),
                     const SizedBox(height: 20),

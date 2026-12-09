@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/core/utils/app_assets.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/widget/normal_button.dart';
 
@@ -24,7 +24,7 @@ class SleepIdealHoursCard extends StatelessWidget {
         width: double.maxFinite,
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          color: AppColor.primaryColor4.withValues(alpha: 0.3),
+          color: context.appColors.primaryColor4.withValues(alpha: 0.3),
           borderRadius: BorderRadius.circular(20),
         ),
         // No fixed height: the copy wraps at large text scales and
@@ -41,32 +41,32 @@ class SleepIdealHoursCard extends StatelessWidget {
                   Text(
                     l10n.sleepIdealHours,
                     style: TextStyle(
-                      color: AppColor.black,
+                      color: context.appColors.black,
                       fontSize: 18,
                       fontWeight: FontWeight.w500,
-                      fontFamily: AppStrings.fontFamilyPoppins,
+                      fontFamily: AppConstants.fontFamilyPoppins,
                     ),
                   ),
                   Text(
                     l10n.sleepDuration(8, 30),
                     style: TextStyle(
-                      color: AppColor.primaryColor2,
+                      color: context.appColors.primaryColor2,
                       fontSize: 16,
                       fontWeight: FontWeight.w500,
-                      fontFamily: AppStrings.fontFamilyBody,
+                      fontFamily: AppConstants.fontFamilyBody,
                     ),
                   ),
                   const SizedBox(height: 12),
                   NormalButton(
-                    textColor: AppColor.primaryText,
+                    textColor: context.appColors.primaryText,
                     text: l10n.sleepLearnMore,
                     onPressed: () {
                       AppRoutes.navigate(context, AppRoutes.learnMoreSleep);
                     },
-                    backgroundColor: AppColor.white,
+                    backgroundColor: context.appColors.white,
                     widthSize: 95,
                     heightSize: 35,
-                    borderColor: AppColor.primaryText,
+                    borderColor: context.appColors.primaryText,
                     fontSize: 14,
                   ),
                 ],

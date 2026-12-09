@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/core/utils/app_assets.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
 
 class HomeHeader extends StatelessWidget {
   const HomeHeader({super.key, required this.displayName});
@@ -19,11 +20,11 @@ class HomeHeader extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                "${AppStrings.welcomeBack},",
+                "${AppLocalizations.of(context).welcomeBack},",
                 style: TextStyle(
-                  color: AppColor.gray,
+                  color: context.appColors.gray,
                   fontSize: 12,
-                  fontFamily: AppStrings.fontFamilyBody,
+                  fontFamily: AppConstants.fontFamilyBody,
                 ),
               ),
               Text(
@@ -31,10 +32,10 @@ class HomeHeader extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  color: AppColor.black,
+                  color: context.appColors.black,
                   fontSize: 25,
                   fontWeight: FontWeight.w700,
-                  fontFamily: AppStrings.fontFamilyBody,
+                  fontFamily: AppConstants.fontFamilyBody,
                 ),
               ),
             ],

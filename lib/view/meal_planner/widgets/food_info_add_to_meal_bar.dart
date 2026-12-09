@@ -25,13 +25,13 @@ class FoodInfoAddToMealBar extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 20),
           child: NormalButton(
-            textColor: AppColor.primaryText,
+            textColor: context.appColors.primaryText,
             text: l10n.foodInfoAddToMeal(mealName),
             onPressed: onPressed,
-            backgroundColor: AppColor.white,
+            backgroundColor: context.appColors.white,
             widthSize: 315,
             heightSize: 60,
-            borderColor: AppColor.primaryText,
+            borderColor: context.appColors.primaryText,
             fontSize: 20,
           ),
         ),

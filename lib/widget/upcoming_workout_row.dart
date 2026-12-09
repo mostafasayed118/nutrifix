@@ -1,7 +1,7 @@
 import 'package:animated_toggle_switch/animated_toggle_switch.dart';
 import 'package:flutter/material.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 import 'package:nutrifix/core/utils/responsive.dart';
 import 'package:nutrifix/view/workout_tracker/models/workout_detail_data.dart';
 
@@ -24,9 +24,9 @@ class _UpcomingWorkoutRowState extends State<UpcomingWorkoutRow> {
       margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 2),
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: AppColor.white,
+        color: context.appColors.white,
         borderRadius: BorderRadius.circular(12),
-        boxShadow: [BoxShadow(color: AppColor.shadow, blurRadius: 2)],
+        boxShadow: [BoxShadow(color: context.appColors.shadow, blurRadius: 2)],
       ),
       child: Row(
         children: [
@@ -52,19 +52,19 @@ class _UpcomingWorkoutRowState extends State<UpcomingWorkoutRow> {
                 Text(
                   widget.wObj.title,
                   style: TextStyle(
-                    color: AppColor.black,
+                    color: context.appColors.black,
                     fontSize: isSmallScreen ? 12 : 15,
                     fontWeight: FontWeight.w600,
-                    fontFamily: AppStrings.fontFamilyPoppins,
+                    fontFamily: AppConstants.fontFamilyPoppins,
                   ),
                 ),
                 Text(
                   widget.wObj.time,
                   style: TextStyle(
-                    color: AppColor.gray.withValues(alpha: 0.7),
+                    color: context.appColors.gray.withValues(alpha: 0.7),
                     fontSize: isSmallScreen ? 9 : 11,
                     fontWeight: FontWeight.w500,
-                    fontFamily: AppStrings.fontFamilyBody,
+                    fontFamily: AppConstants.fontFamilyBody,
                   ),
                 ),
               ],
@@ -96,11 +96,11 @@ class _UpcomingWorkoutRowState extends State<UpcomingWorkoutRow> {
                       decoration: BoxDecoration(
                         color: isSmallScreen
                             ? positive
-                                ? AppColor.primaryColor1
-                                : AppColor.gray.withValues(alpha: 0.3)
+                                ? context.appColors.primaryColor1
+                                : context.appColors.gray.withValues(alpha: 0.3)
                             : positive
-                                ? AppColor.primaryColor1
-                                : AppColor.gray.withValues(alpha: 0.3),
+                                ? context.appColors.primaryColor1
+                                : context.appColors.gray.withValues(alpha: 0.3),
                         borderRadius: const BorderRadius.all(
                           Radius.circular(50.0),
                         ),
@@ -116,11 +116,11 @@ class _UpcomingWorkoutRowState extends State<UpcomingWorkoutRow> {
                 size: const Size(10, 10),
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    color: AppColor.white,
+                    color: context.appColors.white,
                     borderRadius: const BorderRadius.all(Radius.circular(50.0)),
                     boxShadow: [
                       BoxShadow(
-                        color: AppColor.shadow,
+                        color: context.appColors.shadow,
                         spreadRadius: 0.05,
                         blurRadius: 1.1,
                         offset: const Offset(0.0, 0.8),

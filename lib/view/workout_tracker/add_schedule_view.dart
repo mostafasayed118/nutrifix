@@ -6,7 +6,7 @@ import 'package:nutrifix/core/ui/app_bar.dart';
 import 'package:nutrifix/core/ui/app_feedback.dart';
 import 'package:nutrifix/core/utils/app_assets.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/workout_tracker/models/workout_schedule_entry.dart';
 import 'package:nutrifix/view/workout_tracker/providers/workout_schedule_provider.dart';
@@ -154,7 +154,7 @@ class _AddScheduleViewState extends ConsumerState<AddScheduleView> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: appBar(
+      appBar: context.appBar(
         leading: appBarBackButton(
           icon: Image.asset(
             AppAssets.closeIcon,
@@ -166,7 +166,7 @@ class _AddScheduleViewState extends ConsumerState<AddScheduleView> {
             Navigator.pop(context);
           },
         ),
-        title: appBarTitle(
+        title: context.appBarTitle(
           widget.entry != null
               ? l10n.profileEditButton
               : l10n.workoutAddSchedule,
@@ -198,10 +198,10 @@ class _AddScheduleViewState extends ConsumerState<AddScheduleView> {
                     child: Text(
                       dateToString(_selectedDate, formatStr: "E, dd MMMM yyyy"),
                       style: TextStyle(
-                        color: AppColor.gray.withValues(alpha: 0.8),
+                        color: context.appColors.gray.withValues(alpha: 0.8),
                         fontSize: 14,
                         fontWeight: FontWeight.w500,
-                        fontFamily: AppStrings.fontFamilyBody,
+                        fontFamily: AppConstants.fontFamilyBody,
                       ),
                     ),
                   ),
@@ -212,10 +212,10 @@ class _AddScheduleViewState extends ConsumerState<AddScheduleView> {
             Text(
               l10n.workoutTime,
               style: TextStyle(
-                color: AppColor.black,
+                color: context.appColors.black,
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
-                fontFamily: AppStrings.fontFamilyPoppins,
+                fontFamily: AppConstants.fontFamilyPoppins,
               ),
             ),
             const SizedBox(height: 8),
@@ -223,17 +223,17 @@ class _AddScheduleViewState extends ConsumerState<AddScheduleView> {
               icon: AppAssets.clockIcon,
               title: l10n.workoutStartTime,
               time: _timeLabel,
-              color: AppColor.gray.withValues(alpha: 0.3),
+              color: context.appColors.gray.withValues(alpha: 0.3),
               onPressed: _pickTime,
             ),
             const SizedBox(height: 20),
             Text(
               l10n.workoutTitleField,
               style: TextStyle(
-                color: AppColor.black,
+                color: context.appColors.black,
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
-                fontFamily: AppStrings.fontFamilyPoppins,
+                fontFamily: AppConstants.fontFamilyPoppins,
               ),
             ),
             const SizedBox(height: 8),
@@ -246,13 +246,13 @@ class _AddScheduleViewState extends ConsumerState<AddScheduleView> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 65, vertical: 10),
               child: NormalButton(
-                textColor: AppColor.primaryText,
+                textColor: context.appColors.primaryText,
                 text: l10n.save,
                 onPressed: _save,
-                backgroundColor: AppColor.white,
+                backgroundColor: context.appColors.white,
                 widthSize: 200,
                 heightSize: 50,
-                borderColor: AppColor.primaryText,
+                borderColor: context.appColors.primaryText,
                 fontSize: 20,
               ),
             ),

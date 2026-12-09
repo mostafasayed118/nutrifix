@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/core/utils/app_assets.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/widget/normal_button.dart';
 
@@ -43,12 +43,12 @@ class BmiHeroCard extends StatelessWidget {
     return l10n.homeBmiExtremelyObese;
   }
 
-  List<PieChartSectionData> _showingSections() {
+  List<PieChartSectionData> _showingSections(BuildContext context) {
     // The filled arc follows the real BMI (0 when no BMI is known yet).
     final bmi = bmiValue;
     final filled = bmi == null ? 0.0 : (bmi / 40).clamp(0.0, 1.0).toDouble();
     return List.generate(2, (i) {
-      var color0 = AppColor.primaryColor1;
+      var color0 = context.appColors.primaryColor1;
 
       switch (i) {
         case 0:
@@ -61,7 +61,7 @@ class BmiHeroCard extends StatelessWidget {
           );
         case 1:
           return PieChartSectionData(
-            color: AppColor.lightGray,
+            color: context.appColors.lightGray,
             value: (1 - filled) * 100,
             title: '',
             radius: 42,
@@ -78,7 +78,7 @@ class BmiHeroCard extends StatelessWidget {
     return Container(
       height: height,
       decoration: BoxDecoration(
-        color: AppColor.primaryColor4,
+        color: context.appColors.primaryColor4,
         borderRadius: BorderRadius.circular(contentWidth * 0.075),
       ),
       child: Stack(
@@ -104,27 +104,28 @@ class BmiHeroCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        AppStrings.bmi,
+                        AppLocalizations.of(context).bmi,
                         style: TextStyle(
-                          color: AppColor.onPrimary,
+                          color: context.appColors.onPrimary,
                           fontSize: 14,
                           fontWeight: FontWeight.w700,
-                          fontFamily: AppStrings.fontFamilyBody,
+                          fontFamily: AppConstants.fontFamilyBody,
                         ),
                       ),
                       Text(
                         _bmiHint,
                         style: TextStyle(
-                          color: AppColor.onPrimary.withValues(alpha: 0.7),
+                          color: context.appColors.onPrimary
+                              .withValues(alpha: 0.7),
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
-                          fontFamily: AppStrings.fontFamilyBody,
+                          fontFamily: AppConstants.fontFamilyBody,
                         ),
                       ),
                       SizedBox(height: contentWidth * 0.05),
                       NormalButton(
-                        textColor: AppColor.primaryText,
-                        text: AppStrings.viewMore,
+                        textColor: context.appColors.primaryText,
+                        text: AppLocalizations.of(context).viewMore,
                         onPressed: () {
                           AppRoutes.navigate(
                             context,
@@ -132,10 +133,10 @@ class BmiHeroCard extends StatelessWidget {
                           );
                           //Function to go to BMI
                         },
-                        backgroundColor: AppColor.white,
+                        backgroundColor: context.appColors.white,
                         widthSize: 120,
                         heightSize: 30,
-                        borderColor: AppColor.primaryText,
+                        borderColor: context.appColors.primaryText,
                         fontSize: 14,
                       ),
                     ],
@@ -160,7 +161,7 @@ class BmiHeroCard extends StatelessWidget {
                           borderData: FlBorderData(show: false),
                           sectionsSpace: 1,
                           centerSpaceRadius: 0,
-                          sections: _showingSections(),
+                          sections: _showingSections(context),
                         ),
                       ),
                       FractionallySizedBox(
@@ -168,7 +169,7 @@ class BmiHeroCard extends StatelessWidget {
                         heightFactor: 0.56,
                         child: DecoratedBox(
                           decoration: BoxDecoration(
-                            color: AppColor.white,
+                            color: context.appColors.white,
                             shape: BoxShape.circle,
                           ),
                           child: Center(
@@ -177,8 +178,8 @@ class BmiHeroCard extends StatelessWidget {
                               child: Text(
                                 bmiValue?.toStringAsFixed(1) ?? '--',
                                 style: TextStyle(
-                                  color: AppColor.primaryText,
-                                  fontFamily: AppStrings.fontFamilyBody,
+                                  color: context.appColors.primaryText,
+                                  fontFamily: AppConstants.fontFamilyBody,
                                   fontWeight: FontWeight.w700,
                                   fontSize: 16,
                                 ),

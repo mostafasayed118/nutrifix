@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
+import 'package:nutrifix/l10n/app_localizations_en.dart';
 import 'package:nutrifix/view/sleep_tracker/learn_more.dart';
 
 import '../../support/pump_app.dart';
@@ -31,7 +31,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
 
     expect(tester.takeException(), isNull);
-    expect(find.text(AppStrings.learnMoreTitle), findsOneWidget);
-    expect(find.text(AppStrings.learnMoreKeyPointsOne), findsOneWidget);
+    expect(find.text(AppLocalizationsEn().learnMoreTitle), findsOneWidget);
+    expect(
+        find.text(AppLocalizationsEn().learnMoreKeyPointsOne), findsOneWidget);
   });
 }

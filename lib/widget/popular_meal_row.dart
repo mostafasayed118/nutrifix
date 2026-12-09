@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 import 'package:nutrifix/core/utils/responsive.dart';
 import 'package:nutrifix/view/meal_planner/models/meal_catalog_item.dart';
 
@@ -16,9 +16,9 @@ class PopularMealRow extends StatelessWidget {
       margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 2),
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: AppColor.white,
+        color: context.appColors.white,
         borderRadius: BorderRadius.circular(12),
-        boxShadow: [BoxShadow(color: AppColor.shadow, blurRadius: 2)],
+        boxShadow: [BoxShadow(color: context.appColors.shadow, blurRadius: 2)],
       ),
       child: Row(
         children: [
@@ -42,17 +42,17 @@ class PopularMealRow extends StatelessWidget {
                 Text(
                   mObj.name,
                   style: TextStyle(
-                    color: AppColor.black,
+                    color: context.appColors.black,
                     fontSize: isSmallScreen ? 14 : 16,
                     fontWeight: FontWeight.w600,
-                    fontFamily: AppStrings.fontFamilyPoppins,
+                    fontFamily: AppConstants.fontFamilyPoppins,
                   ),
                 ),
                 const SizedBox(height: 5),
                 Text(
                   "${mObj.size} | ${mObj.time} | ${mObj.kcal}",
                   style: TextStyle(
-                    color: AppColor.gray,
+                    color: context.appColors.gray,
                     fontSize: isSmallScreen ? 11 : 13,
                     fontWeight: FontWeight.w500,
                   ),

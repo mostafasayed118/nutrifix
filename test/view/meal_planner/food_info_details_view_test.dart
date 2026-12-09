@@ -61,12 +61,17 @@ Future<void> _pump(
   required MealCatalogItem dObj,
   Size size = const Size(390, 844),
   Locale locale = const Locale('en'),
+  bool dark = false,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.reset);
   await tester.pumpApp(
     MaterialApp(
+      theme: ThemeData(
+        brightness: dark ? Brightness.dark : Brightness.light,
+        extensions: [dark ? AppColorTheme.dark : AppColorTheme.light],
+      ),
       navigatorKey: AppRoutes.rootNavigatorKey,
       locale: locale,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -85,12 +90,10 @@ void main() {
 
   setUpAll(() => initIsolatedAppStorage('food_info_details'));
   setUp(() async {
-    AppColor.isDark = false;
     MealScheduleStore.instance.resetForTest();
     await AppStorage().erase();
   });
   tearDown(() {
-    AppColor.isDark = false;
     MealScheduleStore.instance.resetForTest();
   });
 
@@ -204,9 +207,10 @@ void main() {
       testWidgets(
           'recipe sections render without overflow at ${entry.key} '
           '${dark ? 'dark' : 'light'}', (tester) async {
-        AppColor.isDark = dark;
         await _pump(tester,
-            dObj: _pancakeFood(AppLocalizationsEn()), size: entry.value);
+            dObj: _pancakeFood(AppLocalizationsEn()),
+            size: entry.value,
+            dark: dark);
 
         expect(tester.takeException(), isNull);
         expect(find.text(_ingredientsTitle), findsOneWidget);

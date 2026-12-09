@@ -16,17 +16,18 @@ class NutritionViewNew extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final NutritionModelNew data = ref.watch(nutritionProvider).nutritionData;
     return Scaffold(
-      appBar: appBar(
+      appBar: context.appBar(
         leading: appBarBackButton(
           onTap: () {
             AppRoutes.pop(context);
           },
         ),
-        title: appBarTitle(l10n.aiNutritionInformationTitle),
+        title: context.appBarTitle(l10n.aiNutritionInformationTitle),
         actions: [
           IconButton(
             tooltip: l10n.save,
-            icon: Icon(Icons.save, color: AppColor.primaryText, size: 30),
+            icon: Icon(Icons.save,
+                color: context.appColors.primaryText, size: 30),
             onPressed: ref.read(nutritionProvider.notifier).saveRequest,
           ),
           appBarMoreButton(
@@ -36,7 +37,7 @@ class NutritionViewNew extends ConsumerWidget {
           ),
         ],
       ),
-      backgroundColor: AppColor.backgroundColor,
+      backgroundColor: context.appColors.backgroundColor,
       body: SingleChildScrollView(
         child: Center(
           child: NutritionCardNew(

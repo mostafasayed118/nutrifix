@@ -22,14 +22,14 @@ double relativeLuminance(Color color) {
 }
 
 void main() {
-  tearDown(() => AppColor.isDark = false);
-
   testWidgets('a brand surface keeps a light on-brand foreground in dark mode',
       (tester) async {
-    AppColor.isDark = true;
-
     await tester.pumpApp(
       MaterialApp(
+        theme: ThemeData(
+          brightness: Brightness.dark,
+          extensions: [AppColorTheme.dark],
+        ),
         home: Scaffold(
           body: SecondaryButton(icon: Icons.add, onPress: () {}),
         ),
@@ -43,33 +43,35 @@ void main() {
       ),
     );
     final decoration = container.decoration! as BoxDecoration;
-    expect(decoration.color, AppColor.primarySurface,
+    expect(decoration.color, AppColorTheme.dark.primarySurface,
         reason: 'the surface really is the brand green');
-    expect(decoration.color, isNot(AppColor.primaryColor1),
+    expect(decoration.color, isNot(AppColorTheme.dark.primaryColor1),
         reason: 'the button surface is the contrast-safe variant');
 
     final icon = tester.widget<Icon>(find.byType(Icon));
-    expect(icon.color, AppColor.onPrimary);
-    expect(icon.color, isNot(AppColor.white),
+    expect(icon.color, AppColorTheme.dark.onPrimary);
+    expect(icon.color, isNot(AppColorTheme.dark.white),
         reason: 'the foreground must not become the dark surface colour');
     expect(relativeLuminance(icon.color!), greaterThan(0.5));
   });
 
   testWidgets('a primary button label stays light in dark mode',
       (tester) async {
-    AppColor.isDark = true;
-
     await tester.pumpApp(
       MaterialApp(
+        theme: ThemeData(
+          brightness: Brightness.dark,
+          extensions: [AppColorTheme.dark],
+        ),
         home: Scaffold(
           body: NormalButton(
-            textColor: AppColor.onPrimary,
+            textColor: AppColorTheme.dark.onPrimary,
             text: 'Go',
             onPressed: () {},
-            backgroundColor: AppColor.primarySurface,
+            backgroundColor: AppColorTheme.dark.primarySurface,
             widthSize: 120,
             heightSize: 44,
-            borderColor: AppColor.primarySurface,
+            borderColor: AppColorTheme.dark.primarySurface,
             fontSize: 14,
           ),
         ),
@@ -77,15 +79,13 @@ void main() {
     );
 
     final text = tester.widget<Text>(find.text('Go'));
-    expect(text.style?.color, AppColor.onPrimary);
-    expect(text.style?.color, isNot(AppColor.white));
+    expect(text.style?.color, AppColorTheme.dark.onPrimary);
+    expect(text.style?.color, isNot(AppColorTheme.dark.white));
     expect(relativeLuminance(text.style!.color!), greaterThan(0.5));
   });
 
   testWidgets('the light theme renders the same light foreground',
       (tester) async {
-    AppColor.isDark = false;
-
     await tester.pumpApp(
       MaterialApp(
         home: Scaffold(
@@ -96,6 +96,6 @@ void main() {
 
     final icon = tester.widget<Icon>(find.byType(Icon));
     expect(icon.color, const Color(0xFFFFFFFF));
-    expect(icon.color, isNot(AppColor.backgroundColor));
+    expect(icon.color, isNot(AppColorTheme.light.backgroundColor));
   });
 }

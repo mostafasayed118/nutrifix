@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/meal_planner/meal_type_labels.dart';
 import 'package:nutrifix/view/meal_planner/models/meal_schedule_entry.dart';
@@ -25,10 +25,10 @@ class MealPlannerNutritionCard extends StatelessWidget {
         Text(
           l10n.mealPlannerNutritionTitle,
           style: TextStyle(
-            color: AppColor.black,
+            color: context.appColors.black,
             fontSize: 18,
             fontWeight: FontWeight.w700,
-            fontFamily: AppStrings.fontFamilyKhand,
+            fontFamily: AppConstants.fontFamilyKhand,
           ),
         ),
         SizedBox(height: mediaWidth * 0.05),
@@ -36,16 +36,16 @@ class MealPlannerNutritionCard extends StatelessWidget {
           width: double.maxFinite,
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
-            color: AppColor.primaryColor4.withValues(alpha: 0.3),
+            color: context.appColors.primaryColor4.withValues(alpha: 0.3),
             borderRadius: BorderRadius.circular(12),
           ),
           child: Text(
             l10n.mealPlannerNoNutritionData,
             style: TextStyle(
-              color: AppColor.gray,
+              color: context.appColors.gray,
               fontSize: 14,
               fontWeight: FontWeight.w500,
-              fontFamily: AppStrings.fontFamilyPoppins,
+              fontFamily: AppConstants.fontFamilyPoppins,
             ),
           ),
         ),
@@ -70,7 +70,7 @@ class MealPlannerScheduleCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 15),
       decoration: BoxDecoration(
-        color: AppColor.primaryColor4.withValues(alpha: 0.3),
+        color: context.appColors.primaryColor4.withValues(alpha: 0.3),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
@@ -80,22 +80,22 @@ class MealPlannerScheduleCard extends StatelessWidget {
             child: Text(
               l10n.mealPlannerDailySchedule,
               style: TextStyle(
-                color: AppColor.black,
+                color: context.appColors.black,
                 fontSize: 15,
                 fontWeight: FontWeight.w600,
-                fontFamily: AppStrings.fontFamilyPoppins,
+                fontFamily: AppConstants.fontFamilyPoppins,
               ),
             ),
           ),
           const SizedBox(width: 8),
           NormalButton(
-            textColor: AppColor.primaryText,
+            textColor: context.appColors.primaryText,
             text: l10n.check,
             onPressed: onOpenSchedule,
-            backgroundColor: AppColor.white,
+            backgroundColor: context.appColors.white,
             widthSize: 68,
             heightSize: 28,
-            borderColor: AppColor.primaryText,
+            borderColor: context.appColors.primaryText,
             fontSize: 12,
             fontWeight: FontWeight.w500,
           ),
@@ -143,10 +143,10 @@ class MealPlannerTodayMealsSection extends StatelessWidget {
             Text(
               l10n.mealPlannerTodayMeals,
               style: TextStyle(
-                color: AppColor.black,
+                color: context.appColors.black,
                 fontSize: 18,
                 fontWeight: FontWeight.w700,
-                fontFamily: AppStrings.fontFamilyPoppins,
+                fontFamily: AppConstants.fontFamilyPoppins,
               ),
             ),
             Container(
@@ -154,7 +154,7 @@ class MealPlannerTodayMealsSection extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 8),
               decoration: BoxDecoration(
                 border: Border.all(
-                  color: AppColor.primaryColor1,
+                  color: context.appColors.primaryColor1,
                   width: 1.5,
                 ),
                 borderRadius: BorderRadius.circular(12),
@@ -174,9 +174,9 @@ class MealPlannerTodayMealsSection extends StatelessWidget {
                                 ? l10n.mealPlannerFilterAll
                                 : mealTypeLabel(l10n, name),
                             style: TextStyle(
-                              color: AppColor.primaryColor4,
+                              color: context.appColors.primaryColor4,
                               fontSize: 14,
-                              fontFamily: AppStrings.fontFamilyPoppins,
+                              fontFamily: AppConstants.fontFamilyPoppins,
                             ),
                           ),
                         ),
@@ -190,7 +190,7 @@ class MealPlannerTodayMealsSection extends StatelessWidget {
                   },
                   icon: Icon(
                     Icons.expand_more,
-                    color: AppColor.primaryText,
+                    color: context.appColors.primaryText,
                   ),
                 ),
               ),
@@ -203,10 +203,10 @@ class MealPlannerTodayMealsSection extends StatelessWidget {
           margin: const EdgeInsets.symmetric(horizontal: 2),
           padding: const EdgeInsets.symmetric(horizontal: 8),
           decoration: BoxDecoration(
-            color: AppColor.white,
+            color: context.appColors.white,
             borderRadius: BorderRadius.circular(12),
             boxShadow: [
-              BoxShadow(color: AppColor.shadow, blurRadius: 2),
+              BoxShadow(color: context.appColors.shadow, blurRadius: 2),
             ],
           ),
           child: TextField(
@@ -216,12 +216,12 @@ class MealPlannerTodayMealsSection extends StatelessWidget {
               border: InputBorder.none,
               prefixIcon: Icon(
                 Icons.search,
-                color: AppColor.gray,
+                color: context.appColors.gray,
                 size: 22,
               ),
               hintText: l10n.mealSearchMeals,
               hintStyle: TextStyle(
-                color: AppColor.gray.withValues(alpha: 0.5),
+                color: context.appColors.gray.withValues(alpha: 0.5),
               ),
             ),
           ),
@@ -234,10 +234,10 @@ class MealPlannerTodayMealsSection extends StatelessWidget {
               child: Text(
                 l10n.mealPlannerEmptyToday,
                 style: TextStyle(
-                  color: AppColor.gray,
+                  color: context.appColors.gray,
                   fontSize: 14,
                   fontWeight: FontWeight.w500,
-                  fontFamily: AppStrings.fontFamilyPoppins,
+                  fontFamily: AppConstants.fontFamilyPoppins,
                 ),
               ),
             ),
@@ -289,9 +289,9 @@ class _MealScheduleTile extends StatelessWidget {
       margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 2),
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: AppColor.white,
+        color: context.appColors.white,
         borderRadius: BorderRadius.circular(12),
-        boxShadow: [BoxShadow(color: AppColor.shadow, blurRadius: 2)],
+        boxShadow: [BoxShadow(color: context.appColors.shadow, blurRadius: 2)],
       ),
       child: Row(
         children: [
@@ -299,12 +299,12 @@ class _MealScheduleTile extends StatelessWidget {
             width: 40,
             height: 40,
             decoration: BoxDecoration(
-              color: AppColor.primaryColor4.withValues(alpha: 0.2),
+              color: context.appColors.primaryColor4.withValues(alpha: 0.2),
               shape: BoxShape.circle,
             ),
             child: Icon(
               Icons.restaurant,
-              color: AppColor.primaryText,
+              color: context.appColors.primaryText,
               size: 20,
             ),
           ),
@@ -316,10 +316,12 @@ class _MealScheduleTile extends StatelessWidget {
                 Text(
                   entry.foodName,
                   style: TextStyle(
-                    color: entry.done ? AppColor.gray : AppColor.black,
+                    color: entry.done
+                        ? context.appColors.gray
+                        : context.appColors.black,
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
-                    fontFamily: AppStrings.fontFamilyPoppins,
+                    fontFamily: AppConstants.fontFamilyPoppins,
                     decoration: entry.done ? TextDecoration.lineThrough : null,
                   ),
                 ),
@@ -328,7 +330,7 @@ class _MealScheduleTile extends StatelessWidget {
                   "${mealTypeLabel(l10n, entry.mealType)} | "
                   "${entry.calories} ${l10n.mealKcalUnit}",
                   style: TextStyle(
-                    color: AppColor.gray,
+                    color: context.appColors.gray,
                     fontSize: 11,
                     fontWeight: FontWeight.w500,
                   ),
@@ -343,18 +345,20 @@ class _MealScheduleTile extends StatelessWidget {
             onPressed: onToggleDone,
             icon: Icon(
               entry.done ? Icons.check_circle : Icons.check_circle_outline,
-              color: entry.done ? AppColor.primaryText : AppColor.gray,
+              color: entry.done
+                  ? context.appColors.primaryText
+                  : context.appColors.gray,
             ),
           ),
           IconButton(
             tooltip: l10n.profileEditButton,
             onPressed: onEdit,
-            icon: Icon(Icons.edit_outlined, color: AppColor.gray),
+            icon: Icon(Icons.edit_outlined, color: context.appColors.gray),
           ),
           IconButton(
             tooltip: l10n.mealPlannerDeleteMeal,
             onPressed: onDelete,
-            icon: Icon(Icons.delete_outline, color: AppColor.gray),
+            icon: Icon(Icons.delete_outline, color: context.appColors.gray),
           ),
         ],
       ),

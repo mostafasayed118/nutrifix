@@ -6,7 +6,7 @@ import 'package:nutrifix/core/controller/water_controller.dart';
 import 'package:nutrifix/core/ui/app_feedback.dart';
 import 'package:nutrifix/core/utils/app_assets.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:simple_animation_progress_bar/simple_animation_progress_bar.dart';
 
@@ -28,7 +28,7 @@ class WaterIntakeCard extends ConsumerWidget {
     final List<Map<String, String>> waterTimeline = <Map<String, String>>[
       {'title': l10n.water, 'subtitle': '${waterController.totalMl} ml'},
       {
-        'title': AppStrings.todayTarget,
+        'title': AppLocalizations.of(context).todayTarget,
         'subtitle': '${WaterController.dailyGoalMl} ml',
       },
     ];
@@ -42,10 +42,10 @@ class WaterIntakeCard extends ConsumerWidget {
         vertical: 15,
       ),
       decoration: BoxDecoration(
-        color: AppColor.white,
+        color: context.appColors.white,
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
-          BoxShadow(color: AppColor.shadow, blurRadius: 2),
+          BoxShadow(color: context.appColors.shadow, blurRadius: 2),
         ],
       ),
       child: Row(
@@ -53,15 +53,15 @@ class WaterIntakeCard extends ConsumerWidget {
           SimpleAnimationProgressBar(
             height: width * 0.84,
             width: width * 0.07,
-            backgroundColor: AppColor.lightGray,
-            foregroundColor: AppColor.primaryColor1,
+            backgroundColor: context.appColors.lightGray,
+            foregroundColor: context.appColors.primaryColor1,
             ratio: waterController.progress,
             direction: Axis.vertical,
             curve: Curves.fastLinearToSlowEaseIn,
             duration: const Duration(seconds: 5),
             borderRadius: BorderRadius.circular(12),
             gradientColor: LinearGradient(
-              colors: AppColor.primaryG4,
+              colors: context.appColors.primaryG4,
               begin: Alignment.bottomCenter,
               end: Alignment.topCenter,
             ),
@@ -80,12 +80,12 @@ class WaterIntakeCard extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        AppStrings.waterIntake,
+                        AppLocalizations.of(context).waterIntake,
                         style: TextStyle(
-                          color: AppColor.black,
+                          color: context.appColors.black,
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
-                          fontFamily: AppStrings.fontFamilyBody,
+                          fontFamily: AppConstants.fontFamilyBody,
                         ),
                       ),
                       Text(
@@ -93,10 +93,10 @@ class WaterIntakeCard extends ConsumerWidget {
                           waterController.litersValue.toStringAsFixed(1),
                         ),
                         style: TextStyle(
-                          color: AppColor.primaryText,
+                          color: context.appColors.primaryText,
                           fontSize: 14,
                           fontWeight: FontWeight.w700,
-                          fontFamily: AppStrings.fontFamilyPoppins,
+                          fontFamily: AppConstants.fontFamilyPoppins,
                         ),
                       ),
                     ],
@@ -104,12 +104,12 @@ class WaterIntakeCard extends ConsumerWidget {
                 ),
                 const SizedBox(height: 10),
                 Text(
-                  AppStrings.realTimeUpdates,
+                  AppLocalizations.of(context).realTimeUpdates,
                   style: TextStyle(
-                    color: AppColor.gray,
+                    color: context.appColors.gray,
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
-                    fontFamily: AppStrings.fontFamilyPoppins,
+                    fontFamily: AppConstants.fontFamilyPoppins,
                   ),
                 ),
                 Column(
@@ -130,7 +130,7 @@ class WaterIntakeCard extends ConsumerWidget {
                               width: 10,
                               height: 7,
                               decoration: BoxDecoration(
-                                color: AppColor.primaryColor1
+                                color: context.appColors.primaryColor1
                                     .withValues(alpha: 0.5),
                                 borderRadius: BorderRadius.circular(
                                   5,
@@ -142,7 +142,8 @@ class WaterIntakeCard extends ConsumerWidget {
                                 height: width * 0.078,
                                 width: 0,
                                 axis: Axis.vertical,
-                                dashColor: AppColor.primaryColor1.withValues(
+                                dashColor:
+                                    context.appColors.primaryColor1.withValues(
                                   alpha: 0.5,
                                 ),
                               ),
@@ -157,19 +158,19 @@ class WaterIntakeCard extends ConsumerWidget {
                               Text(
                                 waterObject['title'].toString(),
                                 style: TextStyle(
-                                  color: AppColor.gray,
+                                  color: context.appColors.gray,
                                   fontSize: 10,
                                   fontWeight: FontWeight.w600,
-                                  fontFamily: AppStrings.fontFamilyBody,
+                                  fontFamily: AppConstants.fontFamilyBody,
                                 ),
                               ),
                               Text(
                                 waterObject['subtitle'].toString(),
                                 style: TextStyle(
-                                  color: AppColor.primaryText,
+                                  color: context.appColors.primaryText,
                                   fontSize: 12,
                                   fontWeight: FontWeight.w700,
-                                  fontFamily: AppStrings.fontFamilyBody,
+                                  fontFamily: AppConstants.fontFamilyBody,
                                 ),
                               ),
                             ],
@@ -182,20 +183,20 @@ class WaterIntakeCard extends ConsumerWidget {
                 SizedBox(height: width * 0.001),
                 TextField(
                   controller: textController,
-                  cursorColor: AppColor.primaryBorder,
+                  cursorColor: context.appColors.primaryBorder,
                   decoration: InputDecoration(
-                    hintText: AppStrings.addMlHint,
+                    hintText: AppLocalizations.of(context).addMlHint,
                     hintStyle: TextStyle(
-                      color: AppColor.primaryText,
+                      color: context.appColors.primaryText,
                       fontSize: 10,
                       fontWeight: FontWeight.w700,
-                      fontFamily: AppStrings.fontFamilyBody,
+                      fontFamily: AppConstants.fontFamilyBody,
                     ),
                     suffixIcon: IconButton(
                       icon: Image.asset(
                         AppAssets.homeAddWaterIcon,
                       ),
-                      color: AppColor.primaryText,
+                      color: context.appColors.primaryText,
                       padding: const EdgeInsets.all(0),
                       onPressed: () {
                         final parsed = int.tryParse(
@@ -207,13 +208,13 @@ class WaterIntakeCard extends ConsumerWidget {
                         waterController.addMilliliters(ml);
                         textController.clear();
                         showAppSnackBar(
-                          AppStrings.waterIntake,
+                          AppLocalizations.of(context).waterIntake,
                           l10n.waterLiters(
                             waterController.litersValue.toStringAsFixed(1),
                           ),
                         );
                       },
-                      tooltip: AppStrings.addWaterIntake,
+                      tooltip: AppLocalizations.of(context).addWaterIntake,
                     ),
                     border: InputBorder.none,
                     focusedBorder: InputBorder.none,
@@ -222,10 +223,10 @@ class WaterIntakeCard extends ConsumerWidget {
                     disabledBorder: InputBorder.none,
                   ),
                   style: TextStyle(
-                    color: AppColor.primaryText,
+                    color: context.appColors.primaryText,
                     fontSize: 10.3,
                     fontWeight: FontWeight.w700,
-                    fontFamily: AppStrings.fontFamilyBody,
+                    fontFamily: AppConstants.fontFamilyBody,
                   ),
                 ),
               ],

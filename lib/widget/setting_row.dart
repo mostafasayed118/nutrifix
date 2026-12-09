@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:nutrifix/core/utils/app_assets.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 import 'package:nutrifix/core/utils/responsive.dart';
 
 class SettingRow extends StatelessWidget {
@@ -44,9 +44,9 @@ class SettingRow extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      color: AppColor.black,
+                      color: context.appColors.black,
                       fontSize: isSmallScreen ? 16 : 12,
-                      fontFamily: AppStrings.fontFamilyBody,
+                      fontFamily: AppConstants.fontFamilyBody,
                       fontWeight: FontWeight.w500,
                     ),
                   ),

@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 
-Widget buildKeyPointText(String title, String subTitle) {
+Widget buildKeyPointText(BuildContext context, String title, String subTitle) {
   return Column(
     children: [
       Text(
         title,
         style: TextStyle(
-          color: AppColor.primaryText,
+          color: context.appColors.primaryText,
           fontSize: 15,
           fontWeight: FontWeight.w700,
-          fontFamily: AppStrings.fontFamilyBody,
+          fontFamily: AppConstants.fontFamilyBody,
         ),
       ),
       const SizedBox(height: 5),
@@ -19,10 +19,10 @@ Widget buildKeyPointText(String title, String subTitle) {
         textAlign: TextAlign.center,
         subTitle,
         style: TextStyle(
-          color: AppColor.primaryColor4,
+          color: context.appColors.primaryColor4,
           fontSize: 13,
           fontWeight: FontWeight.w500,
-          fontFamily: AppStrings.fontFamilyBody,
+          fontFamily: AppConstants.fontFamilyBody,
         ),
       ),
     ],

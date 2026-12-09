@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 import 'package:nutrifix/core/utils/responsive.dart';
 
 /// Typed data for one notification row.
@@ -61,27 +61,27 @@ class NotificationRow extends StatelessWidget {
                 Text(
                   nObj.title,
                   style: TextStyle(
-                    color: AppColor.black,
+                    color: context.appColors.black,
                     fontWeight: FontWeight.w500,
                     fontSize: isSmallScreen ? 12 : 14,
-                    fontFamily: AppStrings.fontFamilyBody,
+                    fontFamily: AppConstants.fontFamilyBody,
                   ),
                 ),
                 if (nObj.body.trim().isNotEmpty)
                   Text(
                     nObj.body,
                     style: TextStyle(
-                      color: AppColor.gray,
+                      color: context.appColors.gray,
                       fontSize: isSmallScreen ? 11 : 13,
-                      fontFamily: AppStrings.fontFamilyBody,
+                      fontFamily: AppConstants.fontFamilyBody,
                     ),
                   ),
                 Text(
                   nObj.time,
                   style: TextStyle(
-                    color: AppColor.gray,
+                    color: context.appColors.gray,
                     fontSize: isSmallScreen ? 10 : 12,
-                    fontFamily: AppStrings.fontFamilyBody,
+                    fontFamily: AppConstants.fontFamilyBody,
                   ),
                 ),
               ],

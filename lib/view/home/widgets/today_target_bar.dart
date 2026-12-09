@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/widget/normal_button.dart';
 
 class TodayTargetBar extends StatelessWidget {
@@ -15,7 +16,7 @@ class TodayTargetBar extends StatelessWidget {
         horizontal: 15,
       ),
       decoration: BoxDecoration(
-        color: AppColor.primaryColor4.withValues(alpha: 0.2),
+        color: context.appColors.primaryColor4.withValues(alpha: 0.2),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
@@ -23,29 +24,29 @@ class TodayTargetBar extends StatelessWidget {
         children: [
           Expanded(
             child: Text(
-              AppStrings.todayTarget,
+              AppLocalizations.of(context).todayTarget,
               style: TextStyle(
-                color: AppColor.black,
+                color: context.appColors.black,
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
-                fontFamily: AppStrings.fontFamilyBody,
+                fontFamily: AppConstants.fontFamilyBody,
               ),
             ),
           ),
           const SizedBox(width: 8),
           NormalButton(
-            textColor: AppColor.primaryText,
-            text: AppStrings.check,
+            textColor: context.appColors.primaryText,
+            text: AppLocalizations.of(context).check,
             onPressed: () {
               AppRoutes.navigate(
                 context,
                 AppRoutes.activityTracker,
               );
             },
-            backgroundColor: AppColor.white,
+            backgroundColor: context.appColors.white,
             widthSize: 80,
             heightSize: 30,
-            borderColor: AppColor.primaryText,
+            borderColor: context.appColors.primaryText,
             fontSize: 14,
           ),
         ],

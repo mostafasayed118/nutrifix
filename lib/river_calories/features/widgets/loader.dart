@@ -11,13 +11,14 @@ class LoaderNew extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     return Center(
       child: CircularProgressIndicator(
-        valueColor: AlwaysStoppedAnimation<Color>(AppColor.primaryColor1),
-        backgroundColor: AppColor.backgroundColor,
+        valueColor:
+            AlwaysStoppedAnimation<Color>(context.appColors.primaryColor1),
+        backgroundColor: context.appColors.backgroundColor,
         strokeWidth: 5,
         semanticsLabel: l10n.commonLoading,
         semanticsValue: l10n.commonLoading,
         value: null,
-        color: AppColor.primaryColor1,
+        color: context.appColors.primaryColor1,
       ),
     );
   }

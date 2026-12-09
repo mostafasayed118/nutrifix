@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/core/ui/app_bar.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/river_workout/features/viewmodels/workout_plan_viewmodel.dart';
 import 'package:nutrifix/widget/normal_button.dart';
@@ -17,13 +17,13 @@ class WorkoutPlanResult extends ConsumerWidget {
     final WorkoutPlanState state = ref.watch(workoutPlanProvider);
     final plan = state.plan;
     return Scaffold(
-      appBar: appBar(
+      appBar: context.appBar(
         leading: appBarBackButton(
           onTap: () {
             AppRoutes.pop(context);
           },
         ),
-        title: appBarTitle(l10n.aiWorkoutResultTitle),
+        title: context.appBarTitle(l10n.aiWorkoutResultTitle),
         actions: [
           appBarMoreButton(
             onTap: () {
@@ -32,7 +32,7 @@ class WorkoutPlanResult extends ConsumerWidget {
           ),
         ],
       ),
-      backgroundColor: AppColor.backgroundColor,
+      backgroundColor: context.appColors.backgroundColor,
       body: plan == null
           ? Center(
               child: Text(
@@ -40,8 +40,8 @@ class WorkoutPlanResult extends ConsumerWidget {
                 style: TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.bold,
-                  color: AppColor.dangerText,
-                  fontFamily: AppStrings.fontFamilyBody,
+                  color: context.appColors.dangerText,
+                  fontFamily: AppConstants.fontFamilyBody,
                 ),
               ),
             )
@@ -56,7 +56,7 @@ class WorkoutPlanResult extends ConsumerWidget {
                       style: TextStyle(
                         fontSize: 24,
                         fontWeight: FontWeight.bold,
-                        color: AppColor.primaryText,
+                        color: context.appColors.primaryText,
                       ),
                     ),
                     const SizedBox(height: 10),
@@ -65,8 +65,8 @@ class WorkoutPlanResult extends ConsumerWidget {
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w600,
-                        color: AppColor.primaryColor4,
-                        fontFamily: AppStrings.fontFamilyBody,
+                        color: context.appColors.primaryColor4,
+                        fontFamily: AppConstants.fontFamilyBody,
                       ),
                     ),
                     const SizedBox(height: 20),
@@ -75,26 +75,26 @@ class WorkoutPlanResult extends ConsumerWidget {
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w500,
-                        color: AppColor.black,
-                        fontFamily: AppStrings.fontFamilyBody,
+                        color: context.appColors.black,
+                        fontFamily: AppConstants.fontFamilyBody,
                       ),
                     ),
                     const SizedBox(height: 20),
                     NormalButton(
-                      textColor: AppColor.primaryText,
+                      textColor: context.appColors.primaryText,
                       text: l10n.save,
                       onPressed: () => ref
                           .read(workoutPlanProvider.notifier)
                           .saveWorkoutPlan(),
-                      backgroundColor: AppColor.white,
+                      backgroundColor: context.appColors.white,
                       widthSize: 300,
                       heightSize: 60,
-                      borderColor: AppColor.primaryText,
+                      borderColor: context.appColors.primaryText,
                       fontSize: 22,
                     ),
                     const SizedBox(height: 20),
                     NormalButton(
-                      textColor: AppColor.primaryText,
+                      textColor: context.appColors.primaryText,
                       text: l10n.aiSavedRequestsButton,
                       onPressed: () {
                         // Navigate to saved requests page
@@ -103,10 +103,10 @@ class WorkoutPlanResult extends ConsumerWidget {
                           AppRoutes.workoutSavedRequests,
                         );
                       },
-                      backgroundColor: AppColor.white,
+                      backgroundColor: context.appColors.white,
                       widthSize: 300,
                       heightSize: 60,
-                      borderColor: AppColor.primaryText,
+                      borderColor: context.appColors.primaryText,
                       fontSize: 22,
                     ),
                   ],

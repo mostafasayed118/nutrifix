@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nutrifix/core/storage/app_storage.dart';
-import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/meal_planner/food_info_details_view.dart';
 import 'package:nutrifix/view/meal_planner/meal_food_details_view.dart';
@@ -26,12 +25,10 @@ void main() {
 
   setUpAll(() => initIsolatedAppStorage('meal_typing'));
   setUp(() async {
-    AppColor.isDark = false;
     MealScheduleStore.instance.resetForTest();
     await AppStorage().erase();
   });
   tearDown(() {
-    AppColor.isDark = false;
     MealScheduleStore.instance.resetForTest();
   });
 

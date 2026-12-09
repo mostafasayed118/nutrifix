@@ -22,7 +22,7 @@ void main() {
               controller: controller,
               prefix: Icon(
                 Icons.monitor_weight_outlined,
-                color: AppColor.primaryColor4,
+                color: AppColorTheme.light.primaryColor4,
               ),
               keyboardType: TextInputType.number,
               validator: (value) =>

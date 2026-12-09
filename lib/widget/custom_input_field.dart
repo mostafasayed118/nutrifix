@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 
 /// Shared labeled text field used by the meal and workout plan forms.
 ///
@@ -34,17 +34,19 @@ class CustomInputField extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8.0),
       child: TextFormField(
-        cursorColor: AppColor.primaryColor4,
+        cursorColor: context.appColors.primaryColor4,
         keyboardType: keyboardType,
         controller: controller,
         decoration: InputDecoration(
           enabledBorder: OutlineInputBorder(
             borderRadius: const BorderRadius.all(Radius.circular(35)),
-            borderSide: BorderSide(width: 1.0, color: AppColor.primaryBorder),
+            borderSide:
+                BorderSide(width: 1.0, color: context.appColors.primaryBorder),
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: const BorderRadius.all(Radius.circular(35)),
-            borderSide: BorderSide(width: 1.0, color: AppColor.primaryColor4),
+            borderSide:
+                BorderSide(width: 1.0, color: context.appColors.primaryColor4),
           ),
           prefixIcon: Container(
             alignment: Alignment.center,
@@ -54,14 +56,15 @@ class CustomInputField extends StatelessWidget {
           ),
           labelText: label,
           labelStyle: TextStyle(
-            color: AppColor.primaryText,
+            color: context.appColors.primaryText,
             fontSize: 18,
             fontWeight: FontWeight.bold,
-            fontFamily: AppStrings.fontFamilyPoppins,
+            fontFamily: AppConstants.fontFamilyPoppins,
           ),
           border: OutlineInputBorder(
             borderRadius: const BorderRadius.all(Radius.circular(35)),
-            borderSide: BorderSide(width: 1.0, color: AppColor.primaryBorder),
+            borderSide:
+                BorderSide(width: 1.0, color: context.appColors.primaryBorder),
           ),
         ),
         validator: validator,

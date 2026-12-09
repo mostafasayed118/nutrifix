@@ -5,7 +5,7 @@ import 'package:nutrifix/core/ai/saved_plan_actions.dart';
 import 'package:nutrifix/core/ui/app_bar.dart';
 import 'package:nutrifix/core/ui/app_feedback.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/widget/normal_button.dart';
 
@@ -65,13 +65,13 @@ class _SavedRequestsPageState<T> extends ConsumerState<SavedRequestsPage<T>> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: appBar(
+      appBar: context.appBar(
         leading: appBarBackButton(
           onTap: () {
             AppRoutes.pop(context);
           },
         ),
-        title: appBarTitle(l10n.aiSavedRequestsButton),
+        title: context.appBarTitle(l10n.aiSavedRequestsButton),
         actions: [
           appBarMoreButton(
             onTap: () {
@@ -80,15 +80,15 @@ class _SavedRequestsPageState<T> extends ConsumerState<SavedRequestsPage<T>> {
           ),
         ],
       ),
-      backgroundColor: AppColor.backgroundColor,
+      backgroundColor: context.appColors.backgroundColor,
       body: _plans.isEmpty
           ? Center(
               child: Text(
                 widget.emptyMessage(l10n),
                 style: TextStyle(
-                  color: AppColor.gray,
+                  color: context.appColors.gray,
                   fontSize: 14,
-                  fontFamily: AppStrings.fontFamilyBody,
+                  fontFamily: AppConstants.fontFamilyBody,
                 ),
               ),
             )
@@ -123,14 +123,15 @@ class _SavedRequestsPageState<T> extends ConsumerState<SavedRequestsPage<T>> {
     final plan = widget.fieldsOf(_plans[index]);
     return ListTile(
       selected: twoPane && (_selectedIndex ?? 0) == index,
-      selectedTileColor: AppColor.primaryColor4.withValues(alpha: 0.12),
+      selectedTileColor:
+          context.appColors.primaryColor4.withValues(alpha: 0.12),
       title: Text(
         plan.title,
         style: TextStyle(
           fontSize: 18,
           fontWeight: FontWeight.bold,
-          fontFamily: AppStrings.fontFamilyBody,
-          color: AppColor.primaryColor4,
+          fontFamily: AppConstants.fontFamilyBody,
+          color: context.appColors.primaryColor4,
         ),
       ),
       subtitle: Text(
@@ -138,12 +139,12 @@ class _SavedRequestsPageState<T> extends ConsumerState<SavedRequestsPage<T>> {
         style: TextStyle(
           fontSize: 16,
           fontWeight: FontWeight.w500,
-          fontFamily: AppStrings.fontFamilyBody,
-          color: AppColor.primaryText,
+          fontFamily: AppConstants.fontFamilyBody,
+          color: context.appColors.primaryText,
         ),
       ),
       trailing: IconButton(
-        icon: Icon(Icons.delete, color: AppColor.dangerText, size: 30),
+        icon: Icon(Icons.delete, color: context.appColors.dangerText, size: 30),
         onPressed: () async {
           final deleted = await widget.controllerOf(ref).deletePlan(index);
           if (!deleted || !mounted) {
@@ -177,8 +178,8 @@ class _SavedRequestsPageState<T> extends ConsumerState<SavedRequestsPage<T>> {
             style: TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.bold,
-              fontFamily: AppStrings.fontFamilyBody,
-              color: AppColor.primaryColor4,
+              fontFamily: AppConstants.fontFamilyBody,
+              color: context.appColors.primaryColor4,
             ),
           ),
           const SizedBox(height: 8),
@@ -187,8 +188,8 @@ class _SavedRequestsPageState<T> extends ConsumerState<SavedRequestsPage<T>> {
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w600,
-              fontFamily: AppStrings.fontFamilyBody,
-              color: AppColor.primaryText,
+              fontFamily: AppConstants.fontFamilyBody,
+              color: context.appColors.primaryText,
             ),
           ),
           const SizedBox(height: 16),
@@ -197,8 +198,8 @@ class _SavedRequestsPageState<T> extends ConsumerState<SavedRequestsPage<T>> {
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w500,
-              color: AppColor.black,
-              fontFamily: AppStrings.fontFamilyBody,
+              color: context.appColors.black,
+              fontFamily: AppConstants.fontFamilyBody,
             ),
           ),
         ],
@@ -212,14 +213,14 @@ class _SavedRequestsPageState<T> extends ConsumerState<SavedRequestsPage<T>> {
     final plan = widget.fieldsOf(_plans[index]);
     showAppDialog(
       AlertDialog(
-        backgroundColor: AppColor.backgroundColor,
+        backgroundColor: context.appColors.backgroundColor,
         title: Text(
           plan.title,
           style: TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.bold,
-            fontFamily: AppStrings.fontFamilyBody,
-            color: AppColor.primaryColor4,
+            fontFamily: AppConstants.fontFamilyBody,
+            color: context.appColors.primaryColor4,
           ),
         ),
         content: SingleChildScrollView(
@@ -231,8 +232,8 @@ class _SavedRequestsPageState<T> extends ConsumerState<SavedRequestsPage<T>> {
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
-                  fontFamily: AppStrings.fontFamilyBody,
-                  color: AppColor.primaryText,
+                  fontFamily: AppConstants.fontFamilyBody,
+                  color: context.appColors.primaryText,
                 ),
               ),
               const SizedBox(height: 10),
@@ -241,8 +242,8 @@ class _SavedRequestsPageState<T> extends ConsumerState<SavedRequestsPage<T>> {
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w500,
-                  color: AppColor.black,
-                  fontFamily: AppStrings.fontFamilyBody,
+                  color: context.appColors.black,
+                  fontFamily: AppConstants.fontFamilyBody,
                 ),
               ),
             ],
@@ -250,13 +251,13 @@ class _SavedRequestsPageState<T> extends ConsumerState<SavedRequestsPage<T>> {
         ),
         actions: [
           NormalButton(
-            textColor: AppColor.primaryText,
+            textColor: context.appColors.primaryText,
             text: l10n.close,
             onPressed: () => Navigator.of(context).pop(),
-            backgroundColor: AppColor.white,
+            backgroundColor: context.appColors.white,
             widthSize: 120,
             heightSize: 48,
-            borderColor: AppColor.primaryText,
+            borderColor: context.appColors.primaryText,
             fontSize: 18,
           ),
         ],

@@ -1,7 +1,7 @@
 import 'package:animated_toggle_switch/animated_toggle_switch.dart';
 import 'package:flutter/material.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 
 class NotificationSettingsCard extends StatelessWidget {
@@ -23,10 +23,10 @@ class NotificationSettingsCard extends StatelessWidget {
         horizontal: 15,
       ),
       decoration: BoxDecoration(
-        color: AppColor.white,
+        color: context.appColors.white,
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
-          BoxShadow(color: AppColor.shadow, blurRadius: 2),
+          BoxShadow(color: context.appColors.shadow, blurRadius: 2),
         ],
       ),
       child: Column(
@@ -35,7 +35,7 @@ class NotificationSettingsCard extends StatelessWidget {
           Text(
             l10n.notifications,
             style: TextStyle(
-              color: AppColor.black,
+              color: context.appColors.black,
               fontSize: 16,
               fontWeight: FontWeight.w700,
             ),
@@ -57,9 +57,9 @@ class NotificationSettingsCard extends StatelessWidget {
                   child: Text(
                     l10n.popUpNotification,
                     style: TextStyle(
-                      color: AppColor.black,
+                      color: context.appColors.black,
                       fontSize: 12,
-                      fontFamily: AppStrings.fontFamilyBody,
+                      fontFamily: AppConstants.fontFamilyBody,
                     ),
                   ),
                 ),
@@ -90,8 +90,9 @@ class NotificationSettingsCard extends StatelessWidget {
                           child: DecoratedBox(
                             decoration: BoxDecoration(
                               color: enabled
-                                  ? AppColor.primaryColor1
-                                  : AppColor.gray.withValues(alpha: 0.3),
+                                  ? context.appColors.primaryColor1
+                                  : context.appColors.gray
+                                      .withValues(alpha: 0.3),
                               borderRadius: const BorderRadius.all(
                                 Radius.circular(50.0),
                               ),
@@ -107,13 +108,13 @@ class NotificationSettingsCard extends StatelessWidget {
                       size: const Size(10, 10),
                       child: DecoratedBox(
                         decoration: BoxDecoration(
-                          color: AppColor.white,
+                          color: context.appColors.white,
                           borderRadius: const BorderRadius.all(
                             Radius.circular(50.0),
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color: AppColor.shadow,
+                              color: context.appColors.shadow,
                               spreadRadius: 0.05,
                               blurRadius: 1.1,
                               offset: const Offset(0.0, 0.8),

@@ -7,8 +7,8 @@ import 'package:nutrifix/app/composition/service_providers.dart';
 import 'package:nutrifix/core/data/repositories/authentication_repository.dart';
 import 'package:nutrifix/core/data/repositories/profile_sync_service.dart';
 import 'package:nutrifix/core/storage/app_storage.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
+import 'package:nutrifix/l10n/app_localizations_en.dart';
 import 'package:nutrifix/view/login_and_register/login_view.dart';
 import 'package:nutrifix/view/login_and_register/verify_email_view.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -103,10 +103,10 @@ void main() {
     await pumpLogin(tester);
 
     expect(tester.takeException(), isNull);
-    expect(find.text(AppStrings.welcomeBack), findsOneWidget);
-    expect(find.text(AppStrings.emailHint), findsOneWidget);
-    expect(find.text(AppStrings.passwordHint), findsOneWidget);
-    expect(find.text(AppStrings.login), findsOneWidget);
+    expect(find.text(AppLocalizationsEn().welcomeBack), findsOneWidget);
+    expect(find.text(AppLocalizationsEn().emailHint), findsOneWidget);
+    expect(find.text(AppLocalizationsEn().passwordHint), findsOneWidget);
+    expect(find.text(AppLocalizationsEn().login), findsOneWidget);
   });
 
   testWidgets('a successful sign-in runs the profile sync hook once', (
@@ -128,11 +128,11 @@ void main() {
       'test@example.com',
     );
     await tester.enterText(find.byType(TextFormField).at(1), 'Secret123');
-    await tester.ensureVisible(find.text(AppStrings.login));
+    await tester.ensureVisible(find.text(AppLocalizationsEn().login));
     // The login path awaits a real AppStorage write before the sync hook, so
     // the event loop has to run the handler.
     await tester.runAsync(() async {
-      await tester.tap(find.text(AppStrings.login));
+      await tester.tap(find.text(AppLocalizationsEn().login));
       await Future<void>.delayed(const Duration(milliseconds: 500));
     });
     expect(auth.signInCalls, 1);
@@ -164,9 +164,9 @@ void main() {
       'test@example.com',
     );
     await tester.enterText(find.byType(TextFormField).at(1), 'Secret123');
-    await tester.ensureVisible(find.text(AppStrings.login));
+    await tester.ensureVisible(find.text(AppLocalizationsEn().login));
     await tester.runAsync(() async {
-      await tester.tap(find.text(AppStrings.login));
+      await tester.tap(find.text(AppLocalizationsEn().login));
       await Future<void>.delayed(const Duration(milliseconds: 500));
     });
     await tester.pump();

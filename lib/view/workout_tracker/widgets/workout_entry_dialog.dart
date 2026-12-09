@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:nutrifix/core/utils/app_assets.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/workout_tracker/models/workout_schedule_entry.dart';
 import 'package:nutrifix/widget/normal_button.dart';
@@ -36,7 +36,7 @@ class WorkoutEntryDialog extends StatelessWidget {
       content: Container(
         padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 20),
         decoration: BoxDecoration(
-          color: AppColor.white,
+          color: context.appColors.white,
           borderRadius: BorderRadius.circular(20),
         ),
         child: Column(
@@ -71,12 +71,12 @@ class WorkoutEntryDialog extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  AppStrings.workoutSchedule,
+                  AppLocalizations.of(context).workoutSchedule,
                   style: TextStyle(
-                    color: AppColor.black,
+                    color: context.appColors.black,
                     fontSize: 18,
                     fontWeight: FontWeight.w600,
-                    fontFamily: AppStrings.fontFamilyPoppins,
+                    fontFamily: AppConstants.fontFamilyPoppins,
                   ),
                 ),
                 Semantics(
@@ -95,7 +95,7 @@ class WorkoutEntryDialog extends StatelessWidget {
                         ),
                         child: Icon(
                           Icons.edit_outlined,
-                          color: AppColor.gray,
+                          color: context.appColors.gray,
                           size: 24,
                         ),
                       ),
@@ -118,7 +118,7 @@ class WorkoutEntryDialog extends StatelessWidget {
                         ),
                         child: Icon(
                           Icons.delete_outline,
-                          color: AppColor.gray,
+                          color: context.appColors.gray,
                           size: 24,
                         ),
                       ),
@@ -131,10 +131,10 @@ class WorkoutEntryDialog extends StatelessWidget {
             Text(
               entry.title,
               style: TextStyle(
-                color: AppColor.black,
+                color: context.appColors.black,
                 fontSize: 16,
                 fontWeight: FontWeight.w500,
-                fontFamily: AppStrings.fontFamilyPoppins,
+                fontFamily: AppConstants.fontFamilyPoppins,
               ),
             ),
             const SizedBox(height: 4),
@@ -149,7 +149,7 @@ class WorkoutEntryDialog extends StatelessWidget {
                 Text(
                   "$dayLabel | $timeLabel",
                   style: TextStyle(
-                    color: AppColor.gray,
+                    color: context.appColors.gray,
                     fontSize: 13,
                     fontWeight: FontWeight.w500,
                   ),
@@ -163,13 +163,13 @@ class WorkoutEntryDialog extends StatelessWidget {
                   Icon(
                     Icons.check_circle,
                     size: 18,
-                    color: AppColor.primaryText,
+                    color: context.appColors.primaryText,
                   ),
                   const SizedBox(width: 6),
                   Text(
-                    AppStrings.done,
+                    AppLocalizations.of(context).done,
                     style: TextStyle(
-                      color: AppColor.primaryText,
+                      color: context.appColors.primaryText,
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
                     ),
@@ -179,13 +179,15 @@ class WorkoutEntryDialog extends StatelessWidget {
             ],
             const SizedBox(height: 15),
             NormalButton(
-              textColor: AppColor.primaryText,
-              text: entry.done ? AppStrings.done : AppStrings.markAsDone,
+              textColor: context.appColors.primaryText,
+              text: entry.done
+                  ? AppLocalizations.of(context).done
+                  : AppLocalizations.of(context).markAsDone,
               onPressed: onMarkDone,
-              backgroundColor: AppColor.white,
+              backgroundColor: context.appColors.white,
               widthSize: 200,
               heightSize: 50,
-              borderColor: AppColor.primaryText,
+              borderColor: context.appColors.primaryText,
               fontSize: 20,
             ),
           ],

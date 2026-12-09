@@ -2,7 +2,6 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations_ar.dart';
 import 'package:nutrifix/l10n/app_localizations_en.dart';
 
@@ -24,8 +23,9 @@ void main() {
     expect(en.aiWorkoutNoPlanGenerated, isNot(en.aiMealNoPlanGenerated));
     expect(en.aiWorkoutNoPlanGenerated, contains('workout'));
 
-    expect(AppStrings.whatYourGoalTitleThree, 'Lose Fat');
-    expect(AppStrings.whatYourGoalSubTitleTwo, contains('add lean\n muscle'));
+    expect(AppLocalizationsEn().whatYourGoalTitleThree, 'Lose Fat');
+    expect(AppLocalizationsEn().whatYourGoalSubTitleTwo,
+        contains('add lean\n muscle'));
   });
 
   test('Arabic values changed only where the same error existed', () {

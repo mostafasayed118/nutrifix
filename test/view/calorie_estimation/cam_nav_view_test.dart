@@ -10,12 +10,17 @@ Future<void> _pumpAt(
   WidgetTester tester, {
   required Size size,
   required Locale locale,
+  bool dark = false,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.reset);
   await tester.pumpApp(
     MaterialApp(
+      theme: ThemeData(
+        brightness: dark ? Brightness.dark : Brightness.light,
+        extensions: [dark ? AppColorTheme.dark : AppColorTheme.light],
+      ),
       locale: locale,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: const <Locale>[Locale('en'), Locale('ar')],
@@ -26,9 +31,6 @@ Future<void> _pumpAt(
 }
 
 void main() {
-  setUp(() => AppColor.isDark = false);
-  tearDown(() => AppColor.isDark = false);
-
   testWidgets('renders the Choose a Feature title and both buttons',
       (tester) async {
     await _pumpAt(
@@ -52,11 +54,11 @@ void main() {
       testWidgets(
           'renders without overflow at ${entry.key} '
           '${dark ? 'dark' : 'light'}', (tester) async {
-        AppColor.isDark = dark;
         await _pumpAt(
           tester,
           size: entry.value,
           locale: const Locale('en'),
+          dark: dark,
         );
 
         expect(tester.takeException(), isNull);

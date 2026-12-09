@@ -4,7 +4,6 @@ import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/core/controller/bmi_controller.dart';
 import 'package:nutrifix/core/ui/app_bar.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/widget/react_button.dart';
 import 'package:percent_indicator/circular_percent_indicator.dart';
@@ -33,7 +32,7 @@ class ResultPage extends ConsumerWidget {
     final highKg = (25 * hMeter * hMeter).toStringAsFixed(1);
     return SafeArea(
       child: Scaffold(
-        appBar: appBar(
+        appBar: context.appBar(
           leading: appBarBackButton(
             margin: EdgeInsets.all(screenWidth * 0.02),
             screenWidth: screenWidth,
@@ -41,7 +40,8 @@ class ResultPage extends ConsumerWidget {
               Navigator.pop(context);
             },
           ),
-          title: appBarTitle(AppStrings.titleBmi, fontSize: screenWidth * 0.05),
+          title: context.appBarTitle(AppLocalizations.of(context).titleBmi,
+              fontSize: screenWidth * 0.05),
           actions: [
             appBarMoreButton(
               margin: EdgeInsets.all(screenWidth * 0.02),
@@ -71,7 +71,8 @@ class ResultPage extends ConsumerWidget {
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
                               fontSize: 28,
-                              color: bmiController.statusTextColor,
+                              color: bmiController
+                                  .statusTextColor(context.appColors),
                             ),
                           ),
                         ),
@@ -90,7 +91,8 @@ class ResultPage extends ConsumerWidget {
                         child: Text(
                           hasResult ? bandLabel : l10n.bmiCalculateFirst,
                           style: TextStyle(
-                            color: bmiController.statusTextColor,
+                            color: bmiController
+                                .statusTextColor(context.appColors),
                             fontSize: 20,
                             fontWeight: FontWeight.bold,
                           ),
@@ -104,21 +106,26 @@ class ResultPage extends ConsumerWidget {
                       center: Text(
                         hasResult ? bmiController.bmi : '--',
                         style: TextStyle(
-                          color: bmiController.statusTextColor,
+                          color:
+                              bmiController.statusTextColor(context.appColors),
                           fontSize: 50,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
-                      progressColor: bmiController.statusColor,
-                      backgroundColor: bmiController.statusColor.withValues(
-                        alpha: 0.2,
-                      ),
+                      progressColor:
+                          bmiController.statusColor(context.appColors),
+                      backgroundColor: bmiController
+                          .statusColor(context.appColors)
+                          .withValues(
+                            alpha: 0.2,
+                          ),
                     ),
                   ),
                   SizedBox(height: screenHeight * 0.02),
                   Container(
                     decoration: BoxDecoration(
-                      color: AppColor.primaryColor1.withValues(alpha: 0.2),
+                      color: context.appColors.primaryColor1
+                          .withValues(alpha: 0.2),
                       borderRadius: BorderRadius.circular(10),
                     ),
                     padding: EdgeInsets.all(screenWidth * 0.02),
@@ -154,7 +161,7 @@ class ResultPage extends ConsumerWidget {
                     onPress: () {
                       Navigator.of(context).pop();
                     },
-                    btnName: AppStrings.done,
+                    btnName: AppLocalizations.of(context).done,
                     icon: Icons.arrow_back_ios_new_outlined,
                   ),
                 ],

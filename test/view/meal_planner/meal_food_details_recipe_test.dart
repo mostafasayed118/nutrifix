@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/meal_planner/meal_food_details_view.dart';
 import 'package:nutrifix/view/meal_planner/models/meal_catalog_item.dart';
@@ -9,9 +8,6 @@ import 'package:nutrifix/widget/meal_recommend_cell.dart';
 import '../../support/pump_app.dart';
 
 void main() {
-  setUp(() => AppColor.isDark = false);
-  tearDown(() => AppColor.isDark = false);
-
   testWidgets('recipe sections travel only with the two pancake food maps', (
     tester,
   ) async {

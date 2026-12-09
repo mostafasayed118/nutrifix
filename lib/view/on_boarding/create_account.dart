@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/core/utils/app_assets.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/widget/normal_button.dart';
 
 class CreateAccount extends StatelessWidget {
@@ -15,7 +15,7 @@ class CreateAccount extends StatelessWidget {
     final double height = media.height;
 
     return Scaffold(
-      backgroundColor: AppColor.backgroundColor,
+      backgroundColor: context.appColors.backgroundColor,
       body: SingleChildScrollView(
         child: SafeArea(
           child: Container(
@@ -35,28 +35,28 @@ class CreateAccount extends StatelessWidget {
                     children: [
                       SizedBox(height: width * 0.4),
                       NormalButton(
-                        textColor: AppColor.onPrimary,
-                        text: AppStrings.createAccount,
+                        textColor: context.appColors.onPrimary,
+                        text: AppLocalizations.of(context).createAccount,
                         onPressed: () {
                           AppRoutes.navigate(context, AppRoutes.register);
                         },
-                        backgroundColor: AppColor.primarySurface,
+                        backgroundColor: context.appColors.primarySurface,
                         widthSize: media.width * 0.9,
                         heightSize: media.height * 0.07,
-                        borderColor: AppColor.primarySurface,
+                        borderColor: context.appColors.primarySurface,
                         fontSize: 30,
                       ),
                       SizedBox(height: width * 0.06),
                       NormalButton(
-                        textColor: AppColor.primaryText,
-                        text: AppStrings.login,
+                        textColor: context.appColors.primaryText,
+                        text: AppLocalizations.of(context).login,
                         onPressed: () {
                           AppRoutes.navigate(context, AppRoutes.login);
                         },
-                        backgroundColor: AppColor.white,
+                        backgroundColor: context.appColors.white,
                         widthSize: media.width * 0.9,
                         heightSize: media.height * 0.07,
-                        borderColor: AppColor.primaryText,
+                        borderColor: context.appColors.primaryText,
                         fontSize: 32,
                       ),
                       SizedBox(height: width * 0.08),

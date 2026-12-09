@@ -1,9 +1,6 @@
-import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nutrifix/app/composition/service_providers.dart';
-import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/core/utils/app_logger.dart';
-import 'package:nutrifix/core/utils/ui_reassemble.dart';
 
 /// The runtime dark/light choice.
 class ThemeState {
@@ -24,8 +21,9 @@ final NotifierProvider<ThemeController, ThemeState> themeProvider =
 
 /// Owns the runtime dark/light choice.
 ///
-/// [AppColor.isDark] is flipped before [state] so any widget that rebuilds in
-/// the same frame already reads the new palette.
+/// MaterialApp watches [state] and rebuilds with the matching ThemeData, so
+/// widgets that read the theme through their BuildContext update in the same
+/// frame without any global palette flag.
 class ThemeController extends Notifier<ThemeState> {
   static const storageKey = 'darkMode';
 
@@ -63,18 +61,6 @@ class ThemeController extends Notifier<ThemeState> {
 
   Future<void> setDark(bool value) async {
     _apply(value);
-    // MaterialApp re-themes itself, but the routes that never depend on Theme
-    // (they read AppColor directly) are not marked dirty. Repaint them after
-    // the frame so the palette applies without a restart.
-    try {
-      final WidgetsBinding binding = WidgetsBinding.instance;
-      if (binding.rootElement != null) {
-        binding.addPostFrameCallback((_) => reassembleUi());
-      }
-    } catch (_) {
-      // A unit test has no MaterialApp and no frame scheduler: nothing to
-      // repaint.
-    }
     if (_storageReady) {
       try {
         await ref.read(storageProvider).write(storageKey, value);
@@ -85,7 +71,6 @@ class ThemeController extends Notifier<ThemeState> {
   }
 
   void _apply(bool value) {
-    AppColor.isDark = value;
     _fallbackDark = value;
     state = ThemeState(isDark: value);
   }

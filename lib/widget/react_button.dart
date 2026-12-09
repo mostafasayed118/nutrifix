@@ -21,10 +21,10 @@ class MyReactButton extends StatelessWidget {
         padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(14),
-          color: AppColor.white,
+          color: context.appColors.white,
           boxShadow: [
             BoxShadow(
-              color: AppColor.primaryColor1,
+              color: context.appColors.primaryColor1,
               blurRadius: 3,
               offset: const Offset(0, 0.5),
               spreadRadius: 0.5,
@@ -34,7 +34,7 @@ class MyReactButton extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, color: AppColor.primaryText),
+            Icon(icon, color: context.appColors.primaryText),
             const SizedBox(width: 8),
             Flexible(
               child: Text(
@@ -44,7 +44,7 @@ class MyReactButton extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
-                  color: AppColor.primaryText,
+                  color: context.appColors.primaryText,
                 ),
               ),
             ),

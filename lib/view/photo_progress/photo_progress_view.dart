@@ -133,28 +133,28 @@ class _PhotoProgressViewState extends ConsumerState<PhotoProgressView> {
       builder: (context) {
         final dialogL10n = AppLocalizations.of(context);
         return AlertDialog(
-          backgroundColor: AppColor.white,
+          backgroundColor: context.appColors.white,
           title: Text(
             dialogL10n.photoProgressDeleteTitle,
-            style: TextStyle(color: AppColor.black),
+            style: TextStyle(color: context.appColors.black),
           ),
           content: Text(
             dialogL10n.photoProgressDeleteBody,
-            style: TextStyle(color: AppColor.gray),
+            style: TextStyle(color: context.appColors.gray),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context, false),
               child: Text(
                 dialogL10n.cancel,
-                style: TextStyle(color: AppColor.gray),
+                style: TextStyle(color: context.appColors.gray),
               ),
             ),
             TextButton(
               onPressed: () => Navigator.pop(context, true),
               child: Text(
                 dialogL10n.delete,
-                style: TextStyle(color: AppColor.red),
+                style: TextStyle(color: context.appColors.red),
               ),
             ),
           ],
@@ -196,8 +196,8 @@ class _PhotoProgressViewState extends ConsumerState<PhotoProgressView> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: appBar(
-        backgroundColor: AppColor.white,
+      appBar: context.appBar(
+        backgroundColor: context.appColors.white,
         leading: appBarBackButton(
           semanticLabel: l10n.back,
           margin: const EdgeInsets.all(10),
@@ -205,7 +205,8 @@ class _PhotoProgressViewState extends ConsumerState<PhotoProgressView> {
             Navigator.maybePop(context);
           },
         ),
-        title: appBarTitle(l10n.photoProgressTitle, fontFamily: 'khand'),
+        title:
+            context.appBarTitle(l10n.photoProgressTitle, fontFamily: 'khand'),
         actions: [
           appBarMoreButton(
             semanticLabel: l10n.photoProgressMoreOptions,
@@ -215,10 +216,11 @@ class _PhotoProgressViewState extends ConsumerState<PhotoProgressView> {
           ),
         ],
       ),
-      backgroundColor: AppColor.white,
+      backgroundColor: context.appColors.white,
       body: _loading
           ? Center(
-              child: CircularProgressIndicator(color: AppColor.primaryColor1),
+              child: CircularProgressIndicator(
+                  color: context.appColors.primaryColor1),
             )
           : _error
               ? Center(
@@ -260,22 +262,22 @@ class _PhotoProgressViewState extends ConsumerState<PhotoProgressView> {
               height: 55,
               decoration: BoxDecoration(
                 gradient: LinearGradient(
-                  colors: AppColor.primaryG1,
+                  colors: context.appColors.primaryG1,
                   end: Alignment.topCenter,
                   begin: Alignment.bottomCenter,
                 ),
                 borderRadius: BorderRadius.circular(27.5),
                 boxShadow: [
                   BoxShadow(
-                    color: AppColor.shadow,
+                    color: context.appColors.shadow,
                     blurRadius: 5,
                     offset: const Offset(0, 2),
                   ),
                 ],
               ),
               alignment: Alignment.center,
-              child:
-                  Icon(Icons.photo_camera, size: 20, color: AppColor.onPrimary),
+              child: Icon(Icons.photo_camera,
+                  size: 20, color: context.appColors.onPrimary),
             ),
           ),
         ),

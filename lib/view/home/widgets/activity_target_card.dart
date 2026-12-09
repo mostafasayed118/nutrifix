@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:nutrifix/core/utils/app_assets.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/widget/today_target_cell.dart';
 
 class ActivityTargetCard extends StatelessWidget {
@@ -24,7 +25,7 @@ class ActivityTargetCard extends StatelessWidget {
         horizontal: 15,
       ),
       decoration: BoxDecoration(
-        color: AppColor.primaryColor4.withValues(alpha: 0.3),
+        color: context.appColors.primaryColor4.withValues(alpha: 0.3),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
@@ -33,12 +34,12 @@ class ActivityTargetCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                AppStrings.todayTarget,
+                AppLocalizations.of(context).todayTarget,
                 style: TextStyle(
-                  color: AppColor.black,
+                  color: context.appColors.black,
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
-                  fontFamily: AppStrings.fontFamilyBody,
+                  fontFamily: AppConstants.fontFamilyBody,
                 ),
               ),
               SizedBox(
@@ -46,7 +47,7 @@ class ActivityTargetCard extends StatelessWidget {
                 height: 30,
                 child: Container(
                   decoration: BoxDecoration(
-                    color: AppColor.primarySurface,
+                    color: context.appColors.primarySurface,
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: MaterialButton(
@@ -56,13 +57,13 @@ class ActivityTargetCard extends StatelessWidget {
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(20),
                     ),
-                    textColor: AppColor.primaryText,
+                    textColor: context.appColors.primaryText,
                     minWidth: double.maxFinite,
                     elevation: 0,
                     color: Colors.transparent,
                     child: Icon(
                       Icons.add,
-                      color: AppColor.onPrimary,
+                      color: context.appColors.onPrimary,
                       size: 20,
                     ),
                   ),
@@ -77,7 +78,7 @@ class ActivityTargetCard extends StatelessWidget {
                 child: TodayTargetCell(
                   icon: AppAssets.glassIcon,
                   value: waterLiters,
-                  title: AppStrings.waterIntake,
+                  title: AppLocalizations.of(context).waterIntake,
                 ),
               ),
               const SizedBox(width: 15),
@@ -87,7 +88,7 @@ class ActivityTargetCard extends StatelessWidget {
                   // Manual steps are the only step source; show a
                   // placeholder instead of an invented number.
                   value: steps,
-                  title: AppStrings.footSteps,
+                  title: AppLocalizations.of(context).footSteps,
                 ),
               ),
             ],

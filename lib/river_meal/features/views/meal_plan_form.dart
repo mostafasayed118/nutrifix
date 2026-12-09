@@ -88,13 +88,13 @@ class _MealPlanFormState extends ConsumerState<MealPlanForm> {
       'Alcohol Status': l10n.aiMealFieldAlcoholStatus,
     };
     return Scaffold(
-      appBar: appBar(
+      appBar: context.appBar(
         leading: appBarBackButton(
           onTap: () {
             AppRoutes.pop(context);
           },
         ),
-        title: appBarTitle(l10n.aiMealFormTitle),
+        title: context.appBarTitle(l10n.aiMealFormTitle),
         actions: [
           appBarMoreButton(
             onTap: () {
@@ -106,14 +106,14 @@ class _MealPlanFormState extends ConsumerState<MealPlanForm> {
       body: mealState.isLoading
           ? Center(
               child: CircularProgressIndicator(
-                valueColor:
-                    AlwaysStoppedAnimation<Color>(AppColor.primaryColor1),
-                backgroundColor: AppColor.backgroundColor,
+                valueColor: AlwaysStoppedAnimation<Color>(
+                    context.appColors.primaryColor1),
+                backgroundColor: context.appColors.backgroundColor,
                 strokeWidth: 5,
                 semanticsLabel: l10n.commonLoading,
                 semanticsValue: l10n.commonLoading,
                 value: null,
-                color: AppColor.primaryColor1,
+                color: context.appColors.primaryColor1,
               ),
             )
           : Form(
@@ -128,7 +128,7 @@ class _MealPlanFormState extends ConsumerState<MealPlanForm> {
                             keyboardTypes[entry.key] ?? TextInputType.text,
                         prefix: Icon(
                           _iconMapping[entry.key] ?? Icons.question_mark,
-                          color: AppColor.primaryColor4,
+                          color: context.appColors.primaryColor4,
                         ),
                         label: fieldLabels[entry.key] ?? entry.key,
                         controller: entry.value,
@@ -146,7 +146,7 @@ class _MealPlanFormState extends ConsumerState<MealPlanForm> {
                     const AiModelDropdown(),
                     const SizedBox(height: 20),
                     NormalButton(
-                      textColor: AppColor.primaryText,
+                      textColor: context.appColors.primaryText,
                       text: l10n.aiMealGenerateButton,
                       onPressed: () async {
                         if (!await AiConsent.ensureAccepted(context)) return;
@@ -173,10 +173,10 @@ class _MealPlanFormState extends ConsumerState<MealPlanForm> {
                           );
                         }
                       },
-                      backgroundColor: AppColor.white,
+                      backgroundColor: context.appColors.white,
                       widthSize: 300,
                       heightSize: 60,
-                      borderColor: AppColor.primaryText,
+                      borderColor: context.appColors.primaryText,
                       fontSize: 22,
                     ),
                     const SizedBox(height: 20),

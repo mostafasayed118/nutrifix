@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/home/latest_workout_rows.dart';
 import 'package:nutrifix/view/workout_tracker/models/workout_detail_data.dart';
@@ -28,12 +28,12 @@ class LatestWorkoutSection extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              AppStrings.latestWorkout,
+              AppLocalizations.of(context).latestWorkout,
               style: TextStyle(
-                color: AppColor.black,
+                color: context.appColors.black,
                 fontSize: 18,
                 fontWeight: FontWeight.w600,
-                fontFamily: AppStrings.fontFamilyPoppins,
+                fontFamily: AppConstants.fontFamilyPoppins,
               ),
             ),
           ],

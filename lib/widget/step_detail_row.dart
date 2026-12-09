@@ -1,7 +1,7 @@
 import 'package:dotted_dashed_line/dotted_dashed_line.dart';
 import 'package:flutter/material.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 import 'package:nutrifix/core/utils/responsive.dart';
 
 /// One numbered "how to do it" step.
@@ -34,7 +34,7 @@ class StepDetailRow extends StatelessWidget {
           child: Text(
             step.number,
             style: TextStyle(
-              color: AppColor.primaryText,
+              color: context.appColors.primaryText,
               fontSize: isSmallScreen ? 14 : 16,
             ),
           ),
@@ -47,7 +47,7 @@ class StepDetailRow extends StatelessWidget {
               width: isSmallScreen ? 16 : 20,
               height: isSmallScreen ? 16 : 20,
               decoration: BoxDecoration(
-                color: AppColor.primaryColor1,
+                color: context.appColors.primaryColor1,
                 borderRadius: BorderRadius.circular(isSmallScreen ? 8 : 10),
               ),
               alignment: Alignment.center,
@@ -55,7 +55,7 @@ class StepDetailRow extends StatelessWidget {
                 width: isSmallScreen ? 14 : 18,
                 height: isSmallScreen ? 14 : 18,
                 decoration: BoxDecoration(
-                  border: Border.all(color: AppColor.white, width: 2),
+                  border: Border.all(color: context.appColors.white, width: 2),
                   borderRadius: BorderRadius.circular(isSmallScreen ? 7 : 9),
                 ),
               ),
@@ -64,7 +64,7 @@ class StepDetailRow extends StatelessWidget {
               DottedDashedLine(
                 height: isSmallScreen ? 60 : 80,
                 width: 0,
-                dashColor: AppColor.primaryColor1,
+                dashColor: context.appColors.primaryColor1,
                 axis: Axis.vertical,
               ),
           ],
@@ -78,9 +78,9 @@ class StepDetailRow extends StatelessWidget {
               Text(
                 step.title,
                 style: TextStyle(
-                  color: AppColor.black,
+                  color: context.appColors.black,
                   fontSize: isSmallScreen ? 14 : 16,
-                  fontFamily: AppStrings.fontFamilyPoppins,
+                  fontFamily: AppConstants.fontFamilyPoppins,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -88,7 +88,7 @@ class StepDetailRow extends StatelessWidget {
               Text(
                 step.detail,
                 style: TextStyle(
-                  color: AppColor.gray,
+                  color: context.appColors.gray,
                   fontSize: isSmallScreen ? 11 : 13,
                   fontWeight: FontWeight.w500,
                 ),

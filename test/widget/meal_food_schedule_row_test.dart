@@ -40,7 +40,7 @@ void main() {
     expect(find.text('08:00'), findsOneWidget);
     expect(
       _backgroundColor(tester),
-      AppColor.primaryColor4.withValues(alpha: 0.16),
+      AppColorTheme.light.primaryColor4.withValues(alpha: 0.16),
     );
   });
 
@@ -55,7 +55,7 @@ void main() {
     expect(find.text('08:00'), findsOneWidget);
     expect(
       _backgroundColor(tester),
-      AppColor.primaryColor8.withValues(alpha: 0.25),
+      AppColorTheme.light.primaryColor8.withValues(alpha: 0.25),
     );
   });
 }

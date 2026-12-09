@@ -5,9 +5,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nutrifix/core/data/repositories/authentication_repository.dart';
 import 'package:nutrifix/core/storage/app_storage.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/forget_password/password_forget_page_one.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
+import 'package:nutrifix/l10n/app_localizations_en.dart';
 import 'package:nutrifix/view/login_and_register/complete_profile_view.dart';
 import 'package:nutrifix/view/login_and_register/login_view.dart';
 import 'package:nutrifix/view/login_and_register/register_view.dart';
@@ -110,7 +110,7 @@ void main() {
 
   testWidgets('goal picker renders at 2.0 text scale', (tester) async {
     await _pumpAt2x(tester, const WhatYourGoalView());
-    expect(find.text(AppStrings.confirm), findsOneWidget);
+    expect(find.text(AppLocalizationsEn().confirm), findsOneWidget);
   });
 
   testWidgets('goal picker fits a small phone at 2.0 text scale', (

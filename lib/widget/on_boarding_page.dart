@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 
 /// One onboarding slide: the art plus its title and subtitle.
 class OnboardingPageData {
@@ -24,16 +24,16 @@ class OnBoardingPage extends StatelessWidget {
     var media = MediaQuery.of(context).size;
     var imageWidth = media.width;
     var titleStyle = TextStyle(
-      color: AppColor.primaryColor4,
+      color: context.appColors.primaryColor4,
       fontSize: 30,
       fontWeight: FontWeight.w700,
-      fontFamily: AppStrings.fontFamilyPoppins,
+      fontFamily: AppConstants.fontFamilyPoppins,
     );
     var subtitleStyle = TextStyle(
-      color: AppColor.primaryText,
+      color: context.appColors.primaryText,
       fontSize: 15,
       fontWeight: FontWeight.w600,
-      fontFamily: AppStrings.fontFamilyBody,
+      fontFamily: AppConstants.fontFamilyBody,
     );
 
     return SizedBox(

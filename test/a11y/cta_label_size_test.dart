@@ -37,8 +37,6 @@ const double largeTextBold = 18.66;
 const double largeTextFloor = 3.0;
 
 void main() {
-  tearDown(() => AppColor.isDark = false);
-
   testWidgets('the water tracker CTA label is WCAG large text', (tester) async {
     await tester.pumpApp(
       const MaterialApp(
@@ -73,15 +71,15 @@ void main() {
     final ambient = DefaultTextStyle.of(tester.element(label));
     expect(
       ambient.style.merge(style).color,
-      AppColor.onPrimary,
+      AppColorTheme.light.onPrimary,
       reason: 'the label ink comes from the button foreground',
     );
   });
 
   test('the CTA surface clears the WCAG large-text floor', () {
     for (final dark in [false, true]) {
-      AppColor.isDark = dark;
-      final ratio = contrastRatio(AppColor.onPrimary, AppColor.primarySurface);
+      final colors = dark ? AppColorTheme.dark : AppColorTheme.light;
+      final ratio = contrastRatio(colors.onPrimary, colors.primarySurface);
 
       expect(
         ratio,
@@ -95,8 +93,8 @@ void main() {
 
   test('the CTA surface clears the body-text floor in both themes', () {
     for (final dark in [false, true]) {
-      AppColor.isDark = dark;
-      final ratio = contrastRatio(AppColor.onPrimary, AppColor.primarySurface);
+      final colors = dark ? AppColorTheme.dark : AppColorTheme.light;
+      final ratio = contrastRatio(colors.onPrimary, colors.primarySurface);
 
       expect(
         ratio,

@@ -56,7 +56,7 @@ class NutritionRow extends StatelessWidget {
               Text(
                 nObj.title,
                 style: TextStyle(
-                  color: AppColor.black,
+                  color: context.appColors.black,
                   fontSize: 12,
                   fontWeight: FontWeight.w500,
                 ),
@@ -70,7 +70,7 @@ class NutritionRow extends StatelessWidget {
               Text(
                 "${_formatValue(nObj.value)} ${nObj.unitName}",
                 style: TextStyle(
-                  color: AppColor.gray,
+                  color: context.appColors.gray,
                   fontSize: 11,
                   fontWeight: FontWeight.w500,
                 ),
@@ -83,15 +83,15 @@ class NutritionRow extends StatelessWidget {
               return SimpleAnimationProgressBar(
                 height: 10,
                 width: constraints.maxWidth,
-                backgroundColor: AppColor.lightGray,
-                foregroundColor: AppColor.primaryColor1,
+                backgroundColor: context.appColors.lightGray,
+                foregroundColor: context.appColors.primaryColor1,
                 ratio: maxVal > 0 ? val / maxVal : 0,
                 direction: Axis.horizontal,
                 curve: Curves.fastLinearToSlowEaseIn,
                 duration: const Duration(seconds: 5),
                 borderRadius: BorderRadius.circular(7.5),
                 gradientColor: LinearGradient(
-                  colors: AppColor.primaryG4,
+                  colors: context.appColors.primaryG4,
                   begin: Alignment.centerLeft,
                   end: Alignment.centerRight,
                 ),

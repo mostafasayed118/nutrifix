@@ -2,7 +2,6 @@ import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nutrifix/core/storage/app_storage.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/l10n/app_localizations_en.dart';
 import 'package:nutrifix/river_meal/features/views/meal_plan_result.dart';
@@ -200,8 +199,8 @@ void main() {
     const fullSubtitle =
         "I'm Skinny fat. I look thin but have \n no shape. I want to add lean\n muscle in the right way";
     const view = WhatYourGoalView();
-    expect(AppStrings.whatYourGoalSubTitleTwo, fullSubtitle);
-    expect(AppStrings.whatYourGoalTitleThree, 'Lose Fat');
+    expect(AppLocalizationsEn().whatYourGoalSubTitleTwo, fullSubtitle);
+    expect(AppLocalizationsEn().whatYourGoalTitleThree, 'Lose Fat');
 
     await tester.pumpApp(
       const MaterialApp(
@@ -214,7 +213,8 @@ void main() {
     await tester.pump();
 
     expect(tester.takeException(), isNull);
-    expect(find.text(AppStrings.whatYourGoalTitleOne), findsOneWidget);
+    expect(
+        find.text(AppLocalizationsEn().whatYourGoalTitleOne), findsOneWidget);
 
     final carousel = find.byType(CarouselSlider);
     await tester.drag(carousel, const Offset(-500, 0));

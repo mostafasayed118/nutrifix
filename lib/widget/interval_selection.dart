@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:nutrifix/core/constants.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 import 'package:nutrifix/core/utils/responsive.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/reminder/new_entry/new_entry_controller.dart';
@@ -43,24 +42,24 @@ class _IntervalSelectionState extends ConsumerState<IntervalSelection> {
           Text(
             l10n.reminderIntervalPrompt,
             style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                  color: kTextColor,
-                  fontFamily: AppStrings.fontFamilyBody,
+                  color: context.appColors.gray,
+                  fontFamily: AppConstants.fontFamilyBody,
                   fontWeight: FontWeight.w600,
                   fontSize: Responsive.of(context).resolveFontSize(12),
                 ),
           ),
           DropdownButton(
-            iconEnabledColor: AppColor.primaryText,
-            dropdownColor: AppColor.white,
+            iconEnabledColor: context.appColors.primaryText,
+            dropdownColor: context.appColors.white,
             itemHeight: (MediaQuery.of(context).size.height * 0.08),
             hint: _selected == 0
                 ? Text(
                     l10n.reminderIntervalHint,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          fontFamily: AppStrings.fontFamilyBody,
+                          fontFamily: AppConstants.fontFamilyBody,
                           fontWeight: FontWeight.w500,
                           fontSize: Responsive.of(context).resolveFontSize(11),
-                          color: AppColor.primaryColor4,
+                          color: context.appColors.primaryColor4,
                         ),
                   )
                 : null,
@@ -72,8 +71,8 @@ class _IntervalSelectionState extends ConsumerState<IntervalSelection> {
                 child: Text(
                   value.toString(),
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: AppColor.primaryText,
-                        fontFamily: AppStrings.fontFamilyBody,
+                        color: context.appColors.primaryText,
+                        fontFamily: AppConstants.fontFamilyBody,
                         fontWeight: FontWeight.w700,
                         fontSize: Responsive.of(context).resolveFontSize(12),
                       ),
@@ -95,8 +94,8 @@ class _IntervalSelectionState extends ConsumerState<IntervalSelection> {
                 ? l10n.reminderIntervalHour
                 : l10n.reminderIntervalHours,
             style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                  color: kTextColor,
-                  fontFamily: AppStrings.fontFamilyBody,
+                  color: context.appColors.gray,
+                  fontFamily: AppConstants.fontFamilyBody,
                   fontWeight: FontWeight.w700,
                   fontSize: Responsive.of(context).resolveFontSize(12),
                 ),

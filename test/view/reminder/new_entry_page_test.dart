@@ -6,8 +6,8 @@ import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/core/controller/medicine_controller.dart';
 import 'package:nutrifix/core/models/medicine.dart';
 import 'package:nutrifix/core/models/medicine_type.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
+import 'package:nutrifix/l10n/app_localizations_en.dart';
 import 'package:nutrifix/notification/local_notification_service.dart';
 import 'package:nutrifix/view/reminder/medicine_reminder_scheduler.dart';
 import 'package:nutrifix/view/reminder/new_entry/new_entry_controller.dart';
@@ -154,8 +154,8 @@ void main() {
 
     await tester.enterText(find.byType(TextFormField).first, 'Aspirin');
     await tester.pump();
-    await tester.ensureVisible(find.text(AppStrings.confirm));
-    await tester.tap(find.text(AppStrings.confirm));
+    await tester.ensureVisible(find.text(AppLocalizationsEn().confirm));
+    await tester.tap(find.text(AppLocalizationsEn().confirm));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 
@@ -216,10 +216,10 @@ void main() {
 
     await tester.enterText(find.byType(TextFormField).first, 'Aspirin');
     await tester.pump();
-    await tester.ensureVisible(find.text(AppStrings.confirm));
+    await tester.ensureVisible(find.text(AppLocalizationsEn().confirm));
     // The save and rollback await real SharedPreferences I/O.
     await tester.runAsync(() async {
-      await tester.tap(find.text(AppStrings.confirm));
+      await tester.tap(find.text(AppLocalizationsEn().confirm));
       await Future<void>.delayed(const Duration(milliseconds: 800));
     });
     await tester.pump();
@@ -253,8 +253,8 @@ void main() {
   }
 
   Future<void> submit(WidgetTester tester) async {
-    await tester.ensureVisible(find.text(AppStrings.confirm));
-    await tester.tap(find.text(AppStrings.confirm));
+    await tester.ensureVisible(find.text(AppLocalizationsEn().confirm));
+    await tester.tap(find.text(AppLocalizationsEn().confirm));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
   }
@@ -420,7 +420,7 @@ void main() {
       'Aspirin Forte',
     );
     await tester.runAsync(() async {
-      await tester.tap(find.text(AppStrings.confirm));
+      await tester.tap(find.text(AppLocalizationsEn().confirm));
       await Future<void>.delayed(const Duration(milliseconds: 800));
     });
     await tester.pump();

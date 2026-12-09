@@ -7,8 +7,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nutrifix/core/settings/local_profile.dart';
 import 'package:nutrifix/core/storage/app_storage.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
+import 'package:nutrifix/l10n/app_localizations_en.dart';
 import 'package:nutrifix/view/bmi/home_page_bmi.dart';
 import 'package:nutrifix/view/login_and_register/complete_profile_view.dart';
 import 'package:nutrifix/view/main_tab/select_view.dart';
@@ -97,8 +97,10 @@ void main() {
       await tester.pump();
 
       expect(tester.takeException(), isNull);
-      expect(find.text(AppStrings.completeProfileTitle), findsOneWidget);
-      expect(find.text(AppStrings.completeProfileSubTitle), findsOneWidget);
+      expect(
+          find.text(AppLocalizationsEn().completeProfileTitle), findsOneWidget);
+      expect(find.text(AppLocalizationsEn().completeProfileSubTitle),
+          findsOneWidget);
     });
 
     testWidgets('complete profile view prefills the stored profile', (
@@ -200,9 +202,9 @@ void main() {
       await tester.pump();
 
       expect(tester.takeException(), isNull);
-      expect(find.text(AppStrings.workoutTracker), findsOneWidget);
-      expect(find.text(AppStrings.mealPlanner), findsOneWidget);
-      expect(find.text(AppStrings.sleepTracker), findsOneWidget);
+      expect(find.text(AppLocalizationsEn().workoutTracker), findsOneWidget);
+      expect(find.text(AppLocalizationsEn().mealPlanner), findsOneWidget);
+      expect(find.text(AppLocalizationsEn().sleepTracker), findsOneWidget);
     });
 
     testWidgets('bmi page renders the calculator', (tester) async {
@@ -214,8 +216,8 @@ void main() {
       await tester.pump();
 
       expect(tester.takeException(), isNull);
-      expect(find.text(AppStrings.titleBmi), findsOneWidget);
-      expect(find.text(AppStrings.calculate), findsOneWidget);
+      expect(find.text(AppLocalizationsEn().titleBmi), findsOneWidget);
+      expect(find.text(AppLocalizationsEn().calculate), findsOneWidget);
     });
   });
 }

@@ -13,8 +13,8 @@ import 'package:nutrifix/core/settings/theme_controller.dart';
 import 'package:nutrifix/core/ui/app_bar.dart';
 import 'package:nutrifix/core/ui/app_feedback.dart';
 import 'package:nutrifix/core/utils/app_assets.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 import 'package:nutrifix/core/utils/app_logger.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/core/utils/responsive.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/notification/local_notification_service.dart';
@@ -252,15 +252,15 @@ class _ProfileViewState extends ConsumerState<ProfileView> {
         .map((word) => word[0].toUpperCase())
         .join();
     return Scaffold(
-      appBar: appBar(
+      appBar: context.appBar(
         leading: appBarBackButton(
           margin: const EdgeInsets.all(10),
           onTap: () {
             Navigator.maybePop(context);
           },
         ),
-        title:
-            appBarTitle(l10n.profile, fontFamily: AppStrings.fontFamilyKhand),
+        title: context.appBarTitle(l10n.profile,
+            fontFamily: AppConstants.fontFamilyKhand),
         actions: [
           appBarMoreButton(
             onTap: () {

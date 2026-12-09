@@ -15,10 +15,10 @@ class WeightSelector extends ConsumerWidget {
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(10),
-        color: AppColor.white,
+        color: context.appColors.white,
         boxShadow: [
           BoxShadow(
-            color: AppColor.primaryColor1,
+            color: context.appColors.primaryColor1,
             blurRadius: 2,
             offset: const Offset(0, 0.5),
             spreadRadius: 0.5,
@@ -37,7 +37,7 @@ class WeightSelector extends ConsumerWidget {
                 style: TextStyle(
                   fontSize: 32,
                   fontWeight: FontWeight.bold,
-                  color: AppColor.black,
+                  color: context.appColors.black,
                 ),
               ),
             ],

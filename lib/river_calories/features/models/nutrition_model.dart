@@ -1,4 +1,5 @@
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
+import 'package:nutrifix/l10n/app_localizations_en.dart';
 
 class NutritionModelNew {
   final String title;
@@ -17,10 +18,13 @@ class NutritionModelNew {
     this.fats = '',
   });
 
-  factory NutritionModelNew.fromMap(Map<String, dynamic> map) {
+  factory NutritionModelNew.fromMap(Map<String, dynamic> map,
+      {AppLocalizations? l10n}) {
     final title = _cleanTitle(_text(map['title']));
     return NutritionModelNew(
-      title: title.isEmpty ? AppStrings.aiNutritionInformationTitle : title,
+      title: title.isEmpty
+          ? (l10n ?? AppLocalizationsEn()).aiNutritionInformationTitle
+          : title,
       description: _cleanDescription(_text(map['description'])),
       sugar: _text(map['sugar']).trim(),
       protein: _text(map['protein']).trim(),

@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/photo_progress/models/progress_photo.dart';
 
@@ -30,10 +30,11 @@ class PhotoProgressTile extends StatelessWidget {
       onLongPress: onDelete,
       child: Container(
         decoration: BoxDecoration(
-          color: AppColor.lightGray,
+          color: context.appColors.lightGray,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: selected ? AppColor.primaryColor1 : Colors.transparent,
+            color:
+                selected ? context.appColors.primaryColor1 : Colors.transparent,
             width: 2,
           ),
         ),
@@ -53,11 +54,11 @@ class PhotoProgressTile extends StatelessWidget {
                       fit: BoxFit.cover,
                       cacheWidth: 300,
                       errorBuilder: (context, error, stackTrace) => Container(
-                        color: AppColor.lightGray,
+                        color: context.appColors.lightGray,
                         alignment: Alignment.center,
                         child: Icon(
                           Icons.broken_image_outlined,
-                          color: AppColor.gray,
+                          color: context.appColors.gray,
                         ),
                       ),
                     ),
@@ -70,13 +71,13 @@ class PhotoProgressTile extends StatelessWidget {
                         width: 20,
                         height: 20,
                         decoration: BoxDecoration(
-                          color: AppColor.primarySurface,
+                          color: context.appColors.primarySurface,
                           shape: BoxShape.circle,
                         ),
                         child: Icon(
                           Icons.check,
                           size: 14,
-                          color: AppColor.onPrimary,
+                          color: context.appColors.onPrimary,
                         ),
                       ),
                     ),
@@ -99,13 +100,13 @@ class PhotoProgressTile extends StatelessWidget {
                                 width: 20,
                                 height: 20,
                                 decoration: BoxDecoration(
-                                  color: AppColor.scrim,
+                                  color: context.appColors.scrim,
                                   shape: BoxShape.circle,
                                 ),
                                 child: Icon(
                                   Icons.close,
                                   size: 14,
-                                  color: AppColor.onPrimary,
+                                  color: context.appColors.onPrimary,
                                 ),
                               ),
                             ),
@@ -128,10 +129,10 @@ class PhotoProgressTile extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        color: AppColor.black,
+                        color: context.appColors.black,
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
-                        fontFamily: AppStrings.fontFamilyBody,
+                        fontFamily: AppConstants.fontFamilyBody,
                       ),
                     ),
                   Text(
@@ -139,9 +140,9 @@ class PhotoProgressTile extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      color: AppColor.gray,
+                      color: context.appColors.gray,
                       fontSize: 10,
-                      fontFamily: AppStrings.fontFamilyBody,
+                      fontFamily: AppConstants.fontFamilyBody,
                     ),
                   ),
                 ],

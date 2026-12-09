@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nutrifix/core/ui/app_feedback.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/meal_planner/meal_type_labels.dart';
 import 'package:nutrifix/view/meal_planner/models/food_details.dart';
@@ -64,7 +64,7 @@ class _FoodInfoDetailsViewState extends ConsumerState<FoodInfoDetailsView> {
       // Keep the sheet readable on tablets instead of stretching it full width.
       constraints: const BoxConstraints(maxWidth: 640),
       context: context,
-      backgroundColor: AppColor.white,
+      backgroundColor: context.appColors.white,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -80,10 +80,10 @@ class _FoodInfoDetailsViewState extends ConsumerState<FoodInfoDetailsView> {
                 child: Text(
                   sheetL10n.foodInfoAddToWhichMeal,
                   style: TextStyle(
-                    color: AppColor.black,
+                    color: context.appColors.black,
                     fontSize: 18,
                     fontWeight: FontWeight.w600,
-                    fontFamily: AppStrings.fontFamilyPoppins,
+                    fontFamily: AppConstants.fontFamilyPoppins,
                   ),
                 ),
               ),
@@ -91,14 +91,14 @@ class _FoodInfoDetailsViewState extends ConsumerState<FoodInfoDetailsView> {
                 (mealType) => ListTile(
                   leading: Icon(
                     Icons.restaurant,
-                    color: AppColor.primaryText,
+                    color: context.appColors.primaryText,
                   ),
                   title: Text(
                     mealTypeLabel(sheetL10n, mealType),
                     style: TextStyle(
-                      color: AppColor.black,
+                      color: context.appColors.black,
                       fontWeight: FontWeight.w500,
-                      fontFamily: AppStrings.fontFamilyPoppins,
+                      fontFamily: AppConstants.fontFamilyPoppins,
                     ),
                   ),
                   onTap: () {
@@ -168,7 +168,7 @@ class _FoodInfoDetailsViewState extends ConsumerState<FoodInfoDetailsView> {
     final details = _details;
     return Container(
       decoration: BoxDecoration(
-        gradient: LinearGradient(colors: AppColor.primaryG1),
+        gradient: LinearGradient(colors: context.appColors.primaryG1),
       ),
       child: NestedScrollView(
         headerSliverBuilder: (context, innerBoxIsScrolled) {
@@ -179,7 +179,7 @@ class _FoodInfoDetailsViewState extends ConsumerState<FoodInfoDetailsView> {
         },
         body: Container(
           decoration: BoxDecoration(
-            color: AppColor.white,
+            color: context.appColors.white,
             borderRadius: const BorderRadius.only(
               topLeft: Radius.circular(25),
               topRight: Radius.circular(25),
@@ -201,7 +201,8 @@ class _FoodInfoDetailsViewState extends ConsumerState<FoodInfoDetailsView> {
                             width: 50,
                             height: 4,
                             decoration: BoxDecoration(
-                              color: AppColor.gray.withValues(alpha: 0.3),
+                              color:
+                                  context.appColors.gray.withValues(alpha: 0.3),
                               borderRadius: BorderRadius.circular(3),
                             ),
                           ),

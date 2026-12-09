@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/widget/latest_activity_row.dart';
 
 class LatestActivitySection extends StatelessWidget {
@@ -17,12 +18,12 @@ class LatestActivitySection extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              AppStrings.latestWorkout,
+              AppLocalizations.of(context).latestWorkout,
               style: TextStyle(
-                color: AppColor.black,
+                color: context.appColors.black,
                 fontSize: 18,
                 fontWeight: FontWeight.w700,
-                fontFamily: AppStrings.fontFamilyPoppins,
+                fontFamily: AppConstants.fontFamilyPoppins,
               ),
             ),
           ],

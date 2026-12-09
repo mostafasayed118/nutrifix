@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nutrifix/app/app_routes.dart';
-import 'package:nutrifix/core/constants.dart';
 import 'package:nutrifix/core/controller/medicine_controller.dart';
 import 'package:nutrifix/core/ui/app_bar.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 import 'package:nutrifix/core/utils/app_logger.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/core/utils/responsive.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/reminder/medicine_reminder_scheduler.dart';
@@ -60,14 +59,14 @@ class _HomePageReminderState extends ConsumerState<HomePageReminder> {
     final List<String> skipped =
         ref.watch(medicineProvider).skippedRescheduleNames;
     return Scaffold(
-      appBar: appBar(
+      appBar: context.appBar(
         leading: appBarBackButton(
           onTap: () {
             Navigator.pop(context);
           },
         ),
-        title: appBarTitle(AppStrings.reminder,
-            fontFamily: AppStrings.fontFamilyBody),
+        title: context.appBarTitle(AppLocalizations.of(context).reminder,
+            fontFamily: AppConstants.fontFamilyBody),
         actions: [
           appBarMoreButton(
             onTap: () {
@@ -88,16 +87,16 @@ class _HomePageReminderState extends ConsumerState<HomePageReminder> {
                 ),
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: AppColor.red.withValues(alpha: 0.1),
+                  color: context.appColors.red.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text(
                   l10n.exactAlarmSkippedReminders(skipped.join(', ')),
                   style: TextStyle(
-                    color: AppColor.red,
+                    color: context.appColors.red,
                     fontSize: Responsive.of(context).resolveFontSize(12),
                     fontWeight: FontWeight.w600,
-                    fontFamily: AppStrings.fontFamilyBody,
+                    fontFamily: AppConstants.fontFamilyBody,
                   ),
                 ),
               ),
@@ -117,16 +116,16 @@ class _HomePageReminderState extends ConsumerState<HomePageReminder> {
           width: (MediaQuery.of(context).size.width * 0.2),
           height: (MediaQuery.of(context).size.height * 0.09),
           child: Card(
-            color: AppColor.primarySurface,
+            color: context.appColors.primarySurface,
             shape: StadiumBorder(
               side: BorderSide(
-                color: kPrimaryColor,
+                color: context.appColors.info,
                 width: 1.0,
                 style: BorderStyle.solid,
               ),
             ),
             child: Icon(Icons.add_outlined,
-                color: AppColor.onPrimary,
+                color: context.appColors.onPrimary,
                 size: Responsive.of(context).resolveFontSize(30)),
           ),
         ),

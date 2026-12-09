@@ -7,8 +7,8 @@ import 'package:nutrifix/app/composition/service_providers.dart';
 import 'package:nutrifix/core/services/river_ai_service.dart';
 import 'package:nutrifix/core/settings/locale_controller.dart';
 import 'package:nutrifix/core/storage/app_storage.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
+import 'package:nutrifix/l10n/app_localizations_en.dart';
 import 'package:nutrifix/river_meal/features/models/meal_plan_model.dart';
 import 'package:nutrifix/river_meal/features/viewmodels/meal_plan_viewmodel.dart';
 
@@ -125,7 +125,7 @@ void main() {
     expect(state.plan!.description, isNot(contains('#')));
     expect(state.plan!.description, isNot(contains('*')));
     expect(state.plan!.title, 'Plan');
-    expect(state.plan!.subtitle, AppStrings.aiMealGeneratedSubtitle);
+    expect(state.plan!.subtitle, AppLocalizationsEn().aiMealGeneratedSubtitle);
   });
 
   testWidgets('generateMealPlan sends the explicit prompt to the service',
@@ -177,7 +177,7 @@ void main() {
 
     final state = _state(container);
     expect(state.isLoading, isFalse);
-    expect(state.errorMessage, AppStrings.aiMealGenerateFailed);
+    expect(state.errorMessage, AppLocalizationsEn().aiMealGenerateFailed);
     expect(state.plan, isNull);
   });
 
@@ -194,7 +194,7 @@ void main() {
 
     final state = _state(container);
     expect(state.isLoading, isFalse);
-    expect(state.errorMessage, AppStrings.aiMealGenerateFailed);
+    expect(state.errorMessage, AppLocalizationsEn().aiMealGenerateFailed);
     expect(state.plan, isNull);
   });
 
@@ -212,7 +212,7 @@ void main() {
 
     final state = _state(container);
     expect(state.isLoading, isFalse);
-    expect(state.errorMessage, AppStrings.aiMealGenerateFailed);
+    expect(state.errorMessage, AppLocalizationsEn().aiMealGenerateFailed);
     expect(state.plan, isNull);
   });
 
@@ -308,7 +308,7 @@ void main() {
 
     expect(saved, hasLength(2));
     expect(saved.first.title, 'One');
-    expect(saved.last.subtitle, AppStrings.aiMealGeneratedSubtitle);
+    expect(saved.last.subtitle, AppLocalizationsEn().aiMealGeneratedSubtitle);
     expect(saved.last.description, 'D2');
   });
 
@@ -359,25 +359,24 @@ void main() {
       (tester) async {
     final english = await AppLocalizations.delegate.load(const Locale('en'));
     final arabic = await AppLocalizations.delegate.load(const Locale('ar'));
-    addTearDown(() => AppStrings.attach(english));
     final container = await _pumpHost(
       tester,
       service: riverReturning('x'),
     );
     final viewModel = _viewModel(container);
 
-    AppStrings.attach(english);
+    await container.read(localeProvider.notifier).setLocale(const Locale('en'));
     viewModel.setMealPlan(
       MealPlan(
         title: 'Cut',
-        subtitle: AppStrings.aiMealGeneratedSubtitle,
+        subtitle: english.aiMealGeneratedSubtitle,
         description: 'Day 1',
       ),
     );
     expect(await viewModel.saveMealPlan(), isTrue);
     await tester.pumpAndSettle();
 
-    AppStrings.attach(arabic);
+    await container.read(localeProvider.notifier).setLocale(const Locale('ar'));
     final saved = viewModel.getSavedMealPlans().single;
 
     expect(saved.subtitle, arabic.aiMealGeneratedSubtitle);

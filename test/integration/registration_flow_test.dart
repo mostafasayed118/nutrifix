@@ -7,7 +7,6 @@ import 'package:nutrifix/core/data/repositories/authentication_repository.dart';
 import 'package:nutrifix/core/data/repositories/user_profile_repository.dart';
 import 'package:nutrifix/core/settings/local_profile.dart';
 import 'package:nutrifix/core/storage/app_storage.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/l10n/app_localizations_en.dart';
 import 'package:nutrifix/view/login_and_register/complete_profile_view.dart';
@@ -77,12 +76,12 @@ Future<void> _enter(
 }
 
 Future<void> _fillValidForm(WidgetTester tester) async {
-  await _enter(tester, AppStrings.fulNameHint, _fullName);
-  await _enter(tester, AppStrings.phoneHint, _phone);
-  await _enter(tester, AppStrings.emailHint, _email);
-  await _enter(tester, AppStrings.countryhint, _country);
-  await _enter(tester, AppStrings.passwordHint, _password);
-  await _enter(tester, AppStrings.confirmPasswordHint, _password);
+  await _enter(tester, AppLocalizationsEn().fulNameHint, _fullName);
+  await _enter(tester, AppLocalizationsEn().phoneHint, _phone);
+  await _enter(tester, AppLocalizationsEn().emailHint, _email);
+  await _enter(tester, AppLocalizationsEn().countryhint, _country);
+  await _enter(tester, AppLocalizationsEn().passwordHint, _password);
+  await _enter(tester, AppLocalizationsEn().confirmPasswordHint, _password);
 }
 
 /// Taps Register and walks the bounded frame steps the async submit needs.

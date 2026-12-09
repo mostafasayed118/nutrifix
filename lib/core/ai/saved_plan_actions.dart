@@ -1,7 +1,7 @@
 import 'package:nutrifix/core/ai/ai_plan_messenger.dart';
 import 'package:nutrifix/core/ai/saved_plan_store.dart';
 import 'package:nutrifix/core/utils/app_logger.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
 
 /// Shared save/delete/read behavior of the meal and workout plan view models.
 ///
@@ -20,6 +20,10 @@ mixin SavedPlanActions<T> {
 
   String get savedSuccessMessage;
   String get deletedSuccessMessage;
+
+  /// The generated localizations of the current locale, owned by the
+  /// concrete view model.
+  AppLocalizations get planLocalizations;
   String get saveLogLabel;
   String get deleteLogLabel;
 
@@ -39,7 +43,7 @@ mixin SavedPlanActions<T> {
     final epoch = planAccountEpoch;
     final store = savedPlans;
     if (store.contains(title: plan.title, description: plan.description)) {
-      showPlanSavedSnackBar(savedSuccessMessage);
+      showPlanSavedSnackBar(savedSuccessMessage, l10n: planLocalizations);
       return true;
     }
     try {
@@ -49,13 +53,14 @@ mixin SavedPlanActions<T> {
         return false;
       }
       AppLogger.error(saveLogLabel, error);
-      showPlanFailureSnackBar(AppStrings.aiSaveFailed);
+      showPlanFailureSnackBar(planLocalizations.aiSaveFailed,
+          l10n: planLocalizations);
       return false;
     }
     if (epoch != planAccountEpoch || !planActionMounted) {
       return false;
     }
-    showPlanSavedSnackBar(savedSuccessMessage);
+    showPlanSavedSnackBar(savedSuccessMessage, l10n: planLocalizations);
     return true;
   }
 
@@ -72,13 +77,14 @@ mixin SavedPlanActions<T> {
         return false;
       }
       AppLogger.error(deleteLogLabel, error);
-      showPlanFailureSnackBar(AppStrings.aiDeleteFailed);
+      showPlanFailureSnackBar(planLocalizations.aiDeleteFailed,
+          l10n: planLocalizations);
       return false;
     }
     if (epoch != planAccountEpoch || !planActionMounted) {
       return false;
     }
-    showPlanSavedSnackBar(deletedSuccessMessage);
+    showPlanSavedSnackBar(deletedSuccessMessage, l10n: planLocalizations);
     return true;
   }
 

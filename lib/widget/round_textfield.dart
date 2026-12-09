@@ -1,7 +1,7 @@
 // ignore_for_file: public_member_api_docs, sort_constructors_first
 import 'package:flutter/material.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 import 'package:nutrifix/core/utils/responsive.dart';
 
 class RoundTextfield extends StatelessWidget {
@@ -42,7 +42,7 @@ class RoundTextfield extends StatelessWidget {
       constraints: const BoxConstraints(minHeight: 56),
       margin: margin,
       decoration: BoxDecoration(
-        color: AppColor.gray.withValues(alpha: 0.05),
+        color: context.appColors.gray.withValues(alpha: 0.05),
         borderRadius: BorderRadius.circular(
           (screenWidth * 0.04).clamp(8.0, 12.0),
         ),
@@ -51,16 +51,16 @@ class RoundTextfield extends StatelessWidget {
         maxLength: maxLength,
         onTap: onTap,
         onChanged: onChanged,
-        cursorColor: AppColor.primaryColor4,
+        cursorColor: context.appColors.primaryColor4,
         obscureText: obscureText,
         keyboardType: keyboardType,
         controller: controller,
         validator: validator,
         decoration: InputDecoration(
           counterStyle: TextStyle(
-            fontFamily: AppStrings.fontFamilyBody,
+            fontFamily: AppConstants.fontFamilyBody,
             fontWeight: FontWeight.w700,
-            color: AppColor.primaryColor4,
+            color: context.appColors.primaryColor4,
             fontSize: Responsive.of(context).resolveFontSize(14),
           ),
           contentPadding: EdgeInsets.symmetric(
@@ -71,9 +71,9 @@ class RoundTextfield extends StatelessWidget {
           focusedBorder: InputBorder.none,
           hintText: hintText,
           hintStyle: TextStyle(
-            fontFamily: AppStrings.fontFamilyBody,
+            fontFamily: AppConstants.fontFamilyBody,
             fontWeight: FontWeight.w700,
-            color: AppColor.primaryText,
+            color: context.appColors.primaryText,
           ),
           suffixIcon: rightIcon,
           prefixIcon: Container(
@@ -88,10 +88,10 @@ class RoundTextfield extends StatelessWidget {
             ),
           ),
           helperStyle: TextStyle(
-            color: AppColor.gray,
+            color: context.appColors.gray,
             fontSize: Responsive.of(context).resolveFontSize(11),
             fontWeight: FontWeight.w500,
-            fontFamily: AppStrings.fontFamilyBody,
+            fontFamily: AppConstants.fontFamilyBody,
           ),
         ),
       ),

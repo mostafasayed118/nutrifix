@@ -5,7 +5,7 @@ import 'package:nutrifix/core/ui/app_bar.dart';
 import 'package:nutrifix/core/ui/app_feedback.dart';
 import 'package:nutrifix/core/utils/app_assets.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/meal_planner/meal_type_labels.dart';
 import 'package:nutrifix/view/meal_planner/models/meal_schedule_entry.dart';
@@ -114,7 +114,7 @@ class _MealScheduleFormViewState extends ConsumerState<MealScheduleFormView> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: appBar(
+      appBar: context.appBar(
         leading: appBarBackButton(
           icon: Image.asset(
             AppAssets.closeIcon,
@@ -124,7 +124,7 @@ class _MealScheduleFormViewState extends ConsumerState<MealScheduleFormView> {
           ),
           onTap: () => Navigator.pop(context),
         ),
-        title: appBarTitle(l10n.profileEditButton),
+        title: context.appBarTitle(l10n.profileEditButton),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 25),
@@ -141,10 +141,10 @@ class _MealScheduleFormViewState extends ConsumerState<MealScheduleFormView> {
                     child: Text(
                       dateToString(_date, formatStr: "E, dd MMMM yyyy"),
                       style: TextStyle(
-                        color: AppColor.gray.withValues(alpha: 0.8),
+                        color: context.appColors.gray.withValues(alpha: 0.8),
                         fontSize: 14,
                         fontWeight: FontWeight.w500,
-                        fontFamily: AppStrings.fontFamilyBody,
+                        fontFamily: AppConstants.fontFamilyBody,
                       ),
                     ),
                   ),
@@ -188,13 +188,13 @@ class _MealScheduleFormViewState extends ConsumerState<MealScheduleFormView> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 65, vertical: 10),
               child: NormalButton(
-                textColor: AppColor.primaryText,
+                textColor: context.appColors.primaryText,
                 text: l10n.save,
                 onPressed: _save,
-                backgroundColor: AppColor.white,
+                backgroundColor: context.appColors.white,
                 widthSize: 200,
                 heightSize: 50,
-                borderColor: AppColor.primaryText,
+                borderColor: context.appColors.primaryText,
                 fontSize: 20,
               ),
             ),

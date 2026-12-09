@@ -3,21 +3,21 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nutrifix/core/settings/local_profile.dart';
+import 'package:nutrifix/core/settings/locale_controller.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/core/utils/app_logger.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
 
 /// The BMI form values plus the result of the last calculation.
 class BmiState {
   BmiState({
-    String? gender,
+    required this.gender,
     this.weight = 60,
     this.age = 20,
     this.height = 100.0,
     this.bmi = '',
     this.tempBmi = 0.0,
     this.bmiStatus = '',
-  }) : gender = gender ?? AppStrings.male;
+  });
 
   final String gender;
   final int weight;
@@ -30,24 +30,24 @@ class BmiState {
   /// The ring fill for the current band. Computed from [bmiStatus] on every
   /// read, so a palette flip recolours an already-calculated result instead
   /// of leaving colours captured at calculation time.
-  Color get statusColor => switch (bmiStatus) {
-        'UnderWeight' => AppColor.warning,
-        'Normal' => AppColor.success,
-        'OverWeight' => AppColor.dangerSoft,
-        'OBESE' => AppColor.red,
-        'Extremely OBESE' => AppColor.black,
-        _ => AppColor.primaryColor1,
+  Color statusColor(AppColorTheme colors) => switch (bmiStatus) {
+        'UnderWeight' => colors.warning,
+        'Normal' => colors.success,
+        'OverWeight' => colors.dangerSoft,
+        'OBESE' => colors.red,
+        'Extremely OBESE' => colors.black,
+        _ => colors.primaryColor1,
       };
 
   /// Text-safe twin of [statusColor]; the labels use ink that clears WCAG
   /// body text on the card.
-  Color get statusTextColor => switch (bmiStatus) {
-        'UnderWeight' => AppColor.warningText,
-        'Normal' => AppColor.successText,
-        'OverWeight' => AppColor.dangerSoftText,
-        'OBESE' => AppColor.dangerText,
-        'Extremely OBESE' => AppColor.black,
-        _ => AppColor.primaryText,
+  Color statusTextColor(AppColorTheme colors) => switch (bmiStatus) {
+        'UnderWeight' => colors.warningText,
+        'Normal' => colors.successText,
+        'OverWeight' => colors.dangerSoftText,
+        'OBESE' => colors.dangerText,
+        'Extremely OBESE' => colors.black,
+        _ => colors.primaryText,
       };
 
   BmiState copyWith({
@@ -76,7 +76,7 @@ final NotifierProvider<BMIController, BmiState> bmiProvider =
 
 class BMIController extends Notifier<BmiState> {
   @override
-  BmiState build() => BmiState();
+  BmiState build() => BmiState(gender: ref.read(appLocalizationsProvider).male);
 
   void genderHandle(String value) {
     state = state.copyWith(gender: value);
@@ -143,44 +143,17 @@ class BMIController extends Notifier<BmiState> {
   }
 
   void findStatus(double tempBmi) {
-    final StatusBand band = _bandFor(tempBmi);
     state = state.copyWith(
       tempBmi: tempBmi,
-      bmiStatus: band.label,
+      bmiStatus: _labelFor(tempBmi),
     );
   }
 
-  StatusBand _bandFor(double value) {
-    if (value < 18.5) {
-      return (
-        label: 'UnderWeight',
-        ring: AppColor.warning,
-        ink: AppColor.warningText,
-      );
-    }
-    if (value < 25) {
-      return (
-        label: 'Normal',
-        ring: AppColor.success,
-        ink: AppColor.successText,
-      );
-    }
-    if (value < 30) {
-      return (
-        label: 'OverWeight',
-        ring: AppColor.dangerSoft,
-        ink: AppColor.dangerSoftText,
-      );
-    }
-    if (value < 35) {
-      return (label: 'OBESE', ring: AppColor.red, ink: AppColor.dangerText);
-    }
-    return (
-      label: 'Extremely OBESE',
-      ring: AppColor.black,
-      ink: AppColor.black,
-    );
+  String _labelFor(double value) {
+    if (value < 18.5) return 'UnderWeight';
+    if (value < 25) return 'Normal';
+    if (value < 30) return 'OverWeight';
+    if (value < 35) return 'OBESE';
+    return 'Extremely OBESE';
   }
 }
-
-typedef StatusBand = ({String label, Color ring, Color ink});

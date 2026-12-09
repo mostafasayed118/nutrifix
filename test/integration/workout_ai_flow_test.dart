@@ -7,7 +7,6 @@ import 'package:nutrifix/core/services/river_ai_service.dart';
 import 'package:nutrifix/core/settings/ai_consent.dart';
 import 'package:nutrifix/core/storage/app_storage.dart';
 import 'package:nutrifix/core/ui/saved_requests_page.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/l10n/app_localizations_en.dart';
 import 'package:nutrifix/river_workout/features/models/workout_plan_model.dart';
@@ -203,7 +202,8 @@ void main() {
     expect(find.byType(SavedRequestsPage<WorkoutPlan>), findsOneWidget);
     expect(find.byType(ListTile), findsOneWidget);
     expect(find.text(_planTitle), findsOneWidget);
-    expect(find.text(AppStrings.aiWorkoutGeneratedSubtitle), findsOneWidget);
+    expect(find.text(AppLocalizationsEn().aiWorkoutGeneratedSubtitle),
+        findsOneWidget);
   });
 
   testWidgets('saved workouts page becomes a two-pane list-detail when wide',

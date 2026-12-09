@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/meal_planner/models/meal_catalog_item.dart';
 import 'package:nutrifix/widget/normal_button.dart';
 
@@ -22,8 +22,8 @@ class FindEatCell extends StatelessWidget {
       margin: const EdgeInsets.all(8),
       decoration: BoxDecoration(
         color: isEvent
-            ? AppColor.primaryColor4.withValues(alpha: 0.3)
-            : AppColor.primaryColor7.withValues(alpha: 0.3),
+            ? context.appColors.primaryColor4.withValues(alpha: 0.3)
+            : context.appColors.primaryColor7.withValues(alpha: 0.3),
         borderRadius: const BorderRadiusDirectional.only(
           topStart: Radius.circular(25),
           topEnd: Radius.circular(75),
@@ -62,7 +62,7 @@ class FindEatCell extends StatelessWidget {
             child: Text(
               fObj.name,
               style: TextStyle(
-                color: AppColor.black,
+                color: context.appColors.black,
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
               ),
@@ -73,7 +73,7 @@ class FindEatCell extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 15),
             child: Text(
               fObj.number,
-              style: TextStyle(color: AppColor.gray, fontSize: 12),
+              style: TextStyle(color: context.appColors.gray, fontSize: 12),
             ),
           ),
           const SizedBox(height: 15),
@@ -82,15 +82,17 @@ class FindEatCell extends StatelessWidget {
             child: Align(
               alignment: Alignment.centerLeft,
               child: NormalButton(
-                textColor: AppColor.onPrimary,
-                text: AppStrings.select,
+                textColor: context.appColors.onPrimary,
+                text: AppLocalizations.of(context).select,
                 onPressed: onSelect,
-                backgroundColor:
-                    isEvent ? AppColor.primaryColor4 : AppColor.primarySurface,
+                backgroundColor: isEvent
+                    ? context.appColors.primaryColor4
+                    : context.appColors.primarySurface,
                 widthSize: 110,
                 heightSize: 36,
-                borderColor:
-                    isEvent ? AppColor.primaryColor4 : AppColor.primarySurface,
+                borderColor: isEvent
+                    ? context.appColors.primaryColor4
+                    : context.appColors.primarySurface,
                 fontSize: 13,
               ),
             ),

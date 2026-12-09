@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 import 'package:nutrifix/core/utils/responsive.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/sleep_tracker/models/sleep_alarm.dart';
@@ -29,9 +29,9 @@ class SleepAlarmCard extends StatelessWidget {
       margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 2),
       padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 15),
       decoration: BoxDecoration(
-        color: AppColor.white,
+        color: context.appColors.white,
         borderRadius: BorderRadius.circular(12),
-        boxShadow: [BoxShadow(color: AppColor.shadow, blurRadius: 2)],
+        boxShadow: [BoxShadow(color: context.appColors.shadow, blurRadius: 2)],
       ),
       child: Row(
         children: [
@@ -52,20 +52,20 @@ class SleepAlarmCard extends StatelessWidget {
                 Text(
                   "${l10n.bedtime} ${alarm.bedTimeLabel}",
                   style: TextStyle(
-                    color: AppColor.black,
+                    color: context.appColors.black,
                     fontSize: isSmallScreen ? 12 : 14,
                     fontWeight: FontWeight.w600,
-                    fontFamily: AppStrings.fontFamilyBody,
+                    fontFamily: AppConstants.fontFamilyBody,
                   ),
                 ),
                 const SizedBox(height: 6),
                 Text(
                   "${l10n.wakeUp} ${alarm.wakeTimeLabel} | ${alarm.daysLabel}",
                   style: TextStyle(
-                    color: AppColor.gray,
+                    color: context.appColors.gray,
                     fontSize: isSmallScreen ? 10 : 12,
                     fontWeight: FontWeight.w500,
-                    fontFamily: AppStrings.fontFamilyBody,
+                    fontFamily: AppConstants.fontFamilyBody,
                   ),
                 ),
               ],
@@ -89,13 +89,13 @@ class SleepAlarmCard extends StatelessWidget {
                 tooltip: l10n.profileEditButton,
                 onPressed: onEdit,
                 icon: const Icon(Icons.edit_outlined, size: 20),
-                color: AppColor.gray,
+                color: context.appColors.gray,
               ),
               IconButton(
                 tooltip: l10n.sleepDeleteAlarm,
                 onPressed: onDelete,
                 icon: const Icon(Icons.delete_outline, size: 20),
-                color: AppColor.gray,
+                color: context.appColors.gray,
               ),
             ],
           ),

@@ -5,24 +5,23 @@ import 'package:nutrifix/core/utils/app_colors.dart';
 
 void main() {
   test('status colors follow a theme flip without recalculating', () {
-    addTearDown(() => AppColor.isDark = false);
     final container = ProviderContainer();
     addTearDown(container.dispose);
     final controller = container.read(bmiProvider.notifier);
 
     controller.findStatus(22.0);
-    AppColor.isDark = false;
-    final lightInk = container.read(bmiProvider).statusTextColor;
-    final lightFill = container.read(bmiProvider).statusColor;
+    final state = container.read(bmiProvider);
+    final lightInk = state.statusTextColor(AppColorTheme.light);
+    final lightFill = state.statusColor(AppColorTheme.light);
 
-    AppColor.isDark = true;
-    final darkInk = container.read(bmiProvider).statusTextColor;
-    final darkFill = container.read(bmiProvider).statusColor;
+    final darkInk = state.statusTextColor(AppColorTheme.dark);
+    final darkFill = state.statusColor(AppColorTheme.dark);
 
-    expect(darkInk, AppColor.successText);
+    expect(darkInk, AppColorTheme.dark.successText);
+    expect(lightInk, AppColorTheme.light.successText);
     expect(darkInk, isNot(lightInk));
     // The ring fill is theme-invariant by design; only the ink flips.
-    expect(darkFill, AppColor.success);
+    expect(darkFill, AppColorTheme.dark.success);
     expect(darkFill, lightFill);
   });
 }

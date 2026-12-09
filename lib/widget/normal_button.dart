@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 
 class NormalButton extends StatelessWidget {
   final Color textColor;
@@ -45,7 +45,7 @@ class NormalButton extends StatelessWidget {
           boxShadow: [
             BoxShadow(
               blurRadius: 0.5,
-              color: AppColor.shadow,
+              color: context.appColors.shadow,
               offset: const Offset(0, 0.5),
             ),
           ],
@@ -78,7 +78,7 @@ class NormalButton extends StatelessWidget {
                       color: textColor,
                       fontSize: fontSize,
                       fontWeight: fontWeight ?? FontWeight.w700,
-                      fontFamily: AppStrings.fontFamilyBody,
+                      fontFamily: AppConstants.fontFamilyBody,
                     ),
                     textAlign: textAlign,
                   ),

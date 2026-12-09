@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/core/ui/app_bar.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 import 'package:nutrifix/core/utils/responsive.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 
@@ -68,7 +68,7 @@ class SelectView extends StatelessWidget {
     ];
 
     return Scaffold(
-      appBar: appBar(
+      appBar: context.appBar(
         leading: appBarBackButton(
           key: Key(
             isTabRoot ? 'selectViewBackRoot' : 'selectViewBackPushed',
@@ -87,17 +87,17 @@ class SelectView extends StatelessWidget {
             Text(
               l10n.selectViewExploreTitle,
               style: TextStyle(
-                  color: AppColor.black,
+                  color: context.appColors.black,
                   fontSize: 20,
                   fontWeight: FontWeight.w700,
-                  fontFamily: AppStrings.fontFamilyPoppins),
+                  fontFamily: AppConstants.fontFamilyPoppins),
             ),
             Text(
               l10n.selectViewExploreSubtitle,
               style: TextStyle(
-                  color: AppColor.gray,
+                  color: context.appColors.gray,
                   fontSize: 12,
-                  fontFamily: AppStrings.fontFamilyBody),
+                  fontFamily: AppConstants.fontFamilyBody),
             ),
           ],
         ),
@@ -156,7 +156,7 @@ class _FeatureCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColor.white,
+      color: context.appColors.white,
       borderRadius: BorderRadius.circular(12),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -165,7 +165,7 @@ class _FeatureCard extends StatelessWidget {
         child: Container(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: AppColor.divider),
+            border: Border.all(color: context.appColors.divider),
           ),
           child: Padding(
             padding: const EdgeInsets.all(14),
@@ -175,12 +175,12 @@ class _FeatureCard extends StatelessWidget {
                   width: 44,
                   height: 44,
                   decoration: BoxDecoration(
-                    color: AppColor.backgroundColor,
+                    color: context.appColors.backgroundColor,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Icon(
                     feature.icon,
-                    color: AppColor.primaryText,
+                    color: context.appColors.primaryText,
                     size: 24,
                   ),
                 ),
@@ -195,10 +195,10 @@ class _FeatureCard extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          color: AppColor.black,
+                          color: context.appColors.black,
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
-                          fontFamily: AppStrings.fontFamilyPoppins,
+                          fontFamily: AppConstants.fontFamilyPoppins,
                         ),
                       ),
                       const SizedBox(height: 4),
@@ -211,9 +211,9 @@ class _FeatureCard extends StatelessWidget {
                           maxLines: 3,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            color: AppColor.gray,
+                            color: context.appColors.gray,
                             fontSize: 12,
-                            fontFamily: AppStrings.fontFamilyBody,
+                            fontFamily: AppConstants.fontFamilyBody,
                           ),
                         ),
                       ),
@@ -224,7 +224,7 @@ class _FeatureCard extends StatelessWidget {
                 Icon(
                   Icons.arrow_forward_ios,
                   size: 14,
-                  color: AppColor.primaryText,
+                  color: context.appColors.primaryText,
                 ),
               ],
             ),

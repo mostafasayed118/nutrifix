@@ -1,7 +1,7 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 import 'package:nutrifix/view/home/workout_trend.dart';
 
 class ActivityBarChart extends StatelessWidget {
@@ -33,10 +33,10 @@ class ActivityBarChart extends StatelessWidget {
         horizontal: 0,
       ),
       decoration: BoxDecoration(
-        color: AppColor.white,
+        color: context.appColors.white,
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
-          BoxShadow(color: AppColor.shadow, blurRadius: 3),
+          BoxShadow(color: context.appColors.shadow, blurRadius: 3),
         ],
       ),
       child: BarChart(
@@ -48,7 +48,7 @@ class ActivityBarChart extends StatelessWidget {
               if (rangeTarget > 0)
                 HorizontalLine(
                   y: rangeTarget.toDouble(),
-                  color: AppColor.primaryColor1.withValues(alpha: 0.5),
+                  color: context.appColors.primaryColor1.withValues(alpha: 0.5),
                   strokeWidth: 1.5,
                   dashArray: [6, 4],
                 ),
@@ -68,7 +68,7 @@ class ActivityBarChart extends StatelessWidget {
                 return BarTooltipItem(
                   '$title\n',
                   TextStyle(
-                    color: AppColor.black,
+                    color: context.appColors.black,
                     fontWeight: FontWeight.bold,
                     fontSize: 14,
                   ),
@@ -76,7 +76,7 @@ class ActivityBarChart extends StatelessWidget {
                     TextSpan(
                       text: value.toString(),
                       style: TextStyle(
-                        color: AppColor.white,
+                        color: context.appColors.white,
                         fontSize: 16,
                         fontWeight: FontWeight.w500,
                       ),
@@ -106,7 +106,8 @@ class ActivityBarChart extends StatelessWidget {
             bottomTitles: AxisTitles(
               sideTitles: SideTitles(
                 showTitles: true,
-                getTitlesWidget: _getTitles,
+                getTitlesWidget: (value, meta) =>
+                    _getTitles(context, value, meta),
                 reservedSize: 38,
               ),
             ),
@@ -115,19 +116,19 @@ class ActivityBarChart extends StatelessWidget {
             ),
           ),
           borderData: FlBorderData(show: false),
-          barGroups: _showingGroups(maxY),
+          barGroups: _showingGroups(context, maxY),
           gridData: const FlGridData(show: false),
         ),
       ),
     );
   }
 
-  Widget _getTitles(double value, TitleMeta meta) {
+  Widget _getTitles(BuildContext context, double value, TitleMeta meta) {
     var style = TextStyle(
-      color: AppColor.gray,
+      color: context.appColors.gray,
       fontWeight: FontWeight.w500,
       fontSize: 13,
-      fontFamily: AppStrings.fontFamilyBody,
+      fontFamily: AppConstants.fontFamilyBody,
     );
     final index = value.toInt();
     final labels = trend.labels;
@@ -137,18 +138,20 @@ class ActivityBarChart extends StatelessWidget {
     return SideTitleWidget(axisSide: meta.axisSide, space: 18, child: text);
   }
 
-  List<BarChartGroupData> _showingGroups(double maxY) =>
+  List<BarChartGroupData> _showingGroups(BuildContext context, double maxY) =>
       List.generate(trend.values.length, (i) {
         return _makeGroupData(
+          context,
           i,
           trend.values[i].toDouble(),
-          i.isEven ? AppColor.primaryG6 : AppColor.primaryG7,
+          i.isEven ? context.appColors.primaryG6 : context.appColors.primaryG7,
           isTouched: i == touchedIndex,
           maxY: maxY,
         );
       });
 
   BarChartGroupData _makeGroupData(
+    BuildContext context,
     int x,
     double y,
     List<Color> barColor, {
@@ -169,12 +172,12 @@ class ActivityBarChart extends StatelessWidget {
           ),
           width: width,
           borderSide: isTouched
-              ? BorderSide(color: AppColor.primaryColor1)
-              : BorderSide(color: AppColor.onPrimary, width: 0),
+              ? BorderSide(color: context.appColors.primaryColor1)
+              : BorderSide(color: context.appColors.onPrimary, width: 0),
           backDrawRodData: BackgroundBarChartRodData(
             show: true,
             toY: maxY,
-            color: AppColor.black.withValues(alpha: 0.06),
+            color: context.appColors.black.withValues(alpha: 0.06),
           ),
         ),
       ],

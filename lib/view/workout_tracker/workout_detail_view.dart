@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/core/utils/app_assets.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/workout_tracker/exercises_step_details.dart';
 import 'package:nutrifix/view/workout_tracker/models/exercise_step_details_data.dart';
@@ -45,7 +45,7 @@ class _WorkoutDetailViewState extends State<WorkoutDetailView> {
     final exerciseList = data.exercises;
     return Container(
       decoration: BoxDecoration(
-        gradient: LinearGradient(colors: AppColor.primaryG1),
+        gradient: LinearGradient(colors: context.appColors.primaryG1),
       ),
       child: NestedScrollView(
         headerSliverBuilder: (context, innerBoxIsScrolled) {
@@ -121,7 +121,7 @@ class _WorkoutDetailViewState extends State<WorkoutDetailView> {
         body: Container(
           padding: const EdgeInsets.symmetric(horizontal: 15),
           decoration: BoxDecoration(
-            color: AppColor.backgroundColor,
+            color: context.appColors.backgroundColor,
             borderRadius: const BorderRadius.only(
               topLeft: Radius.circular(25),
               topRight: Radius.circular(25),
@@ -139,7 +139,7 @@ class _WorkoutDetailViewState extends State<WorkoutDetailView> {
                         width: 50,
                         height: 4,
                         decoration: BoxDecoration(
-                          color: AppColor.gray.withValues(alpha: 0.4),
+                          color: context.appColors.gray.withValues(alpha: 0.4),
                           borderRadius: BorderRadius.circular(3),
                         ),
                       ),
@@ -154,7 +154,7 @@ class _WorkoutDetailViewState extends State<WorkoutDetailView> {
                                 Text(
                                   data.title,
                                   style: TextStyle(
-                                    color: AppColor.black,
+                                    color: context.appColors.black,
                                     fontSize: 16,
                                     fontWeight: FontWeight.w700,
                                   ),
@@ -163,9 +163,10 @@ class _WorkoutDetailViewState extends State<WorkoutDetailView> {
                                   Text(
                                     metrics.join(' | '),
                                     style: TextStyle(
-                                      color: AppColor.gray,
+                                      color: context.appColors.gray,
                                       fontSize: 12,
-                                      fontFamily: AppStrings.fontFamilyPoppins,
+                                      fontFamily:
+                                          AppConstants.fontFamilyPoppins,
                                     ),
                                   ),
                               ],
@@ -179,7 +180,9 @@ class _WorkoutDetailViewState extends State<WorkoutDetailView> {
                               _isFavorite
                                   ? Icons.favorite
                                   : Icons.favorite_border,
-                              color: _isFavorite ? AppColor.red : AppColor.gray,
+                              color: _isFavorite
+                                  ? context.appColors.red
+                                  : context.appColors.gray,
                               size: 18,
                             ),
                           ),
@@ -191,7 +194,8 @@ class _WorkoutDetailViewState extends State<WorkoutDetailView> {
                           icon: "assets/images/time.png",
                           title: l10n.workoutScheduleWorkout,
                           time: schedule,
-                          color: AppColor.primaryColor4.withValues(alpha: 0.4),
+                          color: context.appColors.primaryColor4
+                              .withValues(alpha: 0.4),
                           onPressed: () {
                             AppRoutes.navigate(
                                 context, AppRoutes.workoutSchedule);
@@ -204,7 +208,8 @@ class _WorkoutDetailViewState extends State<WorkoutDetailView> {
                           icon: "assets/images/difficulty.png",
                           title: l10n.workoutDifficulty,
                           time: difficulty,
-                          color: AppColor.primaryColor1.withValues(alpha: 0.4),
+                          color: context.appColors.primaryColor1
+                              .withValues(alpha: 0.4),
                         ),
                         SizedBox(height: media.width * 0.05),
                       ],
@@ -215,19 +220,19 @@ class _WorkoutDetailViewState extends State<WorkoutDetailView> {
                             Text(
                               l10n.workoutYouWillNeed,
                               style: TextStyle(
-                                color: AppColor.black,
+                                color: context.appColors.black,
                                 fontSize: 16,
                                 fontWeight: FontWeight.w700,
-                                fontFamily: AppStrings.fontFamilyPoppins,
+                                fontFamily: AppConstants.fontFamilyPoppins,
                               ),
                             ),
                             Text(
                               l10n.workoutItemsCount(equipment.length),
                               style: TextStyle(
-                                color: AppColor.gray,
+                                color: context.appColors.gray,
                                 fontSize: 14,
                                 fontWeight: FontWeight.w500,
-                                fontFamily: AppStrings.fontFamilyPoppins,
+                                fontFamily: AppConstants.fontFamilyPoppins,
                               ),
                             ),
                           ],
@@ -249,7 +254,7 @@ class _WorkoutDetailViewState extends State<WorkoutDetailView> {
                                       height: media.width * 0.35,
                                       width: media.width * 0.35,
                                       decoration: BoxDecoration(
-                                        color: AppColor.gray
+                                        color: context.appColors.gray
                                             .withValues(alpha: 0.05),
                                         borderRadius: BorderRadius.circular(12),
                                       ),
@@ -257,7 +262,7 @@ class _WorkoutDetailViewState extends State<WorkoutDetailView> {
                                       child: Icon(
                                         Icons.fitness_center,
                                         size: media.width * 0.2,
-                                        color: AppColor.primaryText,
+                                        color: context.appColors.primaryText,
                                       ),
                                     ),
                                     Padding(
@@ -265,11 +270,11 @@ class _WorkoutDetailViewState extends State<WorkoutDetailView> {
                                       child: Text(
                                         equipment[index],
                                         style: TextStyle(
-                                          color: AppColor.black,
+                                          color: context.appColors.black,
                                           fontSize: 12,
                                           fontWeight: FontWeight.w600,
                                           fontFamily:
-                                              AppStrings.fontFamilyPoppins,
+                                              AppConstants.fontFamilyPoppins,
                                         ),
                                       ),
                                     ),
@@ -288,10 +293,10 @@ class _WorkoutDetailViewState extends State<WorkoutDetailView> {
                             Text(
                               l10n.workoutExercises,
                               style: TextStyle(
-                                color: AppColor.black,
+                                color: context.appColors.black,
                                 fontSize: 18,
                                 fontWeight: FontWeight.w700,
-                                fontFamily: AppStrings.fontFamilyPoppins,
+                                fontFamily: AppConstants.fontFamilyPoppins,
                               ),
                             ),
                           ],
@@ -344,7 +349,7 @@ class _WorkoutDetailViewState extends State<WorkoutDetailView> {
                           vertical: 20,
                         ),
                         child: NormalButton(
-                          textColor: AppColor.primaryText,
+                          textColor: context.appColors.primaryText,
                           text: l10n.startWorkout,
                           onPressed: () {
                             Navigator.push(
@@ -359,13 +364,13 @@ class _WorkoutDetailViewState extends State<WorkoutDetailView> {
                               ),
                             );
                           },
-                          backgroundColor: AppColor.white,
+                          backgroundColor: context.appColors.white,
                           widthSize: 200,
                           heightSize: 50,
-                          borderColor: AppColor.primaryText,
+                          borderColor: context.appColors.primaryText,
                           fontSize: 20,
                           fontWeight: FontWeight.w700,
-                          fontFamily: AppStrings.fontFamilyPoppins,
+                          fontFamily: AppConstants.fontFamilyPoppins,
                         ),
                       ),
                     ],

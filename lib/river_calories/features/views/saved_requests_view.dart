@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/core/ui/app_bar.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/river_calories/features/models/nutrition_model.dart';
 import 'package:nutrifix/river_calories/features/viewmodels/nutrition_controller.dart';
@@ -18,13 +18,13 @@ class SavedRequestsView extends ConsumerWidget {
     final List<NutritionModelNew> requests =
         ref.watch(nutritionProvider).savedRequests;
     return Scaffold(
-      appBar: appBar(
+      appBar: context.appBar(
         leading: appBarBackButton(
           onTap: () {
             AppRoutes.pop(context);
           },
         ),
-        title: appBarTitle(l10n.aiSavedRequestsButton),
+        title: context.appBarTitle(l10n.aiSavedRequestsButton),
         actions: [
           appBarMoreButton(
             onTap: () {
@@ -33,15 +33,15 @@ class SavedRequestsView extends ConsumerWidget {
           ),
         ],
       ),
-      backgroundColor: AppColor.backgroundColor,
+      backgroundColor: context.appColors.backgroundColor,
       body: requests.isEmpty
           ? Center(
               child: Text(
                 l10n.aiNoSavedCalorieRequests,
                 style: TextStyle(
-                  color: AppColor.gray,
+                  color: context.appColors.gray,
                   fontSize: 14,
-                  fontFamily: AppStrings.fontFamilyBody,
+                  fontFamily: AppConstants.fontFamilyBody,
                 ),
               ),
             )

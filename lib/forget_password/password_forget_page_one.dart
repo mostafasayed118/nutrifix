@@ -9,7 +9,7 @@ import 'package:nutrifix/core/ui/app_bar.dart';
 import 'package:nutrifix/core/ui/app_feedback.dart';
 import 'package:nutrifix/core/utils/app_assets.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 import 'package:nutrifix/core/utils/validators/validators.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/widget/normal_button.dart';
@@ -91,8 +91,8 @@ class _PasswordForgetEmailPageState
     final l10n = AppLocalizations.of(context);
 
     return Scaffold(
-      appBar: appBar(
-        backgroundColor: AppColor.white,
+      appBar: context.appBar(
+        backgroundColor: context.appColors.white,
         leading: appBarBackButton(
           margin: const EdgeInsets.all(10),
           onTap: () {
@@ -100,7 +100,7 @@ class _PasswordForgetEmailPageState
           },
         ),
       ),
-      backgroundColor: AppColor.white,
+      backgroundColor: context.appColors.white,
       body: SingleChildScrollView(
         child: SafeArea(
           child: Padding(
@@ -123,23 +123,25 @@ class _PasswordForgetEmailPageState
                           l10n.forgotPasswordTitle,
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            color: AppColor.primaryText,
+                            color: context.appColors.primaryText,
                             fontSize: 24,
                             fontWeight: FontWeight.w700,
-                            fontFamily: AppStrings.fontFamilyKhand,
+                            fontFamily: AppConstants.fontFamilyKhand,
                           ),
                         ),
                         SizedBox(height: media.width * 0.08),
                         RoundTextfield(
                           controller: _emailController,
-                          validator: TextValidator.validateEmail,
+                          validator: (value) => TextValidator.validateEmail(
+                              value,
+                              l10n: AppLocalizations.of(context)),
                           hintText: l10n.forgotPasswordEmailHint,
                           iconPath: AppAssets.emailIcon,
                           keyboardType: TextInputType.emailAddress,
                         ),
                         SizedBox(height: media.width * 0.3),
                         NormalButton(
-                          textColor: AppColor.primaryText,
+                          textColor: context.appColors.primaryText,
                           text: _sending
                               ? l10n.commonLoading
                               : l10n.forgotPasswordSendButton,
@@ -177,10 +179,10 @@ class _PasswordForgetEmailPageState
                               );
                             }
                           },
-                          backgroundColor: AppColor.white,
+                          backgroundColor: context.appColors.white,
                           widthSize: 330,
                           heightSize: 50,
-                          borderColor: AppColor.primaryText,
+                          borderColor: context.appColors.primaryText,
                           fontSize: 32,
                         ),
                       ],

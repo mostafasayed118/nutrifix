@@ -1,19 +1,20 @@
 // Smoke test for the small shared libraries that do not have a dedicated
 // behaviour test yet.
 import 'package:flutter_test/flutter_test.dart';
-import 'package:nutrifix/core/constants.dart';
 import 'package:nutrifix/core/models/errors.dart';
 import 'package:nutrifix/core/models/medicine_type.dart';
 import 'package:nutrifix/core/utils/app_assets.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/core/utils/app_colors.dart';
+import 'package:nutrifix/l10n/app_localizations_en.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   test('the untouched core libraries expose their API', () {
     expect(AppAssets.logo, isNotEmpty);
-    expect(AppStrings.todayTarget, isNotEmpty);
-    expect(kPrimaryColor, isNotNull);
+    expect(AppLocalizationsEn().todayTarget, isNotEmpty);
+    expect(AppColorTheme.light.info, isNotNull);
+    expect(AppColorTheme.dark.info, isNotNull);
     expect(EntryError.none, isNotNull);
     expect(MedicineType.Tablet, isNotNull);
 

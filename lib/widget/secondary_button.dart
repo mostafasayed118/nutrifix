@@ -13,10 +13,10 @@ class SecondaryButton extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
-          color: AppColor.primarySurface,
+          color: context.appColors.primarySurface,
           borderRadius: BorderRadius.circular(12),
         ),
-        child: Icon(icon, color: AppColor.onPrimary, size: 23),
+        child: Icon(icon, color: context.appColors.onPrimary, size: 23),
       ),
     );
   }

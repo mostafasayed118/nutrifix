@@ -8,7 +8,7 @@ import 'package:nutrifix/core/ui/app_bar.dart';
 import 'package:nutrifix/core/ui/app_feedback.dart';
 import 'package:nutrifix/core/utils/app_assets.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 import 'package:nutrifix/core/utils/responsive.dart';
 import 'package:nutrifix/core/utils/validators/validators.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
@@ -67,11 +67,11 @@ class _CompleteProfileViewState extends ConsumerState<CompleteProfileView> {
     final l10n = AppLocalizations.of(context);
     final itemsGender = ["Male", 'Female'];
     return Scaffold(
-      backgroundColor: AppColor.backgroundColor,
+      backgroundColor: context.appColors.backgroundColor,
       appBar: Navigator.of(context).canPop()
-          ? appBar(
+          ? context.appBar(
               centerTitle: false,
-              leading: BackButton(color: AppColor.primaryText),
+              leading: BackButton(color: context.appColors.primaryText),
             )
           : null,
       body: SingleChildScrollView(
@@ -82,21 +82,21 @@ class _CompleteProfileViewState extends ConsumerState<CompleteProfileView> {
               child: Column(
                 children: [
                   Text(
-                    AppStrings.completeProfileTitle,
+                    AppLocalizations.of(context).completeProfileTitle,
                     style: TextStyle(
-                      color: AppColor.primaryText,
+                      color: context.appColors.primaryText,
                       fontSize: 24,
                       fontWeight: FontWeight.w700,
-                      fontFamily: AppStrings.fontFamilyPoppins,
+                      fontFamily: AppConstants.fontFamilyPoppins,
                     ),
                   ),
                   Text(
-                    AppStrings.completeProfileSubTitle,
+                    AppLocalizations.of(context).completeProfileSubTitle,
                     style: TextStyle(
-                      color: AppColor.primaryColor2,
+                      color: context.appColors.primaryColor2,
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
-                      fontFamily: AppStrings.fontFamilyPoppins,
+                      fontFamily: AppConstants.fontFamilyPoppins,
                     ),
                   ),
                   SizedBox(height: media.width * 0.05),
@@ -121,13 +121,15 @@ class _CompleteProfileViewState extends ConsumerState<CompleteProfileView> {
                               }
                               return null;
                             },
-                            hintText: AppStrings.chooseGenderHint,
+                            hintText:
+                                AppLocalizations.of(context).chooseGenderHint,
                             controller: genderController,
                             iconPath: AppAssets.genderIcon,
                             rightIcon: DropdownButtonHideUnderline(
                               child: DropdownButton(
-                                iconEnabledColor: AppColor.primaryText,
-                                dropdownColor: AppColor.backgroundColor,
+                                iconEnabledColor: context.appColors.primaryText,
+                                dropdownColor:
+                                    context.appColors.backgroundColor,
                                 value: _selectedGender,
                                 items: itemsGender
                                     .map(
@@ -154,10 +156,10 @@ class _CompleteProfileViewState extends ConsumerState<CompleteProfileView> {
                                                   ? l10n.male
                                                   : l10n.female,
                                               style: TextStyle(
-                                                color: AppColor.gray,
+                                                color: context.appColors.gray,
                                                 fontSize: 16,
                                                 fontWeight: FontWeight.w500,
-                                                fontFamily: AppStrings
+                                                fontFamily: AppConstants
                                                     .fontFamilyPoppins,
                                               ),
                                             ),
@@ -186,7 +188,8 @@ class _CompleteProfileViewState extends ConsumerState<CompleteProfileView> {
                               }
                               return null;
                             },
-                            hintText: AppStrings.dateOfBirthHint,
+                            hintText:
+                                AppLocalizations.of(context).dateOfBirthHint,
                             controller: dateOfBirthController,
                             iconPath: AppAssets.dateIcon,
                             keyboardType: TextInputType.none,
@@ -197,8 +200,11 @@ class _CompleteProfileViewState extends ConsumerState<CompleteProfileView> {
                             children: [
                               Expanded(
                                 child: RoundTextfield(
-                                  validator: TextValidator.validateWeight,
-                                  hintText: AppStrings.weightHint,
+                                  validator: (value) =>
+                                      TextValidator.validateWeight(value,
+                                          l10n: AppLocalizations.of(context)),
+                                  hintText:
+                                      AppLocalizations.of(context).weightHint,
                                   iconPath: AppAssets.weightIcon,
                                   controller: weightController,
                                   keyboardType: TextInputType.number,
@@ -212,16 +218,16 @@ class _CompleteProfileViewState extends ConsumerState<CompleteProfileView> {
                                 alignment: Alignment.center,
                                 decoration: BoxDecoration(
                                   gradient: LinearGradient(
-                                    colors: AppColor.primaryG1,
+                                    colors: context.appColors.primaryG1,
                                   ),
                                   borderRadius: BorderRadius.circular(12),
                                 ),
                                 child: Text(
-                                  AppStrings.kg,
+                                  AppLocalizations.of(context).kg,
                                   style: TextStyle(
-                                    color: AppColor.onPrimary,
+                                    color: context.appColors.onPrimary,
                                     fontSize: 12,
-                                    fontFamily: AppStrings.fontFamilyBody,
+                                    fontFamily: AppConstants.fontFamilyBody,
                                     fontWeight: FontWeight.w700,
                                   ),
                                 ),
@@ -233,8 +239,11 @@ class _CompleteProfileViewState extends ConsumerState<CompleteProfileView> {
                             children: [
                               Expanded(
                                 child: RoundTextfield(
-                                  validator: TextValidator.validateHeight,
-                                  hintText: AppStrings.heightHint,
+                                  validator: (value) =>
+                                      TextValidator.validateHeight(value,
+                                          l10n: AppLocalizations.of(context)),
+                                  hintText:
+                                      AppLocalizations.of(context).heightHint,
                                   controller: heightController,
                                   iconPath: AppAssets.heightIcon,
                                   keyboardType: TextInputType.number,
@@ -248,16 +257,16 @@ class _CompleteProfileViewState extends ConsumerState<CompleteProfileView> {
                                 alignment: Alignment.center,
                                 decoration: BoxDecoration(
                                   gradient: LinearGradient(
-                                    colors: AppColor.primaryG1,
+                                    colors: context.appColors.primaryG1,
                                   ),
                                   borderRadius: BorderRadius.circular(12),
                                 ),
                                 child: Text(
-                                  AppStrings.cm,
+                                  AppLocalizations.of(context).cm,
                                   style: TextStyle(
-                                    color: AppColor.onPrimary,
+                                    color: context.appColors.onPrimary,
                                     fontSize: 12,
-                                    fontFamily: AppStrings.fontFamilyBody,
+                                    fontFamily: AppConstants.fontFamilyBody,
                                     fontWeight: FontWeight.w700,
                                   ),
                                 ),
@@ -266,10 +275,10 @@ class _CompleteProfileViewState extends ConsumerState<CompleteProfileView> {
                           ),
                           SizedBox(height: media.width * 0.07),
                           NormalButton(
-                            textColor: AppColor.onPrimary,
+                            textColor: context.appColors.onPrimary,
                             text: widget.mode == CompleteProfileMode.edit
-                                ? AppStrings.done
-                                : AppStrings.next,
+                                ? AppLocalizations.of(context).done
+                                : AppLocalizations.of(context).next,
                             onPressed: () async {
                               if (!(completeFormKey.currentState?.validate() ??
                                   false)) {
@@ -292,10 +301,10 @@ class _CompleteProfileViewState extends ConsumerState<CompleteProfileView> {
                                 );
                               }
                             },
-                            backgroundColor: AppColor.primarySurface,
+                            backgroundColor: context.appColors.primarySurface,
                             widthSize: 330,
                             heightSize: 61,
-                            borderColor: AppColor.primarySurface,
+                            borderColor: context.appColors.primarySurface,
                             fontSize: 30,
                           ),
                         ],

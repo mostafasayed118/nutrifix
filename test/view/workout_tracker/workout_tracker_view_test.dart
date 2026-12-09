@@ -2,8 +2,8 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nutrifix/core/storage/app_storage.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
+import 'package:nutrifix/l10n/app_localizations_en.dart';
 import 'package:nutrifix/view/workout_tracker/models/workout_schedule_entry.dart';
 import 'package:nutrifix/view/workout_tracker/workout_schedule_store.dart';
 import 'package:nutrifix/view/workout_tracker/workout_tracker_view.dart';
@@ -56,9 +56,9 @@ void main() {
     await pumpTracker(tester);
 
     expect(tester.takeException(), isNull);
-    expect(find.text(AppStrings.workoutTracker), findsOneWidget);
-    expect(find.text(AppStrings.dailyWorkout), findsOneWidget);
-    expect(find.text(AppStrings.upcomingWorkout), findsOneWidget);
+    expect(find.text(AppLocalizationsEn().workoutTracker), findsOneWidget);
+    expect(find.text(AppLocalizationsEn().dailyWorkout), findsOneWidget);
+    expect(find.text(AppLocalizationsEn().upcomingWorkout), findsOneWidget);
     expect(find.text('Plan Generator'), findsAtLeastNWidgets(1));
   });
 
@@ -73,7 +73,7 @@ void main() {
     expect(find.text('Full body Workout'), findsNothing);
     expect(find.text('Today, 03:00pm'), findsNothing);
     expect(find.text('June 05, 02:00pm'), findsNothing);
-    expect(find.text(AppStrings.sunday), findsNothing);
+    expect(find.text(AppLocalizationsEn().sunday), findsNothing);
   });
 
   testWidgets('stored entry drives upcoming rows and the chart', (
@@ -97,13 +97,13 @@ void main() {
     expect(find.text('No scheduled workouts yet'), findsNothing);
 
     final weekdayLabels = [
-      AppStrings.monday,
-      AppStrings.tuesday,
-      AppStrings.wednesday,
-      AppStrings.thursday,
-      AppStrings.friday,
-      AppStrings.saturday,
-      AppStrings.sunday,
+      AppLocalizationsEn().monday,
+      AppLocalizationsEn().tuesday,
+      AppLocalizationsEn().wednesday,
+      AppLocalizationsEn().thursday,
+      AppLocalizationsEn().friday,
+      AppLocalizationsEn().saturday,
+      AppLocalizationsEn().sunday,
     ];
     expect(find.text(weekdayLabels[entryDate.weekday - 1]), findsOneWidget);
   });

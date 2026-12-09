@@ -126,10 +126,19 @@ void main() {
 
   group('the label ink stays hue-matched to the ring fill', () {
     final bands = <double, List<Color>>{
-      17.0: <Color>[AppColor.warning, AppColor.warningText],
-      22.0: <Color>[AppColor.success, AppColor.successText],
-      27.0: <Color>[AppColor.dangerSoft, AppColor.dangerSoftText],
-      32.0: <Color>[AppColor.red, AppColor.dangerText],
+      17.0: <Color>[
+        AppColorTheme.light.warning,
+        AppColorTheme.light.warningText
+      ],
+      22.0: <Color>[
+        AppColorTheme.light.success,
+        AppColorTheme.light.successText
+      ],
+      27.0: <Color>[
+        AppColorTheme.light.dangerSoft,
+        AppColorTheme.light.dangerSoftText
+      ],
+      32.0: <Color>[AppColorTheme.light.red, AppColorTheme.light.dangerText],
     };
 
     for (final entry in bands.entries) {
@@ -139,11 +148,11 @@ void main() {
         controller.findStatus(entry.key);
         final state = container.read(bmiProvider);
 
-        expect(state.statusColor, entry.value[0]);
-        expect(state.statusTextColor, entry.value[1]);
+        expect(state.statusColor(AppColorTheme.light), entry.value[0]);
+        expect(state.statusTextColor(AppColorTheme.light), entry.value[1]);
         expect(
-          state.statusTextColor,
-          isNot(state.statusColor),
+          state.statusTextColor(AppColorTheme.light),
+          isNot(state.statusColor(AppColorTheme.light)),
           reason: 'the label ink must not be the surface fill',
         );
       });

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 import 'package:nutrifix/core/utils/responsive.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/meal_planner/models/food_details.dart';
@@ -27,10 +27,10 @@ class FoodInfoNutritionSection extends StatelessWidget {
           child: Text(
             l10n.foodInfoNutrition,
             style: TextStyle(
-              color: AppColor.black,
+              color: context.appColors.black,
               fontSize: 18,
               fontWeight: FontWeight.w600,
-              fontFamily: AppStrings.fontFamilyPoppins,
+              fontFamily: AppConstants.fontFamilyPoppins,
             ),
           ),
         ),
@@ -50,7 +50,7 @@ class FoodInfoNutritionSection extends StatelessWidget {
                 ),
                 padding: const EdgeInsets.symmetric(horizontal: 8),
                 decoration: BoxDecoration(
-                  color: AppColor.primaryColor4.withValues(alpha: 0.3),
+                  color: context.appColors.primaryColor4.withValues(alpha: 0.3),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Row(
@@ -68,7 +68,7 @@ class FoodInfoNutritionSection extends StatelessWidget {
                       child: Text(
                         fact.value,
                         style: TextStyle(
-                          color: AppColor.black,
+                          color: context.appColors.black,
                           fontSize: 12,
                           fontWeight: FontWeight.w500,
                         ),
@@ -106,10 +106,10 @@ class FoodInfoDescriptionSection extends StatelessWidget {
           child: Text(
             l10n.foodInfoDescriptions,
             style: TextStyle(
-              color: AppColor.black,
+              color: context.appColors.black,
               fontSize: 18,
               fontWeight: FontWeight.w600,
-              fontFamily: AppStrings.fontFamilyPoppins,
+              fontFamily: AppConstants.fontFamilyPoppins,
             ),
           ),
         ),
@@ -119,19 +119,19 @@ class FoodInfoDescriptionSection extends StatelessWidget {
           child: ReadMoreText(
             description,
             trimLines: 4,
-            colorClickableText: AppColor.red,
+            colorClickableText: context.appColors.red,
             trimMode: TrimMode.Line,
             trimCollapsedText: l10n.foodInfoReadMore,
             trimExpandedText: l10n.foodInfoReadLess,
             style: TextStyle(
-              color: AppColor.gray,
+              color: context.appColors.gray,
               fontSize: 12,
               fontWeight: FontWeight.w600,
             ),
             moreStyle: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w700,
-              color: AppColor.primaryColor4,
+              color: context.appColors.primaryColor4,
             ),
           ),
         ),
@@ -160,17 +160,17 @@ class FoodInfoIngredientsSection extends StatelessWidget {
           Text(
             l10n.foodInfoIngredientsTitle,
             style: TextStyle(
-              color: AppColor.black,
+              color: context.appColors.black,
               fontSize: 18,
               fontWeight: FontWeight.w600,
-              fontFamily: AppStrings.fontFamilyPoppins,
+              fontFamily: AppConstants.fontFamilyPoppins,
             ),
           ),
           const SizedBox(height: 4),
           Text(
             l10n.foodInfoIngredientsCount(ingredients.length),
             style: TextStyle(
-              color: AppColor.gray,
+              color: context.appColors.gray,
               fontSize: 12,
               fontWeight: FontWeight.w600,
             ),
@@ -186,13 +186,13 @@ class FoodInfoIngredientsSection extends StatelessWidget {
                     width: 32,
                     height: 32,
                     decoration: BoxDecoration(
-                      color: AppColor.backgroundColor,
+                      color: context.appColors.backgroundColor,
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Icon(
                       _ingredientIcons[index % _ingredientIcons.length],
                       size: 16,
-                      color: AppColor.primaryText,
+                      color: context.appColors.primaryText,
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -200,17 +200,17 @@ class FoodInfoIngredientsSection extends StatelessWidget {
                     child: Text(
                       item.name,
                       style: TextStyle(
-                        color: AppColor.black,
+                        color: context.appColors.black,
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
-                        fontFamily: AppStrings.fontFamilyBody,
+                        fontFamily: AppConstants.fontFamilyBody,
                       ),
                     ),
                   ),
                   Text(
                     item.amount,
                     style: TextStyle(
-                      color: AppColor.gray,
+                      color: context.appColors.gray,
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
                     ),
@@ -245,17 +245,17 @@ class FoodInfoStepsSection extends StatelessWidget {
           Text(
             l10n.foodInfoStepByStep,
             style: TextStyle(
-              color: AppColor.black,
+              color: context.appColors.black,
               fontSize: 18,
               fontWeight: FontWeight.w600,
-              fontFamily: AppStrings.fontFamilyPoppins,
+              fontFamily: AppConstants.fontFamilyPoppins,
             ),
           ),
           const SizedBox(height: 4),
           Text(
             l10n.foodInfoStepsCount(steps.length),
             style: TextStyle(
-              color: AppColor.gray,
+              color: context.appColors.gray,
               fontSize: 12,
               fontWeight: FontWeight.w600,
             ),
@@ -271,14 +271,14 @@ class FoodInfoStepsSection extends StatelessWidget {
                     width: 24,
                     height: 24,
                     decoration: BoxDecoration(
-                      color: AppColor.backgroundColor,
+                      color: context.appColors.backgroundColor,
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Center(
                       child: Text(
                         '${index + 1}',
                         style: TextStyle(
-                          color: AppColor.primaryText,
+                          color: context.appColors.primaryText,
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
                         ),
@@ -290,10 +290,10 @@ class FoodInfoStepsSection extends StatelessWidget {
                     child: Text(
                       steps[index],
                       style: TextStyle(
-                        color: AppColor.gray,
+                        color: context.appColors.gray,
                         fontSize: 13,
                         height: 1.4,
-                        fontFamily: AppStrings.fontFamilyBody,
+                        fontFamily: AppConstants.fontFamilyBody,
                       ),
                     ),
                   ),

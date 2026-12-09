@@ -5,7 +5,7 @@ import 'package:nutrifix/core/storage/app_storage.dart';
 import 'package:nutrifix/core/ui/app_bar.dart';
 import 'package:nutrifix/core/utils/app_assets.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/notification/notification_history_store.dart';
 import 'package:nutrifix/widget/notification_row.dart';
@@ -66,7 +66,7 @@ class _NotificationViewState extends State<NotificationView> {
     final l10n = AppLocalizations.of(context);
 
     return Scaffold(
-      appBar: appBar(
+      appBar: context.appBar(
         leading: appBarBackButton(
           margin: const EdgeInsets.all(10),
           screenWidth: screenWidth,
@@ -74,8 +74,8 @@ class _NotificationViewState extends State<NotificationView> {
             Navigator.pop(context);
           },
         ),
-        title:
-            appBarTitle(AppStrings.notification, fontSize: screenWidth * 0.05),
+        title: context.appBarTitle(AppLocalizations.of(context).notification,
+            fontSize: screenWidth * 0.05),
         actions: [
           appBarMoreButton(
             screenWidth: screenWidth,
@@ -107,16 +107,16 @@ class _NotificationViewState extends State<NotificationView> {
                           Icon(
                             Icons.notifications_none,
                             size: screenWidth * 0.15,
-                            color: AppColor.gray,
+                            color: context.appColors.gray,
                           ),
                           const SizedBox(height: 12),
                           Text(
                             l10n.notificationsEmpty,
                             textAlign: TextAlign.center,
                             style: TextStyle(
-                              color: AppColor.gray,
+                              color: context.appColors.gray,
                               fontSize: 14,
-                              fontFamily: AppStrings.fontFamilyBody,
+                              fontFamily: AppConstants.fontFamilyBody,
                             ),
                           ),
                         ],
@@ -148,7 +148,7 @@ class _NotificationViewState extends State<NotificationView> {
                     );
                   },
                   separatorBuilder: (context, index) {
-                    return Divider(color: AppColor.divider, height: 1);
+                    return Divider(color: context.appColors.divider, height: 1);
                   },
                   itemCount: entries.length,
                 );
@@ -174,7 +174,7 @@ class _HiberNote extends StatelessWidget {
       margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 4),
       decoration: BoxDecoration(
-        color: AppColor.primaryColor4.withValues(alpha: 0.3),
+        color: context.appColors.primaryColor4.withValues(alpha: 0.3),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
@@ -188,7 +188,7 @@ class _HiberNote extends StatelessWidget {
                 child: Icon(
                   Icons.battery_alert,
                   size: 20,
-                  color: AppColor.primaryColor4,
+                  color: context.appColors.primaryColor4,
                 ),
               ),
               const SizedBox(width: 8),
@@ -196,10 +196,10 @@ class _HiberNote extends StatelessWidget {
                 child: Text(
                   l10n.hiberNoteTitle,
                   style: TextStyle(
-                    color: AppColor.black,
+                    color: context.appColors.black,
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
-                    fontFamily: AppStrings.fontFamilyPoppins,
+                    fontFamily: AppConstants.fontFamilyPoppins,
                   ),
                 ),
               ),
@@ -209,10 +209,10 @@ class _HiberNote extends StatelessWidget {
           Text(
             l10n.hiberNoteBody,
             style: TextStyle(
-              color: AppColor.primaryText,
+              color: context.appColors.primaryText,
               fontSize: 13,
               fontWeight: FontWeight.w500,
-              fontFamily: AppStrings.fontFamilyBody,
+              fontFamily: AppConstants.fontFamilyBody,
             ),
           ),
           const SizedBox(height: 4),
@@ -222,12 +222,14 @@ class _HiberNote extends StatelessWidget {
               TextButton(
                 // Pin the label to the themed foreground: the default
                 // `colorScheme.primary` is too close to this tinted surface.
-                style: TextButton.styleFrom(foregroundColor: AppColor.black),
+                style: TextButton.styleFrom(
+                    foregroundColor: context.appColors.black),
                 onPressed: () => onOpenSettings(),
                 child: Text(l10n.hiberNoteOpenSettings),
               ),
               TextButton(
-                style: TextButton.styleFrom(foregroundColor: AppColor.black),
+                style: TextButton.styleFrom(
+                    foregroundColor: context.appColors.black),
                 onPressed: () => onDismiss(),
                 child: Text(l10n.hiberNoteDismiss),
               ),

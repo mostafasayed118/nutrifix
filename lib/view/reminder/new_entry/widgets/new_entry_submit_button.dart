@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 import 'package:nutrifix/core/utils/responsive.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 
@@ -26,26 +26,26 @@ class NewEntrySubmitButton extends StatelessWidget {
         height: 48,
         child: Container(
           decoration: BoxDecoration(
-            color: AppColor.white,
+            color: context.appColors.white,
             borderRadius: BorderRadius.circular(12),
             boxShadow: [
               BoxShadow(
-                color: AppColor.primaryColor1,
+                color: context.appColors.primaryColor1,
                 blurRadius: 4,
               ),
             ],
           ),
           child: TextButton(
             style: TextButton.styleFrom(
-              backgroundColor: AppColor.white,
+              backgroundColor: context.appColors.white,
             ),
             onPressed: onPressed,
             child: Center(
               child: Text(
                 l10n.confirm,
                 style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      color: AppColor.primaryText,
-                      fontFamily: AppStrings.fontFamilyBody,
+                      color: context.appColors.primaryText,
+                      fontFamily: AppConstants.fontFamilyBody,
                       fontWeight: FontWeight.w700,
                       fontSize: Responsive.of(context).resolveFontSize(18),
                     ),

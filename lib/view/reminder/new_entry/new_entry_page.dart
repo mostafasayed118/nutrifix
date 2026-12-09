@@ -9,7 +9,7 @@ import 'package:nutrifix/core/models/medicine.dart';
 import 'package:nutrifix/core/ui/app_bar.dart';
 import 'package:nutrifix/core/ui/app_feedback.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/notification/local_notification_service.dart';
 import 'package:nutrifix/view/reminder/medicine_reminder_scheduler.dart';
@@ -304,18 +304,20 @@ class _NewEntryPageState extends ConsumerState<NewEntryPage> {
       ref.read(newEntryProvider.notifier).clearError();
     });
     return Scaffold(
-      backgroundColor: AppColor.backgroundColor,
+      backgroundColor: context.appColors.backgroundColor,
       key: _scaffoldKey,
       resizeToAvoidBottomInset: false,
-      appBar: appBar(
+      appBar: context.appBar(
         leading: appBarBackButton(
           onTap: () {
             Navigator.pop(context);
           },
         ),
-        title: appBarTitle(
-          widget.medicine != null ? l10n.profileEditButton : AppStrings.addNew,
-          fontFamily: AppStrings.fontFamilyBody,
+        title: context.appBarTitle(
+          widget.medicine != null
+              ? l10n.profileEditButton
+              : AppLocalizations.of(context).addNew,
+          fontFamily: AppConstants.fontFamilyBody,
         ),
         actions: [
           appBarMoreButton(

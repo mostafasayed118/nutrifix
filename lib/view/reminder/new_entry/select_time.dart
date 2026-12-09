@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 import 'package:nutrifix/core/utils/responsive.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/reminder/new_entry/new_entry_controller.dart';
@@ -65,16 +65,16 @@ class _SelectTimeState extends ConsumerState<SelectTime> {
         child: Container(
           width: (MediaQuery.of(context).size.width * 0.4),
           decoration: BoxDecoration(
-            color: AppColor.white,
+            color: context.appColors.white,
             boxShadow: [
-              BoxShadow(color: AppColor.primaryColor4, blurRadius: 4),
+              BoxShadow(color: context.appColors.primaryColor4, blurRadius: 4),
             ],
             borderRadius: BorderRadius.circular(12),
           ),
           child: TextButton(
             style: TextButton.styleFrom(
-              backgroundColor: AppColor.white,
-              shadowColor: AppColor.primaryColor4,
+              backgroundColor: context.appColors.white,
+              shadowColor: context.appColors.primaryColor4,
             ),
             onPressed: () {
               _selectTime();
@@ -85,8 +85,8 @@ class _SelectTimeState extends ConsumerState<SelectTime> {
                     ? l10n.reminderSelectTime
                     : "${convertTime(_time.hour.toString())}:${convertTime(_time.minute.toString())}",
                 style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      color: AppColor.primaryColor4,
-                      fontFamily: AppStrings.fontFamilyBody,
+                      color: context.appColors.primaryColor4,
+                      fontFamily: AppConstants.fontFamilyBody,
                       fontWeight: FontWeight.w700,
                       fontSize: Responsive.of(context).resolveFontSize(13),
                     ),

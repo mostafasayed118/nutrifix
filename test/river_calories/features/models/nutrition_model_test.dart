@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/l10n/app_localizations_en.dart';
 import 'package:nutrifix/river_calories/features/models/nutrition_model.dart';
 
 void main() {
@@ -26,7 +26,7 @@ void main() {
       'description': '100 kcal',
     });
 
-    expect(model.title, AppStrings.aiNutritionInformationTitle);
+    expect(model.title, AppLocalizationsEn().aiNutritionInformationTitle);
     expect(model.sugar, isEmpty);
     expect(model.protein, isEmpty);
     expect(model.fibers, isEmpty);

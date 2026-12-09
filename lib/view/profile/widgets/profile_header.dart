@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/widget/normal_button.dart';
 
@@ -26,17 +26,17 @@ class ProfileHeader extends StatelessWidget {
           width: 50,
           height: 50,
           decoration: BoxDecoration(
-            color: AppColor.primarySurface,
+            color: context.appColors.primarySurface,
             borderRadius: BorderRadius.circular(30),
           ),
           alignment: Alignment.center,
           child: Text(
             initials.isEmpty ? '?' : initials,
             style: TextStyle(
-              color: AppColor.onPrimary,
+              color: context.appColors.onPrimary,
               fontSize: 18,
               fontWeight: FontWeight.w700,
-              fontFamily: AppStrings.fontFamilyBody,
+              fontFamily: AppConstants.fontFamilyBody,
             ),
           ),
         ),
@@ -48,19 +48,19 @@ class ProfileHeader extends StatelessWidget {
               Text(
                 displayName,
                 style: TextStyle(
-                  color: AppColor.black,
+                  color: context.appColors.black,
                   fontSize: 15,
                   fontWeight: FontWeight.w600,
-                  fontFamily: AppStrings.fontFamilyKhand,
+                  fontFamily: AppConstants.fontFamilyKhand,
                 ),
               ),
               Text(
                 l10n.profileMemberLabel,
                 style: TextStyle(
-                  color: AppColor.gray,
+                  color: context.appColors.gray,
                   fontSize: 13,
                   fontWeight: FontWeight.w500,
-                  fontFamily: AppStrings.fontFamilyBody,
+                  fontFamily: AppConstants.fontFamilyBody,
                 ),
               ),
             ],
@@ -70,13 +70,13 @@ class ProfileHeader extends StatelessWidget {
           width: 80,
           height: 30,
           child: NormalButton(
-            textColor: AppColor.primaryText,
+            textColor: context.appColors.primaryText,
             text: l10n.profileEditButton,
             onPressed: onEdit,
-            backgroundColor: AppColor.white,
+            backgroundColor: context.appColors.white,
             widthSize: 80,
             heightSize: 25,
-            borderColor: AppColor.primaryText,
+            borderColor: context.appColors.primaryText,
             fontSize: 15,
           ),
         ),

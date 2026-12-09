@@ -3,8 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/core/auth/local_auth.dart';
 import 'package:nutrifix/core/storage/app_storage.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
+import 'package:nutrifix/l10n/app_localizations_en.dart';
 import 'package:nutrifix/view/login_and_register/complete_profile_view.dart';
 import 'package:nutrifix/view/login_and_register/what_your_goal_view.dart';
 
@@ -132,8 +132,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
 
     await _fillForm(tester);
-    await tester.ensureVisible(find.text(AppStrings.done));
-    await tester.tap(find.text(AppStrings.done));
+    await tester.ensureVisible(find.text(AppLocalizationsEn().done));
+    await tester.tap(find.text(AppLocalizationsEn().done));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
 
@@ -170,8 +170,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
 
     await _fillForm(tester);
-    await tester.ensureVisible(find.text(AppStrings.next));
-    await tester.tap(find.text(AppStrings.next));
+    await tester.ensureVisible(find.text(AppLocalizationsEn().next));
+    await tester.tap(find.text(AppLocalizationsEn().next));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
 

@@ -27,15 +27,15 @@ double contrastRatio(Color a, Color b) {
 }
 
 /// The brand surfaces that can carry on-brand content.
-Map<String, Color> brandSurfaces() => <String, Color>{
-      'primaryColor1': AppColor.primaryColor1,
-      'primaryColor2': AppColor.primaryColor2,
-      'primaryColor3': AppColor.primaryColor3,
-      'primaryColor4': AppColor.primaryColor4,
-      'primaryColor6': AppColor.primaryColor6,
-      'secondaryColor3': AppColor.secondaryColor3,
-      'secondaryColor4': AppColor.secondaryColor4,
-      'secondaryColor5': AppColor.secondaryColor5,
+Map<String, Color> brandSurfaces(AppColorTheme colors) => <String, Color>{
+      'primaryColor1': colors.primaryColor1,
+      'primaryColor2': colors.primaryColor2,
+      'primaryColor3': colors.primaryColor3,
+      'primaryColor4': colors.primaryColor4,
+      'primaryColor6': colors.primaryColor6,
+      'secondaryColor3': colors.secondaryColor3,
+      'secondaryColor4': colors.secondaryColor4,
+      'secondaryColor5': colors.secondaryColor5,
     };
 
 /// Lowest contrast ratio every brand surface may drop to.
@@ -61,7 +61,7 @@ const Map<String, double> brandSurfaceFloors = <String, double>{
 ///
 /// [primaryColor1] stays the brand accent, but it is too light to host white
 /// text, so every filled brand surface (primary CTAs, filled chips, brand
-/// badges) uses [AppColor.primarySurface] instead. The light theme only has
+/// badges) uses the `primarySurface` token instead. The light theme only has
 /// to clear the WCAG 2.2 large-text floor (3:1); the dark theme clears the
 /// body-text floor (4.5:1).
 const Map<String, double> primarySurfaceFloors = <String, double>{
@@ -70,18 +70,16 @@ const Map<String, double> primarySurfaceFloors = <String, double>{
 };
 
 void main() {
-  tearDown(() => AppColor.isDark = false);
-
   test('onPrimary and onSecondary stay light in both themes', () {
     for (final dark in [false, true]) {
-      AppColor.isDark = dark;
+      final colors = dark ? AppColorTheme.dark : AppColorTheme.light;
       expect(
-        relativeLuminance(AppColor.onPrimary),
+        relativeLuminance(colors.onPrimary),
         greaterThan(0.5),
         reason: 'onPrimary must stay light (dark=$dark)',
       );
       expect(
-        relativeLuminance(AppColor.onSecondary),
+        relativeLuminance(colors.onSecondary),
         greaterThan(0.5),
         reason: 'onSecondary must stay light (dark=$dark)',
       );
@@ -89,21 +87,21 @@ void main() {
   });
 
   test('onPrimary is never the dark surface colour', () {
-    AppColor.isDark = true;
+    final colors = AppColorTheme.dark;
 
-    expect(AppColor.onPrimary, const Color(0xFFF4F7F4));
-    expect(AppColor.onSecondary, const Color(0xFFEFF2FF));
-    expect(AppColor.onPrimary, isNot(AppColor.white));
-    expect(AppColor.onSecondary, isNot(AppColor.white));
-    expect(AppColor.white, const Color(0xFF1C1C22));
+    expect(colors.onPrimary, const Color(0xFFF4F7F4));
+    expect(colors.onSecondary, const Color(0xFFEFF2FF));
+    expect(colors.onPrimary, isNot(colors.white));
+    expect(colors.onSecondary, isNot(colors.white));
+    expect(colors.white, const Color(0xFF1C1C22));
   });
 
   test('onPrimary clears 3:1 on the deep brand surfaces', () {
-    AppColor.isDark = false;
-    final surfaces = brandSurfaces();
+    final colors = AppColorTheme.light;
+    final surfaces = brandSurfaces(colors);
 
     for (final name in ['primaryColor2', 'primaryColor3', 'primaryColor4']) {
-      final ratio = contrastRatio(AppColor.onPrimary, surfaces[name]!);
+      final ratio = contrastRatio(colors.onPrimary, surfaces[name]!);
       expect(
         ratio,
         greaterThanOrEqualTo(3.0),
@@ -113,22 +111,22 @@ void main() {
   });
 
   test('the deep brand surfaces clear 4.5:1 for body text', () {
-    AppColor.isDark = false;
+    final colors = AppColorTheme.light;
 
     expect(
-      contrastRatio(AppColor.onPrimary, AppColor.primaryColor2),
+      contrastRatio(colors.onPrimary, colors.primaryColor2),
       greaterThanOrEqualTo(4.5),
     );
     expect(
-      contrastRatio(AppColor.onPrimary, AppColor.primaryColor4),
+      contrastRatio(colors.onPrimary, colors.primaryColor4),
       greaterThanOrEqualTo(4.5),
     );
   });
 
   test('the primary button surface clears WCAG under onPrimary', () {
     for (final dark in [false, true]) {
-      AppColor.isDark = dark;
-      final ratio = contrastRatio(AppColor.onPrimary, AppColor.primarySurface);
+      final colors = dark ? AppColorTheme.dark : AppColorTheme.light;
+      final ratio = contrastRatio(colors.onPrimary, colors.primarySurface);
       final floor =
           dark ? primarySurfaceFloors['dark']! : primarySurfaceFloors['light']!;
       expect(
@@ -143,22 +141,22 @@ void main() {
 
   test('the primary button surface is a different colour from the accent', () {
     for (final dark in [false, true]) {
-      AppColor.isDark = dark;
+      final colors = dark ? AppColorTheme.dark : AppColorTheme.light;
       expect(
-        AppColor.primarySurface,
-        isNot(AppColor.primaryColor1),
+        colors.primarySurface,
+        isNot(colors.primaryColor1),
         reason: 'the accent and the button surface must not drift together',
       );
     }
   });
 
   test('the DS00 primary accent clears body text under onPrimary', () {
-    AppColor.isDark = false;
+    final colors = AppColorTheme.light;
 
-    final ratio = contrastRatio(AppColor.onPrimary, AppColor.primaryColor1);
-    final ceiling = contrastRatio(Colors.white, AppColor.primaryColor1);
+    final ratio = contrastRatio(colors.onPrimary, colors.primaryColor1);
+    final ceiling = contrastRatio(Colors.white, colors.primaryColor1);
 
-    expect(AppColor.primaryColor1, const Color(0xff016A70));
+    expect(colors.primaryColor1, const Color(0xff016A70));
     expect(ratio, greaterThanOrEqualTo(4.5));
     expect(
       ratio,
@@ -169,11 +167,11 @@ void main() {
 
   test('every brand surface keeps its pinned contrast floor', () {
     for (final dark in [false, true]) {
-      AppColor.isDark = dark;
-      final surfaces = brandSurfaces();
+      final colors = dark ? AppColorTheme.dark : AppColorTheme.light;
+      final surfaces = brandSurfaces(colors);
 
       for (final entry in brandSurfaceFloors.entries) {
-        final ratio = contrastRatio(AppColor.onPrimary, surfaces[entry.key]!);
+        final ratio = contrastRatio(colors.onPrimary, surfaces[entry.key]!);
         expect(
           ratio,
           greaterThanOrEqualTo(entry.value),
@@ -187,14 +185,14 @@ void main() {
 
   test('the status toasts carry dark ink, not white', () {
     for (final dark in [false, true]) {
-      AppColor.isDark = dark;
+      final colors = dark ? AppColorTheme.dark : AppColorTheme.light;
 
       final pairings = <String, List<Color>>{
-        'amber warning toast': <Color>[AppColor.onStatus, AppColor.warning],
-        'red error toast': <Color>[AppColor.onStatus, AppColor.danger],
+        'amber warning toast': <Color>[colors.onStatus, colors.warning],
+        'red error toast': <Color>[colors.onStatus, colors.danger],
         'green success toast': <Color>[
-          AppColor.onPrimarySurface,
-          AppColor.primarySurface,
+          colors.onPrimarySurface,
+          colors.primarySurface,
         ],
       };
 
@@ -212,49 +210,49 @@ void main() {
   });
 
   test('the amber toast pairing clears the body-text floor', () {
-    AppColor.isDark = false;
+    final colors = AppColorTheme.light;
 
     expect(
-      contrastRatio(AppColor.black, AppColor.warning),
+      contrastRatio(colors.black, colors.warning),
       greaterThanOrEqualTo(4.5),
       reason: 'the amber surface carries the dark ink token',
     );
     expect(
-      contrastRatio(AppColor.onPrimary, AppColor.warning),
+      contrastRatio(colors.onPrimary, colors.warning),
       lessThan(4.5),
       reason: 'white ink must not come back on the amber surface',
     );
-    expect(AppColor.onStatus, AppColor.black,
+    expect(colors.onStatus, colors.black,
         reason: 'the light theme status ink is the black token');
   });
 
   test('the status ink stays dark in the dark theme', () {
-    AppColor.isDark = true;
+    final colors = AppColorTheme.dark;
 
     expect(
-      relativeLuminance(AppColor.onStatus),
+      relativeLuminance(colors.onStatus),
       lessThan(0.2),
       reason: 'the bright status surfaces need dark ink in either theme',
     );
     expect(
-      contrastRatio(AppColor.onStatus, AppColor.warning),
+      contrastRatio(colors.onStatus, colors.warning),
       greaterThanOrEqualTo(4.5),
     );
   });
 
   test('every text token clears WCAG body text on the card surface', () {
     for (final dark in [false, true]) {
-      AppColor.isDark = dark;
+      final colors = dark ? AppColorTheme.dark : AppColorTheme.light;
       final tokens = <String, Color>{
-        'primaryText': AppColor.primaryText,
-        'dangerText': AppColor.dangerText,
-        'successText': AppColor.successText,
-        'warningText': AppColor.warningText,
-        'dangerSoftText': AppColor.dangerSoftText,
+        'primaryText': colors.primaryText,
+        'dangerText': colors.dangerText,
+        'successText': colors.successText,
+        'warningText': colors.warningText,
+        'dangerSoftText': colors.dangerSoftText,
       };
 
       for (final entry in tokens.entries) {
-        final ratio = contrastRatio(entry.value, AppColor.white);
+        final ratio = contrastRatio(entry.value, colors.white);
         expect(
           ratio,
           greaterThanOrEqualTo(4.5),
@@ -268,20 +266,20 @@ void main() {
 
   test('the text tokens never drift onto their surface twin', () {
     for (final dark in [false, true]) {
-      AppColor.isDark = dark;
+      final colors = dark ? AppColorTheme.dark : AppColorTheme.light;
 
-      expect(AppColor.primaryText, isNot(AppColor.primaryColor1));
-      expect(AppColor.dangerText, isNot(AppColor.danger));
-      expect(AppColor.successText, isNot(AppColor.success));
-      expect(AppColor.warningText, isNot(AppColor.warning));
-      expect(AppColor.dangerSoftText, isNot(AppColor.dangerSoft));
+      expect(colors.primaryText, isNot(colors.primaryColor1));
+      expect(colors.dangerText, isNot(colors.danger));
+      expect(colors.successText, isNot(colors.success));
+      expect(colors.warningText, isNot(colors.warning));
+      expect(colors.dangerSoftText, isNot(colors.dangerSoft));
     }
   });
 
   test('the brand border token clears the 3:1 non-text floor on the card', () {
     for (final dark in [false, true]) {
-      AppColor.isDark = dark;
-      final ratio = contrastRatio(AppColor.primaryBorder, AppColor.white);
+      final colors = dark ? AppColorTheme.dark : AppColorTheme.light;
+      final ratio = contrastRatio(colors.primaryBorder, colors.white);
       expect(
         ratio,
         greaterThanOrEqualTo(3.0),
@@ -290,8 +288,8 @@ void main() {
             '${dark ? 'dark' : 'light'} theme, floor 3.0',
       );
       expect(
-        AppColor.primaryBorder,
-        isNot(AppColor.primaryColor1),
+        colors.primaryBorder,
+        isNot(colors.primaryColor1),
         reason: 'the accent cannot carry a UI-component boundary',
       );
     }
@@ -299,14 +297,14 @@ void main() {
 
   test('the status text twins clear WCAG body text on the card surface', () {
     for (final dark in [false, true]) {
-      AppColor.isDark = dark;
+      final colors = dark ? AppColorTheme.dark : AppColorTheme.light;
       final tokens = <String, Color>{
-        'warningText': AppColor.warningText,
-        'dangerSoftText': AppColor.dangerSoftText,
+        'warningText': colors.warningText,
+        'dangerSoftText': colors.dangerSoftText,
       };
 
       for (final entry in tokens.entries) {
-        final ratio = contrastRatio(entry.value, AppColor.white);
+        final ratio = contrastRatio(entry.value, colors.white);
         expect(
           ratio,
           greaterThanOrEqualTo(4.5),
@@ -320,30 +318,30 @@ void main() {
 
   test('the amber and soft-red surface twins stay too weak to carry a label',
       () {
-    AppColor.isDark = false;
+    final colors = AppColorTheme.light;
 
     expect(
-      contrastRatio(AppColor.warning, AppColor.white),
+      contrastRatio(colors.warning, colors.white),
       lessThan(4.5),
       reason: 'warning is the amber fill, not label ink',
     );
     expect(
-      contrastRatio(AppColor.dangerSoft, AppColor.white),
+      contrastRatio(colors.dangerSoft, colors.white),
       lessThan(4.5),
       reason: 'dangerSoft is the soft-red fill, not label ink',
     );
   });
 
   test('the status fills stay too weak to carry a label', () {
-    AppColor.isDark = false;
+    final colors = AppColorTheme.light;
 
     expect(
-      contrastRatio(AppColor.danger, AppColor.white),
+      contrastRatio(colors.danger, colors.white),
       lessThan(4.5),
       reason: 'danger is the error fill, not label ink',
     );
     expect(
-      contrastRatio(AppColor.success, AppColor.white),
+      contrastRatio(colors.success, colors.white),
       lessThan(4.5),
       reason: 'success is the status fill, not label ink',
     );

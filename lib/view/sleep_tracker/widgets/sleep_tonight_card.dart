@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/sleep_tracker/models/sleep_alarm.dart';
 import 'package:simple_animation_progress_bar/simple_animation_progress_bar.dart';
@@ -33,7 +33,7 @@ class SleepTonightCard extends StatelessWidget {
       ),
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppColor.primaryColor7.withValues(alpha: 0.25),
+        color: context.appColors.primaryColor7.withValues(alpha: 0.25),
         borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
@@ -42,10 +42,10 @@ class SleepTonightCard extends StatelessWidget {
           Text(
             l10n.sleepTonightDuration(duration ~/ 60, duration % 60),
             style: TextStyle(
-              color: AppColor.black,
+              color: context.appColors.black,
               fontSize: 12,
               fontWeight: FontWeight.w500,
-              fontFamily: AppStrings.fontFamilyBody,
+              fontFamily: AppConstants.fontFamilyBody,
             ),
           ),
           const SizedBox(height: 15),
@@ -55,15 +55,15 @@ class SleepTonightCard extends StatelessWidget {
               SimpleAnimationProgressBar(
                 height: 15,
                 width: width - 80,
-                backgroundColor: AppColor.lightGray,
-                foregroundColor: AppColor.primaryColor1,
+                backgroundColor: context.appColors.lightGray,
+                foregroundColor: context.appColors.primaryColor1,
                 ratio: percentage / 100,
                 direction: Axis.horizontal,
                 curve: Curves.fastLinearToSlowEaseIn,
                 duration: const Duration(seconds: 3),
                 borderRadius: BorderRadius.circular(7.5),
                 gradientColor: LinearGradient(
-                  colors: AppColor.primaryG8,
+                  colors: context.appColors.primaryG8,
                   begin: Alignment.centerLeft,
                   end: Alignment.centerRight,
                 ),
@@ -71,10 +71,10 @@ class SleepTonightCard extends StatelessWidget {
               Text(
                 '$percentage%',
                 style: TextStyle(
-                  color: AppColor.onPrimary,
+                  color: context.appColors.onPrimary,
                   fontSize: 12,
                   fontWeight: FontWeight.w500,
-                  fontFamily: AppStrings.fontFamilyBody,
+                  fontFamily: AppConstants.fontFamilyBody,
                 ),
               ),
             ],

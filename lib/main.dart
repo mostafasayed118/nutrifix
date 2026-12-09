@@ -18,8 +18,8 @@ import 'package:nutrifix/core/settings/theme_controller.dart';
 import 'package:nutrifix/core/settings/user_data_reset.dart';
 import 'package:nutrifix/core/storage/app_storage.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 import 'package:nutrifix/core/utils/app_logger.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/core/utils/responsive.dart';
 import 'package:nutrifix/core/utils/sensitive_storage.dart';
 import 'package:nutrifix/core/utils/system_ui_style.dart';
@@ -178,7 +178,6 @@ class _MyAppState extends ConsumerState<MyApp> {
     final Locale locale = ref.watch(localeProvider);
     return MaterialApp(
       navigatorKey: AppRoutes.rootNavigatorKey,
-      title: AppStrings.nutrifix,
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       debugShowCheckedModeBanner: false,
       builder: (context, child) {
@@ -216,89 +215,95 @@ class _MyAppState extends ConsumerState<MyApp> {
 }
 
 ThemeData _lightTheme() {
+  final colors = AppColorTheme.light;
   final base = ThemeData(
     // Without an explicit scheme the light theme fell back to the Material
     // indigo, which leaked into every default control (dialog actions).
     colorScheme: ColorScheme.light(
-      primary: AppColor.primaryColor1,
-      onPrimary: AppColor.onPrimary,
-      secondary: AppColor.primaryColor4,
-      onSecondary: AppColor.onSecondary,
-      surface: AppColor.white,
-      onSurface: AppColor.black,
+      primary: colors.primaryColor1,
+      onPrimary: colors.onPrimary,
+      secondary: colors.primaryColor4,
+      onSecondary: colors.onSecondary,
+      surface: colors.white,
+      onSurface: colors.black,
     ),
+    extensions: [colors],
     visualDensity: VisualDensity.adaptivePlatformDensity,
-    primaryColor: AppColor.primaryColor1,
-    fontFamily: AppStrings.fontFamilyPoppins,
-    scaffoldBackgroundColor: AppColor.backgroundColor,
-    timePickerTheme: _timePickerTheme(),
+    primaryColor: colors.primaryColor1,
+    fontFamily: AppConstants.fontFamilyPoppins,
+    scaffoldBackgroundColor: colors.backgroundColor,
+    timePickerTheme: _timePickerTheme(colors),
   );
   final textTheme = _ds00TextTheme(base.textTheme);
   return base.copyWith(
     textTheme: textTheme,
     primaryTextTheme: _ds00TextTheme(base.primaryTextTheme),
-    dialogTheme: _dialogTheme(textTheme),
+    dialogTheme: _dialogTheme(textTheme, colors),
   );
 }
 
 /// DS00 typography: Poppins for Latin, Cairo for Arabic glyphs.
 TextTheme _ds00TextTheme(TextTheme base) => base.apply(
-      fontFamily: AppStrings.fontFamilyPoppins,
-      fontFamilyFallback: const <String>[AppStrings.fontFamilyCairo],
+      fontFamily: AppConstants.fontFamilyPoppins,
+      fontFamilyFallback: const <String>[AppConstants.fontFamilyCairo],
     );
 
 ThemeData _darkTheme() {
+  final colors = AppColorTheme.dark;
   final base = ThemeData(
     brightness: Brightness.dark,
     colorScheme: ColorScheme.dark(
-      primary: AppColor.primaryColor1,
-      onPrimary: AppColor.onPrimary,
-      secondary: AppColor.primaryColor4,
-      onSecondary: AppColor.onSecondary,
-      surface: AppColor.white,
-      onSurface: AppColor.black,
+      primary: colors.primaryColor1,
+      onPrimary: colors.onPrimary,
+      secondary: colors.primaryColor4,
+      onSecondary: colors.onSecondary,
+      surface: colors.white,
+      onSurface: colors.black,
     ),
+    extensions: [colors],
     visualDensity: VisualDensity.adaptivePlatformDensity,
-    primaryColor: AppColor.primaryColor1,
-    fontFamily: AppStrings.fontFamilyPoppins,
-    scaffoldBackgroundColor: AppColor.backgroundColor,
-    timePickerTheme: _timePickerTheme(),
+    primaryColor: colors.primaryColor1,
+    fontFamily: AppConstants.fontFamilyPoppins,
+    scaffoldBackgroundColor: colors.backgroundColor,
+    timePickerTheme: _timePickerTheme(colors),
   );
   final textTheme = _ds00TextTheme(base.textTheme);
   return base.copyWith(
     textTheme: textTheme,
     primaryTextTheme: _ds00TextTheme(base.primaryTextTheme),
-    dialogTheme: _dialogTheme(textTheme),
+    dialogTheme: _dialogTheme(textTheme, colors),
   );
 }
 
-DialogThemeData _dialogTheme(TextTheme textTheme) => DialogThemeData(
-      backgroundColor: AppColor.white,
-      titleTextStyle: textTheme.titleLarge?.copyWith(color: AppColor.black),
-      contentTextStyle: textTheme.bodyMedium?.copyWith(color: AppColor.black),
+DialogThemeData _dialogTheme(TextTheme textTheme, AppColorTheme colors) =>
+    DialogThemeData(
+      backgroundColor: colors.white,
+      titleTextStyle: textTheme.titleLarge?.copyWith(color: colors.black),
+      contentTextStyle: textTheme.bodyMedium?.copyWith(color: colors.black),
     );
 
-TimePickerThemeData _timePickerTheme() => TimePickerThemeData(
+TimePickerThemeData _timePickerTheme(AppColorTheme colors) =>
+    TimePickerThemeData(
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide(
             width: 1.0,
-            color: AppColor.primaryColor1,
+            color: colors.primaryColor1,
           ),
         ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide(
             width: 1.0,
-            color: AppColor.primaryColor1,
+            color: colors.primaryColor1,
           ),
         ),
       ),
       dayPeriodShape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(10),
-        side: BorderSide(color: AppColor.red, width: 2),
+        side: BorderSide(color: colors.red, width: 2),
       ),
       hourMinuteShape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20),
@@ -307,43 +312,43 @@ TimePickerThemeData _timePickerTheme() => TimePickerThemeData(
         textStyle: WidgetStateProperty.all(
           const TextStyle(
             fontSize: 20,
-            fontFamily: AppStrings.fontFamilyPoppins,
+            fontFamily: AppConstants.fontFamilyPoppins,
             fontWeight: FontWeight.w500,
           ),
         ),
-        foregroundColor: WidgetStateProperty.all(AppColor.black),
+        foregroundColor: WidgetStateProperty.all(colors.black),
       ),
       confirmButtonStyle: ButtonStyle(
         textStyle: WidgetStateProperty.all(
           const TextStyle(
             fontSize: 20,
-            fontFamily: AppStrings.fontFamilyPoppins,
+            fontFamily: AppConstants.fontFamilyPoppins,
             fontWeight: FontWeight.w500,
           ),
         ),
-        foregroundColor: WidgetStateProperty.all(AppColor.black),
+        foregroundColor: WidgetStateProperty.all(colors.black),
       ),
-      backgroundColor: AppColor.backgroundColor,
-      dialHandColor: AppColor.primaryColor4,
-      dialBackgroundColor: AppColor.backgroundColor,
-      dayPeriodColor: AppColor.primaryColor4,
-      hourMinuteColor: AppColor.backgroundColor,
+      backgroundColor: colors.backgroundColor,
+      dialHandColor: colors.primaryColor4,
+      dialBackgroundColor: colors.backgroundColor,
+      dayPeriodColor: colors.primaryColor4,
+      hourMinuteColor: colors.backgroundColor,
       dayPeriodBorderSide: BorderSide(
-        color: AppColor.primaryColor4,
+        color: colors.primaryColor4,
         width: 2,
       ),
-      dayPeriodTextColor: AppColor.black,
-      hourMinuteTextColor: AppColor.primaryText,
+      dayPeriodTextColor: colors.black,
+      hourMinuteTextColor: colors.primaryText,
       dayPeriodTextStyle: TextStyle(
-        color: AppColor.primaryColor4,
+        color: colors.primaryColor4,
         fontSize: 20,
-        fontFamily: AppStrings.fontFamilyPoppins,
+        fontFamily: AppConstants.fontFamilyPoppins,
         fontWeight: FontWeight.w700,
       ),
       hourMinuteTextStyle: TextStyle(
-        color: AppColor.red,
+        color: colors.red,
         fontSize: 27,
-        fontFamily: AppStrings.fontFamilyPoppins,
+        fontFamily: AppConstants.fontFamilyPoppins,
         fontWeight: FontWeight.w700,
       ),
     );

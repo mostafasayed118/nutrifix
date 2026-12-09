@@ -55,7 +55,7 @@ class ExercisesRow extends StatelessWidget {
                 Text(
                   eObj.title,
                   style: TextStyle(
-                    color: AppColor.black,
+                    color: context.appColors.black,
                     fontSize: 14,
                     fontWeight: FontWeight.w500,
                   ),
@@ -63,7 +63,7 @@ class ExercisesRow extends StatelessWidget {
                 const SizedBox(height: 5),
                 Text(
                   eObj.value,
-                  style: TextStyle(color: AppColor.gray, fontSize: 12),
+                  style: TextStyle(color: context.appColors.gray, fontSize: 12),
                 ),
               ],
             ),

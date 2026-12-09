@@ -6,8 +6,9 @@ import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/app/composition/service_providers.dart';
 import 'package:nutrifix/core/utils/app_assets.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 import 'package:nutrifix/core/utils/app_logger.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/widget/on_boarding_page.dart';
 
 class OnBoardingView extends ConsumerStatefulWidget {
@@ -39,29 +40,6 @@ class _OnBoardingViewState extends ConsumerState<OnBoardingView> {
     super.dispose();
   }
 
-  List<OnboardingPageData> pageArea = [
-    OnboardingPageData(
-      title: AppStrings.onboardingTitleOne,
-      subtitle: AppStrings.onboardingSubTitleOne,
-      image: AppAssets.onboarding1,
-    ),
-    OnboardingPageData(
-      title: AppStrings.onboardingTitleTwo,
-      subtitle: AppStrings.onboardingSubTitleTwo,
-      image: AppAssets.onboarding2,
-    ),
-    OnboardingPageData(
-      title: AppStrings.onboardingTitleThree,
-      subtitle: AppStrings.onboardingSubTitleThree,
-      image: AppAssets.onboarding3,
-    ),
-    OnboardingPageData(
-      title: AppStrings.onboardingTitleFour,
-      subtitle: AppStrings.onboardingSubTitleFour,
-      image: AppAssets.onboarding4,
-    ),
-  ];
-
   /// Leaving the slides for good (Skip, or Next on the last page) records
   /// that onboarding was seen, so the splash screen goes straight to the
   /// account chooser next launch instead of replaying the slides after an
@@ -75,7 +53,7 @@ class _OnBoardingViewState extends ConsumerState<OnBoardingView> {
   Future<void> _saveVisited() async {
     try {
       await ref.read(storageProvider).setRaw(
-            AppStrings.onBoardingkey,
+            AppConstants.onBoardingkey,
             true,
           );
     } catch (error) {
@@ -85,8 +63,31 @@ class _OnBoardingViewState extends ConsumerState<OnBoardingView> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final pageArea = <OnboardingPageData>[
+      OnboardingPageData(
+        title: l10n.onboardingTitleOne,
+        subtitle: l10n.onboardingSubTitleOne,
+        image: AppAssets.onboarding1,
+      ),
+      OnboardingPageData(
+        title: l10n.onboardingTitleTwo,
+        subtitle: l10n.onboardingSubTitleTwo,
+        image: AppAssets.onboarding2,
+      ),
+      OnboardingPageData(
+        title: l10n.onboardingTitleThree,
+        subtitle: l10n.onboardingSubTitleThree,
+        image: AppAssets.onboarding3,
+      ),
+      OnboardingPageData(
+        title: l10n.onboardingTitleFour,
+        subtitle: l10n.onboardingSubTitleFour,
+        image: AppAssets.onboarding4,
+      ),
+    ];
     return Scaffold(
-      backgroundColor: AppColor.backgroundColor,
+      backgroundColor: context.appColors.backgroundColor,
       body: Stack(
         alignment: Alignment.bottomRight,
         children: [
@@ -111,10 +112,10 @@ class _OnBoardingViewState extends ConsumerState<OnBoardingView> {
                   child: TextButton(
                     onPressed: _finishOnboarding,
                     child: Text(
-                      AppStrings.skip,
+                      AppLocalizations.of(context).skip,
                       style: TextStyle(
-                        fontFamily: AppStrings.fontFamilyPoppins,
-                        color: AppColor.black,
+                        fontFamily: AppConstants.fontFamilyPoppins,
+                        color: context.appColors.black,
                         fontWeight: FontWeight.w500,
                         fontSize: 18,
                       ),
@@ -131,7 +132,7 @@ class _OnBoardingViewState extends ConsumerState<OnBoardingView> {
                         width: 70,
                         height: 70,
                         child: CircularProgressIndicator(
-                          color: AppColor.primaryColor1,
+                          color: context.appColors.primaryColor1,
                           value: (selectPage + 1) / 4,
                           strokeWidth: 2,
                         ),
@@ -144,12 +145,12 @@ class _OnBoardingViewState extends ConsumerState<OnBoardingView> {
                         width: 60,
                         height: 60,
                         decoration: BoxDecoration(
-                          color: AppColor.primarySurface,
+                          color: context.appColors.primarySurface,
                           borderRadius: BorderRadius.circular(35),
                         ),
                         child: IconButton(
                           icon: Icon(Icons.navigate_next,
-                              color: AppColor.onPrimary),
+                              color: context.appColors.onPrimary),
                           onPressed: () {
                             if (selectPage < 3) {
                               selectPage = selectPage + 1;

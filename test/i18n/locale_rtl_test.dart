@@ -42,6 +42,6 @@ void main() {
     await container.read(localeProvider.notifier).setLocale(const Locale('ar'));
 
     expect(container.read(localeProvider), const Locale('ar'));
-    expect(LocaleController.currentLanguageCode, 'ar');
+    expect(container.read(localeProvider).languageCode, 'ar');
   });
 }

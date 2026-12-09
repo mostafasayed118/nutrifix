@@ -4,8 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/core/controller/water_controller.dart';
 import 'package:nutrifix/core/storage/app_storage.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
+import 'package:nutrifix/l10n/app_localizations_en.dart';
 import 'package:nutrifix/view/home/widgets/water_intake_card.dart';
 import 'package:simple_animation_progress_bar/simple_animation_progress_bar.dart';
 
@@ -77,7 +77,7 @@ void main() {
     final waterController = await pumpCard(tester);
 
     await tester.enterText(find.byType(TextField), '250');
-    await tester.tap(find.byTooltip(AppStrings.addWaterIntake));
+    await tester.tap(find.byTooltip(AppLocalizationsEn().addWaterIntake));
     await tester.pump();
 
     expect(tester.takeException(), isNull);
@@ -93,7 +93,7 @@ void main() {
     final waterController = await pumpCard(tester);
 
     await tester.enterText(find.byType(TextField), '250');
-    await tester.tap(find.byTooltip(AppStrings.addWaterIntake));
+    await tester.tap(find.byTooltip(AppLocalizationsEn().addWaterIntake));
     await tester.pump();
 
     expect(tester.takeException(), isNull);
@@ -110,7 +110,7 @@ void main() {
     final waterController = await pumpCard(tester);
 
     await tester.enterText(find.byType(TextField), '0');
-    await tester.tap(find.byTooltip(AppStrings.addWaterIntake));
+    await tester.tap(find.byTooltip(AppLocalizationsEn().addWaterIntake));
     await tester.pump();
 
     expect(tester.takeException(), isNull);
@@ -124,7 +124,7 @@ void main() {
     final waterController = await pumpCard(tester);
 
     await tester.enterText(find.byType(TextField), 'abc');
-    await tester.tap(find.byTooltip(AppStrings.addWaterIntake));
+    await tester.tap(find.byTooltip(AppLocalizationsEn().addWaterIntake));
     await tester.pump();
 
     expect(tester.takeException(), isNull);

@@ -1,5 +1,6 @@
 import 'package:nutrifix/core/ai/plan_document.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
+import 'package:nutrifix/l10n/app_localizations_en.dart';
 
 export 'package:nutrifix/core/ai/plan_document.dart'
     show InvalidPlanResponseException;
@@ -17,20 +18,20 @@ class MealPlan {
     required this.description,
   });
 
-  factory MealPlan.fromApiResponse(String response) {
+  factory MealPlan.fromApiResponse(String response, {AppLocalizations? l10n}) {
     final document = parsePlanDocument(
       response,
-      fallbackTitle: AppStrings.aiMealGeneratedTitle,
+      fallbackTitle: (l10n ?? AppLocalizationsEn()).aiMealGeneratedTitle,
       maxResponseLength: maxResponseLength,
     );
     return MealPlan(
       title: document.title,
-      subtitle: AppStrings.aiMealGeneratedSubtitle,
+      subtitle: (l10n ?? AppLocalizationsEn()).aiMealGeneratedSubtitle,
       description: document.description,
     );
   }
 
-  static MealPlan? fromStoredMap(Object? value) {
+  static MealPlan? fromStoredMap(Object? value, {AppLocalizations? l10n}) {
     if (value is! Map) return null;
     final title = value['title'];
     final description = value['description'];
@@ -42,7 +43,7 @@ class MealPlan {
     }
     return MealPlan(
       title: title,
-      subtitle: AppStrings.aiMealGeneratedSubtitle,
+      subtitle: (l10n ?? AppLocalizationsEn()).aiMealGeneratedSubtitle,
       description: description,
     );
   }

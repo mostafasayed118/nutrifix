@@ -21,6 +21,7 @@ void showAppSnackBar(
   Duration? duration,
   double margin = 10,
 }) {
+  final colors = _rootOverlayContext()?.appColors ?? AppColorTheme.light;
   _showAppBar(
     success: success,
     duration: duration,
@@ -32,13 +33,13 @@ void showAppSnackBar(
         Text(
           title,
           style: TextStyle(
-            color: AppColor.onPrimary,
+            color: colors.onPrimary,
             fontWeight: FontWeight.w700,
           ),
         ),
         Text(
           message,
-          style: TextStyle(color: AppColor.onPrimary),
+          style: TextStyle(color: colors.onPrimary),
         ),
       ],
     ),
@@ -55,13 +56,14 @@ void showAppMessage(
   Duration? duration,
   double margin = 10,
 }) {
+  final colors = _rootOverlayContext()?.appColors ?? AppColorTheme.light;
   _showAppBar(
     success: success,
     duration: duration,
     margin: margin,
     child: Text(
       message,
-      style: TextStyle(color: AppColor.onPrimary),
+      style: TextStyle(color: colors.onPrimary),
     ),
   );
 }
@@ -86,7 +88,8 @@ void _showAppBar({
       SnackBar(
         behavior: SnackBarBehavior.floating,
         margin: EdgeInsets.all(margin),
-        backgroundColor: success ? AppColor.primarySurface : AppColor.red,
+        backgroundColor:
+            success ? context.appColors.primarySurface : context.appColors.red,
         duration: duration ?? Duration(seconds: success ? 2 : 3),
         dismissDirection: DismissDirection.horizontal,
         shape: RoundedRectangleBorder(
@@ -96,7 +99,7 @@ void _showAppBar({
           children: [
             Icon(
               success ? Icons.check : Icons.error,
-              color: AppColor.onPrimary,
+              color: context.appColors.onPrimary,
             ),
             const SizedBox(width: 8),
             Expanded(child: child),

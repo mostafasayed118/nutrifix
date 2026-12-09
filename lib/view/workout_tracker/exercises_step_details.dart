@@ -5,7 +5,7 @@ import 'package:nutrifix/core/ui/app_bar.dart';
 import 'package:nutrifix/core/ui/app_feedback.dart';
 import 'package:nutrifix/core/utils/app_assets.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/home/finished_workout_view.dart';
 import 'package:nutrifix/view/workout_tracker/models/exercise_step_details_data.dart';
@@ -88,7 +88,7 @@ class _ExercisesStepDetailsState extends ConsumerState<ExercisesStepDetails> {
     final description = widget.eObj.description.trim();
     final mediaImage = widget.eObj.image.trim();
     return Scaffold(
-      appBar: appBar(
+      appBar: context.appBar(
         leading: appBarBackButton(
           icon: Image.asset(
             AppAssets.closeIcon,
@@ -123,7 +123,7 @@ class _ExercisesStepDetailsState extends ConsumerState<ExercisesStepDetails> {
                       height: media.width * 0.42,
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
-                          colors: AppColor.primaryG1,
+                          colors: context.appColors.primaryG1,
                           begin: Alignment.bottomCenter,
                           end: Alignment.topCenter,
                         ),
@@ -140,7 +140,7 @@ class _ExercisesStepDetailsState extends ConsumerState<ExercisesStepDetails> {
                       width: media.width,
                       height: media.width * 0.43,
                       decoration: BoxDecoration(
-                        color: AppColor.black.withValues(alpha: 0.2),
+                        color: context.appColors.black.withValues(alpha: 0.2),
                         borderRadius: BorderRadius.circular(20),
                       ),
                     ),
@@ -151,10 +151,10 @@ class _ExercisesStepDetailsState extends ConsumerState<ExercisesStepDetails> {
               Text(
                 widget.eObj.title,
                 style: TextStyle(
-                  color: AppColor.black,
+                  color: context.appColors.black,
                   fontSize: 20,
                   fontWeight: FontWeight.w700,
-                  fontFamily: AppStrings.fontFamilyPoppins,
+                  fontFamily: AppConstants.fontFamilyPoppins,
                 ),
               ),
               if (widget.eObj.value.trim().isNotEmpty) ...[
@@ -162,9 +162,9 @@ class _ExercisesStepDetailsState extends ConsumerState<ExercisesStepDetails> {
                 Text(
                   widget.eObj.value,
                   style: TextStyle(
-                    color: AppColor.gray,
+                    color: context.appColors.gray,
                     fontSize: 13,
-                    fontFamily: AppStrings.fontFamilyBody,
+                    fontFamily: AppConstants.fontFamilyBody,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -174,30 +174,30 @@ class _ExercisesStepDetailsState extends ConsumerState<ExercisesStepDetails> {
                 Text(
                   l10n.workoutDescriptions,
                   style: TextStyle(
-                    color: AppColor.black,
+                    color: context.appColors.black,
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
-                    fontFamily: AppStrings.fontFamilyPoppins,
+                    fontFamily: AppConstants.fontFamilyPoppins,
                   ),
                 ),
                 const SizedBox(height: 4),
                 ReadMoreText(
                   description,
                   trimLines: 4,
-                  colorClickableText: AppColor.red,
+                  colorClickableText: context.appColors.red,
                   trimMode: TrimMode.Line,
                   trimCollapsedText: l10n.workoutReadMore,
                   trimExpandedText: l10n.workoutReadLess,
                   style: TextStyle(
-                    color: AppColor.gray,
+                    color: context.appColors.gray,
                     fontSize: 13,
                     fontWeight: FontWeight.w500,
-                    fontFamily: AppStrings.fontFamilyBody,
+                    fontFamily: AppConstants.fontFamilyBody,
                   ),
                   moreStyle: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
-                    color: AppColor.primaryColor4,
+                    color: context.appColors.primaryColor4,
                   ),
                 ),
               ],
@@ -209,19 +209,19 @@ class _ExercisesStepDetailsState extends ConsumerState<ExercisesStepDetails> {
                     Text(
                       l10n.workoutHowToDoIt,
                       style: TextStyle(
-                        color: AppColor.black,
+                        color: context.appColors.black,
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
-                        fontFamily: AppStrings.fontFamilyPoppins,
+                        fontFamily: AppConstants.fontFamilyPoppins,
                       ),
                     ),
                     Text(
                       l10n.workoutStepsCount(stepArr.length),
                       style: TextStyle(
-                        color: AppColor.gray,
+                        color: context.appColors.gray,
                         fontSize: 13,
                         fontWeight: FontWeight.w500,
-                        fontFamily: AppStrings.fontFamilyBody,
+                        fontFamily: AppConstants.fontFamilyBody,
                       ),
                     ),
                   ],
@@ -242,13 +242,13 @@ class _ExercisesStepDetailsState extends ConsumerState<ExercisesStepDetails> {
               ],
               SizedBox(height: media.height * 0.02),
               NormalButton(
-                textColor: AppColor.primaryText,
+                textColor: context.appColors.primaryText,
                 text: l10n.save,
                 onPressed: _saveCompletion,
-                backgroundColor: AppColor.white,
+                backgroundColor: context.appColors.white,
                 widthSize: 315,
                 heightSize: 60,
-                borderColor: AppColor.primaryText,
+                borderColor: context.appColors.primaryText,
                 fontSize: 32,
               ),
               const SizedBox(height: 18),

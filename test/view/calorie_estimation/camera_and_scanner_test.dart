@@ -6,7 +6,6 @@ import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/core/models/river_ai_model.dart';
 import 'package:nutrifix/core/settings/ai_consent.dart';
 import 'package:nutrifix/core/storage/app_storage.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/l10n/app_localizations_en.dart';
 import 'package:nutrifix/river_calories/features/viewmodels/nutrition_controller.dart';
@@ -113,7 +112,8 @@ void main() {
     expect(find.byType(CameraNavView), findsOneWidget);
 
     await tester.tap(
-      find.widgetWithText(NormalButton, AppStrings.caloriesEstimation),
+      find.widgetWithText(
+          NormalButton, AppLocalizationsEn().caloriesEstimation),
     );
     await pumpRoute(tester);
     expectScreenInTab(tester, HomeViewNew, AppRoutes.caloriesTab);

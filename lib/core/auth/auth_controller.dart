@@ -4,8 +4,8 @@ import 'package:nutrifix/app/composition/service_providers.dart';
 import 'package:nutrifix/core/auth/local_auth.dart';
 import 'package:nutrifix/core/data/repositories/authentication_repository.dart';
 import 'package:nutrifix/core/settings/user_data_reset.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 import 'package:nutrifix/core/utils/app_logger.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
 
 /// What the controller is doing right now, for observers that want a busy
 /// signal. The flows themselves report their outcome through their return
@@ -130,7 +130,7 @@ class AuthController extends Notifier<AuthFlowStatus> {
       final bool needsVerification = _auth.emailNeedsVerification;
       try {
         await ref.read(storageProvider).setRaw(
-              AppStrings.onBoardingkey,
+              AppConstants.onBoardingkey,
               true,
             );
       } catch (error) {

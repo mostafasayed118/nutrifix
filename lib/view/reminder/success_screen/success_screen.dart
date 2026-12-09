@@ -54,12 +54,12 @@ class _SuccessScreenState extends State<SuccessScreen>
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColor.white,
+      color: context.appColors.white,
       child: Center(
         child: ScaleTransition(
           scale: _scaleAnimation,
-          child:
-              Icon(Icons.check_circle, color: AppColor.primaryText, size: 120),
+          child: Icon(Icons.check_circle,
+              color: context.appColors.primaryText, size: 120),
         ),
       ),
     );

@@ -28,26 +28,26 @@ class MedicineIcon extends StatelessWidget {
     final Widget icon = switch (medicine.medicineType) {
       'Bottle' => SvgPicture.asset(
           AppAssets.bottleIcon,
-          color: AppColor.primaryText,
+          color: context.appColors.primaryText,
           height: size,
         ),
       'Pill' => SvgPicture.asset(
           AppAssets.pillIcon,
-          color: AppColor.primaryColor4,
+          color: context.appColors.primaryColor4,
           height: size,
         ),
       'Syringe' => SvgPicture.asset(
           AppAssets.syringeIcon,
-          color: AppColor.primaryText,
+          color: context.appColors.primaryText,
           height: size,
         ),
       'Tablet' => SvgPicture.asset(
           AppAssets.tabletIcon,
-          color: AppColor.primaryColor4,
+          color: context.appColors.primaryColor4,
           height: size,
         ),
       // In case of no medicine type icon selection.
-      _ => Icon(Icons.error, color: AppColor.red, size: size),
+      _ => Icon(Icons.error, color: context.appColors.red, size: size),
     };
     return Hero(tag: heroTag(medicine), child: icon);
   }

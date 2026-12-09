@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/meal_planner/models/meal_catalog_item.dart';
 import 'package:nutrifix/widget/find_eat_cell.dart';
@@ -30,10 +30,10 @@ class MealPlannerFindEatSection extends StatelessWidget {
           child: Text(
             l10n.mealPlannerFindSomethingToEat,
             style: TextStyle(
-              color: AppColor.black,
+              color: context.appColors.black,
               fontSize: 18,
               fontWeight: FontWeight.w700,
-              fontFamily: AppStrings.fontFamilyPoppins,
+              fontFamily: AppConstants.fontFamilyPoppins,
             ),
           ),
         ),

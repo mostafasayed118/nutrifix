@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/workout_tracker/models/workout_detail_data.dart';
 import 'package:nutrifix/widget/generate_plans.dart';
@@ -22,7 +22,7 @@ class WorkoutDailyScheduleCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 15),
       decoration: BoxDecoration(
-        color: AppColor.primaryColor4.withValues(alpha: 0.3),
+        color: context.appColors.primaryColor4.withValues(alpha: 0.3),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
@@ -30,24 +30,24 @@ class WorkoutDailyScheduleCard extends StatelessWidget {
         children: [
           Expanded(
             child: Text(
-              AppStrings.dailyWorkout,
+              AppLocalizations.of(context).dailyWorkout,
               style: TextStyle(
-                color: AppColor.black,
+                color: context.appColors.black,
                 fontSize: 15,
                 fontWeight: FontWeight.w600,
-                fontFamily: AppStrings.fontFamilyBody,
+                fontFamily: AppConstants.fontFamilyBody,
               ),
             ),
           ),
           const SizedBox(width: 8),
           NormalButton(
-            textColor: AppColor.primaryText,
-            text: AppStrings.check,
+            textColor: context.appColors.primaryText,
+            text: AppLocalizations.of(context).check,
             onPressed: onCheck,
-            backgroundColor: AppColor.white,
+            backgroundColor: context.appColors.white,
             widthSize: 72,
             heightSize: 32,
-            borderColor: AppColor.primaryText,
+            borderColor: context.appColors.primaryText,
             fontSize: 14,
             fontWeight: FontWeight.w500,
           ),
@@ -86,18 +86,18 @@ class WorkoutUpcomingSection extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              AppStrings.upcomingWorkout,
+              AppLocalizations.of(context).upcomingWorkout,
               style: TextStyle(
-                color: AppColor.black,
+                color: context.appColors.black,
                 fontSize: 18,
                 fontWeight: FontWeight.w700,
-                fontFamily: AppStrings.fontFamilyPoppins,
+                fontFamily: AppConstants.fontFamilyPoppins,
               ),
             ),
           ],
         ),
         if (!hasScheduled)
-          _buildEmptyState()
+          _buildEmptyState(context)
         else ...[
           if (upcomingRows.isNotEmpty)
             ListView.builder(
@@ -116,12 +116,12 @@ class WorkoutUpcomingSection extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                AppStrings.whatDoYouWant,
+                AppLocalizations.of(context).whatDoYouWant,
                 style: TextStyle(
-                  color: AppColor.black,
+                  color: context.appColors.black,
                   fontSize: 18,
                   fontWeight: FontWeight.w700,
-                  fontFamily: AppStrings.fontFamilyPoppins,
+                  fontFamily: AppConstants.fontFamilyPoppins,
                 ),
               ),
             ],
@@ -146,33 +146,33 @@ class WorkoutUpcomingSection extends StatelessWidget {
     );
   }
 
-  Widget _buildEmptyState() {
+  Widget _buildEmptyState(BuildContext context) {
     return Column(
       children: [
         Icon(
           Icons.event_note,
           size: 48,
-          color: AppColor.gray.withValues(alpha: 0.5),
+          color: context.appColors.gray.withValues(alpha: 0.5),
         ),
         const SizedBox(height: 12),
         Text(
           l10n.workoutScheduleEmpty,
           style: TextStyle(
-            color: AppColor.gray,
+            color: context.appColors.gray,
             fontSize: 16,
             fontWeight: FontWeight.w500,
-            fontFamily: AppStrings.fontFamilyPoppins,
+            fontFamily: AppConstants.fontFamilyPoppins,
           ),
         ),
         const SizedBox(height: 16),
         NormalButton(
-          textColor: AppColor.primaryText,
+          textColor: context.appColors.primaryText,
           text: l10n.workoutAddSchedule,
           onPressed: onAddSchedule,
-          backgroundColor: AppColor.white,
+          backgroundColor: context.appColors.white,
           widthSize: 180,
           heightSize: 50,
-          borderColor: AppColor.primaryText,
+          borderColor: context.appColors.primaryText,
           fontSize: 18,
         ),
         const SizedBox(height: 20),
@@ -202,10 +202,10 @@ class WorkoutPlanGeneratorSection extends StatelessWidget {
             Text(
               l10n.workoutPlanGenerator,
               style: TextStyle(
-                color: AppColor.black,
+                color: context.appColors.black,
                 fontSize: 18,
                 fontWeight: FontWeight.w700,
-                fontFamily: AppStrings.fontFamilyPoppins,
+                fontFamily: AppConstants.fontFamilyPoppins,
               ),
             ),
           ],

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/meal_planner/models/meal_catalog_item.dart';
 import 'package:nutrifix/widget/normal_button.dart';
 
@@ -22,8 +23,8 @@ class MealRecommendCell extends StatelessWidget {
       margin: const EdgeInsets.all(5),
       decoration: BoxDecoration(
         color: isEvent
-            ? AppColor.primaryColor4.withValues(alpha: 0.3)
-            : AppColor.primaryColor7.withValues(alpha: 0.3),
+            ? context.appColors.primaryColor4.withValues(alpha: 0.3)
+            : context.appColors.primaryColor7.withValues(alpha: 0.3),
         borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
@@ -55,10 +56,10 @@ class MealRecommendCell extends StatelessWidget {
             child: Text(
               fObj.name,
               style: TextStyle(
-                color: AppColor.black,
+                color: context.appColors.black,
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
-                fontFamily: AppStrings.fontFamilyPoppins,
+                fontFamily: AppConstants.fontFamilyPoppins,
               ),
             ),
           ),
@@ -68,7 +69,7 @@ class MealRecommendCell extends StatelessWidget {
             child: Text(
               "${fObj.size} | ${fObj.time} | ${fObj.kcal}",
               style: TextStyle(
-                color: AppColor.gray,
+                color: context.appColors.gray,
                 fontSize: 12,
                 fontWeight: FontWeight.w500,
               ),
@@ -80,15 +81,17 @@ class MealRecommendCell extends StatelessWidget {
             child: Align(
               alignment: Alignment.center,
               child: NormalButton(
-                textColor: AppColor.onPrimary,
-                text: AppStrings.view,
+                textColor: context.appColors.onPrimary,
+                text: AppLocalizations.of(context).view,
                 onPressed: onPressed,
-                backgroundColor:
-                    isEvent ? AppColor.primaryColor4 : AppColor.primarySurface,
+                backgroundColor: isEvent
+                    ? context.appColors.primaryColor4
+                    : context.appColors.primarySurface,
                 widthSize: 110,
                 heightSize: 36,
-                borderColor:
-                    isEvent ? AppColor.primaryColor4 : AppColor.primarySurface,
+                borderColor: isEvent
+                    ? context.appColors.primaryColor4
+                    : context.appColors.primarySurface,
                 fontSize: 13,
               ),
             ),

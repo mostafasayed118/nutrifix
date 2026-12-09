@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/core/settings/ai_consent.dart';
 import 'package:nutrifix/core/storage/app_storage.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/l10n/app_localizations_en.dart';
 import 'package:nutrifix/view/calorie_estimation/camera_nav.dart';
@@ -132,13 +131,13 @@ void main() {
     expect(
       hubLabels(tester, SelectView),
       <String>[
-        AppStrings.home,
-        AppStrings.workoutTracker,
-        AppStrings.mealPlanner,
-        AppStrings.sleepTracker,
-        AppStrings.progressTracker,
-        AppStrings.caloriesEstimation,
-        AppStrings.reminder,
+        AppLocalizationsEn().home,
+        AppLocalizationsEn().workoutTracker,
+        AppLocalizationsEn().mealPlanner,
+        AppLocalizationsEn().sleepTracker,
+        AppLocalizationsEn().progressTracker,
+        AppLocalizationsEn().caloriesEstimation,
+        AppLocalizationsEn().reminder,
       ],
     );
     expect(
@@ -164,7 +163,10 @@ void main() {
     expect(find.byType(CameraNavView), findsOneWidget);
     expect(
       hubLabels(tester, CameraNavView),
-      <String>[AppStrings.progressTracker, AppStrings.caloriesEstimation],
+      <String>[
+        AppLocalizationsEn().progressTracker,
+        AppLocalizationsEn().caloriesEstimation
+      ],
     );
     expect(
       hubLabels(tester, CameraNavView),

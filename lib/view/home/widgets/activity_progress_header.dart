@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
 
 class ActivityProgressHeader extends StatelessWidget {
   const ActivityProgressHeader({
@@ -24,22 +25,22 @@ class ActivityProgressHeader extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              AppStrings.activityProgress,
+              AppLocalizations.of(context).activityProgress,
               style: TextStyle(
-                color: AppColor.black,
+                color: context.appColors.black,
                 fontSize: 18,
                 fontWeight: FontWeight.w700,
-                fontFamily: AppStrings.fontFamilyPoppins,
+                fontFamily: AppConstants.fontFamilyPoppins,
               ),
             ),
             const SizedBox(height: 4),
             Text(
-              '${AppStrings.todayTarget}: $target',
+              '${AppLocalizations.of(context).todayTarget}: $target',
               style: TextStyle(
-                color: AppColor.gray,
+                color: context.appColors.gray,
                 fontSize: 12,
                 fontWeight: FontWeight.w500,
-                fontFamily: AppStrings.fontFamilyBody,
+                fontFamily: AppConstants.fontFamilyBody,
               ),
             ),
           ],
@@ -48,44 +49,49 @@ class ActivityProgressHeader extends StatelessWidget {
           height: 30,
           padding: const EdgeInsets.symmetric(horizontal: 8),
           decoration: BoxDecoration(
-            color: AppColor.white,
+            color: context.appColors.white,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: AppColor.primaryBorder),
+            border: Border.all(color: context.appColors.primaryBorder),
           ),
           child: DropdownButtonHideUnderline(
             child: DropdownButton(
-              value: monthly ? AppStrings.monthly : AppStrings.weekly,
-              items: [AppStrings.weekly, AppStrings.monthly]
+              value: monthly
+                  ? AppLocalizations.of(context).monthly
+                  : AppLocalizations.of(context).weekly,
+              items: [
+                AppLocalizations.of(context).weekly,
+                AppLocalizations.of(context).monthly
+              ]
                   .map(
                     (name) => DropdownMenuItem(
                       value: name,
                       child: Text(
                         name,
                         style: TextStyle(
-                          color: AppColor.gray,
+                          color: context.appColors.gray,
                           fontSize: 14,
                           fontWeight: FontWeight.w500,
-                          fontFamily: AppStrings.fontFamilyBody,
+                          fontFamily: AppConstants.fontFamilyBody,
                         ),
                       ),
                     ),
                   )
                   .toList(),
               onChanged: (value) {
-                onRangeChanged(value == AppStrings.monthly);
+                onRangeChanged(value == AppLocalizations.of(context).monthly);
               },
               icon: Icon(
                 Icons.expand_more,
-                color: AppColor.primaryText,
+                color: context.appColors.primaryText,
               ),
               hint: Text(
-                AppStrings.weekly,
+                AppLocalizations.of(context).weekly,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: AppColor.primaryText,
+                  color: context.appColors.primaryText,
                   fontSize: 14,
                   fontWeight: FontWeight.w500,
-                  fontFamily: AppStrings.fontFamilyBody,
+                  fontFamily: AppConstants.fontFamilyBody,
                 ),
               ),
             ),

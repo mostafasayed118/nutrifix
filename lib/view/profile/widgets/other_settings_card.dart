@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/widget/setting_row.dart';
 
@@ -33,10 +33,10 @@ class OtherSettingsCard extends StatelessWidget {
         horizontal: 15,
       ),
       decoration: BoxDecoration(
-        color: AppColor.white,
+        color: context.appColors.white,
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
-          BoxShadow(color: AppColor.shadow, blurRadius: 2),
+          BoxShadow(color: context.appColors.shadow, blurRadius: 2),
         ],
       ),
       child: Column(
@@ -45,10 +45,10 @@ class OtherSettingsCard extends StatelessWidget {
           Text(
             l10n.other,
             style: TextStyle(
-              color: AppColor.black,
+              color: context.appColors.black,
               fontSize: 16,
               fontWeight: FontWeight.w700,
-              fontFamily: AppStrings.fontFamilyBody,
+              fontFamily: AppConstants.fontFamilyBody,
             ),
           ),
           const SizedBox(height: 8),
@@ -94,15 +94,15 @@ class OtherSettingsCard extends StatelessWidget {
                   child: Text(
                     l10n.darkMode,
                     style: TextStyle(
-                      color: AppColor.black,
+                      color: context.appColors.black,
                       fontSize: 12,
-                      fontFamily: AppStrings.fontFamilyBody,
+                      fontFamily: AppConstants.fontFamilyBody,
                     ),
                   ),
                 ),
                 Switch(
                   value: isDark,
-                  activeThumbColor: AppColor.primaryColor1,
+                  activeThumbColor: context.appColors.primaryColor1,
                   onChanged: onDarkModeChanged,
                 ),
               ],

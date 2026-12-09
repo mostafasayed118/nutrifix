@@ -116,17 +116,13 @@ void main() {
   setUp(() async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
     await AppStorage().erase();
-    AppColor.isDark = false;
     l10nHubWorkoutLabel = AppLocalizationsEn().mainTabWorkout;
-  });
-
-  tearDown(() {
-    AppColor.isDark = false;
   });
 
   Future<void> pumpApp(
     WidgetTester tester, {
     Locale locale = const Locale('en'),
+    bool dark = false,
   }) async {
     tester.view.physicalSize = const Size(900, 1800);
     tester.view.devicePixelRatio = 1.0;
@@ -138,6 +134,10 @@ void main() {
 
     await tester.pumpApp(
       MaterialApp(
+        theme: ThemeData(
+          brightness: dark ? Brightness.dark : Brightness.light,
+          extensions: [dark ? AppColorTheme.dark : AppColorTheme.light],
+        ),
         navigatorKey: AppRoutes.rootNavigatorKey,
         locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -281,8 +281,7 @@ void main() {
       testWidgets(
           'renders without overflow at ${entry.key} '
           '${dark ? 'dark' : 'light'}', (tester) async {
-        AppColor.isDark = dark;
-        await pumpApp(tester);
+        await pumpApp(tester, dark: dark);
         await _openWorkoutHub(tester);
 
         expect(tester.takeException(), isNull);

@@ -5,7 +5,6 @@ import 'package:nutrifix/common/common.dart';
 import 'package:nutrifix/core/ui/app_bar.dart';
 import 'package:nutrifix/core/ui/app_feedback.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/workout_tracker/add_schedule_view.dart';
 import 'package:nutrifix/view/workout_tracker/models/workout_schedule_entry.dart';
@@ -153,14 +152,15 @@ class _WorkoutScheduleViewState extends ConsumerState<WorkoutScheduleView> {
     final dayEntries =
         ref.watch(workoutScheduleProvider).byDate(_selectedDateAppBBar);
     return Scaffold(
-      appBar: appBar(
+      appBar: context.appBar(
         leading: appBarBackButton(
           semanticLabel: l10n.back,
           onTap: () {
             Navigator.pop(context);
           },
         ),
-        title: appBarTitle(AppStrings.workoutSchedule),
+        title:
+            context.appBarTitle(AppLocalizations.of(context).workoutSchedule),
         actions: [
           appBarMoreButton(
             semanticLabel: l10n.workoutMoreOptions,
@@ -203,21 +203,22 @@ class _WorkoutScheduleViewState extends ConsumerState<WorkoutScheduleView> {
               height: 55,
               decoration: BoxDecoration(
                 gradient: LinearGradient(
-                  colors: AppColor.primaryG1,
+                  colors: context.appColors.primaryG1,
                   begin: Alignment.bottomCenter,
                   end: Alignment.topCenter,
                 ),
                 borderRadius: BorderRadius.circular(27.5),
                 boxShadow: [
                   BoxShadow(
-                    color: AppColor.shadow,
+                    color: context.appColors.shadow,
                     blurRadius: 5,
                     offset: const Offset(0, 2),
                   ),
                 ],
               ),
               alignment: Alignment.center,
-              child: Icon(Icons.add, size: 20, color: AppColor.onPrimary),
+              child:
+                  Icon(Icons.add, size: 20, color: context.appColors.onPrimary),
             ),
           ),
         ),

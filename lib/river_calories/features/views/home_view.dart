@@ -17,16 +17,17 @@ class HomeViewNew extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final NutritionState state = ref.watch(nutritionProvider);
     return Scaffold(
-      appBar: appBar(
+      appBar: context.appBar(
         leading: appBarBackButton(
           onTap: () {
             AppRoutes.pop(context);
           },
         ),
-        title: appBarTitle(l10n.aiCaloriesScannerTitle, fontSize: 18),
+        title: context.appBarTitle(l10n.aiCaloriesScannerTitle, fontSize: 18),
         actions: [
           IconButton(
-            icon: Icon(Icons.list, color: AppColor.primaryText, size: 30),
+            icon: Icon(Icons.list,
+                color: context.appColors.primaryText, size: 30),
             onPressed: () {
               AppRoutes.navigate(context, AppRoutes.nutritionSavedRequests);
             },
@@ -38,7 +39,7 @@ class HomeViewNew extends ConsumerWidget {
           ),
         ],
       ),
-      backgroundColor: AppColor.backgroundColor,
+      backgroundColor: context.appColors.backgroundColor,
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -46,31 +47,31 @@ class HomeViewNew extends ConsumerWidget {
             const SizedBox(width: 300, child: AiModelDropdown()),
             const SizedBox(height: 20),
             NormalButton(
-              textColor: AppColor.primaryText,
+              textColor: context.appColors.primaryText,
               text: l10n.aiCaloriesCaptureImage,
               onPressed: () =>
                   ref.read(nutritionProvider.notifier).captureImage(
                         context,
                         navigatorId: AppRoutes.navigatorIdOf(context),
                       ),
-              backgroundColor: AppColor.white,
+              backgroundColor: context.appColors.white,
               widthSize: 300,
               heightSize: 60,
-              borderColor: AppColor.primaryText,
+              borderColor: context.appColors.primaryText,
               fontSize: 22,
             ),
             const SizedBox(height: 20),
             NormalButton(
-              textColor: AppColor.primaryText,
+              textColor: context.appColors.primaryText,
               text: l10n.aiCaloriesLoadGallery,
               onPressed: () => ref.read(nutritionProvider.notifier).loadImage(
                     context,
                     navigatorId: AppRoutes.navigatorIdOf(context),
                   ),
-              backgroundColor: AppColor.white,
+              backgroundColor: context.appColors.white,
               widthSize: 300,
               heightSize: 60,
-              borderColor: AppColor.primaryText,
+              borderColor: context.appColors.primaryText,
               fontSize: 22,
             ),
             const SizedBox(height: 20),

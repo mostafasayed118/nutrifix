@@ -4,8 +4,8 @@ import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/core/ui/app_bar.dart';
 import 'package:nutrifix/core/ui/app_feedback.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 import 'package:nutrifix/core/utils/app_logger.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/notification/local_notification_service.dart';
 import 'package:nutrifix/view/sleep_tracker/models/sleep_alarm.dart';
@@ -193,17 +193,17 @@ class _SleepScheduleViewState extends ConsumerState<SleepScheduleView> {
     var media = MediaQuery.of(context).size;
     final tonightAlarm = _tonightAlarm(_alarms, DateTime.now());
     return Scaffold(
-      appBar: appBar(
+      appBar: context.appBar(
         leading: appBarBackButton(
           semanticLabel: l10n.back,
           onTap: () {
             Navigator.pop(context);
           },
         ),
-        title: appBarTitle(
+        title: context.appBarTitle(
           l10n.sleepSchedule,
           fontSize: 16,
-          fontFamily: AppStrings.fontFamilyBody,
+          fontFamily: AppConstants.fontFamilyBody,
         ),
         actions: [
           appBarMoreButton(
@@ -231,10 +231,10 @@ class _SleepScheduleViewState extends ConsumerState<SleepScheduleView> {
                   child: Text(
                     l10n.sleepYourSchedule,
                     style: TextStyle(
-                      color: AppColor.black,
+                      color: context.appColors.black,
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
-                      fontFamily: AppStrings.fontFamilyPoppins,
+                      fontFamily: AppConstants.fontFamilyPoppins,
                     ),
                   ),
                 ),
@@ -277,21 +277,22 @@ class _SleepScheduleViewState extends ConsumerState<SleepScheduleView> {
               height: 55,
               decoration: BoxDecoration(
                 gradient: LinearGradient(
-                  colors: AppColor.primaryG1,
+                  colors: context.appColors.primaryG1,
                   begin: Alignment.bottomCenter,
                   end: Alignment.topCenter,
                 ),
                 borderRadius: BorderRadius.circular(27.5),
                 boxShadow: [
                   BoxShadow(
-                    color: AppColor.shadow,
+                    color: context.appColors.shadow,
                     blurRadius: 5,
                     offset: const Offset(0, 2),
                   ),
                 ],
               ),
               alignment: Alignment.center,
-              child: Icon(Icons.add, size: 20, color: AppColor.onPrimary),
+              child:
+                  Icon(Icons.add, size: 20, color: context.appColors.onPrimary),
             ),
           ),
         ),

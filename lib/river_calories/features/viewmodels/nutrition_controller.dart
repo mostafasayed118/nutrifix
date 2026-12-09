@@ -4,10 +4,11 @@ import 'package:image_picker/image_picker.dart';
 import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/app/composition/service_providers.dart';
 import 'package:nutrifix/core/settings/ai_consent.dart';
+import 'package:nutrifix/core/settings/locale_controller.dart';
 import 'package:nutrifix/core/storage/storage.dart';
 import 'package:nutrifix/core/ui/app_feedback.dart';
 import 'package:nutrifix/core/utils/app_logger.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/river_calories/features/models/nutrition_model.dart';
 import 'package:nutrifix/river_calories/features/services/nutrition_ai_service.dart';
 import 'package:nutrifix/river_calories/features/widgets/error_dialog.dart';
@@ -51,6 +52,8 @@ class NutritionControllerNew extends Notifier<NutritionState> {
 
   final ImagePicker _picker = ImagePicker();
   Storage get _storage => ref.read(storageProvider);
+
+  AppLocalizations get _l10n => ref.read(appLocalizationsProvider);
 
   late NutritionAiService _aiService;
 
@@ -121,11 +124,11 @@ class NutritionControllerNew extends Notifier<NutritionState> {
     final epoch = _accountEpoch;
     NutritionModelNew? parsed;
     try {
-      final result = await _aiService.getNutritionValues(file);
+      final result = await _aiService.getNutritionValues(file, l10n: _l10n);
       if (epoch != _accountEpoch || !ref.mounted) {
         return;
       }
-      parsed = NutritionModelNew.fromMap(result);
+      parsed = NutritionModelNew.fromMap(result, l10n: _l10n);
       state = state.copyWith(nutritionData: parsed);
     } catch (e) {
       if (epoch != _accountEpoch || !ref.mounted) {
@@ -157,7 +160,7 @@ class NutritionControllerNew extends Notifier<NutritionState> {
           request.description == current.description,
     );
     if (alreadySaved) {
-      _showSuccess(AppStrings.aiCaloriesRequestSaved);
+      _showSuccess(_l10n.aiCaloriesRequestSaved);
       return true;
     }
     final epoch = _accountEpoch;
@@ -173,13 +176,13 @@ class NutritionControllerNew extends Notifier<NutritionState> {
         requestsStorageKey,
         saved.map((request) => request.toMap()).toList(),
       );
-      _showFailure(AppStrings.aiSaveFailed);
+      _showFailure(_l10n.aiSaveFailed);
       return false;
     }
     if (epoch != _accountEpoch || !ref.mounted) {
       return false;
     }
-    _showSuccess(AppStrings.aiCaloriesRequestSaved);
+    _showSuccess(_l10n.aiCaloriesRequestSaved);
     return true;
   }
 
@@ -202,13 +205,13 @@ class NutritionControllerNew extends Notifier<NutritionState> {
         requestsStorageKey,
         saved.map((request) => request.toMap()).toList(),
       );
-      _showFailure(AppStrings.aiDeleteFailed);
+      _showFailure(_l10n.aiDeleteFailed);
       return false;
     }
     if (epoch != _accountEpoch || !ref.mounted) {
       return false;
     }
-    _showSuccess(AppStrings.aiCaloriesRequestDeleted);
+    _showSuccess(_l10n.aiCaloriesRequestDeleted);
     return true;
   }
 
@@ -237,11 +240,11 @@ class NutritionControllerNew extends Notifier<NutritionState> {
   }
 
   void _showSuccess(String message) {
-    showAppSnackBar(AppStrings.commonSuccess, message);
+    showAppSnackBar(_l10n.commonSuccess, message);
   }
 
   void _showFailure(String message) {
-    showAppSnackBar(AppStrings.commonError, message, success: false);
+    showAppSnackBar(_l10n.commonError, message, success: false);
   }
 
   List<NutritionModelNew> _readSavedRequests() {
@@ -277,8 +280,8 @@ class NutritionControllerNew extends Notifier<NutritionState> {
 
   void _showNoImageSelected() {
     showAppSnackBar(
-      AppStrings.commonError,
-      AppStrings.aiCaloriesNoImageSelected,
+      _l10n.commonError,
+      _l10n.aiCaloriesNoImageSelected,
       success: false,
       duration: const Duration(seconds: 4),
       margin: 20,
@@ -287,7 +290,7 @@ class NutritionControllerNew extends Notifier<NutritionState> {
 
   void _showAnalysisFailed() {
     showAppDialog(
-      ErrorDialogNew(message: AppStrings.aiCaloriesAnalysisFailed),
+      ErrorDialogNew(message: _l10n.aiCaloriesAnalysisFailed),
     );
   }
 }

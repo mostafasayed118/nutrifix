@@ -7,7 +7,7 @@ import 'package:nutrifix/core/settings/local_profile.dart';
 import 'package:nutrifix/core/ui/app_feedback.dart';
 import 'package:nutrifix/core/utils/app_assets.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/widget/normal_button.dart';
 
@@ -19,10 +19,10 @@ class WelcomeView extends ConsumerWidget {
     var media = MediaQuery.of(context).size;
     final storedName = LocalProfile.read()['fullName']?.toString().trim() ?? '';
     final greeting = storedName.isEmpty
-        ? AppStrings.welcome
-        : '${AppStrings.welcome}, $storedName';
+        ? AppLocalizations.of(context).welcome
+        : '${AppLocalizations.of(context).welcome}, $storedName';
     return Scaffold(
-      backgroundColor: AppColor.backgroundColor,
+      backgroundColor: context.appColors.backgroundColor,
       body: SingleChildScrollView(
         child: SafeArea(
           bottom: false,
@@ -38,12 +38,12 @@ class WelcomeView extends ConsumerWidget {
               children: [
                 const SizedBox(height: 20),
                 Text(
-                  AppStrings.titleWelcome,
+                  AppLocalizations.of(context).titleWelcome,
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    color: AppColor.primaryText,
+                    color: context.appColors.primaryText,
                     fontSize: 25,
-                    fontFamily: AppStrings.fontFamilyPoppins,
+                    fontFamily: AppConstants.fontFamilyPoppins,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -58,27 +58,27 @@ class WelcomeView extends ConsumerWidget {
                 Text(
                   greeting,
                   style: TextStyle(
-                    color: AppColor.primaryColor2,
+                    color: context.appColors.primaryColor2,
                     fontSize: 30,
                     fontWeight: FontWeight.w700,
-                    fontFamily: AppStrings.fontFamilyPoppins,
+                    fontFamily: AppConstants.fontFamilyPoppins,
                   ),
                 ),
                 const SizedBox(height: 10),
                 Text(
-                  AppStrings.subWelcome,
+                  AppLocalizations.of(context).subWelcome,
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    color: AppColor.primaryText,
+                    color: context.appColors.primaryText,
                     fontSize: 15,
                     fontWeight: FontWeight.w500,
-                    fontFamily: AppStrings.fontFamilyPoppins,
+                    fontFamily: AppConstants.fontFamilyPoppins,
                   ),
                 ),
                 const SizedBox(height: 50),
                 NormalButton(
-                  textColor: AppColor.onPrimary,
-                  text: AppStrings.goToHome,
+                  textColor: context.appColors.onPrimary,
+                  text: AppLocalizations.of(context).goToHome,
                   onPressed: () async {
                     final l10n = AppLocalizations.of(context);
                     final verified = await ref
@@ -101,10 +101,10 @@ class WelcomeView extends ConsumerWidget {
                     }
                     AppRoutes.restart(context, AppRoutes.mainTab);
                   },
-                  backgroundColor: AppColor.primarySurface,
+                  backgroundColor: context.appColors.primarySurface,
                   widthSize: 330,
                   heightSize: 61,
-                  borderColor: AppColor.primarySurface,
+                  borderColor: context.appColors.primarySurface,
                   fontSize: 32,
                 ),
               ],

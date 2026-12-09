@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 
 /// Asks where the new progress photo should come from.
@@ -10,7 +10,7 @@ Future<ImageSource?> showPhotoSourceSheet(BuildContext context) {
     // Keep the sheet readable on tablets instead of stretching it full width.
     constraints: const BoxConstraints(maxWidth: 640),
     context: context,
-    backgroundColor: AppColor.white,
+    backgroundColor: context.appColors.white,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
     ),
@@ -28,7 +28,7 @@ Future<ImageSource?> showPhotoSourceSheet(BuildContext context) {
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: AppColor.secondaryColor2,
+                    color: context.appColors.secondaryColor2,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -37,10 +37,10 @@ Future<ImageSource?> showPhotoSourceSheet(BuildContext context) {
               Text(
                 sheetL10n.photoProgressAddPhoto,
                 style: TextStyle(
-                  color: AppColor.black,
+                  color: context.appColors.black,
                   fontSize: 18,
                   fontWeight: FontWeight.w700,
-                  fontFamily: AppStrings.fontFamilyPoppins,
+                  fontFamily: AppConstants.fontFamilyPoppins,
                 ),
               ),
               const SizedBox(height: 8),
@@ -48,13 +48,13 @@ Future<ImageSource?> showPhotoSourceSheet(BuildContext context) {
                 contentPadding: EdgeInsets.zero,
                 leading: Icon(
                   Icons.photo_camera_outlined,
-                  color: AppColor.primaryText,
+                  color: context.appColors.primaryText,
                 ),
                 title: Text(
                   sheetL10n.photoProgressCamera,
                   style: TextStyle(
-                    color: AppColor.black,
-                    fontFamily: AppStrings.fontFamilyBody,
+                    color: context.appColors.black,
+                    fontFamily: AppConstants.fontFamilyBody,
                   ),
                 ),
                 onTap: () => Navigator.pop(context, ImageSource.camera),
@@ -63,13 +63,13 @@ Future<ImageSource?> showPhotoSourceSheet(BuildContext context) {
                 contentPadding: EdgeInsets.zero,
                 leading: Icon(
                   Icons.photo_library_outlined,
-                  color: AppColor.primaryText,
+                  color: context.appColors.primaryText,
                 ),
                 title: Text(
                   sheetL10n.photoProgressGallery,
                   style: TextStyle(
-                    color: AppColor.black,
-                    fontFamily: AppStrings.fontFamilyBody,
+                    color: context.appColors.black,
+                    fontFamily: AppConstants.fontFamilyBody,
                   ),
                 ),
                 onTap: () => Navigator.pop(context, ImageSource.gallery),

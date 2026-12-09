@@ -10,18 +10,22 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../support/pump_app.dart';
 import '../../support/temp_storage.dart';
 
-Future<void> _pumpBmi(WidgetTester tester) async {
+Future<void> _pumpBmi(WidgetTester tester, {bool dark = false}) async {
   tester.view.physicalSize = const Size(800, 1600);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
 
   await tester.pumpApp(
-    const MaterialApp(
-      locale: Locale('en'),
+    MaterialApp(
+      theme: ThemeData(
+        brightness: dark ? Brightness.dark : Brightness.light,
+        extensions: [dark ? AppColorTheme.dark : AppColorTheme.light],
+      ),
+      locale: const Locale('en'),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: [Locale('en'), Locale('ar')],
-      home: HomePageBmi(),
+      supportedLocales: const [Locale('en'), Locale('ar')],
+      home: const HomePageBmi(),
     ),
   );
   await tester.pump();
@@ -41,8 +45,6 @@ void main() {
 
   testWidgets('renders the 100 cm height default in light and dark',
       (tester) async {
-    addTearDown(() => AppColor.isDark = false);
-
     await _pumpBmi(tester);
     expect(
       tester
@@ -53,8 +55,7 @@ void main() {
       '100',
     );
 
-    AppColor.isDark = true;
-    await _pumpBmi(tester);
+    await _pumpBmi(tester, dark: true);
     final heightValue = tester.widget<Text>(
       find.byKey(const ValueKey<String>('bmi-height-value')),
     );

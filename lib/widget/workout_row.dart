@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/workout_tracker/models/workout_schedule_entry.dart';
 import 'package:simple_animation_progress_bar/simple_animation_progress_bar.dart';
@@ -23,9 +23,9 @@ class WorkoutRow extends StatelessWidget {
       margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 2),
       padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 15),
       decoration: BoxDecoration(
-        color: AppColor.white,
+        color: context.appColors.white,
         borderRadius: BorderRadius.circular(20),
-        boxShadow: [BoxShadow(color: AppColor.shadow, blurRadius: 2)],
+        boxShadow: [BoxShadow(color: context.appColors.shadow, blurRadius: 2)],
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -47,10 +47,10 @@ class WorkoutRow extends StatelessWidget {
                 Text(
                   entry.title,
                   style: TextStyle(
-                    color: AppColor.black,
+                    color: context.appColors.black,
                     fontSize: 14,
                     fontWeight: FontWeight.w500,
-                    fontFamily: AppStrings.fontFamilyPoppins,
+                    fontFamily: AppConstants.fontFamilyPoppins,
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -58,9 +58,9 @@ class WorkoutRow extends StatelessWidget {
                   '$kcalText | '
                   '${l10n.workoutRowDurationMinutes(entry.durationMinutes?.toString() ?? '--')}',
                   style: TextStyle(
-                    color: AppColor.gray,
+                    color: context.appColors.gray,
                     fontSize: 12,
-                    fontFamily: AppStrings.fontFamilyBody,
+                    fontFamily: AppConstants.fontFamilyBody,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -68,15 +68,15 @@ class WorkoutRow extends StatelessWidget {
                 SimpleAnimationProgressBar(
                   height: 15,
                   width: media.width * 0.5,
-                  backgroundColor: AppColor.lightGray,
-                  foregroundColor: AppColor.primaryColor1,
+                  backgroundColor: context.appColors.lightGray,
+                  foregroundColor: context.appColors.primaryColor1,
                   ratio: entry.done ? 1.0 : 0.0,
                   direction: Axis.horizontal,
                   curve: Curves.fastLinearToSlowEaseIn,
                   duration: const Duration(seconds: 5),
                   borderRadius: BorderRadius.circular(7.5),
                   gradientColor: LinearGradient(
-                    colors: AppColor.primaryG5,
+                    colors: context.appColors.primaryG5,
                     begin: Alignment.centerLeft,
                     end: Alignment.centerRight,
                   ),

@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/core/utils/app_assets.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
 
 /// App bar of the workout tracker with its back and overflow actions.
 class WorkoutTrackerTopBar extends StatelessWidget {
@@ -36,12 +37,12 @@ class WorkoutTrackerTopBar extends StatelessWidget {
         ),
       ),
       title: Text(
-        AppStrings.workoutTracker,
+        AppLocalizations.of(context).workoutTracker,
         style: TextStyle(
-          color: AppColor.onPrimary,
+          color: context.appColors.onPrimary,
           fontSize: 20,
           fontWeight: FontWeight.w700,
-          fontFamily: AppStrings.fontFamilyPoppins,
+          fontFamily: AppConstants.fontFamilyPoppins,
         ),
       ),
       actions: [
@@ -101,15 +102,15 @@ class WorkoutChartSliver extends StatelessWidget {
         child: LineChart(
           LineChartData(
             lineTouchData: const LineTouchData(enabled: false),
-            lineBarsData: _lineBarsData(),
+            lineBarsData: _lineBarsData(context),
             minY: 0,
             maxY: chartMaxY,
             titlesData: FlTitlesData(
               show: true,
               leftTitles: const AxisTitles(),
               topTitles: const AxisTitles(),
-              bottomTitles: AxisTitles(sideTitles: _bottomTitles),
-              rightTitles: AxisTitles(sideTitles: _rightTitles),
+              bottomTitles: AxisTitles(sideTitles: _bottomTitles(context)),
+              rightTitles: AxisTitles(sideTitles: _rightTitles(context)),
             ),
             gridData: FlGridData(
               show: true,
@@ -118,7 +119,7 @@ class WorkoutChartSliver extends StatelessWidget {
               drawVerticalLine: false,
               getDrawingHorizontalLine: (value) {
                 return FlLine(
-                  color: AppColor.white.withValues(alpha: 0.15),
+                  color: context.appColors.white.withValues(alpha: 0.15),
                   strokeWidth: 2,
                 );
               },
@@ -133,11 +134,11 @@ class WorkoutChartSliver extends StatelessWidget {
     );
   }
 
-  List<LineChartBarData> _lineBarsData() => [
-        _barData(weeklyCounts, AppColor.white, 4),
+  List<LineChartBarData> _lineBarsData(BuildContext context) => [
+        _barData(weeklyCounts, context.appColors.white, 4),
         _barData(
           doneCounts,
-          AppColor.white.withValues(alpha: 0.5),
+          context.appColors.white.withValues(alpha: 0.5),
           2,
         ),
       ];
@@ -157,62 +158,66 @@ class WorkoutChartSliver extends StatelessWidget {
     );
   }
 
-  SideTitles get _rightTitles => SideTitles(
-        getTitlesWidget: _rightTitleWidgets,
+  SideTitles _rightTitles(BuildContext context) => SideTitles(
+        getTitlesWidget: (value, meta) =>
+            _rightTitleWidgets(context, value, meta),
         showTitles: true,
         interval: 1,
         reservedSize: 24,
       );
 
-  Widget _rightTitleWidgets(double value, TitleMeta meta) {
+  Widget _rightTitleWidgets(
+      BuildContext context, double value, TitleMeta meta) {
     return Text(
       value.toInt().toString(),
       style: TextStyle(
-        color: AppColor.white,
+        color: context.appColors.white,
         fontSize: 12,
-        fontFamily: AppStrings.fontFamilyBody,
+        fontFamily: AppConstants.fontFamilyBody,
         fontWeight: FontWeight.w500,
       ),
       textAlign: TextAlign.center,
     );
   }
 
-  SideTitles get _bottomTitles => SideTitles(
+  SideTitles _bottomTitles(BuildContext context) => SideTitles(
         showTitles: true,
         reservedSize: 32,
         interval: 1,
-        getTitlesWidget: _bottomTitleWidgets,
+        getTitlesWidget: (value, meta) =>
+            _bottomTitleWidgets(context, value, meta),
       );
 
-  Widget _bottomTitleWidgets(double value, TitleMeta meta) {
+  Widget _bottomTitleWidgets(
+      BuildContext context, double value, TitleMeta meta) {
     var style = TextStyle(
-      color: AppColor.white,
+      color: context.appColors.white,
       fontSize: 12,
-      fontFamily: AppStrings.fontFamilyBody,
+      fontFamily: AppConstants.fontFamilyBody,
       fontWeight: FontWeight.w500,
     );
     Widget text;
     switch (value.toInt()) {
       case 1:
-        text = Text(AppStrings.sunday, style: style);
+        text = Text(AppLocalizations.of(context).sunday, style: style);
         break;
       case 2:
-        text = Text(AppStrings.monday, style: style);
+        text = Text(AppLocalizations.of(context).monday, style: style);
         break;
       case 3:
-        text = Text(AppStrings.tuesday, style: style);
+        text = Text(AppLocalizations.of(context).tuesday, style: style);
         break;
       case 4:
-        text = Text(AppStrings.wednesday, style: style);
+        text = Text(AppLocalizations.of(context).wednesday, style: style);
         break;
       case 5:
-        text = Text(AppStrings.thursday, style: style);
+        text = Text(AppLocalizations.of(context).thursday, style: style);
         break;
       case 6:
-        text = Text(AppStrings.friday, style: style);
+        text = Text(AppLocalizations.of(context).friday, style: style);
         break;
       case 7:
-        text = Text(AppStrings.saturday, style: style);
+        text = Text(AppLocalizations.of(context).saturday, style: style);
         break;
       default:
         text = const Text('');

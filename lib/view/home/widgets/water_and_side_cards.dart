@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:nutrifix/core/utils/app_assets.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/home/dashboard_stats.dart';
 import 'package:nutrifix/view/home/widgets/water_intake_card.dart';
@@ -47,10 +47,10 @@ class WaterAndSideCards extends StatelessWidget {
                 width: double.maxFinite,
                 height: (contentWidth * 0.47).clamp(200.0, 320.0),
                 decoration: BoxDecoration(
-                  color: AppColor.white,
+                  color: context.appColors.white,
                   borderRadius: BorderRadius.circular(20),
                   boxShadow: [
-                    BoxShadow(color: AppColor.shadow, blurRadius: 2),
+                    BoxShadow(color: context.appColors.shadow, blurRadius: 2),
                   ],
                 ),
                 child: Column(
@@ -59,19 +59,19 @@ class WaterAndSideCards extends StatelessWidget {
                     Text(
                       l10n.homeNextAlarm,
                       style: TextStyle(
-                        color: AppColor.black,
+                        color: context.appColors.black,
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
-                        fontFamily: AppStrings.fontFamilyPoppins,
+                        fontFamily: AppConstants.fontFamilyPoppins,
                       ),
                     ),
                     Text(
                       stats.nextAlarmLabel,
                       style: TextStyle(
-                        color: AppColor.primaryText,
+                        color: context.appColors.primaryText,
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
-                        fontFamily: AppStrings.fontFamilyBody,
+                        fontFamily: AppConstants.fontFamilyBody,
                       ),
                     ),
                     // The illustration yields to the copy at large
@@ -96,31 +96,31 @@ class WaterAndSideCards extends StatelessWidget {
                 width: double.maxFinite,
                 height: (contentWidth * 0.45).clamp(200.0, 320.0),
                 decoration: BoxDecoration(
-                  color: AppColor.white,
+                  color: context.appColors.white,
                   borderRadius: BorderRadius.circular(20),
                   boxShadow: [
-                    BoxShadow(color: AppColor.shadow, blurRadius: 2),
+                    BoxShadow(color: context.appColors.shadow, blurRadius: 2),
                   ],
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      AppStrings.calories,
+                      AppLocalizations.of(context).calories,
                       style: TextStyle(
-                        color: AppColor.black,
+                        color: context.appColors.black,
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
-                        fontFamily: AppStrings.fontFamilyPoppins,
+                        fontFamily: AppConstants.fontFamilyPoppins,
                       ),
                     ),
                     Text(
                       '${stats.caloriesConsumed} kCal',
                       style: TextStyle(
-                        color: AppColor.primaryText,
+                        color: context.appColors.primaryText,
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
-                        fontFamily: AppStrings.fontFamilyBody,
+                        fontFamily: AppConstants.fontFamilyBody,
                       ),
                     ),
                     const Spacer(),
@@ -138,7 +138,7 @@ class WaterAndSideCards extends StatelessWidget {
                               alignment: Alignment.center,
                               decoration: BoxDecoration(
                                 gradient: LinearGradient(
-                                  colors: AppColor.primaryG1,
+                                  colors: context.appColors.primaryG1,
                                 ),
                                 borderRadius: BorderRadius.circular(
                                   contentWidth * 0.075,
@@ -149,10 +149,10 @@ class WaterAndSideCards extends StatelessWidget {
                                   '${stats.caloriesRemaining}kCal\nLeft',
                                   textAlign: TextAlign.center,
                                   style: TextStyle(
-                                    color: AppColor.onPrimary,
+                                    color: context.appColors.onPrimary,
                                     fontSize: 11,
                                     fontWeight: FontWeight.w500,
-                                    fontFamily: AppStrings.fontFamilyBody,
+                                    fontFamily: AppConstants.fontFamilyBody,
                                   ),
                                 ),
                               ),
@@ -161,9 +161,9 @@ class WaterAndSideCards extends StatelessWidget {
                               progressStrokeWidth: 10,
                               backStrokeWidth: 10,
                               startAngle: -180,
-                              progressColors: AppColor.primaryG1,
+                              progressColors: context.appColors.primaryG1,
                               valueNotifier: caloriesProgress,
-                              backColor: AppColor.lightGray,
+                              backColor: context.appColors.lightGray,
                             ),
                           ],
                         ),

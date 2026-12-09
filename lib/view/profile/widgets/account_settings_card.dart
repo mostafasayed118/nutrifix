@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/widget/setting_row.dart';
 
@@ -19,10 +19,10 @@ class AccountSettingsCard extends StatelessWidget {
         horizontal: 15,
       ),
       decoration: BoxDecoration(
-        color: AppColor.white,
+        color: context.appColors.white,
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
-          BoxShadow(color: AppColor.shadow, blurRadius: 2),
+          BoxShadow(color: context.appColors.shadow, blurRadius: 2),
         ],
       ),
       child: Column(
@@ -31,10 +31,10 @@ class AccountSettingsCard extends StatelessWidget {
           Text(
             l10n.account,
             style: TextStyle(
-              color: AppColor.black,
+              color: context.appColors.black,
               fontSize: 16,
               fontWeight: FontWeight.w700,
-              fontFamily: AppStrings.fontFamilyKhand,
+              fontFamily: AppConstants.fontFamilyKhand,
             ),
           ),
           const SizedBox(height: 8),

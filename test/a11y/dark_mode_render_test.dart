@@ -12,33 +12,33 @@ import '../support/pump_app.dart';
 void main() {
   setUp(() {
     ThemeController.resetForTest();
-    AppColor.isDark = false;
   });
 
   tearDown(() {
     ThemeController.resetForTest();
-    AppColor.isDark = false;
   });
 
   testWidgets('renders the dark background when the palette is dark',
       (tester) async {
-    AppColor.isDark = true;
-
     await tester.pumpApp(
-      const MaterialApp(
-        locale: Locale('en'),
+      MaterialApp(
+        theme: ThemeData(
+          brightness: Brightness.dark,
+          extensions: [AppColorTheme.dark],
+        ),
+        locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: [Locale('en'), Locale('ar')],
-        home: WaterTrackerView(),
+        supportedLocales: const [Locale('en'), Locale('ar')],
+        home: const WaterTrackerView(),
       ),
     );
     await tester.pump(const Duration(milliseconds: 10));
 
     final scaffold = tester.widget<Scaffold>(find.byType(Scaffold).first);
     expect(scaffold.backgroundColor, const Color(0xff101014));
-    expect(AppColor.backgroundColor, const Color(0xff101014));
-    expect(AppColor.white, const Color(0xff1C1C22));
-    expect(AppColor.black, const Color(0xfff2f2f4));
+    expect(AppColorTheme.dark.backgroundColor, const Color(0xff101014));
+    expect(AppColorTheme.dark.white, const Color(0xff1C1C22));
+    expect(AppColorTheme.dark.black, const Color(0xfff2f2f4));
     await tester.pump(const Duration(seconds: 4));
   });
 
@@ -81,7 +81,6 @@ void main() {
     await tester.pump();
 
     expect(container.read(themeProvider).isDark, isTrue);
-    expect(AppColor.isDark, isTrue);
     await tester.pump(const Duration(seconds: 4));
   });
 }

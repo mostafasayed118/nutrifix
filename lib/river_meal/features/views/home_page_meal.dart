@@ -13,13 +13,13 @@ class MealHomePage extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: appBar(
+      appBar: context.appBar(
         leading: appBarBackButton(
           onTap: () {
             AppRoutes.pop(context);
           },
         ),
-        title: appBarTitle(l10n.aiMealHomeTitle),
+        title: context.appBarTitle(l10n.aiMealHomeTitle),
         actions: [
           appBarMoreButton(
             onTap: () {
@@ -28,32 +28,32 @@ class MealHomePage extends StatelessWidget {
           ),
         ],
       ),
-      backgroundColor: AppColor.backgroundColor,
+      backgroundColor: context.appColors.backgroundColor,
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             NormalButton(
-              textColor: AppColor.primaryText,
+              textColor: context.appColors.primaryText,
               text: l10n.aiMealGenerateButton,
               onPressed: () =>
                   AppRoutes.navigate(context, AppRoutes.mealPlanForm),
-              backgroundColor: AppColor.white,
+              backgroundColor: context.appColors.white,
               widthSize: 300,
               heightSize: 60,
-              borderColor: AppColor.primaryText,
+              borderColor: context.appColors.primaryText,
               fontSize: 22,
             ),
             const SizedBox(height: 20),
             NormalButton(
-              textColor: AppColor.primaryText,
+              textColor: context.appColors.primaryText,
               text: l10n.aiSavedRequestsButton,
               onPressed: () =>
                   AppRoutes.navigate(context, AppRoutes.mealSavedRequests),
-              backgroundColor: AppColor.white,
+              backgroundColor: context.appColors.white,
               widthSize: 300,
               heightSize: 60,
-              borderColor: AppColor.primaryText,
+              borderColor: context.appColors.primaryText,
               fontSize: 22,
             ),
           ],

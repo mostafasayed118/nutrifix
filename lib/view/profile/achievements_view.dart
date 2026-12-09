@@ -36,15 +36,15 @@ class _AchievementsViewState extends ConsumerState<AchievementsView> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      backgroundColor: AppColor.backgroundColor,
-      appBar: appBar(
+      backgroundColor: context.appColors.backgroundColor,
+      appBar: context.appBar(
         leading: appBarBackButton(
           semanticLabel: l10n.back,
           excludeSemantics: false,
           decorated: false,
           onTap: () => Navigator.pop(context),
         ),
-        title: appBarTitle(
+        title: context.appBarTitle(
           l10n.profileAchievementsTitle,
           fontFamily: null,
         ),
@@ -83,13 +83,13 @@ class _AchievementsViewState extends ConsumerState<AchievementsView> {
                   margin: const EdgeInsets.only(bottom: 16),
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: AppColor.white,
+                    color: context.appColors.white,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
                     l10n.profileAchievementsEmpty,
                     style: TextStyle(
-                      color: AppColor.gray,
+                      color: context.appColors.gray,
                       fontSize: 14,
                       fontWeight: FontWeight.w500,
                     ),
@@ -99,30 +99,31 @@ class _AchievementsViewState extends ConsumerState<AchievementsView> {
                 Container(
                   margin: const EdgeInsets.only(bottom: 10),
                   decoration: BoxDecoration(
-                    color: AppColor.white,
+                    color: context.appColors.white,
                     borderRadius: BorderRadius.circular(12),
                     boxShadow: [
-                      BoxShadow(color: AppColor.shadow, blurRadius: 2),
+                      BoxShadow(color: context.appColors.shadow, blurRadius: 2),
                     ],
                   ),
                   child: ListTile(
                     leading: Icon(
                       achievement.icon,
                       color: achievement.unlocked
-                          ? AppColor.primaryText
-                          : AppColor.gray,
+                          ? context.appColors.primaryText
+                          : context.appColors.gray,
                     ),
                     title: Text(
                       achievement.title,
                       style: TextStyle(
-                        color: AppColor.black,
+                        color: context.appColors.black,
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
                     subtitle: Text(
                       achievement.description,
-                      style: TextStyle(color: AppColor.gray, fontSize: 12),
+                      style: TextStyle(
+                          color: context.appColors.gray, fontSize: 12),
                     ),
                     trailing: Text(
                       achievement.unlocked
@@ -130,8 +131,8 @@ class _AchievementsViewState extends ConsumerState<AchievementsView> {
                           : l10n.profileAchievementLocked,
                       style: TextStyle(
                         color: achievement.unlocked
-                            ? AppColor.primaryText
-                            : AppColor.gray,
+                            ? context.appColors.primaryText
+                            : context.appColors.gray,
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
                       ),

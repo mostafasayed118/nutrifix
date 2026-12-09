@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nutrifix/core/models/medicine.dart';
 import 'package:nutrifix/core/storage/app_storage.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
+import 'package:nutrifix/l10n/app_localizations_en.dart';
 import 'package:nutrifix/view/reminder/medicine_details/medicine_details.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -48,7 +48,7 @@ void main() {
     await tester.pump();
 
     expect(tester.takeException(), isNull);
-    expect(find.text(AppStrings.details), findsOneWidget);
+    expect(find.text(AppLocalizationsEn().details), findsOneWidget);
     expect(find.text('Aspirin'), findsOneWidget);
     expect(find.text('1 mg'), findsOneWidget);
     expect(find.text('Bottle'), findsOneWidget);
@@ -59,7 +59,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('08:00'), findsOneWidget);
-    expect(find.text(AppStrings.delete), findsOneWidget);
+    expect(find.text(AppLocalizationsEn().delete), findsOneWidget);
   });
 
   testWidgets('shows the localized medicine type in Arabic', (tester) async {
@@ -107,13 +107,13 @@ void main() {
     );
     await tester.pump();
 
-    await tester.tap(find.text(AppStrings.delete));
+    await tester.tap(find.text(AppLocalizationsEn().delete));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
 
     expect(tester.takeException(), isNull);
-    expect(find.text(AppStrings.deleteThisReminder), findsOneWidget);
-    expect(find.text(AppStrings.cancel), findsOneWidget);
-    expect(find.text(AppStrings.ok), findsOneWidget);
+    expect(find.text(AppLocalizationsEn().deleteThisReminder), findsOneWidget);
+    expect(find.text(AppLocalizationsEn().cancel), findsOneWidget);
+    expect(find.text(AppLocalizationsEn().ok), findsOneWidget);
   });
 }

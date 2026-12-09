@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/widget/normal_button.dart';
 
@@ -22,17 +22,17 @@ class PhotoProgressEmptyState extends StatelessWidget {
             Icon(
               Icons.add_a_photo_outlined,
               size: 64,
-              color: AppColor.gray.withValues(alpha: 0.5),
+              color: context.appColors.gray.withValues(alpha: 0.5),
             ),
             const SizedBox(height: 18),
             Text(
               l10n.photoProgressEmptyTitle,
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: AppColor.black,
+                color: context.appColors.black,
                 fontSize: 18,
                 fontWeight: FontWeight.w700,
-                fontFamily: AppStrings.fontFamilyPoppins,
+                fontFamily: AppConstants.fontFamilyPoppins,
               ),
             ),
             const SizedBox(height: 8),
@@ -40,22 +40,22 @@ class PhotoProgressEmptyState extends StatelessWidget {
               l10n.photoProgressEmptyBody,
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: AppColor.gray,
+                color: context.appColors.gray,
                 fontSize: 13,
-                fontFamily: AppStrings.fontFamilyBody,
+                fontFamily: AppConstants.fontFamilyBody,
               ),
             ),
             const SizedBox(height: 22),
             SizedBox(
               height: 45,
               child: NormalButton(
-                textColor: AppColor.primaryText,
+                textColor: context.appColors.primaryText,
                 text: l10n.addPhoto,
                 onPressed: onAddPhoto,
-                backgroundColor: AppColor.white,
+                backgroundColor: context.appColors.white,
                 widthSize: 170,
                 heightSize: 45,
-                borderColor: AppColor.primaryText,
+                borderColor: context.appColors.primaryText,
                 fontSize: 14,
               ),
             ),

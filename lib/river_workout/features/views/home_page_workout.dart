@@ -12,13 +12,13 @@ class HomePageWorkout extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: appBar(
+      appBar: context.appBar(
         leading: appBarBackButton(
           onTap: () {
             AppRoutes.pop(context);
           },
         ),
-        title: appBarTitle(l10n.aiWorkoutHomeTitle),
+        title: context.appBarTitle(l10n.aiWorkoutHomeTitle),
         actions: [
           appBarMoreButton(
             onTap: () {
@@ -27,32 +27,32 @@ class HomePageWorkout extends StatelessWidget {
           ),
         ],
       ),
-      backgroundColor: AppColor.backgroundColor,
+      backgroundColor: context.appColors.backgroundColor,
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             NormalButton(
-              textColor: AppColor.primaryText,
+              textColor: context.appColors.primaryText,
               text: l10n.aiWorkoutGenerateButton,
               onPressed: () =>
                   AppRoutes.navigate(context, AppRoutes.workoutPlanForm),
-              backgroundColor: AppColor.white,
+              backgroundColor: context.appColors.white,
               widthSize: 300,
               heightSize: 60,
-              borderColor: AppColor.primaryText,
+              borderColor: context.appColors.primaryText,
               fontSize: 22,
             ),
             const SizedBox(height: 20),
             NormalButton(
-              textColor: AppColor.primaryText,
+              textColor: context.appColors.primaryText,
               text: l10n.aiSavedRequestsButton,
               onPressed: () =>
                   AppRoutes.navigate(context, AppRoutes.workoutSavedRequests),
-              backgroundColor: AppColor.white,
+              backgroundColor: context.appColors.white,
               widthSize: 300,
               heightSize: 60,
-              borderColor: AppColor.primaryText,
+              borderColor: context.appColors.primaryText,
               fontSize: 22,
             ),
           ],

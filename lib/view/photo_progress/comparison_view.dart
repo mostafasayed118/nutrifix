@@ -6,8 +6,8 @@ import 'package:intl/intl.dart';
 import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/core/ui/app_bar.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 import 'package:nutrifix/core/utils/app_logger.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/photo_progress/models/progress_photo.dart';
 import 'package:nutrifix/view/photo_progress/providers/progress_photo_provider.dart';
@@ -85,8 +85,8 @@ class _ComparisonViewState extends ConsumerState<ComparisonView> {
     final l10n = AppLocalizations.of(context);
 
     return Scaffold(
-      appBar: appBar(
-        backgroundColor: AppColor.white,
+      appBar: context.appBar(
+        backgroundColor: context.appColors.white,
         leading: appBarBackButton(
           margin: const EdgeInsets.all(10),
           onTap: () {
@@ -96,10 +96,10 @@ class _ComparisonViewState extends ConsumerState<ComparisonView> {
         title: Text(
           l10n.photoProgressComparisonTitle,
           style: textTheme.titleLarge?.copyWith(
-            color: AppColor.black,
+            color: context.appColors.black,
             fontSize: 16,
             fontWeight: FontWeight.w700,
-            fontFamily: AppStrings.fontFamilyPoppins,
+            fontFamily: AppConstants.fontFamilyPoppins,
           ),
         ),
         actions: [
@@ -110,10 +110,11 @@ class _ComparisonViewState extends ConsumerState<ComparisonView> {
           ),
         ],
       ),
-      backgroundColor: AppColor.white,
+      backgroundColor: context.appColors.white,
       body: _loading
           ? Center(
-              child: CircularProgressIndicator(color: AppColor.primaryColor1),
+              child: CircularProgressIndicator(
+                  color: context.appColors.primaryColor1),
             )
           : _error
               ? Center(
@@ -151,10 +152,10 @@ class _ComparisonViewState extends ConsumerState<ComparisonView> {
           Text(
             l10n.photoProgressYourProgress,
             style: TextStyle(
-              color: AppColor.black,
+              color: context.appColors.black,
               fontSize: 18,
               fontWeight: FontWeight.w700,
-              fontFamily: AppStrings.fontFamilyPoppins,
+              fontFamily: AppConstants.fontFamilyPoppins,
             ),
           ),
           const SizedBox(height: 16),
@@ -192,17 +193,17 @@ class _ComparisonViewState extends ConsumerState<ComparisonView> {
             Icon(
               Icons.compare_outlined,
               size: 64,
-              color: AppColor.gray.withValues(alpha: 0.5),
+              color: context.appColors.gray.withValues(alpha: 0.5),
             ),
             const SizedBox(height: 18),
             Text(
               l10n.photoProgressNotEnoughTitle,
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: AppColor.black,
+                color: context.appColors.black,
                 fontSize: 18,
                 fontWeight: FontWeight.w700,
-                fontFamily: AppStrings.fontFamilyPoppins,
+                fontFamily: AppConstants.fontFamilyPoppins,
               ),
             ),
             const SizedBox(height: 8),
@@ -210,22 +211,22 @@ class _ComparisonViewState extends ConsumerState<ComparisonView> {
               l10n.photoProgressNotEnoughBody,
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: AppColor.gray,
+                color: context.appColors.gray,
                 fontSize: 13,
-                fontFamily: AppStrings.fontFamilyBody,
+                fontFamily: AppConstants.fontFamilyBody,
               ),
             ),
             const SizedBox(height: 22),
             SizedBox(
               height: 45,
               child: NormalButton(
-                textColor: AppColor.primaryText,
+                textColor: context.appColors.primaryText,
                 text: l10n.photoProgressBackToPhotos,
                 onPressed: () => Navigator.pop(context),
-                backgroundColor: AppColor.white,
+                backgroundColor: context.appColors.white,
                 widthSize: 180,
                 heightSize: 45,
-                borderColor: AppColor.primaryText,
+                borderColor: context.appColors.primaryText,
                 fontSize: 14,
               ),
             ),
@@ -250,10 +251,10 @@ class _ComparisonPhotoColumn extends StatelessWidget {
         Text(
           title,
           style: TextStyle(
-            color: AppColor.black,
+            color: context.appColors.black,
             fontSize: 14,
             fontWeight: FontWeight.w700,
-            fontFamily: AppStrings.fontFamilyPoppins,
+            fontFamily: AppConstants.fontFamilyPoppins,
           ),
         ),
         const SizedBox(height: 8),
@@ -261,7 +262,7 @@ class _ComparisonPhotoColumn extends StatelessWidget {
           aspectRatio: 3 / 4,
           child: Container(
             decoration: BoxDecoration(
-              color: AppColor.lightGray,
+              color: context.appColors.lightGray,
               borderRadius: BorderRadius.circular(20),
             ),
             child: ClipRRect(
@@ -273,11 +274,11 @@ class _ComparisonPhotoColumn extends StatelessWidget {
                 // full-res originals from being decoded into memory.
                 cacheWidth: 800,
                 errorBuilder: (context, error, stackTrace) => Container(
-                  color: AppColor.lightGray,
+                  color: context.appColors.lightGray,
                   alignment: Alignment.center,
                   child: Icon(
                     Icons.broken_image_outlined,
-                    color: AppColor.gray,
+                    color: context.appColors.gray,
                   ),
                 ),
               ),
@@ -288,10 +289,10 @@ class _ComparisonPhotoColumn extends StatelessWidget {
         Text(
           DateFormat('d MMM yyyy').format(photo.date),
           style: TextStyle(
-            color: AppColor.black,
+            color: context.appColors.black,
             fontSize: 13,
             fontWeight: FontWeight.w600,
-            fontFamily: AppStrings.fontFamilyBody,
+            fontFamily: AppConstants.fontFamilyBody,
           ),
         ),
         if (photo.label.isNotEmpty) ...[
@@ -299,9 +300,9 @@ class _ComparisonPhotoColumn extends StatelessWidget {
           Text(
             photo.label,
             style: TextStyle(
-              color: AppColor.gray,
+              color: context.appColors.gray,
               fontSize: 12,
-              fontFamily: AppStrings.fontFamilyBody,
+              fontFamily: AppConstants.fontFamilyBody,
             ),
           ),
         ],

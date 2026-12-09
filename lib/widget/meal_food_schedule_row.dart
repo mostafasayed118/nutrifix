@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 
 /// Display data for one scheduled meal row.
 class MealScheduleRowData {
@@ -25,8 +25,8 @@ class MealFoodScheduleRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final bool isEvenIndex = index % 2 == 0;
     final Color backgroundColor = isEvenIndex
-        ? AppColor.primaryColor4.withValues(alpha: 0.16)
-        : AppColor.primaryColor8.withValues(alpha: 0.25);
+        ? context.appColors.primaryColor4.withValues(alpha: 0.16)
+        : context.appColors.primaryColor8.withValues(alpha: 0.25);
 
     final double screenWidth = MediaQuery.of(context).size.width;
     final double imageContainerSize = screenWidth * 0.1;
@@ -62,16 +62,16 @@ class MealFoodScheduleRow extends StatelessWidget {
                 Text(
                   meal.foodName,
                   style: TextStyle(
-                    color: AppColor.black,
+                    color: context.appColors.black,
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
-                    fontFamily: AppStrings.fontFamilyPoppins,
+                    fontFamily: AppConstants.fontFamilyPoppins,
                   ),
                 ),
                 Text(
                   meal.timeLabel,
                   style: TextStyle(
-                    color: AppColor.gray,
+                    color: context.appColors.gray,
                     fontSize: 13,
                     fontWeight: FontWeight.w500,
                   ),

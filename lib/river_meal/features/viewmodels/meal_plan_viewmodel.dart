@@ -7,7 +7,7 @@ import 'package:nutrifix/core/services/river_ai_service.dart';
 import 'package:nutrifix/core/settings/locale_controller.dart';
 import 'package:nutrifix/core/storage/storage.dart';
 import 'package:nutrifix/core/utils/app_logger.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/river_meal/features/models/meal_plan_model.dart';
 
 String _languageName(String code) => code == 'ar' ? 'Arabic' : 'English';
@@ -95,19 +95,23 @@ class MealPlanViewModel extends Notifier<MealPlanState>
   }
 
   @override
-  MealPlan? planFromStoredMap(Object? value) => MealPlan.fromStoredMap(value);
+  MealPlan? planFromStoredMap(Object? value) =>
+      MealPlan.fromStoredMap(value, l10n: planLocalizations);
 
   @override
-  String get savedSuccessMessage => AppStrings.aiMealSavedSuccess;
+  String get savedSuccessMessage => planLocalizations.aiMealSavedSuccess;
 
   @override
-  String get deletedSuccessMessage => AppStrings.aiMealDeletedSuccess;
+  String get deletedSuccessMessage => planLocalizations.aiMealDeletedSuccess;
 
   @override
   String get saveLogLabel => 'MealPlanViewModel.saveMealPlan';
 
   @override
   String get deleteLogLabel => 'MealPlanViewModel.deleteMealPlan';
+
+  @override
+  AppLocalizations get planLocalizations => ref.read(appLocalizationsProvider);
 
   @override
   int get planAccountEpoch => _accountEpoch;
@@ -126,14 +130,16 @@ class MealPlanViewModel extends Notifier<MealPlanState>
       if (epoch != _accountEpoch || !ref.mounted) {
         return;
       }
-      state = MealPlanState(plan: MealPlan.fromApiResponse(responseText));
+      state = MealPlanState(
+        plan: MealPlan.fromApiResponse(responseText, l10n: planLocalizations),
+      );
     } catch (e) {
       if (epoch != _accountEpoch || !ref.mounted) {
         return;
       }
       AppLogger.error('MealPlanViewModel.generateMealPlan', e);
       state = MealPlanState(
-        errorMessage: AppStrings.aiMealGenerateFailed,
+        errorMessage: planLocalizations.aiMealGenerateFailed,
       );
     }
   }
@@ -150,7 +156,7 @@ class MealPlanViewModel extends Notifier<MealPlanState>
     state = MealPlanState(plan: plan);
   }
 
-  String _activeLanguageCode() => LocaleController.currentLanguageCode;
+  String _activeLanguageCode() => ref.read(localeProvider).languageCode;
 
   Future<bool> saveMealPlan() => savePlan();
 

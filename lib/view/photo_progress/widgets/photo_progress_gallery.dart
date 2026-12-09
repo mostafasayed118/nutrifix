@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/photo_progress/models/progress_photo.dart';
 import 'package:nutrifix/view/photo_progress/widgets/photo_progress_tile.dart';
@@ -35,7 +35,7 @@ class PhotoProgressGallery extends StatelessWidget {
               width: double.maxFinite,
               padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 15),
               decoration: BoxDecoration(
-                color: AppColor.primaryColor7.withValues(alpha: 0.3),
+                color: context.appColors.primaryColor7.withValues(alpha: 0.3),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Row(
@@ -48,10 +48,10 @@ class PhotoProgressGallery extends StatelessWidget {
                         Text(
                           l10n.photoProgressCompareMyPhoto,
                           style: TextStyle(
-                            color: AppColor.black,
+                            color: context.appColors.black,
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
-                            fontFamily: AppStrings.fontFamilyPoppins,
+                            fontFamily: AppConstants.fontFamilyPoppins,
                           ),
                         ),
                         const SizedBox(height: 2),
@@ -60,9 +60,9 @@ class PhotoProgressGallery extends StatelessWidget {
                               ? l10n.photoProgressReadyToCompare
                               : l10n.photoProgressSelectTwo,
                           style: TextStyle(
-                            color: AppColor.gray,
+                            color: context.appColors.gray,
                             fontSize: 11,
-                            fontFamily: AppStrings.fontFamilyBody,
+                            fontFamily: AppConstants.fontFamilyBody,
                           ),
                         ),
                       ],
@@ -74,13 +74,13 @@ class PhotoProgressGallery extends StatelessWidget {
                     child: Opacity(
                       opacity: selectedIds.length == 2 ? 1 : 0.5,
                       child: NormalButton(
-                        textColor: AppColor.primaryText,
+                        textColor: context.appColors.primaryText,
                         text: l10n.compare,
                         onPressed: selectedIds.length == 2 ? onCompare : () {},
-                        backgroundColor: AppColor.white,
+                        backgroundColor: context.appColors.white,
                         widthSize: 100,
                         heightSize: 45,
-                        borderColor: AppColor.primaryText,
+                        borderColor: context.appColors.primaryText,
                         fontSize: 12,
                       ),
                     ),
@@ -99,10 +99,10 @@ class PhotoProgressGallery extends StatelessWidget {
                 Text(
                   l10n.photoProgressGallery,
                   style: TextStyle(
-                    color: AppColor.black,
+                    color: context.appColors.black,
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
-                    fontFamily: AppStrings.fontFamilyPoppins,
+                    fontFamily: AppConstants.fontFamilyPoppins,
                   ),
                 ),
                 Text(
@@ -110,7 +110,7 @@ class PhotoProgressGallery extends StatelessWidget {
                       ? l10n.photoProgressPhotoCount(photos.length)
                       : l10n.photoProgressPhotosCount(photos.length),
                   style: TextStyle(
-                    color: AppColor.gray,
+                    color: context.appColors.gray,
                     fontSize: 12,
                     fontWeight: FontWeight.w500,
                   ),

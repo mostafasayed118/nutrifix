@@ -51,7 +51,7 @@ class _MainTabViewState extends State<MainTabView> {
         _handleSystemBack();
       },
       child: Scaffold(
-        backgroundColor: AppColor.backgroundColor,
+        backgroundColor: context.appColors.backgroundColor,
         // Capping gives every tab page the same readable column on tablets
         // (720 medium / 960 expanded) instead of stretching the phone layout
         // across the whole panel.
@@ -67,14 +67,14 @@ class _MainTabViewState extends State<MainTabView> {
         bottomNavigationBar: useRail
             ? null
             : BottomAppBar(
-                color: AppColor.white,
+                color: context.appColors.white,
                 elevation: 0,
                 child: Container(
                   decoration: BoxDecoration(
-                    color: AppColor.white,
+                    color: context.appColors.white,
                     boxShadow: [
                       BoxShadow(
-                        color: AppColor.shadow,
+                        color: context.appColors.shadow,
                         offset: const Offset(0, -2),
                         blurRadius: 2,
                       ),
@@ -131,8 +131,8 @@ class _MainTabViewState extends State<MainTabView> {
       selectedIndex: selectTab,
       onDestinationSelected: _selectTab,
       labelType: NavigationRailLabelType.all,
-      backgroundColor: AppColor.white,
-      indicatorColor: AppColor.primaryColor4.withValues(alpha: 0.18),
+      backgroundColor: context.appColors.white,
+      indicatorColor: context.appColors.primaryColor4.withValues(alpha: 0.18),
       destinations: [
         _railDestination(
           AppAssets.homeTabIcon,

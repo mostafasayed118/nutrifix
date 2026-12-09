@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/core/ui/app_bar.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/widget/normal_button.dart';
 
@@ -22,7 +21,7 @@ class CameraNavView extends StatelessWidget {
     var media = MediaQuery.of(context).size;
 
     return Scaffold(
-      appBar: appBar(
+      appBar: context.appBar(
         leading: appBarBackButton(
           key: const Key('cameraNavBackRoot'),
           onTap: () {
@@ -33,7 +32,7 @@ class CameraNavView extends StatelessWidget {
             Navigator.pop(context);
           },
         ),
-        title: appBarTitle(l10n.cameraNavChooseFeatureTitle),
+        title: context.appBarTitle(l10n.cameraNavChooseFeatureTitle),
       ),
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -42,28 +41,28 @@ class CameraNavView extends StatelessWidget {
           children: [
             const SizedBox(height: 15),
             NormalButton(
-              textColor: AppColor.primaryText,
-              text: AppStrings.progressTracker,
+              textColor: context.appColors.primaryText,
+              text: AppLocalizations.of(context).progressTracker,
               onPressed: () {
                 AppRoutes.navigate(context, AppRoutes.photoProgress);
               },
-              backgroundColor: AppColor.white,
+              backgroundColor: context.appColors.white,
               widthSize: media.width * 0.8,
               heightSize: media.height * 0.07,
-              borderColor: AppColor.primaryText,
+              borderColor: context.appColors.primaryText,
               fontSize: 20,
             ),
             const SizedBox(height: 15),
             NormalButton(
-              textColor: AppColor.primaryText,
-              text: AppStrings.caloriesEstimation,
+              textColor: context.appColors.primaryText,
+              text: AppLocalizations.of(context).caloriesEstimation,
               onPressed: () {
                 AppRoutes.navigate(context, AppRoutes.caloriesEstimation);
               },
-              backgroundColor: AppColor.white,
+              backgroundColor: context.appColors.white,
               widthSize: media.width * 0.8,
               heightSize: media.height * 0.07,
-              borderColor: AppColor.primaryText,
+              borderColor: context.appColors.primaryText,
               fontSize: 20,
             ),
           ],

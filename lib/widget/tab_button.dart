@@ -51,7 +51,7 @@ class TabButton extends StatelessWidget {
                       gradient: LinearGradient(
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
-                        colors: AppColor.primaryG1,
+                        colors: context.appColors.primaryG1,
                       ),
                       borderRadius: BorderRadius.circular(2),
                     ),

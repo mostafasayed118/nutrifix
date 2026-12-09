@@ -3,7 +3,8 @@ import 'dart:math' as math;
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/home/workout_trend.dart';
 
 class WorkoutProgressCard extends StatefulWidget {
@@ -52,14 +53,14 @@ class _WorkoutProgressCardState extends State<WorkoutProgressCard> {
           show: true,
           gradient: LinearGradient(
             colors: [
-              AppColor.primaryColor1.withValues(alpha: 0.4),
-              AppColor.primaryColor2.withValues(alpha: 0.1),
+              context.appColors.primaryColor1.withValues(alpha: 0.4),
+              context.appColors.primaryColor2.withValues(alpha: 0.1),
             ],
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
           ),
         ),
-        color: AppColor.primaryColor4.withValues(alpha: 0.4),
+        color: context.appColors.primaryColor4.withValues(alpha: 0.4),
       ),
     ];
   }
@@ -78,39 +79,43 @@ class _WorkoutProgressCardState extends State<WorkoutProgressCard> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              AppStrings.workoutProgress,
+              AppLocalizations.of(context).workoutProgress,
               style: TextStyle(
-                color: AppColor.black,
+                color: context.appColors.black,
                 fontSize: 18,
                 fontWeight: FontWeight.w600,
-                fontFamily: AppStrings.fontFamilyPoppins,
+                fontFamily: AppConstants.fontFamilyPoppins,
               ),
             ),
             Container(
               height: 30,
               padding: const EdgeInsets.symmetric(horizontal: 8),
               decoration: BoxDecoration(
-                color: AppColor.white.withValues(alpha: 0.3),
+                color: context.appColors.white.withValues(alpha: 0.3),
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
-                  color: AppColor.primaryColor1,
+                  color: context.appColors.primaryColor1,
                   width: 2,
                 ),
               ),
               child: DropdownButtonHideUnderline(
                 child: DropdownButton(
-                  value:
-                      widget.monthly ? AppStrings.monthly : AppStrings.weekly,
-                  items: [AppStrings.weekly, AppStrings.monthly]
+                  value: widget.monthly
+                      ? AppLocalizations.of(context).monthly
+                      : AppLocalizations.of(context).weekly,
+                  items: [
+                    AppLocalizations.of(context).weekly,
+                    AppLocalizations.of(context).monthly
+                  ]
                       .map(
                         (name) => DropdownMenuItem(
                           value: name,
                           child: Text(
                             name,
                             style: TextStyle(
-                              color: AppColor.primaryColor4,
+                              color: context.appColors.primaryColor4,
                               fontSize: 14,
-                              fontFamily: AppStrings.fontFamilyBody,
+                              fontFamily: AppConstants.fontFamilyBody,
                               fontWeight: FontWeight.w500,
                             ),
                           ),
@@ -122,21 +127,21 @@ class _WorkoutProgressCardState extends State<WorkoutProgressCard> {
                       showingTooltipOnSpots.clear();
                     });
                     widget.onRangeChanged(
-                      value == AppStrings.monthly,
+                      value == AppLocalizations.of(context).monthly,
                     );
                   },
                   icon: Icon(
                     Icons.expand_more,
-                    color: AppColor.primaryText,
+                    color: context.appColors.primaryText,
                   ),
                   hint: Text(
-                    AppStrings.weekly,
+                    AppLocalizations.of(context).weekly,
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      color: AppColor.primaryText,
+                      color: context.appColors.primaryText,
                       fontSize: 14,
                       fontWeight: FontWeight.w500,
-                      fontFamily: AppStrings.fontFamilyBody,
+                      fontFamily: AppConstants.fontFamilyBody,
                     ),
                   ),
                 ),
@@ -198,16 +203,16 @@ class _WorkoutProgressCardState extends State<WorkoutProgressCard> {
                         getDotPainter: (spot, percent, barData, index) =>
                             FlDotCirclePainter(
                           radius: 3,
-                          color: AppColor.onPrimary,
+                          color: context.appColors.onPrimary,
                           strokeWidth: 3,
-                          strokeColor: AppColor.primaryColor1,
+                          strokeColor: context.appColors.primaryColor1,
                         ),
                       ),
                     );
                   }).toList();
                 },
                 touchTooltipData: LineTouchTooltipData(
-                  getTooltipColor: (_) => AppColor.primaryColor1,
+                  getTooltipColor: (_) => context.appColors.primaryColor1,
                   tooltipRoundedRadius: 20,
                   getTooltipItems: (List<LineBarSpot> lineBarsSpot) {
                     final labels = widget.trend.labels;
@@ -222,7 +227,7 @@ class _WorkoutProgressCardState extends State<WorkoutProgressCard> {
                       return LineTooltipItem(
                         '${labels[index]}: ${values[index]}',
                         TextStyle(
-                          color: AppColor.onPrimary,
+                          color: context.appColors.onPrimary,
                           fontSize: 10,
                           fontWeight: FontWeight.w600,
                         ),
@@ -248,7 +253,7 @@ class _WorkoutProgressCardState extends State<WorkoutProgressCard> {
                 drawVerticalLine: false,
                 getDrawingHorizontalLine: (value) {
                   return FlLine(
-                    color: AppColor.gray.withValues(alpha: 0.15),
+                    color: context.appColors.gray.withValues(alpha: 0.15),
                     strokeWidth: 2,
                   );
                 },
@@ -306,7 +311,7 @@ class _WorkoutProgressCardState extends State<WorkoutProgressCard> {
 
     return Text(
       value.toInt().toString(),
-      style: TextStyle(color: AppColor.gray, fontSize: 12),
+      style: TextStyle(color: context.appColors.gray, fontSize: 12),
       textAlign: TextAlign.center,
     );
   }
@@ -320,10 +325,10 @@ class _WorkoutProgressCardState extends State<WorkoutProgressCard> {
 
   Widget bottomTitleWidgets(double value, TitleMeta meta) {
     var style = TextStyle(
-      color: AppColor.gray,
+      color: context.appColors.gray,
       fontSize: 12,
       fontWeight: FontWeight.w500,
-      fontFamily: AppStrings.fontFamilyBody,
+      fontFamily: AppConstants.fontFamilyBody,
     );
     final index = value.toInt();
     final labels = widget.trend.labels;

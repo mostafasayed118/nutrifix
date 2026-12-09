@@ -4,11 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/core/controller/water_controller.dart';
+import 'package:nutrifix/core/settings/locale_controller.dart';
 import 'package:nutrifix/core/settings/manual_health_store.dart';
 import 'package:nutrifix/core/ui/app_bar.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 import 'package:nutrifix/core/utils/app_logger.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/home/daily_target_store.dart';
 import 'package:nutrifix/view/home/widgets/activity_bar_chart.dart';
@@ -99,40 +100,42 @@ class _ActivityTrackerViewState extends ConsumerState<ActivityTrackerView> {
   }
 
   String _weekdayLabel(DateTime day) {
+    final l10n = ref.read(appLocalizationsProvider);
     switch (day.weekday) {
       case DateTime.monday:
-        return AppStrings.monday;
+        return l10n.monday;
       case DateTime.tuesday:
-        return AppStrings.tuesday;
+        return l10n.tuesday;
       case DateTime.wednesday:
-        return AppStrings.wednesday;
+        return l10n.wednesday;
       case DateTime.thursday:
-        return AppStrings.thursday;
+        return l10n.thursday;
       case DateTime.friday:
-        return AppStrings.friday;
+        return l10n.friday;
       case DateTime.saturday:
-        return AppStrings.saturday;
+        return l10n.saturday;
       default:
-        return AppStrings.sunday;
+        return l10n.sunday;
     }
   }
 
   String _weekdayCompleteLabel(DateTime day) {
+    final l10n = ref.read(appLocalizationsProvider);
     switch (day.weekday) {
       case DateTime.monday:
-        return AppStrings.mondayComplete;
+        return l10n.mondayComplete;
       case DateTime.tuesday:
-        return AppStrings.tuesdayComplete;
+        return l10n.tuesdayComplete;
       case DateTime.wednesday:
-        return AppStrings.wednesdayComplete;
+        return l10n.wednesdayComplete;
       case DateTime.thursday:
-        return AppStrings.thursdayComplete;
+        return l10n.thursdayComplete;
       case DateTime.friday:
-        return AppStrings.fridayComplete;
+        return l10n.fridayComplete;
       case DateTime.saturday:
-        return AppStrings.saturdayComplete;
+        return l10n.saturdayComplete;
       default:
-        return AppStrings.sundayComplete;
+        return l10n.sundayComplete;
     }
   }
 
@@ -201,14 +204,14 @@ class _ActivityTrackerViewState extends ConsumerState<ActivityTrackerView> {
       context: context,
       builder: (context) {
         return AlertDialog(
-          backgroundColor: AppColor.white,
+          backgroundColor: context.appColors.white,
           title: Text(
-            AppStrings.todayTarget,
+            AppLocalizations.of(context).todayTarget,
             style: TextStyle(
-              color: AppColor.black,
+              color: context.appColors.black,
               fontSize: 18,
               fontWeight: FontWeight.w700,
-              fontFamily: AppStrings.fontFamilyBody,
+              fontFamily: AppConstants.fontFamilyBody,
             ),
           ),
           content: TextField(
@@ -218,22 +221,22 @@ class _ActivityTrackerViewState extends ConsumerState<ActivityTrackerView> {
             decoration: InputDecoration(
               hintText: '$_target',
               hintStyle: TextStyle(
-                color: AppColor.gray,
-                fontFamily: AppStrings.fontFamilyBody,
+                color: context.appColors.gray,
+                fontFamily: AppConstants.fontFamilyBody,
               ),
             ),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: Text(AppStrings.cancel),
+              child: Text(AppLocalizations.of(context).cancel),
             ),
             TextButton(
               onPressed: () {
                 final parsed = int.tryParse(_targetController.text.trim());
                 Navigator.pop(context, parsed);
               },
-              child: Text(AppStrings.ok),
+              child: Text(AppLocalizations.of(context).ok),
             ),
           ],
         );
@@ -255,15 +258,15 @@ class _ActivityTrackerViewState extends ConsumerState<ActivityTrackerView> {
     final latestArr = _latestActivities(l10n);
     final maxY = _chartMaxY;
     return Scaffold(
-      appBar: appBar(
+      appBar: context.appBar(
         leading: appBarBackButton(
           margin: const EdgeInsets.all(10),
           onTap: () {
             Navigator.maybePop(context);
           },
         ),
-        title: appBarTitle(AppStrings.activityTracker,
-            fontFamily: AppStrings.fontFamilyBody),
+        title: context.appBarTitle(AppLocalizations.of(context).activityTracker,
+            fontFamily: AppConstants.fontFamilyBody),
         actions: [
           appBarMoreButton(
             onTap: () {

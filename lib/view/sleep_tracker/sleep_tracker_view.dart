@@ -4,7 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/core/ui/app_bar.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/sleep_tracker/providers/sleep_alarm_provider.dart';
 import 'package:nutrifix/widget/normal_button.dart';
@@ -53,7 +53,7 @@ class _SleepTrackerViewState extends ConsumerState<SleepTrackerView> {
       }
       entries.add(
         TodaySleepScheduleData(
-          name: _l10n?.bedtime ?? AppStrings.bedtime,
+          name: _l10n?.bedtime ?? AppLocalizations.of(context).bedtime,
           image: 'assets/images/bed.png',
           time: _alarmDateTime(today, alarm.bedHour, alarm.bedMinute),
           duration: alarm.durationLabel,
@@ -61,7 +61,7 @@ class _SleepTrackerViewState extends ConsumerState<SleepTrackerView> {
       );
       entries.add(
         TodaySleepScheduleData(
-          name: _l10n?.sleepAlarm ?? AppStrings.sleepAlarm,
+          name: _l10n?.sleepAlarm ?? AppLocalizations.of(context).sleepAlarm,
           image: 'assets/images/alarm.png',
           time: _alarmDateTime(today, alarm.wakeHour, alarm.wakeMinute),
           duration: alarm.daysLabel,
@@ -85,13 +85,13 @@ class _SleepTrackerViewState extends ConsumerState<SleepTrackerView> {
     var media = MediaQuery.of(context).size;
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: appBar(
+      appBar: context.appBar(
         leading: appBarBackButton(
           onTap: () {
             Navigator.pop(context);
           },
         ),
-        title: appBarTitle(l10n.sleepTracker),
+        title: context.appBarTitle(l10n.sleepTracker),
         actions: [
           appBarMoreButton(
             onTap: () {
@@ -115,7 +115,8 @@ class _SleepTrackerViewState extends ConsumerState<SleepTrackerView> {
                     decoration: BoxDecoration(
                       // G4 ends on a pale blue, which drops the white copy below
                       // AA in light mode; G1 keeps both stops dark.
-                      gradient: LinearGradient(colors: AppColor.primaryG1),
+                      gradient:
+                          LinearGradient(colors: context.appColors.primaryG1),
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Column(
@@ -126,10 +127,10 @@ class _SleepTrackerViewState extends ConsumerState<SleepTrackerView> {
                             Text(
                               l10n.sleepLastNight,
                               style: TextStyle(
-                                color: AppColor.onPrimary,
+                                color: context.appColors.onPrimary,
                                 fontSize: 16,
                                 fontWeight: FontWeight.w500,
-                                fontFamily: AppStrings.fontFamilyKhand,
+                                fontFamily: AppConstants.fontFamilyKhand,
                               ),
                             ),
                             SizedBox(width: media.width * 0.05),
@@ -140,7 +141,7 @@ class _SleepTrackerViewState extends ConsumerState<SleepTrackerView> {
                         Text(
                           l10n.sleepNoData,
                           style: TextStyle(
-                            color: AppColor.onPrimary,
+                            color: context.appColors.onPrimary,
                             fontSize: 16,
                             fontWeight: FontWeight.w500,
                           ),
@@ -155,7 +156,8 @@ class _SleepTrackerViewState extends ConsumerState<SleepTrackerView> {
                       horizontal: 15,
                     ),
                     decoration: BoxDecoration(
-                      color: AppColor.primaryColor4.withValues(alpha: 0.3),
+                      color: context.appColors.primaryColor4
+                          .withValues(alpha: 0.3),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Row(
@@ -164,7 +166,7 @@ class _SleepTrackerViewState extends ConsumerState<SleepTrackerView> {
                         Text(
                           l10n.sleepDailySchedule,
                           style: TextStyle(
-                            color: AppColor.black,
+                            color: context.appColors.black,
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
                           ),
@@ -173,16 +175,16 @@ class _SleepTrackerViewState extends ConsumerState<SleepTrackerView> {
                           width: 70,
                           height: 30,
                           child: NormalButton(
-                            textColor: AppColor.primaryText,
+                            textColor: context.appColors.primaryText,
                             text: l10n.check,
                             onPressed: () {
                               AppRoutes.navigate(
                                   context, AppRoutes.sleepSchedule);
                             },
-                            backgroundColor: AppColor.white,
+                            backgroundColor: context.appColors.white,
                             widthSize: 68,
                             heightSize: 28,
-                            borderColor: AppColor.primaryText,
+                            borderColor: context.appColors.primaryText,
                             fontSize: 12,
                             fontWeight: FontWeight.w500,
                           ),
@@ -194,10 +196,10 @@ class _SleepTrackerViewState extends ConsumerState<SleepTrackerView> {
                   Text(
                     l10n.sleepTodaySchedule,
                     style: TextStyle(
-                      color: AppColor.black,
+                      color: context.appColors.black,
                       fontSize: 18,
                       fontWeight: FontWeight.w600,
-                      fontFamily: AppStrings.fontFamilyPoppins,
+                      fontFamily: AppConstants.fontFamilyPoppins,
                     ),
                   ),
                   SizedBox(height: media.width * 0.03),
@@ -212,7 +214,7 @@ class _SleepTrackerViewState extends ConsumerState<SleepTrackerView> {
                       child: Text(
                         l10n.noSleepAlarms,
                         style: TextStyle(
-                          color: AppColor.gray,
+                          color: context.appColors.gray,
                           fontSize: 14,
                           fontWeight: FontWeight.w500,
                         ),

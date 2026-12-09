@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:nutrifix/common/common.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 import 'package:nutrifix/view/workout_tracker/models/workout_schedule_entry.dart';
 import 'package:nutrifix/view/workout_tracker/widgets/workout_schedule_empty_state.dart';
 
@@ -48,7 +48,7 @@ class WorkoutDayTimeline extends StatelessWidget {
                   child: Text(
                     getTime(index * 60),
                     style: TextStyle(
-                      color: AppColor.black,
+                      color: context.appColors.black,
                       fontSize: 12,
                       fontWeight: FontWeight.w500,
                     ),
@@ -75,10 +75,10 @@ class WorkoutDayTimeline extends StatelessWidget {
                               ),
                               alignment: Alignment.centerLeft,
                               decoration: BoxDecoration(
-                                color: AppColor.white,
+                                color: context.appColors.white,
                                 borderRadius: BorderRadius.circular(17.5),
                                 border: Border.all(
-                                  color: AppColor.primaryText,
+                                  color: context.appColors.primaryText,
                                   width: 1,
                                 ),
                               ),
@@ -89,11 +89,11 @@ class WorkoutDayTimeline extends StatelessWidget {
                                       "${entry.title}, ${timeLabel(entry)}",
                                       maxLines: 1,
                                       style: TextStyle(
-                                        color: AppColor.primaryText,
+                                        color: context.appColors.primaryText,
                                         fontSize: 13,
                                         fontWeight: FontWeight.w500,
                                         fontFamily:
-                                            AppStrings.fontFamilyPoppins,
+                                            AppConstants.fontFamilyPoppins,
                                       ),
                                     ),
                                   ),
@@ -101,7 +101,7 @@ class WorkoutDayTimeline extends StatelessWidget {
                                     Icon(
                                       Icons.check_circle,
                                       size: 16,
-                                      color: AppColor.primaryText,
+                                      color: context.appColors.primaryText,
                                     ),
                                 ],
                               ),
@@ -117,7 +117,7 @@ class WorkoutDayTimeline extends StatelessWidget {
         },
         separatorBuilder: (context, index) {
           return Divider(
-            color: AppColor.divider,
+            color: context.appColors.divider,
             height: 1,
           );
         },

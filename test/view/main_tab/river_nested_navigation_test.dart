@@ -13,7 +13,6 @@ import 'package:nutrifix/core/settings/user_data_reset.dart';
 import 'package:nutrifix/core/storage/app_storage.dart';
 import 'package:nutrifix/core/ui/saved_requests_page.dart';
 import 'package:nutrifix/core/utils/app_assets.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/l10n/app_localizations_en.dart';
 import 'package:nutrifix/notification/local_notification_service.dart';
@@ -161,7 +160,7 @@ void main() {
 
   Future<void> openMealHome(WidgetTester tester) async {
     await tapTab(tester, 'Workout');
-    await tester.tap(find.text(AppStrings.mealPlanner).first);
+    await tester.tap(find.text(AppLocalizationsEn().mealPlanner).first);
     await pumpRoute(tester);
 
     final generate = find.descendant(
@@ -185,7 +184,7 @@ void main() {
 
   Future<void> openWorkoutHome(WidgetTester tester) async {
     await tapTab(tester, 'Workout');
-    await tester.tap(find.text(AppStrings.workoutTracker).first);
+    await tester.tap(find.text(AppLocalizationsEn().workoutTracker).first);
     await pumpRoute(tester);
 
     final generate = find.descendant(
@@ -209,21 +208,21 @@ void main() {
 
   Future<void> openCaloriesFlow(WidgetTester tester) async {
     await tapTab(tester, 'Calories');
-    await tester.tap(find.text(AppStrings.caloriesEstimation).first);
+    await tester.tap(find.text(AppLocalizationsEn().caloriesEstimation).first);
     await pumpRoute(tester);
 
     expectScreenInTab(tester, HomeViewNew, AppRoutes.caloriesTab);
   }
 
   Future<void> openBmiFlow(WidgetTester tester) async {
-    final viewMore = find.text(AppStrings.viewMore);
+    final viewMore = find.text(AppLocalizationsEn().viewMore);
     await tester.ensureVisible(viewMore);
     await tester.pump();
     await tester.tap(viewMore);
     await pumpRoute(tester);
 
     expectScreenInTab(tester, HomePageBmi, AppRoutes.homeTab);
-    await tester.tap(find.text(AppStrings.calculate));
+    await tester.tap(find.text(AppLocalizationsEn().calculate));
     await pumpRoute(tester);
     expectScreenInTab(tester, ResultPage, AppRoutes.homeTab);
   }
@@ -498,7 +497,7 @@ void main() {
   ) async {
     await pumpApp(tester);
 
-    final waterEntry = find.text(AppStrings.waterIntake);
+    final waterEntry = find.text(AppLocalizationsEn().waterIntake);
     await tester.ensureVisible(waterEntry);
     await tester.pump();
     await tester.tap(waterEntry);
@@ -514,7 +513,7 @@ void main() {
 
     final WaterController water = container.read(waterProvider.notifier);
     final initial = water.litersText;
-    final waterEntry = find.text(AppStrings.waterIntake);
+    final waterEntry = find.text(AppLocalizationsEn().waterIntake);
     await tester.ensureVisible(waterEntry);
     await tester.pump();
     await tester.tap(waterEntry);

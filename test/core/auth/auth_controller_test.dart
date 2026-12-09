@@ -6,7 +6,7 @@ import 'package:nutrifix/core/auth/auth_controller.dart';
 import 'package:nutrifix/core/data/repositories/authentication_repository.dart';
 import 'package:nutrifix/core/data/repositories/profile_sync_service.dart';
 import 'package:nutrifix/core/storage/storage.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 
 class _FakeAuthRepository extends AuthenticationRepository {
   Object? signInError;
@@ -108,7 +108,7 @@ void main() {
 
     expect(result, isA<SignInAuthenticated>());
     expect(auth.signInCalls, 1);
-    expect(cache.writes[AppStrings.onBoardingkey], isTrue);
+    expect(cache.writes[AppConstants.onBoardingkey], isTrue);
     expect(container.read(authControllerProvider), AuthFlowStatus.idle);
   });
 
@@ -122,7 +122,7 @@ void main() {
     );
 
     expect(result, isA<SignInNeedsVerification>());
-    expect(cache.writes[AppStrings.onBoardingkey], isTrue);
+    expect(cache.writes[AppConstants.onBoardingkey], isTrue);
   });
 
   test('bad credentials map to invalidCredentials', () async {

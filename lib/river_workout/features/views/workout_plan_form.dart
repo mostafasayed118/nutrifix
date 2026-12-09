@@ -71,14 +71,14 @@ class _WorkoutPlanFormState extends ConsumerState<WorkoutPlanForm> {
       'Routine': l10n.aiWorkoutFieldRoutine,
     };
     return Scaffold(
-      backgroundColor: AppColor.backgroundColor,
-      appBar: appBar(
+      backgroundColor: context.appColors.backgroundColor,
+      appBar: context.appBar(
         leading: appBarBackButton(
           onTap: () {
             AppRoutes.pop(context);
           },
         ),
-        title: appBarTitle(l10n.aiWorkoutFormTitle),
+        title: context.appBarTitle(l10n.aiWorkoutFormTitle),
         actions: [
           appBarMoreButton(
             onTap: () {
@@ -90,14 +90,14 @@ class _WorkoutPlanFormState extends ConsumerState<WorkoutPlanForm> {
       body: workoutState.isLoading
           ? Center(
               child: CircularProgressIndicator(
-                valueColor:
-                    AlwaysStoppedAnimation<Color>(AppColor.primaryColor1),
-                backgroundColor: AppColor.backgroundColor,
+                valueColor: AlwaysStoppedAnimation<Color>(
+                    context.appColors.primaryColor1),
+                backgroundColor: context.appColors.backgroundColor,
                 strokeWidth: 5,
                 semanticsLabel: l10n.commonLoading,
                 semanticsValue: l10n.commonLoading,
                 value: null,
-                color: AppColor.primaryColor1,
+                color: context.appColors.primaryColor1,
               ),
             )
           : Form(
@@ -133,7 +133,7 @@ class _WorkoutPlanFormState extends ConsumerState<WorkoutPlanForm> {
                     const AiModelDropdown(),
                     const SizedBox(height: 20),
                     NormalButton(
-                      textColor: AppColor.primaryText,
+                      textColor: context.appColors.primaryText,
                       text: l10n.aiWorkoutGenerateButton,
                       onPressed: () async {
                         if (!await AiConsent.ensureAccepted(context)) return;
@@ -162,10 +162,10 @@ class _WorkoutPlanFormState extends ConsumerState<WorkoutPlanForm> {
                           );
                         }
                       },
-                      backgroundColor: AppColor.white,
+                      backgroundColor: context.appColors.white,
                       widthSize: 300,
                       heightSize: 60,
-                      borderColor: AppColor.primaryText,
+                      borderColor: context.appColors.primaryText,
                       fontSize: 22,
                     ),
                     const SizedBox(height: 20),

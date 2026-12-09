@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nutrifix/core/controller/bmi_controller.dart';
+import 'package:nutrifix/core/settings/locale_controller.dart';
 import 'package:nutrifix/core/settings/manual_health_store.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/core/utils/responsive.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/home/dashboard_stats.dart';
@@ -63,6 +63,7 @@ class _HomeViewState extends ConsumerState<HomeView>
       meals: ref.read(mealScheduleProvider),
       workouts: ref.read(workoutScheduleProvider),
       alarms: ref.read(sleepAlarmProvider),
+      l10n: ref.read(appLocalizationsProvider),
     );
     _rebuildTrend();
     _refreshStats();
@@ -78,21 +79,22 @@ class _HomeViewState extends ConsumerState<HomeView>
   }
 
   String _weekdayLabel(DateTime day) {
+    final l10n = ref.read(appLocalizationsProvider);
     switch (day.weekday) {
       case DateTime.monday:
-        return AppStrings.monday;
+        return l10n.monday;
       case DateTime.tuesday:
-        return AppStrings.tuesday;
+        return l10n.tuesday;
       case DateTime.wednesday:
-        return AppStrings.wednesday;
+        return l10n.wednesday;
       case DateTime.thursday:
-        return AppStrings.thursday;
+        return l10n.thursday;
       case DateTime.friday:
-        return AppStrings.friday;
+        return l10n.friday;
       case DateTime.saturday:
-        return AppStrings.saturday;
+        return l10n.saturday;
       default:
-        return AppStrings.sunday;
+        return l10n.sunday;
     }
   }
 
@@ -119,6 +121,7 @@ class _HomeViewState extends ConsumerState<HomeView>
       meals: ref.read(mealScheduleProvider),
       workouts: ref.read(workoutScheduleProvider),
       alarms: ref.read(sleepAlarmProvider),
+      l10n: ref.read(appLocalizationsProvider),
     );
     if (!mounted) {
       return;

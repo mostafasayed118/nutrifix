@@ -2,8 +2,8 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:nutrifix/core/constants.dart';
 import 'package:nutrifix/core/models/medicine.dart';
+import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/core/utils/app_logger.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/notification/local_notification_service.dart';
@@ -98,7 +98,7 @@ class MedicineReminderScheduler {
         'repeatDailyAtTime channel id',
         'repeatDailyAtTime channel name',
         importance: Importance.max,
-        ledColor: kOtherColor,
+        ledColor: AppColorTheme.light.teal, // teal is identical in both themes
         ledOffMs: 1000,
         ledOnMs: 1000,
         enableLights: true,

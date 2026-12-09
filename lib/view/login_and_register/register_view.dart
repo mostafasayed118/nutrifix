@@ -9,8 +9,8 @@ import 'package:nutrifix/core/data/repositories/user_profile_repository.dart';
 import 'package:nutrifix/core/ui/app_feedback.dart';
 import 'package:nutrifix/core/utils/app_assets.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 import 'package:nutrifix/core/utils/app_logger.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/core/utils/responsive.dart';
 import 'package:nutrifix/core/utils/validators/validators.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
@@ -56,10 +56,10 @@ class _RegisterViewState extends ConsumerState<RegisterView> {
     return ModalProgressHUD(
       inAsyncCall: isLoading,
       progressIndicator: CircularProgressIndicator(
-        color: AppColor.primaryColor1,
+        color: context.appColors.primaryColor1,
       ),
       child: Scaffold(
-        backgroundColor: AppColor.backgroundColor,
+        backgroundColor: context.appColors.backgroundColor,
         body: Form(
           key: registerFormKey,
           child: SingleChildScrollView(
@@ -72,20 +72,20 @@ class _RegisterViewState extends ConsumerState<RegisterView> {
                     children: [
                       SizedBox(height: media.width * 0.06),
                       Text(
-                        AppStrings.heyThere,
+                        AppLocalizations.of(context).heyThere,
                         style: TextStyle(
-                          color: AppColor.primaryColor2,
+                          color: context.appColors.primaryColor2,
                           fontSize: 16,
-                          fontFamily: AppStrings.fontFamilyPoppins,
+                          fontFamily: AppConstants.fontFamilyPoppins,
                         ),
                       ),
                       Text(
-                        AppStrings.createAnAccount,
+                        AppLocalizations.of(context).createAnAccount,
                         style: TextStyle(
-                          color: AppColor.primaryText,
+                          color: context.appColors.primaryText,
                           fontSize: 25,
                           fontWeight: FontWeight.w700,
-                          fontFamily: AppStrings.fontFamilyPoppins,
+                          fontFamily: AppConstants.fontFamilyPoppins,
                         ),
                       ),
                       SizedBox(height: media.width * 0.02),
@@ -96,8 +96,9 @@ class _RegisterViewState extends ConsumerState<RegisterView> {
                           fullNameController.text = value;
                         },
                         controller: fullNameController,
-                        validator: (value) => TextValidator.validateName(value),
-                        hintText: AppStrings.fulNameHint,
+                        validator: (value) => TextValidator.validateName(value,
+                            l10n: AppLocalizations.of(context)),
+                        hintText: AppLocalizations.of(context).fulNameHint,
                         iconPath: AppAssets.userIcon,
                       ),
                       SizedBox(height: media.width * 0.04),
@@ -105,10 +106,11 @@ class _RegisterViewState extends ConsumerState<RegisterView> {
                         onChanged: (value) {
                           phoneController.text = value;
                         },
-                        validator: (value) =>
-                            TextValidator.validatePhoneNumber(value),
+                        validator: (value) => TextValidator.validatePhoneNumber(
+                            value,
+                            l10n: AppLocalizations.of(context)),
                         controller: phoneController,
-                        hintText: AppStrings.phoneHint,
+                        hintText: AppLocalizations.of(context).phoneHint,
                         iconPath: AppAssets.phoneIcon,
                         keyboardType: TextInputType.phone,
                       ),
@@ -117,10 +119,10 @@ class _RegisterViewState extends ConsumerState<RegisterView> {
                         onChanged: (value) {
                           emailController.text = value;
                         },
-                        validator: (value) =>
-                            TextValidator.validateEmail(value),
+                        validator: (value) => TextValidator.validateEmail(value,
+                            l10n: AppLocalizations.of(context)),
                         controller: emailController,
-                        hintText: AppStrings.emailHint,
+                        hintText: AppLocalizations.of(context).emailHint,
                         iconPath: AppAssets.emailIcon,
                         keyboardType: TextInputType.emailAddress,
                       ),
@@ -129,10 +131,11 @@ class _RegisterViewState extends ConsumerState<RegisterView> {
                         onChanged: (value) {
                           countryController.text = value;
                         },
-                        validator: (value) =>
-                            TextValidator.validateCountry(value),
+                        validator: (value) => TextValidator.validateCountry(
+                            value,
+                            l10n: AppLocalizations.of(context)),
                         controller: countryController,
-                        hintText: AppStrings.countryhint,
+                        hintText: AppLocalizations.of(context).countryhint,
                         iconPath: AppAssets.countryIcon,
                       ),
                       SizedBox(height: media.width * 0.04),
@@ -140,10 +143,11 @@ class _RegisterViewState extends ConsumerState<RegisterView> {
                         onChanged: (value) {
                           passwordController.text = value;
                         },
-                        validator: (value) =>
-                            TextValidator.validatePassword(value),
+                        validator: (value) => TextValidator.validatePassword(
+                            value,
+                            l10n: AppLocalizations.of(context)),
                         controller: passwordController,
-                        hintText: AppStrings.passwordHint,
+                        hintText: AppLocalizations.of(context).passwordHint,
                         obscureText: hidePassword,
                         iconPath: AppAssets.passwordIcon,
                         keyboardType: TextInputType.visiblePassword,
@@ -177,9 +181,11 @@ class _RegisterViewState extends ConsumerState<RegisterView> {
                             TextValidator.validatecomfirmPassword(
                           value,
                           passwordController.text,
+                          l10n: AppLocalizations.of(context),
                         ),
                         controller: confirmPasswordController,
-                        hintText: AppStrings.confirmPasswordHint,
+                        hintText:
+                            AppLocalizations.of(context).confirmPasswordHint,
                         obscureText: hideConfirmPassword,
                         iconPath: AppAssets.passwordIcon,
                         keyboardType: TextInputType.visiblePassword,
@@ -207,8 +213,8 @@ class _RegisterViewState extends ConsumerState<RegisterView> {
                       SizedBox(height: media.width * 0.04),
                       SizedBox(height: media.width * 0.1),
                       NormalButton(
-                        textColor: AppColor.onPrimary,
-                        text: AppStrings.register,
+                        textColor: context.appColors.onPrimary,
+                        text: AppLocalizations.of(context).register,
                         onPressed: () async {
                           if (!(registerFormKey.currentState?.validate() ??
                               false)) {
@@ -266,10 +272,10 @@ class _RegisterViewState extends ConsumerState<RegisterView> {
                             }
                           }
                         },
-                        backgroundColor: AppColor.primarySurface,
+                        backgroundColor: context.appColors.primarySurface,
                         widthSize: 330,
                         heightSize: 61,
-                        borderColor: AppColor.primarySurface,
+                        borderColor: context.appColors.primarySurface,
                         fontSize: 32,
                       ),
                       SizedBox(height: media.width * 0.04),
@@ -283,21 +289,21 @@ class _RegisterViewState extends ConsumerState<RegisterView> {
                           spacing: 4,
                           children: [
                             Text(
-                              AppStrings.alreadyHaveAccount,
+                              AppLocalizations.of(context).alreadyHaveAccount,
                               style: TextStyle(
-                                color: AppColor.primaryText,
+                                color: context.appColors.primaryText,
                                 fontSize: 14,
-                                fontFamily: AppStrings.fontFamilyPoppins,
+                                fontFamily: AppConstants.fontFamilyPoppins,
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
                             Text(
-                              AppStrings.login,
+                              AppLocalizations.of(context).login,
                               style: TextStyle(
-                                color: AppColor.primaryColor2,
+                                color: context.appColors.primaryColor2,
                                 fontSize: 16,
                                 fontWeight: FontWeight.w700,
-                                fontFamily: AppStrings.fontFamilyPoppins,
+                                fontFamily: AppConstants.fontFamilyPoppins,
                               ),
                             ),
                           ],

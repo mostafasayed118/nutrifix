@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/l10n/app_localizations_en.dart';
 import 'package:nutrifix/river_workout/features/models/workout_plan_model.dart';
 
 void main() {
@@ -53,7 +53,7 @@ void main() {
 
     expect(plan, isNotNull);
     expect(plan!.title, 'One');
-    expect(plan.subtitle, AppStrings.aiWorkoutGeneratedSubtitle);
+    expect(plan.subtitle, AppLocalizationsEn().aiWorkoutGeneratedSubtitle);
     expect(plan.description, 'D1');
     expect(WorkoutPlan.fromStoredMap('not a map'), isNull);
     expect(

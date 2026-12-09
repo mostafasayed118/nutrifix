@@ -29,18 +29,23 @@ class PrimaryButton extends StatelessWidget {
             borderRadius: BorderRadius.circular(14),
             boxShadow: [
               BoxShadow(
-                color: AppColor.primaryColor1,
+                color: context.appColors.primaryColor1,
                 blurRadius: 2,
                 offset: const Offset(0, 0.5),
                 spreadRadius: 0.5,
               ),
             ],
-            color: selected ? AppColor.primarySurface : AppColor.white,
+            color: selected
+                ? context.appColors.primarySurface
+                : context.appColors.white,
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(icon, color: selected ? AppColor.onPrimary : AppColor.black),
+              Icon(icon,
+                  color: selected
+                      ? context.appColors.onPrimary
+                      : context.appColors.black),
               const SizedBox(width: 10),
               Flexible(
                 child: Text(
@@ -51,7 +56,9 @@ class PrimaryButton extends StatelessWidget {
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
                     letterSpacing: 1.5,
-                    color: selected ? AppColor.onPrimary : AppColor.black,
+                    color: selected
+                        ? context.appColors.onPrimary
+                        : context.appColors.black,
                   ),
                 ),
               ),

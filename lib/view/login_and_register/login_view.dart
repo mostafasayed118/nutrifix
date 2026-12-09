@@ -6,7 +6,7 @@ import 'package:nutrifix/core/auth/auth_controller.dart';
 import 'package:nutrifix/core/ui/app_feedback.dart';
 import 'package:nutrifix/core/utils/app_assets.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 import 'package:nutrifix/core/utils/responsive.dart';
 import 'package:nutrifix/core/utils/validators/validators.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
@@ -42,10 +42,10 @@ class _LoginViewState extends ConsumerState<LoginView> {
     return ModalProgressHUD(
       inAsyncCall: isLoading,
       progressIndicator: CircularProgressIndicator(
-        color: AppColor.primaryColor1,
+        color: context.appColors.primaryColor1,
       ),
       child: Scaffold(
-        backgroundColor: AppColor.backgroundColor,
+        backgroundColor: context.appColors.backgroundColor,
         body: SingleChildScrollView(
           child: SafeArea(
             bottom: false,
@@ -65,21 +65,21 @@ class _LoginViewState extends ConsumerState<LoginView> {
                     children: [
                       SizedBox(height: media.width * 0.08),
                       Text(
-                        AppStrings.heyThere,
+                        AppLocalizations.of(context).heyThere,
                         style: TextStyle(
-                          color: AppColor.primaryColor2,
+                          color: context.appColors.primaryColor2,
                           fontSize: 16,
-                          fontFamily: AppStrings.fontFamilyBody,
+                          fontFamily: AppConstants.fontFamilyBody,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
                       Text(
-                        AppStrings.welcomeBack,
+                        AppLocalizations.of(context).welcomeBack,
                         style: TextStyle(
-                          color: AppColor.primaryText,
+                          color: context.appColors.primaryText,
                           fontSize: 20,
                           fontWeight: FontWeight.w700,
-                          fontFamily: AppStrings.fontFamilyBody,
+                          fontFamily: AppConstants.fontFamilyBody,
                         ),
                       ),
                       SizedBox(height: media.width * 0.05),
@@ -90,8 +90,9 @@ class _LoginViewState extends ConsumerState<LoginView> {
                         onChanged: (value) {
                           emailController.text = value;
                         },
-                        validator: TextValidator.validateEmail,
-                        hintText: AppStrings.emailHint,
+                        validator: (value) => TextValidator.validateEmail(value,
+                            l10n: AppLocalizations.of(context)),
+                        hintText: AppLocalizations.of(context).emailHint,
                         iconPath: AppAssets.emailIcon,
                         keyboardType: TextInputType.emailAddress,
                         controller: emailController,
@@ -108,7 +109,7 @@ class _LoginViewState extends ConsumerState<LoginView> {
                           return null;
                         },
                         controller: passwordController,
-                        hintText: AppStrings.passwordHint,
+                        hintText: AppLocalizations.of(context).passwordHint,
                         obscureText: hidePassword,
                         iconPath: AppAssets.passwordIcon,
                         keyboardType: TextInputType.visiblePassword,
@@ -147,13 +148,13 @@ class _LoginViewState extends ConsumerState<LoginView> {
                                 context, AppRoutes.forgotPassword);
                           },
                           child: Text(
-                            AppStrings.forgotPassword,
+                            AppLocalizations.of(context).forgotPassword,
                             textAlign: TextAlign.end,
                             style: TextStyle(
-                              color: AppColor.primaryColor2,
+                              color: context.appColors.primaryColor2,
                               fontSize: 12,
                               fontWeight: FontWeight.w500,
-                              fontFamily: AppStrings.fontFamilyBody,
+                              fontFamily: AppConstants.fontFamilyBody,
                               decoration: TextDecoration.underline,
                             ),
                           ),
@@ -161,8 +162,8 @@ class _LoginViewState extends ConsumerState<LoginView> {
                       ),
                       SizedBox(height: media.width * 0.1),
                       NormalButton(
-                        textColor: AppColor.onPrimary,
-                        text: AppStrings.login,
+                        textColor: context.appColors.onPrimary,
+                        text: AppLocalizations.of(context).login,
                         onPressed: () async {
                           if (!(loginFormKey.currentState?.validate() ??
                               false)) {
@@ -231,10 +232,10 @@ class _LoginViewState extends ConsumerState<LoginView> {
                             }
                           }
                         },
-                        backgroundColor: AppColor.primarySurface,
+                        backgroundColor: context.appColors.primarySurface,
                         widthSize: 330,
                         heightSize: 61,
-                        borderColor: AppColor.primarySurface,
+                        borderColor: context.appColors.primarySurface,
                         fontSize: 32,
                       ),
                       SizedBox(height: media.width * 0.04),
@@ -248,21 +249,21 @@ class _LoginViewState extends ConsumerState<LoginView> {
                           spacing: 4,
                           children: [
                             Text(
-                              AppStrings.dontHaveAccount,
+                              AppLocalizations.of(context).dontHaveAccount,
                               style: TextStyle(
-                                color: AppColor.primaryText,
+                                color: context.appColors.primaryText,
                                 fontSize: 14,
                                 fontWeight: FontWeight.w500,
-                                fontFamily: AppStrings.fontFamilyBody,
+                                fontFamily: AppConstants.fontFamilyBody,
                               ),
                             ),
                             Text(
-                              AppStrings.register,
+                              AppLocalizations.of(context).register,
                               style: TextStyle(
-                                color: AppColor.primaryColor2,
+                                color: context.appColors.primaryColor2,
                                 fontSize: 14,
                                 fontWeight: FontWeight.w700,
-                                fontFamily: AppStrings.fontFamilyBody,
+                                fontFamily: AppConstants.fontFamilyBody,
                               ),
                             ),
                           ],

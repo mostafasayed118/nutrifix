@@ -1,7 +1,8 @@
 import 'package:nutrifix/core/auth/local_auth.dart';
 import 'package:nutrifix/core/storage/app_storage.dart';
 import 'package:nutrifix/core/utils/app_logger.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
+import 'package:nutrifix/l10n/app_localizations_en.dart';
 import 'package:nutrifix/view/meal_planner/meal_schedule_repository.dart';
 import 'package:nutrifix/view/sleep_tracker/models/sleep_alarm.dart';
 import 'package:nutrifix/view/sleep_tracker/sleep_alarm_repository.dart';
@@ -33,12 +34,14 @@ class DashboardStats {
     required WorkoutScheduleRepository workouts,
     required SleepAlarmRepository alarms,
     int caloriesGoal = 2000,
+    AppLocalizations? l10n,
   }) {
+    final strings = l10n ?? AppLocalizationsEn();
     var caloriesConsumed = 0;
     var workoutsToday = 0;
     var workoutsDone = 0;
-    var nextAlarmLabel = AppStrings.noAlarm;
-    var displayName = AppStrings.commonGuest;
+    var nextAlarmLabel = strings.noAlarm;
+    var displayName = strings.commonGuest;
     double? bmi;
     try {
       final now = DateTime.now();
@@ -48,11 +51,12 @@ class DashboardStats {
       final todayWorkouts = workouts.byDate(now);
       workoutsToday = todayWorkouts.length;
       workoutsDone = todayWorkouts.where((workout) => workout.done).length;
-      nextAlarmLabel = _nextAlarmLabel(alarms.alarms, now);
+      nextAlarmLabel = _nextAlarmLabel(alarms.alarms, now, l10n: strings);
       final profile = _readProfile();
       displayName = displayNameFor(
         fullName: profile['fullName']?.toString(),
         email: LocalAuth.currentEmail,
+        l10n: strings,
       );
       bmi = bmiFor(_toNum(profile['height']), _toNum(profile['weight']));
     } catch (error) {
@@ -75,6 +79,7 @@ class DashboardStats {
     required WorkoutScheduleRepository workouts,
     required SleepAlarmRepository alarms,
     int caloriesGoal = 2000,
+    AppLocalizations? l10n,
   }) async {
     try {
       await Future.wait([
@@ -90,6 +95,7 @@ class DashboardStats {
       workouts: workouts,
       alarms: alarms,
       caloriesGoal: caloriesGoal,
+      l10n: l10n,
     );
   }
 
@@ -119,7 +125,8 @@ class DashboardStats {
     return left < 0 ? 0 : left;
   }
 
-  static String displayNameFor({String? fullName, String? email}) {
+  static String displayNameFor(
+      {String? fullName, String? email, AppLocalizations? l10n}) {
     final name = fullName?.trim() ?? '';
     if (name.isNotEmpty) {
       return name;
@@ -131,7 +138,7 @@ class DashboardStats {
         return prefix;
       }
     }
-    return AppStrings.commonGuest;
+    return (l10n ?? AppLocalizationsEn()).commonGuest;
   }
 
   static Map<String, dynamic> _readProfile() {
@@ -158,7 +165,8 @@ class DashboardStats {
     return match == null ? null : num.tryParse(match.group(0)!);
   }
 
-  static String _nextAlarmLabel(Iterable<SleepAlarm> alarms, DateTime now) {
+  static String _nextAlarmLabel(Iterable<SleepAlarm> alarms, DateTime now,
+      {AppLocalizations? l10n}) {
     final today = now.weekday;
     final nowMinutes = now.hour * 60 + now.minute;
     int? nearest;
@@ -179,7 +187,7 @@ class DashboardStats {
       }
     }
     if (nearest == null) {
-      return AppStrings.noAlarm;
+      return (l10n ?? AppLocalizationsEn()).noAlarm;
     }
     return formatAlarmTime(nearest ~/ 60, nearest % 60);
   }

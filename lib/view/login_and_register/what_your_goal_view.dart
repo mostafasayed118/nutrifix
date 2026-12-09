@@ -4,8 +4,9 @@ import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/core/settings/local_profile.dart';
 import 'package:nutrifix/core/utils/app_assets.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 import 'package:nutrifix/core/utils/app_logger.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/widget/normal_button.dart';
 
 /// Stable storage ids for the three goals, in carousel order. Titles are
@@ -24,24 +25,6 @@ class WhatYourGoalView extends StatefulWidget {
 }
 
 class _WhatYourGoalViewState extends State<WhatYourGoalView> {
-  final List<Map<String, String>> goalArray = [
-    {
-      'image': AppAssets.whatYourGoalImageOne,
-      'title': AppStrings.whatYourGoalTitleOne,
-      'subtitle': AppStrings.whatYourGoalSubTitleOne,
-    },
-    {
-      'image': AppAssets.whatYourGoalImageTwo,
-      'title': AppStrings.whatYourGoalTitleTwo,
-      'subtitle': AppStrings.whatYourGoalSubTitleTwo,
-    },
-    {
-      'image': AppAssets.whatYourGoalImageThree,
-      'title': AppStrings.whatYourGoalTitleThree,
-      'subtitle': AppStrings.whatYourGoalSubTitleThree,
-    },
-  ];
-
   final CarouselSliderController _carouselController =
       CarouselSliderController();
   int _selectedIndex = 0;
@@ -63,9 +46,27 @@ class _WhatYourGoalViewState extends State<WhatYourGoalView> {
   @override
   Widget build(BuildContext context) {
     final media = MediaQuery.of(context).size;
+    final l10n = AppLocalizations.of(context);
+    final goalArray = <Map<String, String>>[
+      {
+        'image': AppAssets.whatYourGoalImageOne,
+        'title': l10n.whatYourGoalTitleOne,
+        'subtitle': l10n.whatYourGoalSubTitleOne,
+      },
+      {
+        'image': AppAssets.whatYourGoalImageTwo,
+        'title': l10n.whatYourGoalTitleTwo,
+        'subtitle': l10n.whatYourGoalSubTitleTwo,
+      },
+      {
+        'image': AppAssets.whatYourGoalImageThree,
+        'title': l10n.whatYourGoalTitleThree,
+        'subtitle': l10n.whatYourGoalSubTitleThree,
+      },
+    ];
 
     return Scaffold(
-      backgroundColor: AppColor.backgroundColor,
+      backgroundColor: context.appColors.backgroundColor,
       body: SafeArea(
         child: Stack(
           children: [
@@ -76,7 +77,7 @@ class _WhatYourGoalViewState extends State<WhatYourGoalView> {
                       (goalObject) => Container(
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
-                            colors: AppColor.primaryG1,
+                            colors: context.appColors.primaryG1,
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
                           ),
@@ -99,26 +100,26 @@ class _WhatYourGoalViewState extends State<WhatYourGoalView> {
                               Text(
                                 goalObject['title']!,
                                 style: TextStyle(
-                                  color: AppColor.onPrimary,
+                                  color: context.appColors.onPrimary,
                                   fontSize: 20,
                                   fontWeight: FontWeight.w700,
-                                  fontFamily: AppStrings.fontFamilyPoppins,
+                                  fontFamily: AppConstants.fontFamilyPoppins,
                                 ),
                               ),
                               Container(
                                 width: media.width * 0.1,
                                 height: 1,
-                                color: AppColor.onPrimary,
+                                color: context.appColors.onPrimary,
                               ),
                               SizedBox(height: media.width * 0.03),
                               Text(
                                 goalObject['subtitle']!,
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
-                                  color: AppColor.onPrimary,
+                                  color: context.appColors.onPrimary,
                                   fontSize: 13,
                                   fontWeight: FontWeight.w500,
-                                  fontFamily: AppStrings.fontFamilyBody,
+                                  fontFamily: AppConstants.fontFamilyBody,
                                 ),
                               ),
                             ],
@@ -152,23 +153,23 @@ class _WhatYourGoalViewState extends State<WhatYourGoalView> {
                   children: [
                     SizedBox(height: media.width * 0.03),
                     Text(
-                      AppStrings.whatYourGoal,
+                      AppLocalizations.of(context).whatYourGoal,
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        color: AppColor.primaryText,
+                        color: context.appColors.primaryText,
                         fontSize: 32,
                         fontWeight: FontWeight.w700,
-                        fontFamily: AppStrings.fontFamilyPoppins,
+                        fontFamily: AppConstants.fontFamilyPoppins,
                       ),
                     ),
                     Text(
-                      AppStrings.whatYourGoalSub,
+                      AppLocalizations.of(context).whatYourGoalSub,
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        color: AppColor.primaryColor2,
+                        color: context.appColors.primaryColor2,
                         fontSize: 15,
                         fontWeight: FontWeight.w500,
-                        fontFamily: AppStrings.fontFamilyBody,
+                        fontFamily: AppConstants.fontFamilyBody,
                       ),
                     ),
                   ],
@@ -185,13 +186,13 @@ class _WhatYourGoalViewState extends State<WhatYourGoalView> {
                   children: [
                     SizedBox(height: media.width * 0.05),
                     NormalButton(
-                      textColor: AppColor.onPrimary,
-                      text: AppStrings.confirm,
+                      textColor: context.appColors.onPrimary,
+                      text: AppLocalizations.of(context).confirm,
                       onPressed: _confirmGoal,
-                      backgroundColor: AppColor.primarySurface,
+                      backgroundColor: context.appColors.primarySurface,
                       widthSize: 330,
                       heightSize: 61,
-                      borderColor: AppColor.primarySurface,
+                      borderColor: context.appColors.primarySurface,
                       fontSize: 32,
                     ),
                     SizedBox(height: media.width * 0.05),

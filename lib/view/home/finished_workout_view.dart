@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:nutrifix/core/utils/app_assets.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/workout_tracker/models/workout_schedule_entry.dart';
 import 'package:nutrifix/widget/normal_button.dart';
@@ -42,24 +42,24 @@ class FinishedWorkoutView extends StatelessWidget {
                     ),
                     const SizedBox(height: 20),
                     Text(
-                      AppStrings.congratulations,
+                      AppLocalizations.of(context).congratulations,
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        color: AppColor.primaryText,
+                        color: context.appColors.primaryText,
                         fontSize: 20,
                         fontWeight: FontWeight.w700,
-                        fontFamily: AppStrings.fontFamilyPoppins,
+                        fontFamily: AppConstants.fontFamilyPoppins,
                       ),
                     ),
                     const SizedBox(height: 20),
                     Text(
-                      AppStrings.quotation,
+                      AppLocalizations.of(context).quotation,
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        color: AppColor.primaryColor4,
+                        color: context.appColors.primaryColor4,
                         fontWeight: FontWeight.w600,
                         fontSize: 13,
-                        fontFamily: AppStrings.fontFamilyBody,
+                        fontFamily: AppConstants.fontFamilyBody,
                       ),
                     ),
                     const SizedBox(height: 8),
@@ -67,10 +67,10 @@ class FinishedWorkoutView extends StatelessWidget {
                       "-Jack Lalanne",
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        color: AppColor.primaryColor4,
+                        color: context.appColors.primaryColor4,
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
-                        fontFamily: AppStrings.fontFamilyBody,
+                        fontFamily: AppConstants.fontFamilyBody,
                       ),
                     ),
                     if (workout != null) ...[
@@ -80,10 +80,10 @@ class FinishedWorkoutView extends StatelessWidget {
                         '${l10n.workoutRowDurationMinutes(workout.durationMinutes?.toString() ?? '--')}',
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          color: AppColor.gray,
+                          color: context.appColors.gray,
                           fontSize: 13,
                           fontWeight: FontWeight.w500,
-                          fontFamily: AppStrings.fontFamilyBody,
+                          fontFamily: AppConstants.fontFamilyBody,
                         ),
                       ),
                     ],
@@ -95,15 +95,15 @@ class FinishedWorkoutView extends StatelessWidget {
                 right: 0,
                 bottom: 15,
                 child: NormalButton(
-                  textColor: AppColor.primaryText,
-                  text: AppStrings.backToHome,
+                  textColor: context.appColors.primaryText,
+                  text: AppLocalizations.of(context).backToHome,
                   onPressed: () {
                     Navigator.pop(context);
                   },
-                  backgroundColor: AppColor.white,
+                  backgroundColor: context.appColors.white,
                   widthSize: 315,
                   heightSize: 60,
-                  borderColor: AppColor.primaryText,
+                  borderColor: context.appColors.primaryText,
                   fontSize: 20,
                 ),
               ),

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 
 class ActivityStatusSection extends StatelessWidget {
@@ -27,12 +27,12 @@ class ActivityStatusSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          AppStrings.activityStatus,
+          AppLocalizations.of(context).activityStatus,
           style: TextStyle(
-            color: AppColor.black,
+            color: context.appColors.black,
             fontSize: 16,
             fontWeight: FontWeight.w700,
-            fontFamily: AppStrings.fontFamilyBody,
+            fontFamily: AppConstants.fontFamilyBody,
           ),
         ),
         SizedBox(height: contentWidth * 0.02),
@@ -77,7 +77,7 @@ class _StepsCard extends StatelessWidget {
           height: (contentWidth * 0.4).clamp(200.0, 320.0),
           width: double.maxFinite,
           decoration: BoxDecoration(
-            color: AppColor.primaryColor4.withValues(alpha: 0.2),
+            color: context.appColors.primaryColor4.withValues(alpha: 0.2),
             borderRadius: BorderRadius.circular(20),
           ),
           child: Stack(
@@ -96,19 +96,19 @@ class _StepsCard extends StatelessWidget {
                     Text(
                       l10n.steps,
                       style: TextStyle(
-                        color: AppColor.black,
+                        color: context.appColors.black,
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
-                        fontFamily: AppStrings.fontFamilyBody,
+                        fontFamily: AppConstants.fontFamilyBody,
                       ),
                     ),
                     Text(
                       stepsValue?.toString() ?? '--',
                       style: TextStyle(
-                        color: AppColor.primaryText,
+                        color: context.appColors.primaryText,
                         fontSize: 18,
                         fontWeight: FontWeight.w600,
-                        fontFamily: AppStrings.fontFamilyPoppins,
+                        fontFamily: AppConstants.fontFamilyPoppins,
                       ),
                     ),
                   ],
@@ -118,7 +118,7 @@ class _StepsCard extends StatelessWidget {
                 child: Icon(
                   Icons.directions_walk,
                   size: 46,
-                  color: AppColor.gray.withValues(alpha: 0.35),
+                  color: context.appColors.gray.withValues(alpha: 0.35),
                 ),
               ),
             ],
@@ -151,7 +151,7 @@ class _HeartRateCard extends StatelessWidget {
           height: (contentWidth * 0.4).clamp(200.0, 320.0),
           width: double.maxFinite,
           decoration: BoxDecoration(
-            color: AppColor.primaryColor4.withValues(alpha: 0.2),
+            color: context.appColors.primaryColor4.withValues(alpha: 0.2),
             borderRadius: BorderRadius.circular(20),
           ),
           child: Stack(
@@ -173,12 +173,12 @@ class _HeartRateCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        AppStrings.heartRate,
+                        AppLocalizations.of(context).heartRate,
                         style: TextStyle(
-                          color: AppColor.black,
+                          color: context.appColors.black,
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
-                          fontFamily: AppStrings.fontFamilyBody,
+                          fontFamily: AppConstants.fontFamilyBody,
                         ),
                       ),
                       Text(
@@ -186,10 +186,10 @@ class _HeartRateCard extends StatelessWidget {
                             ? '-- BPM'
                             : '$heartRateValue BPM',
                         style: TextStyle(
-                          color: AppColor.primaryText,
+                          color: context.appColors.primaryText,
                           fontSize: 18,
                           fontWeight: FontWeight.w600,
-                          fontFamily: AppStrings.fontFamilyPoppins,
+                          fontFamily: AppConstants.fontFamilyPoppins,
                         ),
                       ),
                     ],
@@ -200,7 +200,7 @@ class _HeartRateCard extends StatelessWidget {
                 child: Icon(
                   Icons.monitor_heart_outlined,
                   size: 46,
-                  color: AppColor.gray.withValues(alpha: 0.35),
+                  color: context.appColors.gray.withValues(alpha: 0.35),
                 ),
               ),
             ],

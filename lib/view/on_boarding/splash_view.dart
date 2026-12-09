@@ -8,8 +8,8 @@ import 'package:nutrifix/app/composition/service_providers.dart';
 import 'package:nutrifix/core/auth/local_auth.dart';
 import 'package:nutrifix/core/utils/app_assets.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 import 'package:nutrifix/core/utils/app_logger.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
 
 class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
@@ -37,9 +37,10 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
     _timer = Timer(const Duration(milliseconds: 700), () async {
       FlutterNativeSplash.remove();
       if (!mounted) return;
-      bool isVisited =
-          ref.read(storageProvider).getRaw(AppStrings.onBoardingkey) as bool? ??
-              false;
+      bool isVisited = ref
+              .read(storageProvider)
+              .getRaw(AppConstants.onBoardingkey) as bool? ??
+          false;
       var route = isVisited ? AppRoutes.login : AppRoutes.started;
       if (LocalAuth.hasSession) {
         route = AppRoutes.mainTab;
@@ -73,7 +74,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
     final logoSize = mediaQuery.size.width * 0.6;
 
     return Scaffold(
-      backgroundColor: AppColor.splash,
+      backgroundColor: context.appColors.splash,
       body: Center(
         child: FadeTransition(
           opacity: _fadeAnimation,

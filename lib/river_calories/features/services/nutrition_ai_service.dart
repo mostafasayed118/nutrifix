@@ -1,7 +1,8 @@
 import 'package:image_picker/image_picker.dart';
 
 import 'package:nutrifix/core/services/river_ai_service.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
+import 'package:nutrifix/l10n/app_localizations_en.dart';
 
 class NutritionAiService {
   NutritionAiService(this._aiService);
@@ -10,7 +11,8 @@ class NutritionAiService {
 
   final RiverAiService _aiService;
 
-  Future<Map<String, dynamic>> getNutritionValues(XFile file) async {
+  Future<Map<String, dynamic>> getNutritionValues(XFile file,
+      {AppLocalizations? l10n}) async {
     const prompt =
         """Analyze this image for nutritional content with the following format: Title: {title} make new line.
           Description: {description} make new line.
@@ -20,10 +22,11 @@ class NutritionAiService {
          """;
 
     final response = await _aiService.analyzeImage(file, prompt);
-    return parseNutritionResponse(response);
+    return parseNutritionResponse(response, l10n: l10n);
   }
 
-  Map<String, dynamic> parseNutritionResponse(String response) {
+  Map<String, dynamic> parseNutritionResponse(String response,
+      {AppLocalizations? l10n}) {
     final trimmed = response.trim();
     if (trimmed.isEmpty) {
       throw Exception('Nutrition response is empty.');
@@ -80,7 +83,9 @@ class NutritionAiService {
             .trim();
 
     return {
-      'title': title.isEmpty ? AppStrings.aiCaloriesNutritionValues : title,
+      'title': title.isEmpty
+          ? (l10n ?? AppLocalizationsEn()).aiCaloriesNutritionValues
+          : title,
       'description': description,
       'sugar': extractNutritionValue(cleaned, 'Sugar'),
       'protein': extractNutritionValue(cleaned, 'Protein'),

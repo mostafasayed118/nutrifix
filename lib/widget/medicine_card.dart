@@ -3,7 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:nutrifix/core/models/medicine.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 import 'package:nutrifix/core/utils/responsive.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/reminder/medicine_details/medicine_details.dart';
@@ -19,8 +19,8 @@ class MedicineCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final String medicineName = medicine.getName;
     return InkWell(
-      highlightColor: AppColor.white,
-      splashColor: AppColor.primaryColor1.withValues(alpha: 0.2),
+      highlightColor: context.appColors.white,
+      splashColor: context.appColors.primaryColor1.withValues(alpha: 0.2),
       onTap: () {
         //go to details activity with animation, later
 
@@ -54,10 +54,12 @@ class MedicineCard extends StatelessWidget {
         ),
         margin: EdgeInsets.all((MediaQuery.of(context).size.height * 0.01)),
         decoration: BoxDecoration(
-          color: AppColor.white,
+          color: context.appColors.white,
           borderRadius: BorderRadius.circular(
               (MediaQuery.of(context).size.height * 0.02)),
-          boxShadow: [BoxShadow(blurRadius: 2, color: AppColor.primaryColor1)],
+          boxShadow: [
+            BoxShadow(blurRadius: 2, color: context.appColors.primaryColor1)
+          ],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -75,8 +77,8 @@ class MedicineCard extends StatelessWidget {
                 textAlign: TextAlign.start,
                 style: Theme.of(context).textTheme.titleLarge?.copyWith(
                       fontWeight: FontWeight.w700,
-                      fontFamily: AppStrings.fontFamilyPoppins,
-                      color: AppColor.black,
+                      fontFamily: AppConstants.fontFamilyPoppins,
+                      color: context.appColors.black,
                       fontSize: Responsive.of(context).resolveFontSize(15),
                     ),
               ),
@@ -89,8 +91,8 @@ class MedicineCard extends StatelessWidget {
               textAlign: TextAlign.start,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     fontWeight: FontWeight.w500,
-                    fontFamily: AppStrings.fontFamilyPoppins,
-                    color: AppColor.black.withValues(alpha: 0.7),
+                    fontFamily: AppConstants.fontFamilyPoppins,
+                    color: context.appColors.black.withValues(alpha: 0.7),
                     fontSize: Responsive.of(context).resolveFontSize(10),
                   ),
             ),

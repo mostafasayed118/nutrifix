@@ -19,8 +19,8 @@ class MealCategoryCell extends StatelessWidget {
       width: containerWidth,
       decoration: BoxDecoration(
         color: isEvent
-            ? AppColor.primaryColor4.withValues(alpha: 0.3)
-            : AppColor.primaryColor7.withValues(alpha: 0.3),
+            ? context.appColors.primaryColor4.withValues(alpha: 0.3)
+            : context.appColors.primaryColor7.withValues(alpha: 0.3),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
@@ -34,7 +34,7 @@ class MealCategoryCell extends StatelessWidget {
               borderRadius: BorderRadius.circular(17.5),
               child: Container(
                 decoration: BoxDecoration(
-                  color: AppColor.white,
+                  color: context.appColors.white,
                   borderRadius: BorderRadius.circular(17.5),
                 ),
                 child: cObj.image.isEmpty
@@ -54,7 +54,7 @@ class MealCategoryCell extends StatelessWidget {
               cObj.name,
               maxLines: 1,
               style: TextStyle(
-                color: AppColor.black,
+                color: context.appColors.black,
                 fontSize: 13,
                 fontWeight: FontWeight.w500,
               ),

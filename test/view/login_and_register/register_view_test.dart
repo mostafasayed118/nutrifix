@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nutrifix/app/app_routes.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
+import 'package:nutrifix/l10n/app_localizations_en.dart';
 import 'package:nutrifix/view/login_and_register/login_view.dart';
 import 'package:nutrifix/view/login_and_register/register_view.dart';
 
@@ -25,10 +25,10 @@ void main() {
     await tester.pump();
 
     expect(tester.takeException(), isNull);
-    expect(find.text(AppStrings.createAnAccount), findsOneWidget);
-    expect(find.text(AppStrings.fulNameHint), findsOneWidget);
-    expect(find.text(AppStrings.emailHint), findsOneWidget);
-    expect(find.text(AppStrings.register), findsWidgets);
+    expect(find.text(AppLocalizationsEn().createAnAccount), findsOneWidget);
+    expect(find.text(AppLocalizationsEn().fulNameHint), findsOneWidget);
+    expect(find.text(AppLocalizationsEn().emailHint), findsOneWidget);
+    expect(find.text(AppLocalizationsEn().register), findsWidgets);
     expect(find.byType(Form), findsOneWidget);
     expect(find.byType(TextField), findsNWidgets(6));
   });
@@ -55,7 +55,8 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
 
-    await tester.tap(find.widgetWithText(TextButton, AppStrings.login));
+    await tester
+        .tap(find.widgetWithText(TextButton, AppLocalizationsEn().login));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
 
