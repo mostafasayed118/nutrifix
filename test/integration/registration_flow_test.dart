@@ -33,6 +33,22 @@ class _SpyAuthenticationRepository extends AuthenticationRepository {
   }
 }
 
+/// Simulates the double failure from P29: the session save failed and
+/// the rollback failed too, so the repository reports that the account
+/// exists and the user must sign in with it.
+class _SignInRequiredAuthRepository extends AuthenticationRepository {
+  @override
+  Future<void> register({
+    required String email,
+    required String password,
+  }) async {
+    throw AccountCreatedSignInRequiredException(
+      'Your account was created, but it could not be signed in on this '
+      'device. Please sign in with your email and password.',
+    );
+  }
+}
+
 /// Fails the profile write so `RegisterView` takes its rollback `catch`.
 class _FailingUserProfileRepository extends UserProfileRepository {
   int saveAccountCalls = 0;
@@ -188,6 +204,39 @@ void main() {
     // The account itself was removed: the same email can register again.
     await LocalAuth.register(_email, _password);
     expect(LocalAuth.validate(_email, _password), isTrue);
+
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pump(const Duration(milliseconds: 500));
+  });
+
+  testWidgets(
+      'when the account exists but could not be signed in, the screen '
+      'says the account already exists instead of asking for a retry',
+      (tester) async {
+    tester.view.physicalSize = const Size(900, 1800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpApp(
+      _host(const RegisterView()),
+      overrides: [
+        authenticationRepositoryProvider
+            .overrideWithValue(_SignInRequiredAuthRepository()),
+      ],
+    );
+    await tester.pump();
+
+    await _fillValidForm(tester);
+    await _submit(tester, l10n);
+
+    expect(find.byType(RegisterView), findsOneWidget);
+    expect(find.byType(CompleteProfileView, skipOffstage: false), findsNothing);
+
+    // The account exists, so "try again" would be a dead end: the
+    // screen points at the existing account instead.
+    expect(find.byType(SnackBar), findsOneWidget);
+    expect(find.text(l10n.emailAlreadyInUseMessage), findsOneWidget);
+    expect(find.text(l10n.registerCouldNotCreate), findsNothing);
 
     await tester.pump(const Duration(seconds: 5));
     await tester.pump(const Duration(milliseconds: 500));

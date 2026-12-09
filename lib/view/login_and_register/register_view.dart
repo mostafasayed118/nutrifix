@@ -260,6 +260,16 @@ class _RegisterViewState extends ConsumerState<RegisterView> {
                               _ => l10n.registerCouldNotCreate,
                             };
                             showAppMessage(message, success: false);
+                          } on AccountCreatedSignInRequiredException {
+                            // The account exists but could not be signed
+                            // in on this device, and the rollback failed
+                            // too: "try again" would be a dead end, so
+                            // point at the existing account instead.
+                            if (!context.mounted) return;
+                            showAppMessage(
+                              l10n.emailAlreadyInUseMessage,
+                              success: false,
+                            );
                           } catch (_) {
                             if (!context.mounted) return;
                             showAppMessage(

@@ -8,6 +8,24 @@ import 'package:nutrifix/core/utils/app_logger.dart';
 /// Keeps the Firebase/local-auth switch out of the screens and makes the
 /// session source consistent across the app.
 class AuthenticationRepository {
+  /// The local-auth operations default to the real [LocalAuth] statics.
+  ///
+  /// Tests inject fakes through these parameters so a session-write
+  /// failure can be forced without touching storage or Firebase. The
+  /// production provider passes nothing, so production always uses the
+  /// real implementations and no UI path can reach a fake.
+  AuthenticationRepository({
+    Future<void> Function(String email, String password)? localRegister,
+    Future<void> Function(String email)? localSetSession,
+    Future<void> Function(String email)? localDeleteAccount,
+  })  : _localRegister = localRegister ?? LocalAuth.register,
+        _localSetSession = localSetSession ?? LocalAuth.setSession,
+        _localDeleteAccount = localDeleteAccount ?? LocalAuth.deleteAccount;
+
+  final Future<void> Function(String email, String password) _localRegister;
+  final Future<void> Function(String email) _localSetSession;
+  final Future<void> Function(String email) _localDeleteAccount;
+
   FirebaseAuth get _auth => FirebaseAuth.instance;
 
   String? get currentEmail => LocalAuth.currentEmail;
@@ -74,8 +92,36 @@ class AuthenticationRepository {
   }) async {
     final normalizedEmail = email.trim();
     if (LocalAuth.enabled) {
-      await LocalAuth.register(normalizedEmail, password);
-      await LocalAuth.setSession(normalizedEmail);
+      await _localRegister(normalizedEmail, password);
+      try {
+        await _localSetSession(normalizedEmail);
+      } catch (_) {
+        // One immediate retry absorbs a transient session-write failure
+        // without disturbing the account that was just created.
+        try {
+          await _localSetSession(normalizedEmail);
+        } catch (error) {
+          // The account exists but has no session: an orphan. Roll it
+          // back so the same email can register again cleanly instead
+          // of hitting "could not create account" forever.
+          try {
+            await _localDeleteAccount(normalizedEmail);
+          } catch (cleanupError) {
+            AppLogger.error(
+              'AuthenticationRepository.register rollback',
+              cleanupError,
+            );
+            // The rollback failed too, so the account really does
+            // exist and sign-in is the way forward.
+            throw AccountCreatedSignInRequiredException(
+              'Your account was created, but it could not be signed in '
+              'on this device. Please sign in with your email and '
+              'password.',
+            );
+          }
+          rethrow;
+        }
+      }
       return;
     }
     final credential = await _auth.createUserWithEmailAndPassword(
@@ -102,7 +148,7 @@ class AuthenticationRepository {
       if (!LocalAuth.validate(normalizedEmail, password)) {
         throw LocalAuthException('Wrong email or password');
       }
-      await LocalAuth.setSession(normalizedEmail);
+      await _localSetSession(normalizedEmail);
       return;
     }
     await _auth.signInWithEmailAndPassword(
@@ -141,7 +187,7 @@ class AuthenticationRepository {
       if (email == null) {
         return;
       }
-      await LocalAuth.deleteAccount(email);
+      await _localDeleteAccount(email);
       return;
     }
     try {
@@ -159,4 +205,11 @@ class AuthenticationRepository {
       rethrow;
     }
   }
+}
+
+/// The local account was created and the session save failed, and the
+/// rollback failed too, so the account really exists: registering again
+/// with the same email cannot work, and the way forward is sign-in.
+class AccountCreatedSignInRequiredException extends LocalAuthException {
+  AccountCreatedSignInRequiredException(super.message);
 }
