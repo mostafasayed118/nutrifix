@@ -252,7 +252,7 @@ class _SleepAddAlarmViewState extends ConsumerState<SleepAddAlarmView> {
       },
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 150),
-        height: 38,
+        height: 48,
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: selected
@@ -372,10 +372,21 @@ class _SleepAddAlarmViewState extends ConsumerState<SleepAddAlarmView> {
                           ),
                           Row(
                             children: [
-                              for (var day = 1; day <= 7; day++) ...[
+                              for (var day = 1; day <= 4; day++) ...[
                                 if (day > 1) const SizedBox(width: 6),
                                 Expanded(child: _dayChip(day, l10n)),
                               ],
+                            ],
+                          ),
+                          const SizedBox(height: 6),
+                          Row(
+                            children: [
+                              for (var day = 5; day <= 7; day++) ...[
+                                if (day > 5) const SizedBox(width: 6),
+                                Expanded(child: _dayChip(day, l10n)),
+                              ],
+                              const SizedBox(width: 6),
+                              const Expanded(child: SizedBox.shrink()),
                             ],
                           ),
                         ],
