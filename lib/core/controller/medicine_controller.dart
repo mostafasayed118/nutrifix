@@ -9,6 +9,30 @@ import 'package:nutrifix/core/storage/app_storage.dart';
 import 'package:nutrifix/core/storage/storage.dart';
 import 'package:nutrifix/core/utils/app_logger.dart';
 
+/// Thrown when an update names a medicine that is not stored (P30
+/// strict collision rule: fail loudly instead of a silent no-op).
+class MedicineNotFoundException implements Exception {
+  const MedicineNotFoundException(this.medicineName);
+
+  final String? medicineName;
+
+  @override
+  String toString() =>
+      'MedicineNotFoundException: no medicine named "$medicineName" exists.';
+}
+
+/// Thrown when adding a medicine whose name is already stored (P30
+/// strict collision rule: fail loudly instead of appending a copy).
+class MedicineAlreadyExistsException implements Exception {
+  const MedicineAlreadyExistsException(this.medicineName);
+
+  final String? medicineName;
+
+  @override
+  String toString() =>
+      'MedicineAlreadyExistsException: "$medicineName" already exists.';
+}
+
 class MedicineState {
   const MedicineState({
     this.medicines = const <Medicine>[],
@@ -126,11 +150,32 @@ class MedicineController extends Notifier<MedicineState> {
   Future<void> makeMedicineList() => load();
 
   /// Appends [newMedicine] only after it is safely persisted.
+  ///
+  /// Strict collision rule (owner decision, P30): a name that already
+  /// exists is rejected with [MedicineAlreadyExistsException] instead
+  /// of appending a duplicate. Matching is exact, like [removeMedicine]
+  /// and [updateMedicine]; looser duplicate checks (trimmed,
+  /// case-insensitive) stay the caller's job before the save. Storage
+  /// write failures still return `false` as before.
   Future<bool> updateMedicineList(Medicine newMedicine) {
     return _serialize(() async {
       try {
         await _storage.ensureReady();
         final List<String> jsonList = _storedList();
+        for (final json in jsonList) {
+          try {
+            final stored =
+                Medicine.fromJson(jsonDecode(json) as Map<String, dynamic>);
+            if (stored.medicineName == newMedicine.medicineName) {
+              throw MedicineAlreadyExistsException(newMedicine.medicineName);
+            }
+          } catch (error) {
+            if (error is MedicineAlreadyExistsException) {
+              rethrow;
+            }
+            // Keep corrupt entries so a separate load can report them.
+          }
+        }
         jsonList.add(jsonEncode(newMedicine.toJson()));
         if (!await _storage.setRaw(storageKey, jsonList)) {
           AppLogger.error(
@@ -146,6 +191,8 @@ class MedicineController extends Notifier<MedicineState> {
           medicines: <Medicine>[...state.medicines, newMedicine],
         );
         return true;
+      } on MedicineAlreadyExistsException {
+        rethrow;
       } catch (error) {
         AppLogger.error('MedicineController.updateMedicineList', error);
         return false;
@@ -205,8 +252,10 @@ class MedicineController extends Notifier<MedicineState> {
   /// same match [removeMedicine] uses). Notification alarms are NOT touched
   /// here: the caller cancels the old medicine's alarms and schedules the
   /// updated one's, mirroring how creation persists before scheduling.
-  /// Returns `false` without changing memory or storage when no entry
-  /// matches or the write is rejected.
+  /// Returns `false` without changing memory or storage when the write is
+  /// rejected. Strict collision rule (owner decision, P30): when no entry
+  /// matches, throws [MedicineNotFoundException] with nothing changed,
+  /// instead of returning `false` silently.
   Future<bool> updateMedicine(Medicine original, Medicine updated) {
     return _serialize(() async {
       try {
@@ -227,7 +276,7 @@ class MedicineController extends Notifier<MedicineState> {
           }
         }
         if (index == -1) {
-          return false;
+          throw MedicineNotFoundException(original.medicineName);
         }
         next[index] = jsonEncode(updated.toJson());
         if (!await _storage.setRaw(storageKey, next)) {
@@ -263,6 +312,8 @@ class MedicineController extends Notifier<MedicineState> {
               .toList(),
         );
         return true;
+      } on MedicineNotFoundException {
+        rethrow;
       } catch (error) {
         AppLogger.error('MedicineController.updateMedicine', error);
         return false;

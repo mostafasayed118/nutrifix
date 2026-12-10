@@ -208,8 +208,20 @@ class _NewEntryPageState extends ConsumerState<NewEntryPage> {
         // cancel the old medicine's alarms and schedule
         // the updated one. A scheduling failure restores
         // the stored entry and its alarms best-effort.
-        final saved =
-            await medicineController.updateMedicine(editing, newEntryMedicine);
+        final bool saved;
+        try {
+          saved = await medicineController.updateMedicine(
+            editing,
+            newEntryMedicine,
+          );
+        } on MedicineNotFoundException {
+          // P30 strict rule: the edited entry is gone, so the save
+          // fails loudly with the same could-not-save message instead
+          // of silently keeping the old alarms for a missing medicine.
+          if (!mounted) return;
+          displayError(l10n.reminderCouldNotSave);
+          return;
+        }
         if (!saved) {
           if (!mounted) return;
           displayError(l10n.reminderCouldNotSave);
@@ -252,8 +264,17 @@ class _NewEntryPageState extends ConsumerState<NewEntryPage> {
 
       // Persist first so an alarm can never outlive the
       // medicine it belongs to.
-      final saved =
-          await medicineController.updateMedicineList(newEntryMedicine);
+      final bool saved;
+      try {
+        saved = await medicineController.updateMedicineList(newEntryMedicine);
+      } on MedicineAlreadyExistsException {
+        // P30 strict rule: a duplicate name is rejected loudly. This is
+        // the backstop for the trimmed/case-insensitive pre-check above
+        // (for example a concurrent add between the check and the save).
+        if (!mounted) return;
+        displayError(l10n.reminderErrorNameDuplicate);
+        return;
+      }
       if (!saved) {
         if (!mounted) return;
         displayError(l10n.reminderCouldNotSave);
@@ -391,6 +412,10 @@ class _NewEntryPageState extends ConsumerState<NewEntryPage> {
     try {
       await medicineController.updateMedicine(updated, original);
       await MedicineReminderScheduler.scheduleMedicine(original, l10n);
+    } on MedicineNotFoundException {
+      // P30 strict rule: the updated entry is already gone, so there is
+      // nothing left to restore. The original alarms were cancelled by
+      // the scheduler and the next app start reschedules from storage.
     } catch (_) {
       // Nothing more can be done here; the stored entry was restored above
       // when the update succeeded, and the next app start reschedules it.

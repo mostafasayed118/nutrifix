@@ -127,10 +127,17 @@ class SnapshotEntryStore<T> {
     if (generation != _generation) {
       return;
     }
+    // Strict collision rule (owner decision, P30): a duplicate id is
+    // rejected loudly instead of being appended or overwriting. The
+    // check runs before any mutation, so the existing entry and the
+    // persisted list stay untouched.
+    final id = idOf(entry);
+    if (_entries.any((item) => idOf(item) == id)) {
+      throw StateError('$storeName.add: duplicate id $id already exists.');
+    }
     final snapshot = List<T>.of(_entries);
     final previousNextId = _nextId;
     _entries.add(entry);
-    final id = idOf(entry);
     if (id >= _nextId) {
       _nextId = id + 1;
     }
@@ -160,7 +167,11 @@ class SnapshotEntryStore<T> {
     }
     final index = _entries.indexWhere((item) => idOf(item) == idOf(entry));
     if (index == -1) {
-      return;
+      // Strict collision rule (owner decision, P30): updating a missing
+      // id fails loudly instead of silently doing nothing. No upsert.
+      throw StateError(
+        '$storeName.update: no entry with id ${idOf(entry)} exists.',
+      );
     }
     final snapshot = List<T>.of(_entries);
     final previousNextId = _nextId;
