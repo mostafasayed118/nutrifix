@@ -57,6 +57,18 @@ final NotifierProvider<WorkoutPlanViewModel, WorkoutPlanState>
   WorkoutPlanViewModel.new,
 );
 
+/// The one workout-plan store per container (P31): a single instance so
+/// its generation guard is shared by every operation, instead of a fresh
+/// store per getter.
+final Provider<SavedPlanStore> workoutSavedPlanStoreProvider =
+    Provider<SavedPlanStore>(
+  (ref) => SavedPlanStore(
+    storageKey: WorkoutPlanViewModel.storageKey,
+    storage: ref.watch(storageProvider),
+  ),
+  name: 'workoutSavedPlanStore',
+);
+
 class WorkoutPlanViewModel extends Notifier<WorkoutPlanState>
     with SavedPlanActions<WorkoutPlan> {
   static const String storageKey = 'workoutPlans';
@@ -80,15 +92,14 @@ class WorkoutPlanViewModel extends Notifier<WorkoutPlanState>
     return const WorkoutPlanState();
   }
 
-  /// Reads [writeOverride] per call so the seam set in a test still applies.
-  SavedPlanStore get _savedPlans => SavedPlanStore(
-        storageKey: WorkoutPlanViewModel.storageKey,
-        storage: workoutPlanStorage,
-        write: writeOverride,
-      );
-
+  /// The single DI-provided store (P31). [writeOverride] is re-synced per
+  /// access so the seam set in a test still applies to the shared instance.
   @override
-  SavedPlanStore get savedPlans => _savedPlans;
+  SavedPlanStore get savedPlans {
+    final store = ref.read(workoutSavedPlanStoreProvider);
+    store.writeOverride = writeOverride;
+    return store;
+  }
 
   @override
   ({String title, String description})? get pendingPlan {
@@ -152,6 +163,7 @@ class WorkoutPlanViewModel extends Notifier<WorkoutPlanState>
   /// Drops the generated plan so a new account never sees the old one.
   void clearAccountState() {
     _accountEpoch++;
+    savedPlans.invalidate();
     state = const WorkoutPlanState();
   }
 

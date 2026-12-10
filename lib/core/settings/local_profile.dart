@@ -13,6 +13,16 @@ class LocalProfile {
   static Map<String, dynamic> read() {
     try {
       final stored = AppStorage().read(storageKey);
+      if (stored != null && stored is! Map) {
+        // Unified corrupted-container policy (P34): discard, log, and
+        // start empty.
+        AppLogger.error(
+          'LocalProfile.read container',
+          'Discarding corrupted local profile container '
+              '(${stored.runtimeType}); starting empty.',
+        );
+        return <String, dynamic>{};
+      }
       if (stored is Map) {
         return Map<String, dynamic>.from(stored);
       }

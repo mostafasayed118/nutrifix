@@ -52,6 +52,18 @@ class MealPlanState {
 final NotifierProvider<MealPlanViewModel, MealPlanState> mealPlanProvider =
     NotifierProvider<MealPlanViewModel, MealPlanState>(MealPlanViewModel.new);
 
+/// The one meal-plan store per container (P31): a single instance so its
+/// generation guard is shared by every operation, instead of a fresh
+/// store per getter.
+final Provider<SavedPlanStore> mealSavedPlanStoreProvider =
+    Provider<SavedPlanStore>(
+  (ref) => SavedPlanStore(
+    storageKey: MealPlanViewModel.storageKey,
+    storage: ref.watch(storageProvider),
+  ),
+  name: 'mealSavedPlanStore',
+);
+
 // ViewModel to handle the business logic for meal plan generation
 class MealPlanViewModel extends Notifier<MealPlanState>
     with SavedPlanActions<MealPlan> {
@@ -76,15 +88,14 @@ class MealPlanViewModel extends Notifier<MealPlanState>
     return const MealPlanState();
   }
 
-  /// Reads [writeOverride] per call so the seam set in a test still applies.
-  SavedPlanStore get _savedPlans => SavedPlanStore(
-        storageKey: MealPlanViewModel.storageKey,
-        storage: mealPlanStorage,
-        write: writeOverride,
-      );
-
+  /// The single DI-provided store (P31). [writeOverride] is re-synced per
+  /// access so the seam set in a test still applies to the shared instance.
   @override
-  SavedPlanStore get savedPlans => _savedPlans;
+  SavedPlanStore get savedPlans {
+    final store = ref.read(mealSavedPlanStoreProvider);
+    store.writeOverride = writeOverride;
+    return store;
+  }
 
   @override
   ({String title, String description})? get pendingPlan {
@@ -147,6 +158,7 @@ class MealPlanViewModel extends Notifier<MealPlanState>
   /// Drops the generated plan so a new account never sees the old one.
   void clearAccountState() {
     _accountEpoch++;
+    savedPlans.invalidate();
     state = const MealPlanState();
   }
 

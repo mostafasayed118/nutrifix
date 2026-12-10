@@ -91,6 +91,15 @@ class SnapshotEntryStore<T> {
         return;
       }
       final stored = AppStorage().read(storageKey);
+      if (stored != null && stored is! List) {
+        // Unified corrupted-container policy (P34): discard the corrupt
+        // container, log it, and start empty.
+        AppLogger.error(
+          '$storeName.load container',
+          'Discarding corrupted container under $storageKey '
+              '(${stored.runtimeType}); starting empty.',
+        );
+      }
       if (stored is List) {
         final parsed = <T>[];
         for (final item in stored) {

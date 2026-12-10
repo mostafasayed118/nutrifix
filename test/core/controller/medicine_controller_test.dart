@@ -401,4 +401,33 @@ void main() {
       'Aspirin',
     );
   });
+
+  // P34 unified corrupted-container policy: discard the corrupted
+  // container, log it, and start empty. The next successful write
+  // replaces it with the clean shape.
+  test('load discards a corrupt container and starts empty', () async {
+    final controller = newController();
+    await controller.updateMedicineList(_medicine('Aspirin'));
+    expect(controller.medicines, hasLength(1));
+
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(MedicineController.storageKey, 'not-a-list');
+    await controller.load();
+
+    expect(controller.medicines, isEmpty);
+  });
+
+  test('add discards a corrupt container and persists the clean list',
+      () async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(MedicineController.storageKey, 'not-a-list');
+    final controller = newController();
+
+    expect(await controller.updateMedicineList(_medicine('Aspirin')), isTrue);
+    expect(controller.medicines.single.medicineName, 'Aspirin');
+
+    final stored = prefs.getStringList(MedicineController.storageKey)!;
+    expect(stored, hasLength(1));
+    expect(_decoded(stored.first).medicineName, 'Aspirin');
+  });
 }

@@ -120,10 +120,24 @@ class MedicineController extends Notifier<MedicineState> {
       if (stored == null || !ref.mounted) {
         return;
       }
-      final List<String> jsonList =
-          (stored as List<dynamic>).cast<String>().toList();
+      if (stored is! List) {
+        // Unified corrupted-container policy (P34): discard the corrupt
+        // container, log it, and start empty. The next successful write
+        // replaces it with the clean list shape.
+        AppLogger.error(
+          'MedicineController.load container',
+          'Discarding corrupted medicines container '
+              '(${stored.runtimeType}); starting empty.',
+        );
+        if (!ref.mounted) {
+          return;
+        }
+        state = state.copyWith(medicines: const <Medicine>[]);
+        return;
+      }
+      final List<String> jsonList = stored.whereType<String>().toList();
       final List<Medicine> loaded = <Medicine>[];
-      bool skippedCorruptEntry = false;
+      bool skippedCorruptEntry = jsonList.length != stored.length;
       for (final String jsonMedicine in jsonList) {
         try {
           loaded.add(
@@ -349,7 +363,25 @@ class MedicineController extends Notifier<MedicineState> {
     if (stored == null) {
       return <String>[];
     }
-    return (stored as List<dynamic>).cast<String>().toList();
+    if (stored is! List) {
+      // Unified corrupted-container policy (P34): discard, log, and
+      // treat the container as empty so the next write is clean.
+      AppLogger.error(
+        'MedicineController.storage',
+        'Discarding corrupted medicines container '
+            '(${stored.runtimeType}); treating it as empty.',
+      );
+      return <String>[];
+    }
+    final List<String> strings = stored.whereType<String>().toList();
+    if (strings.length != stored.length) {
+      AppLogger.error(
+        'MedicineController.storage',
+        'Discarding non-string entries from the corrupted medicines '
+            'container.',
+      );
+    }
+    return strings;
   }
 
   Future<bool> _persist() async {

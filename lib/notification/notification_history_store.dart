@@ -238,6 +238,15 @@ class NotificationHistoryStore {
       }
       final stored = AppStorage().read<Object?>(storageKey);
       final merged = <String, NotificationHistoryEntry>{};
+      if (stored != null && stored is! List) {
+        // Unified corrupted-container policy (P34): discard, log, and
+        // start empty.
+        AppLogger.error(
+          'NotificationHistoryStore.load container',
+          'Discarding corrupted notification history container '
+              '(${stored.runtimeType}); starting empty.',
+        );
+      }
       if (stored is List) {
         for (final item in stored) {
           if (item is Map) {

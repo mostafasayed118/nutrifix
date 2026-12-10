@@ -34,6 +34,15 @@ class DailyTargetStore {
     try {
       await AppStorage.init();
       final stored = AppStorage().read(storageKey);
+      if (stored != null && stored is! Map) {
+        // Unified corrupted-container policy (P34): discard, log, and
+        // start empty.
+        AppLogger.error(
+          'DailyTargetStore.load container',
+          'Discarding corrupted daily target container '
+              '(${stored.runtimeType}); starting empty.',
+        );
+      }
       if (stored is Map) {
         stored.forEach((key, value) {
           if (key is String && value is int) {
