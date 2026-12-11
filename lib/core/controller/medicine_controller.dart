@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nutrifix/core/models/medicine.dart';
-import 'package:nutrifix/core/storage/app_storage.dart';
+import 'package:nutrifix/core/storage/drift_storage.dart';
 import 'package:nutrifix/core/storage/storage.dart';
 import 'package:nutrifix/core/utils/app_logger.dart';
 
@@ -61,7 +61,8 @@ final NotifierProvider<MedicineController, MedicineState> medicineProvider =
     NotifierProvider<MedicineController, MedicineState>(MedicineController.new);
 
 class MedicineController extends Notifier<MedicineState> {
-  MedicineController({Storage? storage}) : _storage = storage ?? AppStorage();
+  MedicineController({Storage? storage})
+      : _storage = storage ?? DriftStorage.forApp();
 
   /// Raw medicine entries live outside the namespaced store, so this seam
   /// keeps their key and `StringList` format.

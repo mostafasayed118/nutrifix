@@ -85,12 +85,19 @@ class AppDatabase extends _$AppDatabase {
   /// The on-device database file `nutrifix.sqlite` in the application
   /// documents directory, opened lazily by the native driver
   /// (`sqlite3_flutter_libs`, the recommended Flutter driver).
+  ///
+  /// The foreground executor (not `createInBackground`) is deliberate:
+  /// the read-switch facades await this database from synchronous-read
+  /// call sites, and a background isolate never replies inside
+  /// FakeAsync widget tests (the Phase 3 hang). The local data sets
+  /// are small (plans, health entries, cached exercises), so queries
+  /// on the UI isolate stay cheap.
   factory AppDatabase.forApp() => AppDatabase(
         LazyDatabase(() async {
           final dir = await getApplicationDocumentsDirectory();
           final file =
               File('${dir.path}${Platform.pathSeparator}nutrifix.sqlite');
-          return NativeDatabase.createInBackground(file);
+          return NativeDatabase(file);
         }),
       );
 

@@ -78,6 +78,16 @@ class DriftLocalStore implements LocalStore {
   }
 
   @override
+  Future<List<String>> storeKeys() async {
+    final rows = await _database
+        .customSelect(
+          'SELECT DISTINCT store_key FROM user_entries ORDER BY store_key',
+        )
+        .get();
+    return rows.map((row) => row.data['store_key'] as String).toList();
+  }
+
+  @override
   Future<void> addEntry(
     String storeKey,
     String entryKey,

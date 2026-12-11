@@ -7,6 +7,7 @@ import 'package:nutrifix/core/controller/medicine_controller.dart';
 import 'package:nutrifix/core/settings/account_data_scope.dart';
 import 'package:nutrifix/core/settings/ai_consent.dart';
 import 'package:nutrifix/core/storage/app_storage.dart';
+import 'package:nutrifix/core/storage/drift_storage.dart';
 import 'package:nutrifix/core/utils/app_logger.dart';
 import 'package:nutrifix/notification/local_notification_service.dart';
 import 'package:path_provider/path_provider.dart';
@@ -61,7 +62,9 @@ class UserDataReset {
     }
 
     final failures = <String>[];
-    final box = AppStorage();
+    // DriftStorage: migrated keys clear Drift (and the stale legacy
+    // copy), everything else delegates to AppStorage unchanged.
+    final box = DriftStorage.forApp();
 
     // Record the intent before the first destructive step: a wipe that dies
     // half-way must be retried on the next launch. Failing to record it only
@@ -165,7 +168,7 @@ class UserDataReset {
   /// it belongs to, so retrying it then would delete the new data of whoever
   /// signed in afterwards.
   static Future<void> resumePendingWipe() async {
-    final box = AppStorage();
+    final box = DriftStorage.forApp();
     final bool pending;
     try {
       pending = box.read(pendingWipeKey) == true;

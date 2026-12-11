@@ -1,4 +1,4 @@
-import 'package:nutrifix/core/storage/app_storage.dart';
+import 'package:nutrifix/core/storage/drift_storage.dart';
 import 'package:nutrifix/core/utils/app_logger.dart';
 
 /// The signed-in user's profile in local-auth mode.
@@ -12,7 +12,7 @@ class LocalProfile {
 
   static Map<String, dynamic> read() {
     try {
-      final stored = AppStorage().read(storageKey);
+      final stored = DriftStorage.forApp().read(storageKey);
       if (stored != null && stored is! Map) {
         // Unified corrupted-container policy (P34): discard, log, and
         // start empty.
@@ -34,7 +34,7 @@ class LocalProfile {
 
   static Future<void> save(Map<String, dynamic> values) async {
     try {
-      await AppStorage().write(storageKey, values);
+      await DriftStorage.forApp().write(storageKey, values);
     } catch (error) {
       AppLogger.error('LocalProfile.save', error);
       rethrow;
@@ -43,7 +43,7 @@ class LocalProfile {
 
   static Future<void> clear() async {
     try {
-      await AppStorage().remove(storageKey);
+      await DriftStorage.forApp().remove(storageKey);
     } catch (error) {
       AppLogger.error('LocalProfile.clear', error);
       rethrow;

@@ -12,6 +12,7 @@ import 'package:nutrifix/core/services/river_ai_service.dart';
 import 'package:nutrifix/core/storage/app_storage.dart';
 import 'package:nutrifix/core/storage/database/app_database.dart';
 import 'package:nutrifix/core/storage/drift_local_store.dart';
+import 'package:nutrifix/core/storage/drift_storage.dart';
 import 'package:nutrifix/core/storage/local_store.dart';
 import 'package:nutrifix/core/storage/storage.dart';
 import 'package:nutrifix/river_calories/features/services/nutrition_ai_service.dart';
@@ -23,10 +24,11 @@ import 'package:nutrifix/river_workout/features/viewmodels/workout_plan_viewmode
 /// Screens read them through `ref`; bootstrap code reads them from the root
 /// container. Tests override the ones they need to fake.
 ///
-/// The storage seam returns the [AppStorage] singleton, so callers that still
-/// construct `AppStorage()` directly see the same instance.
+/// The storage seam returns the Drift-backed [DriftStorage] singleton
+/// (Part A read-switch): migrated stores run on Drift, everything else
+/// delegates to the [AppStorage] legacy store unchanged.
 final Provider<Storage> storageProvider = Provider<Storage>(
-  (ref) => AppStorage(),
+  (ref) => DriftStorage.forApp(),
   name: 'storage',
 );
 

@@ -69,10 +69,10 @@ Future<void> main() async {
 
     registerAccountDataScopes(container: container);
     await _safeInit('AiModelStore', AiModelStore.init);
-    await _safeInit(
-      'Storage',
-      () => container.read(storageProvider).ensureReady(),
-    );
+    // The legacy store must be ready before the one-time migration
+    // reads it. (The Drift-backed storage seam loads its cache from
+    // Drift only after the migration below, so it is not used here.)
+    await _safeInit('Storage', () => AppStorage().ensureReady());
     // One-time copy of the migrated AppStorage user data into Drift
     // (Phase 2). Runs once thanks to the migration flag; a failure is
     // logged by _safeInit and retried on the next launch, and AppStorage
@@ -80,10 +80,15 @@ Future<void> main() async {
     await _safeInit(
       'DriftLegacyMigration',
       () => container.read(localStoreProvider).migrateLegacy(
-            AppStorageLegacySource(
-              storage: container.read(storageProvider),
-            ),
+            AppStorageLegacySource(storage: AppStorage()),
           ),
+    );
+    // Part A read-switch: load the migrated containers from Drift into
+    // the storage seam's cache, so every synchronous facade read serves
+    // Drift from the first frame on.
+    await _safeInit(
+      'DriftStorage',
+      () => container.read(storageProvider).ensureReady(),
     );
     // `get_storage` is gone, so nothing clears its file anymore. Delete it
     // before hardening and before any screen can read the new store, so an

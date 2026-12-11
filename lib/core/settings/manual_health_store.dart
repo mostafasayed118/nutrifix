@@ -1,4 +1,4 @@
-import 'package:nutrifix/core/storage/app_storage.dart';
+import 'package:nutrifix/core/storage/drift_storage.dart';
 import 'package:nutrifix/core/storage/storage.dart';
 import 'package:nutrifix/core/utils/app_logger.dart';
 
@@ -8,7 +8,8 @@ import 'package:nutrifix/core/utils/app_logger.dart';
 /// overwrite these values. Every write records `source: manual`, so a future
 /// migration can decide how automatic and manual values are merged.
 class ManualHealthStore {
-  ManualHealthStore({Storage? storage}) : _storage = storage ?? AppStorage();
+  ManualHealthStore({Storage? storage})
+      : _storage = storage ?? DriftStorage.forApp();
 
   static const String key = 'manualHealthEntries';
   static const String sourceManual = 'manual';

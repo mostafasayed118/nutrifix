@@ -1,5 +1,5 @@
 import 'package:nutrifix/core/auth/local_auth.dart';
-import 'package:nutrifix/core/storage/app_storage.dart';
+import 'package:nutrifix/core/storage/drift_storage.dart';
 import 'package:nutrifix/core/utils/app_logger.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/l10n/app_localizations_en.dart';
@@ -143,7 +143,7 @@ class DashboardStats {
 
   static Map<String, dynamic> _readProfile() {
     try {
-      final stored = AppStorage().read('localProfile');
+      final stored = DriftStorage.forApp().read('localProfile');
       if (stored is Map) {
         return Map<String, dynamic>.from(stored);
       }

@@ -1,4 +1,4 @@
-import 'package:nutrifix/core/storage/app_storage.dart';
+import 'package:nutrifix/core/storage/drift_storage.dart';
 import 'package:nutrifix/core/storage/storage.dart';
 
 import 'package:nutrifix/core/utils/app_logger.dart';
@@ -13,7 +13,7 @@ class SavedPlanStore {
     required this.storageKey,
     Storage? storage,
     Future<void> Function(String key, Object value)? write,
-  })  : _storage = storage ?? AppStorage(),
+  })  : _storage = storage ?? DriftStorage.forApp(),
         _write = write;
 
   final String storageKey;

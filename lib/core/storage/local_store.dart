@@ -29,6 +29,11 @@ abstract class LocalStore {
 
   Future<List<String>> readEntries(String storeKey);
 
+  /// The store keys currently holding at least one entry. The
+  /// read-switch boot load (and the account wipe) need the full set,
+  /// including the dynamic per-day water keys.
+  Future<List<String>> storeKeys();
+
   Future<void> addEntry(String storeKey, String entryKey, String jsonEntry);
 
   Future<void> updateEntry(
@@ -119,6 +124,11 @@ class AppStorageLegacySource implements LegacyStoreSource {
       return stored.map(jsonEncode).toList();
     }
     if (stored is Map) {
+      return <String>[jsonEncode(stored)];
+    }
+    if (stored is num || stored is bool || stored is String) {
+      // Scalar containers (per-day water counts, the local-auth
+      // session email) migrate as one JSON entry, like the maps.
       return <String>[jsonEncode(stored)];
     }
     AppLogger.error(

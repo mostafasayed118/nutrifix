@@ -5,7 +5,8 @@ import 'dart:math';
 import 'package:crypto/crypto.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
-import 'package:nutrifix/core/storage/app_storage.dart';
+import 'package:nutrifix/core/storage/drift_storage.dart';
+import 'package:nutrifix/core/storage/storage.dart';
 
 import 'package:nutrifix/core/utils/app_logger.dart';
 
@@ -28,7 +29,7 @@ class LocalAuth {
 
   static String get _demoEmailKey => _demoEmail.trim().toLowerCase();
 
-  static final AppStorage _box = AppStorage();
+  static final Storage _box = DriftStorage.forApp();
 
   static Map<String, dynamic> _users() {
     try {
