@@ -2,6 +2,9 @@ import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:nutrifix/core/content/food_client.dart';
+import 'package:nutrifix/core/content/food_config.dart';
+import 'package:nutrifix/core/content/food_repository.dart';
 import 'package:nutrifix/core/content/wger_client.dart';
 import 'package:nutrifix/core/content/wger_repository.dart';
 import 'package:nutrifix/core/data/repositories/authentication_repository.dart';
@@ -56,6 +59,23 @@ final Provider<WgerRepository> wgerRepositoryProvider =
     fetchJson: dioFetchJson,
   ),
   name: 'wgerRepository',
+);
+
+/// The offline-first food repository (Phase 4): Open Food Facts direct,
+/// USDA only through the owner's proxy Worker (`kUsdaProxyBaseUrl`, empty
+/// until the owner deploys it). Tests override it with a repository backed
+/// by a fake fetch and an in-memory Drift database.
+final Provider<FoodRepository> foodRepositoryProvider =
+    Provider<FoodRepository>(
+  (ref) => FoodRepository(
+    database: ref.watch(appDatabaseProvider),
+    offClient: OffClient(fetchJson: dioFetchFoodJson),
+    usdaClient: const UsdaProxyClient(
+      fetchJson: dioFetchFoodJson,
+      baseUrl: kUsdaProxyBaseUrl,
+    ),
+  ),
+  name: 'foodRepository',
 );
 
 final Provider<AuthenticationRepository> authenticationRepositoryProvider =
