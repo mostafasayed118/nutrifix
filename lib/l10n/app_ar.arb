@@ -944,5 +944,47 @@
   "wgerCreditsContinue": "متابعة",
   "wgerSearchHint": "ابحث عن تمرين",
   "wgerNoResults": "لا توجد تمارين مطابقة.",
-  "wgerNoImage": "لا توجد صورة متاحة"
+  "wgerNoImage": "لا توجد صورة متاحة",
+  "offCreditsBody": "بيانات الطعام في بحث الوجبات مصدرها Open Food Facts ‏(world.openfoodfacts.org) ومنشورة بموجب رخصة Open Data Commons Attribution License (ODbL 1.0). النص الكامل للرخصة: opendatacommons.org/licenses/odbl",
+  "foodBarcodeHint": "أدخل باركود أو الصقه",
+  "foodBarcodeSearch": "بحث بالباركود",
+  "foodSearchResults": "النتائج",
+  "foodBasisPer100g": "لكل 100 جرام",
+  "foodBasisPerServing": "للحصة الواحدة",
+  "foodMacroProtein": "بروتين",
+  "foodMacroCarbs": "كربوهيدرات",
+  "foodMacroFat": "دهون",
+  "foodKcalLine": "{value} سعرة حرارية · {basis}",
+  "@foodKcalLine": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "basis": {
+        "type": "String"
+      }
+    }
+  },
+  "foodGramsLine": "{label} · {value} جرام · {basis}",
+  "@foodGramsLine": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      },
+      "basis": {
+        "type": "String"
+      }
+    }
+  },
+  "foodServingLine": "حجم الحصة: {value}",
+  "@foodServingLine": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  }
 }

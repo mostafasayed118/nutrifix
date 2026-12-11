@@ -12,7 +12,9 @@ Future<bool> isWgerCreditsAccepted() async {
 }
 
 /// The CC-BY-SA credits screen (hard gate v): WGER data may only be
-/// shown after this screen. As the entry gate ([gate] true) the
+/// shown after this screen. The same screen also carries the Open Food
+/// Facts ODbL attribution (Phase 4), reachable before any OFF data is
+/// shown. As the entry gate ([gate] true) the
 /// continue button records acceptance and replaces the route with the
 /// exercise browser; from inside the browser it is a plain credits
 /// page reached through the app-bar action.
@@ -46,6 +48,11 @@ class CreditsScreen extends StatelessWidget {
             const SizedBox(height: 24),
             Text(
               l10n.wgerCreditsBody,
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+            const SizedBox(height: 16),
+            Text(
+              l10n.offCreditsBody,
               style: Theme.of(context).textTheme.bodyMedium,
             ),
             const Spacer(),

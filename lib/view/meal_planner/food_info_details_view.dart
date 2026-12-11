@@ -216,7 +216,28 @@ class _FoodInfoDetailsViewState extends ConsumerState<FoodInfoDetailsView> {
                         isFavorite: _isFavorite,
                         onFavoriteToggle: () =>
                             setState(() => _isFavorite = !_isFavorite),
+                        byline: details.brand,
                       ),
+                      if (details.nutritionLines.isNotEmpty) ...[
+                        SizedBox(height: media.width * 0.03),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 15),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              for (final line in details.nutritionLines)
+                                Text(
+                                  line,
+                                  style: TextStyle(
+                                    color: context.appColors.gray,
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ],
                       if (details.nutrition.isNotEmpty) ...[
                         SizedBox(height: media.width * 0.05),
                         FoodInfoNutritionSection(

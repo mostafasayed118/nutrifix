@@ -2060,4 +2060,47 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get wgerNoImage => 'No image available';
+
+  @override
+  String get offCreditsBody =>
+      'Food data in meal search comes from Open Food Facts (world.openfoodfacts.org) and is shared under the Open Data Commons Attribution License (ODbL 1.0). Full license text: opendatacommons.org/licenses/odbl';
+
+  @override
+  String get foodBarcodeHint => 'Enter or paste a barcode';
+
+  @override
+  String get foodBarcodeSearch => 'Search barcode';
+
+  @override
+  String get foodSearchResults => 'Results';
+
+  @override
+  String get foodBasisPer100g => 'per 100 g';
+
+  @override
+  String get foodBasisPerServing => 'per serving';
+
+  @override
+  String get foodMacroProtein => 'Protein';
+
+  @override
+  String get foodMacroCarbs => 'Carbohydrates';
+
+  @override
+  String get foodMacroFat => 'Fat';
+
+  @override
+  String foodKcalLine(String value, String basis) {
+    return '$value kcal · $basis';
+  }
+
+  @override
+  String foodGramsLine(String label, String value, String basis) {
+    return '$label · $value g · $basis';
+  }
+
+  @override
+  String foodServingLine(String value) {
+    return 'Serving size: $value';
+  }
 }

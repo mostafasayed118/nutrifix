@@ -38,6 +38,8 @@ class FoodDetails {
     required this.fatsGrams,
     required this.scheduleImagePath,
     required this.scheduleDescription,
+    this.brand,
+    this.nutritionLines = const <String>[],
   });
 
   /// `mObj` name, shown in the add-to-meal CTA.
@@ -73,6 +75,13 @@ class FoodDetails {
   /// Image and description captured on the schedule entry, before trimming.
   final String? scheduleImagePath;
   final String? scheduleDescription;
+
+  /// Brand from the food source, when present; the header shows it
+  /// instead of the default byline.
+  final String? brand;
+
+  /// Both-basis nutrition lines from live search results, when present.
+  final List<String> nutritionLines;
 
   factory FoodDetails.fromCatalog({
     required MealCatalogItem meal,
@@ -128,6 +137,11 @@ class FoodDetails {
       scheduleImagePath:
           trimmedScheduleImage.isEmpty ? null : trimmedScheduleImage,
       scheduleDescription: food.description.isEmpty ? null : food.description,
+      brand: _clean(food.brand),
+      nutritionLines: <String>[
+        for (final line in food.nutritionLines)
+          if (_clean(line) != null) _clean(line)!,
+      ],
     );
   }
 }

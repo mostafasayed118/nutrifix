@@ -3868,6 +3868,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No image available'**
   String get wgerNoImage;
+
+  /// No description provided for @offCreditsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Food data in meal search comes from Open Food Facts (world.openfoodfacts.org) and is shared under the Open Data Commons Attribution License (ODbL 1.0). Full license text: opendatacommons.org/licenses/odbl'**
+  String get offCreditsBody;
+
+  /// No description provided for @foodBarcodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter or paste a barcode'**
+  String get foodBarcodeHint;
+
+  /// No description provided for @foodBarcodeSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search barcode'**
+  String get foodBarcodeSearch;
+
+  /// No description provided for @foodSearchResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Results'**
+  String get foodSearchResults;
+
+  /// No description provided for @foodBasisPer100g.
+  ///
+  /// In en, this message translates to:
+  /// **'per 100 g'**
+  String get foodBasisPer100g;
+
+  /// No description provided for @foodBasisPerServing.
+  ///
+  /// In en, this message translates to:
+  /// **'per serving'**
+  String get foodBasisPerServing;
+
+  /// No description provided for @foodMacroProtein.
+  ///
+  /// In en, this message translates to:
+  /// **'Protein'**
+  String get foodMacroProtein;
+
+  /// No description provided for @foodMacroCarbs.
+  ///
+  /// In en, this message translates to:
+  /// **'Carbohydrates'**
+  String get foodMacroCarbs;
+
+  /// No description provided for @foodMacroFat.
+  ///
+  /// In en, this message translates to:
+  /// **'Fat'**
+  String get foodMacroFat;
+
+  /// No description provided for @foodKcalLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} kcal · {basis}'**
+  String foodKcalLine(String value, String basis);
+
+  /// No description provided for @foodGramsLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{label} · {value} g · {basis}'**
+  String foodGramsLine(String label, String value, String basis);
+
+  /// No description provided for @foodServingLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Serving size: {value}'**
+  String foodServingLine(String value);
 }
 
 class _AppLocalizationsDelegate

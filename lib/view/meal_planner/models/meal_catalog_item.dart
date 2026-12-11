@@ -22,6 +22,8 @@ class MealCatalogItem {
     this.carbs = '',
     this.ingredients = const <FoodIngredient>[],
     this.steps = const <String>[],
+    this.brand = '',
+    this.nutritionLines = const <String>[],
   });
 
   final String name;
@@ -43,6 +45,15 @@ class MealCatalogItem {
   final String carbs;
   final List<FoodIngredient> ingredients;
   final List<String> steps;
+
+  /// Brand as reported by the food source (live search results only;
+  /// empty for catalog entries and manual foods).
+  final String brand;
+
+  /// Pre-localized nutrition lines carrying both bases where the source
+  /// provided them (e.g. `546 kcal · per 100 g`). Empty when the entry
+  /// has no structured nutrition to expand.
+  final List<String> nutritionLines;
 
   /// Parses a legacy catalog map into the typed model, keeping the old
   /// lenient behavior: unknown or wrong-typed values become empty instead

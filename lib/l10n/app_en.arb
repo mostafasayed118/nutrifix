@@ -953,5 +953,47 @@
   "wgerCreditsContinue": "Continue",
   "wgerSearchHint": "Search exercises",
   "wgerNoResults": "No exercises found.",
-  "wgerNoImage": "No image available"
+  "wgerNoImage": "No image available",
+  "offCreditsBody": "Food data in meal search comes from Open Food Facts (world.openfoodfacts.org) and is shared under the Open Data Commons Attribution License (ODbL 1.0). Full license text: opendatacommons.org/licenses/odbl",
+  "foodBarcodeHint": "Enter or paste a barcode",
+  "foodBarcodeSearch": "Search barcode",
+  "foodSearchResults": "Results",
+  "foodBasisPer100g": "per 100 g",
+  "foodBasisPerServing": "per serving",
+  "foodMacroProtein": "Protein",
+  "foodMacroCarbs": "Carbohydrates",
+  "foodMacroFat": "Fat",
+  "foodKcalLine": "{value} kcal · {basis}",
+  "@foodKcalLine": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "basis": {
+        "type": "String"
+      }
+    }
+  },
+  "foodGramsLine": "{label} · {value} g · {basis}",
+  "@foodGramsLine": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      },
+      "basis": {
+        "type": "String"
+      }
+    }
+  },
+  "foodServingLine": "Serving size: {value}",
+  "@foodServingLine": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  }
 }

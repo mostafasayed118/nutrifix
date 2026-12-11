@@ -102,12 +102,7 @@ class FoodInfoHero extends StatelessWidget {
                 alignment: Alignment.bottomCenter,
                 child: imagePath == null
                     ? const SizedBox.shrink()
-                    : Image.asset(
-                        imagePath!,
-                        width: width * 0.50,
-                        height: width * 0.51,
-                        fit: BoxFit.contain,
-                      ),
+                    : _heroImage(imagePath!, width),
               ),
             ),
           ],
@@ -115,6 +110,29 @@ class FoodInfoHero extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Hero image for one food: bundled assets for catalog entries, upstream
+/// URLs for live search results (referenced only, never re-hosted). A
+/// failed network image degrades to the empty hero ground.
+Widget _heroImage(String path, double width) {
+  final imageWidth = width * 0.50;
+  final imageHeight = width * 0.51;
+  if (path.startsWith('http://') || path.startsWith('https://')) {
+    return Image.network(
+      path,
+      width: imageWidth,
+      height: imageHeight,
+      fit: BoxFit.contain,
+      errorBuilder: (context, error, stackTrace) => const SizedBox.shrink(),
+    );
+  }
+  return Image.asset(
+    path,
+    width: imageWidth,
+    height: imageHeight,
+    fit: BoxFit.contain,
+  );
 }
 
 /// Food name, byline, optional facts line and the favorite toggle.
@@ -126,7 +144,11 @@ class FoodInfoTitleRow extends StatelessWidget {
     required this.facts,
     required this.isFavorite,
     required this.onFavoriteToggle,
+    this.byline,
   });
+
+  /// Brand byline for live foods; null keeps the default byline.
+  final String? byline;
 
   final AppLocalizations l10n;
   final String title;
@@ -155,7 +177,7 @@ class FoodInfoTitleRow extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  l10n.foodInfoByNutriFix,
+                  byline ?? l10n.foodInfoByNutriFix,
                   style: TextStyle(
                     color: context.appColors.gray,
                     fontSize: 14,

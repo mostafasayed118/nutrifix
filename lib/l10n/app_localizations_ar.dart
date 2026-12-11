@@ -2038,4 +2038,47 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get wgerNoImage => 'لا توجد صورة متاحة';
+
+  @override
+  String get offCreditsBody =>
+      'بيانات الطعام في بحث الوجبات مصدرها Open Food Facts ‏(world.openfoodfacts.org) ومنشورة بموجب رخصة Open Data Commons Attribution License (ODbL 1.0). النص الكامل للرخصة: opendatacommons.org/licenses/odbl';
+
+  @override
+  String get foodBarcodeHint => 'أدخل باركود أو الصقه';
+
+  @override
+  String get foodBarcodeSearch => 'بحث بالباركود';
+
+  @override
+  String get foodSearchResults => 'النتائج';
+
+  @override
+  String get foodBasisPer100g => 'لكل 100 جرام';
+
+  @override
+  String get foodBasisPerServing => 'للحصة الواحدة';
+
+  @override
+  String get foodMacroProtein => 'بروتين';
+
+  @override
+  String get foodMacroCarbs => 'كربوهيدرات';
+
+  @override
+  String get foodMacroFat => 'دهون';
+
+  @override
+  String foodKcalLine(String value, String basis) {
+    return '$value سعرة حرارية · $basis';
+  }
+
+  @override
+  String foodGramsLine(String label, String value, String basis) {
+    return '$label · $value جرام · $basis';
+  }
+
+  @override
+  String foodServingLine(String value) {
+    return 'حجم الحصة: $value';
+  }
 }
