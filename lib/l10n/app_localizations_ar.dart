@@ -2016,4 +2016,26 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get hiberNoteDismiss => 'إخفاء';
+
+  @override
+  String get exerciseBrowserTitle => 'مكتبة التمارين';
+
+  @override
+  String get wgerCreditsTitle => 'حقوق بيانات التمارين';
+
+  @override
+  String get wgerCreditsBody =>
+      'التمارين والأوصاف والصور الموجودة في هذه المكتبة مصدرها WGER ‏(wger.de) ومنشورة بموجب رخصة المشاع الإبداعي: النسب للمصدر مع المشاركة بالمثل 4.0 (CC-BY-SA 4.0). النص الكامل للرخصة: creativecommons.org/licenses/by-sa/4.0';
+
+  @override
+  String get wgerCreditsContinue => 'متابعة';
+
+  @override
+  String get wgerSearchHint => 'ابحث عن تمرين';
+
+  @override
+  String get wgerNoResults => 'لا توجد تمارين مطابقة.';
+
+  @override
+  String get wgerNoImage => 'لا توجد صورة متاحة';
 }

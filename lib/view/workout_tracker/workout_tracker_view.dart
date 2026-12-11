@@ -6,6 +6,8 @@ import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/core/utils/responsive.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/workout_tracker/add_schedule_view.dart';
+import 'package:nutrifix/view/workout_tracker/exercise_browser/credits_screen.dart';
+import 'package:nutrifix/view/workout_tracker/exercise_browser/exercise_browser_view.dart';
 import 'package:nutrifix/view/workout_tracker/models/workout_detail_data.dart';
 import 'package:nutrifix/view/workout_tracker/models/workout_schedule_entry.dart';
 import 'package:nutrifix/view/workout_tracker/providers/workout_schedule_provider.dart';
@@ -57,6 +59,23 @@ class _WorkoutTrackerViewState extends ConsumerState<WorkoutTrackerView> {
       ),
     );
     await _loadEntries();
+  }
+
+  /// Opens the WGER exercise library. The CC-BY-SA credits gate (hard
+  /// gate v) comes first on the very first visit; afterwards the
+  /// browser opens directly and the credits stay one tap away inside it.
+  Future<void> _openExerciseLibrary() async {
+    final accepted = await isWgerCreditsAccepted();
+    if (!mounted) {
+      return;
+    }
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) =>
+            accepted ? const ExerciseBrowserView() : const CreditsScreen(),
+      ),
+    );
   }
 
   String _dayLabel(WorkoutScheduleEntry entry) {
@@ -179,7 +198,9 @@ class _WorkoutTrackerViewState extends ConsumerState<WorkoutTrackerView> {
       child: NestedScrollView(
         headerSliverBuilder: (context, innerBoxIsScrolled) {
           return [
-            const WorkoutTrackerTopBar(),
+            WorkoutTrackerTopBar(
+              onOpenExerciseLibrary: _openExerciseLibrary,
+            ),
             if (_entries.isNotEmpty)
               WorkoutChartSliver(
                 contentWidth: contentWidth,

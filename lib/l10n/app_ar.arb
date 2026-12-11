@@ -937,5 +937,12 @@
   "hiberNoteTitle": "التذكيرات ممكن تتأخر على هذا الهاتف",
   "hiberNoteBody": "اسمح لـNutriFix بالعمل في الخلفية من إعدادات البطارية أو Phone Master.",
   "hiberNoteOpenSettings": "افتح الإعدادات",
-  "hiberNoteDismiss": "إخفاء"
+  "hiberNoteDismiss": "إخفاء",
+  "exerciseBrowserTitle": "مكتبة التمارين",
+  "wgerCreditsTitle": "حقوق بيانات التمارين",
+  "wgerCreditsBody": "التمارين والأوصاف والصور الموجودة في هذه المكتبة مصدرها WGER ‏(wger.de) ومنشورة بموجب رخصة المشاع الإبداعي: النسب للمصدر مع المشاركة بالمثل 4.0 (CC-BY-SA 4.0). النص الكامل للرخصة: creativecommons.org/licenses/by-sa/4.0",
+  "wgerCreditsContinue": "متابعة",
+  "wgerSearchHint": "ابحث عن تمرين",
+  "wgerNoResults": "لا توجد تمارين مطابقة.",
+  "wgerNoImage": "لا توجد صورة متاحة"
 }

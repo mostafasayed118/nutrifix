@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:nutrifix/core/content/wger_client.dart';
+import 'package:nutrifix/core/content/wger_repository.dart';
 import 'package:nutrifix/core/data/repositories/authentication_repository.dart';
 import 'package:nutrifix/core/data/repositories/profile_sync_service.dart';
 import 'package:nutrifix/core/data/repositories/user_profile_repository.dart';
@@ -35,6 +37,18 @@ final Provider<AppDatabase> appDatabaseProvider = Provider<AppDatabase>(
 final Provider<LocalStore> localStoreProvider = Provider<LocalStore>(
   (ref) => DriftLocalStore(ref.watch(appDatabaseProvider)),
   name: 'localStore',
+);
+
+/// The offline-first WGER exercise repository (Phase 3). Tests override
+/// it with a repository backed by a fake fetch and an in-memory Drift
+/// database, so no test touches the network.
+final Provider<WgerRepository> wgerRepositoryProvider =
+    Provider<WgerRepository>(
+  (ref) => WgerRepository(
+    database: ref.watch(appDatabaseProvider),
+    fetchJson: dioFetchJson,
+  ),
+  name: 'wgerRepository',
 );
 
 final Provider<AuthenticationRepository> authenticationRepositoryProvider =

@@ -8,7 +8,11 @@ import 'package:nutrifix/l10n/app_localizations.dart';
 
 /// App bar of the workout tracker with its back and overflow actions.
 class WorkoutTrackerTopBar extends StatelessWidget {
-  const WorkoutTrackerTopBar({super.key});
+  const WorkoutTrackerTopBar({super.key, this.onOpenExerciseLibrary});
+
+  /// Opens the WGER exercise library (credits gate first). When null the
+  /// action is not shown.
+  final VoidCallback? onOpenExerciseLibrary;
 
   @override
   Widget build(BuildContext context) {
@@ -46,6 +50,25 @@ class WorkoutTrackerTopBar extends StatelessWidget {
         ),
       ),
       actions: [
+        if (onOpenExerciseLibrary != null)
+          InkWell(
+            onTap: onOpenExerciseLibrary,
+            child: Container(
+              margin: const EdgeInsets.all(8),
+              height: 40,
+              width: 40,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(
+                Icons.search,
+                semanticLabel:
+                    AppLocalizations.of(context).exerciseBrowserTitle,
+                color: context.appColors.onPrimary,
+              ),
+            ),
+          ),
         InkWell(
           onTap: () {
             AppRoutes.navigateToSelectView(context);

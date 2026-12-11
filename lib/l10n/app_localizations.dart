@@ -3826,6 +3826,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Dismiss'**
   String get hiberNoteDismiss;
+
+  /// No description provided for @exerciseBrowserTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Exercise Library'**
+  String get exerciseBrowserTitle;
+
+  /// No description provided for @wgerCreditsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Exercise Data Credits'**
+  String get wgerCreditsTitle;
+
+  /// No description provided for @wgerCreditsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The exercises, descriptions and images in this library come from WGER (wger.de) and are shared under the Creative Commons Attribution-ShareAlike 4.0 license (CC-BY-SA 4.0). Full license text: creativecommons.org/licenses/by-sa/4.0'**
+  String get wgerCreditsBody;
+
+  /// No description provided for @wgerCreditsContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get wgerCreditsContinue;
+
+  /// No description provided for @wgerSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search exercises'**
+  String get wgerSearchHint;
+
+  /// No description provided for @wgerNoResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No exercises found.'**
+  String get wgerNoResults;
+
+  /// No description provided for @wgerNoImage.
+  ///
+  /// In en, this message translates to:
+  /// **'No image available'**
+  String get wgerNoImage;
 }
 
 class _AppLocalizationsDelegate

@@ -2038,4 +2038,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hiberNoteDismiss => 'Dismiss';
+
+  @override
+  String get exerciseBrowserTitle => 'Exercise Library';
+
+  @override
+  String get wgerCreditsTitle => 'Exercise Data Credits';
+
+  @override
+  String get wgerCreditsBody =>
+      'The exercises, descriptions and images in this library come from WGER (wger.de) and are shared under the Creative Commons Attribution-ShareAlike 4.0 license (CC-BY-SA 4.0). Full license text: creativecommons.org/licenses/by-sa/4.0';
+
+  @override
+  String get wgerCreditsContinue => 'Continue';
+
+  @override
+  String get wgerSearchHint => 'Search exercises';
+
+  @override
+  String get wgerNoResults => 'No exercises found.';
+
+  @override
+  String get wgerNoImage => 'No image available';
 }

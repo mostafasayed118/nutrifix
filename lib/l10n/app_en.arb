@@ -946,5 +946,12 @@
   "hiberNoteTitle": "Reminders can arrive late on this phone",
   "hiberNoteBody": "Allow NutriFix to run in the background from battery settings or Phone Master.",
   "hiberNoteOpenSettings": "Open settings",
-  "hiberNoteDismiss": "Dismiss"
+  "hiberNoteDismiss": "Dismiss",
+  "exerciseBrowserTitle": "Exercise Library",
+  "wgerCreditsTitle": "Exercise Data Credits",
+  "wgerCreditsBody": "The exercises, descriptions and images in this library come from WGER (wger.de) and are shared under the Creative Commons Attribution-ShareAlike 4.0 license (CC-BY-SA 4.0). Full license text: creativecommons.org/licenses/by-sa/4.0",
+  "wgerCreditsContinue": "Continue",
+  "wgerSearchHint": "Search exercises",
+  "wgerNoResults": "No exercises found.",
+  "wgerNoImage": "No image available"
 }
