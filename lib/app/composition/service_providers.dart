@@ -1,8 +1,11 @@
+import 'dart:convert';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:nutrifix/core/content/wger_client.dart';
 import 'package:nutrifix/core/content/wger_repository.dart';
 import 'package:nutrifix/core/data/repositories/authentication_repository.dart';
+import 'package:nutrifix/core/data/repositories/plan_sync_service.dart';
 import 'package:nutrifix/core/data/repositories/profile_sync_service.dart';
 import 'package:nutrifix/core/data/repositories/user_profile_repository.dart';
 import 'package:nutrifix/core/services/river_ai_service.dart';
@@ -12,6 +15,8 @@ import 'package:nutrifix/core/storage/drift_local_store.dart';
 import 'package:nutrifix/core/storage/local_store.dart';
 import 'package:nutrifix/core/storage/storage.dart';
 import 'package:nutrifix/river_calories/features/services/nutrition_ai_service.dart';
+import 'package:nutrifix/river_meal/features/viewmodels/meal_plan_viewmodel.dart';
+import 'package:nutrifix/river_workout/features/viewmodels/workout_plan_viewmodel.dart';
 
 /// Application-level services.
 ///
@@ -69,6 +74,66 @@ final Provider<ProfileSyncService> profileSyncServiceProvider =
     repository: ref.watch(userProfileRepositoryProvider),
   ),
   name: 'profileSyncService',
+);
+
+/// Mirrors one plan set into the Drift `userEntries` table under its
+/// AppStorage key (zero-padded entry keys keep the list order), so the
+/// Phase 2 migration snapshot never goes stale once plans sync.
+Future<void> _mirrorPlans(
+  LocalStore store,
+  String storageKey,
+  List<Map<String, dynamic>> plans,
+) async {
+  await store.clearStore(storageKey);
+  for (var i = 0; i < plans.length; i++) {
+    await store.addEntry(
+      storageKey,
+      (i + 1).toString().padLeft(8, '0'),
+      jsonEncode(plans[i]),
+    );
+  }
+}
+
+/// The plan sync service (Phase 5): local AppStorage plan stores are
+/// read at apply time, adoption replaces them through the same
+/// generation-guarded store instances the view models use, and every
+/// successful sync mirrors the sets into Drift. Remote access defaults
+/// to Firestore `users/{uid}/plans/current`.
+final Provider<PlanSyncService> planSyncServiceProvider =
+    Provider<PlanSyncService>(
+  (ref) {
+    final mealStore = ref.watch(mealSavedPlanStoreProvider);
+    final workoutStore = ref.watch(workoutSavedPlanStoreProvider);
+    final localStore = ref.watch(localStoreProvider);
+
+    Future<void> mirror(PlansData data) async {
+      await _mirrorPlans(
+        localStore,
+        MealPlanViewModel.storageKey,
+        data.mealPlans,
+      );
+      await _mirrorPlans(
+        localStore,
+        WorkoutPlanViewModel.storageKey,
+        data.workoutPlans,
+      );
+    }
+
+    return PlanSyncService(
+      repository: ref.watch(userProfileRepositoryProvider),
+      readLocal: () async => (
+        mealPlans: mealStore.read(),
+        workoutPlans: workoutStore.read(),
+      ),
+      persistLocal: (data) async {
+        await mealStore.replaceAll(data.mealPlans);
+        await workoutStore.replaceAll(data.workoutPlans);
+        await mirror(data);
+      },
+      mirrorLocal: mirror,
+    );
+  },
+  name: 'planSyncService',
 );
 
 final Provider<RiverAiService> riverAiServiceProvider =

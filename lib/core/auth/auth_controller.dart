@@ -161,11 +161,20 @@ class AuthController extends Notifier<AuthFlowStatus> {
   /// Adopts the remote profile after a successful sign-in.
   ///
   /// Best-effort: failures are silent and never block navigation.
+  /// Phase 5: the saved plans sync right after the profile, under the
+  /// same local-wins rule, so a fresh sign-in on a new device restores
+  /// the plans and a returning user pushes local ones. Each sync is
+  /// guarded separately so a profile failure never skips the plans.
   Future<void> syncProfile() async {
     try {
       await ref.read(profileSyncServiceProvider).sync();
     } catch (error) {
       AppLogger.error('AuthController.profileSync', error);
+    }
+    try {
+      await ref.read(planSyncServiceProvider).syncPlans();
+    } catch (error) {
+      AppLogger.error('AuthController.planSync', error);
     }
   }
 

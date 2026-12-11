@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:nutrifix/core/ai/ai_plan_messenger.dart';
 import 'package:nutrifix/core/ai/saved_plan_store.dart';
 import 'package:nutrifix/core/utils/app_logger.dart';
@@ -35,6 +37,26 @@ mixin SavedPlanActions<T> {
   /// Whether the owning view model is still mounted.
   bool get planActionMounted => true;
 
+  /// Background plan sync (Phase 5) fired after a successful save so a
+  /// signed-in user with network gets the new plan backed up without
+  /// ever blocking the save itself. Null keeps non-Riverpod
+  /// implementers (and tests that do not care) inert.
+  Future<void> Function()? get planSyncHook => null;
+
+  void _firePlanSync() {
+    final hook = planSyncHook;
+    if (hook == null) {
+      return;
+    }
+    unawaited(() async {
+      try {
+        await hook();
+      } catch (error) {
+        AppLogger.error('SavedPlanActions.planSync', error);
+      }
+    }());
+  }
+
   Future<bool> savePlan() async {
     final plan = pendingPlan;
     if (plan == null) {
@@ -43,6 +65,9 @@ mixin SavedPlanActions<T> {
     final epoch = planAccountEpoch;
     final store = savedPlans;
     if (store.contains(title: plan.title, description: plan.description)) {
+      // Already saved locally: still fire the sync so a plan whose
+      // earlier push failed gets retried.
+      _firePlanSync();
       showPlanSavedSnackBar(savedSuccessMessage, l10n: planLocalizations);
       return true;
     }
@@ -60,6 +85,7 @@ mixin SavedPlanActions<T> {
     if (epoch != planAccountEpoch || !planActionMounted) {
       return false;
     }
+    _firePlanSync();
     showPlanSavedSnackBar(savedSuccessMessage, l10n: planLocalizations);
     return true;
   }
@@ -83,6 +109,13 @@ mixin SavedPlanActions<T> {
     }
     if (epoch != planAccountEpoch || !planActionMounted) {
       return false;
+    }
+    // Propagate the deletion promptly while local plans remain. When
+    // the last plan is deleted the local set is empty and the sync
+    // would adopt the remote copy back, so deletion of the final plan
+    // only propagates through the local-wins push of a later save.
+    if (store.read().isNotEmpty) {
+      _firePlanSync();
     }
     showPlanSavedSnackBar(deletedSuccessMessage, l10n: planLocalizations);
     return true;

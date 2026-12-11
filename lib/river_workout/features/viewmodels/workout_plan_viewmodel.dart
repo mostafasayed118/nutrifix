@@ -134,6 +134,17 @@ class WorkoutPlanViewModel extends Notifier<WorkoutPlanState>
   @override
   bool get planActionMounted => ref.mounted;
 
+  /// Phase 5: after a successful save the plans sync to Firestore in
+  /// the background. The service itself never throws and does nothing
+  /// when signed out or offline, so the save stays instant.
+  @override
+  Future<void> Function()? get planSyncHook => () async {
+        if (!ref.mounted) {
+          return;
+        }
+        await ref.read(planSyncServiceProvider).syncPlans();
+      };
+
   Future<void> generateWorkoutPlan(Map<String, String> inputs) async {
     if (state.isLoading) return;
     state = const WorkoutPlanState(isLoading: true);

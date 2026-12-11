@@ -102,6 +102,34 @@ class SavedPlanStore {
     );
   }
 
+  /// Replaces the whole container with [plans] (Phase 5 remote adopt).
+  /// Entries without a non-empty string title/description are skipped,
+  /// exactly like [read] filters them, and the generation guard (P31)
+  /// applies: an adopt that started before an account switch cannot
+  /// commit into the new account.
+  Future<void> replaceAll(List<Map<String, dynamic>> plans) async {
+    final generation = _generation;
+    await _storage.ensureReady();
+    _throwIfStale(generation);
+    final previous = read();
+    final next = <Map<String, dynamic>>[];
+    for (final plan in plans) {
+      final title = plan['title'];
+      final description = plan['description'];
+      if (title is! String ||
+          description is! String ||
+          title.trim().isEmpty ||
+          description.trim().isEmpty) {
+        continue;
+      }
+      next.add(<String, dynamic>{
+        'title': title,
+        'description': description,
+      });
+    }
+    await _commit(next, previous, generation);
+  }
+
   /// Generation guard (P31): an operation that started before an account
   /// switch must not commit into the new account.
   void _throwIfStale(int generation) {
