@@ -5,6 +5,9 @@ import 'package:nutrifix/core/data/repositories/profile_sync_service.dart';
 import 'package:nutrifix/core/data/repositories/user_profile_repository.dart';
 import 'package:nutrifix/core/services/river_ai_service.dart';
 import 'package:nutrifix/core/storage/app_storage.dart';
+import 'package:nutrifix/core/storage/database/app_database.dart';
+import 'package:nutrifix/core/storage/drift_local_store.dart';
+import 'package:nutrifix/core/storage/local_store.dart';
 import 'package:nutrifix/core/storage/storage.dart';
 import 'package:nutrifix/river_calories/features/services/nutrition_ai_service.dart';
 
@@ -18,6 +21,20 @@ import 'package:nutrifix/river_calories/features/services/nutrition_ai_service.d
 final Provider<Storage> storageProvider = Provider<Storage>(
   (ref) => AppStorage(),
   name: 'storage',
+);
+
+/// The local SQLite database (Phase 2, Drift). Opened lazily on first
+/// query; tests override it with an in-memory database.
+final Provider<AppDatabase> appDatabaseProvider = Provider<AppDatabase>(
+  (ref) => AppDatabase.forApp(),
+  name: 'appDatabase',
+);
+
+/// The Drift-backed [LocalStore]: the Phase 2 store contract carrying
+/// the P30/P31/P34 semantics proven on AppStorage in Phase 1.
+final Provider<LocalStore> localStoreProvider = Provider<LocalStore>(
+  (ref) => DriftLocalStore(ref.watch(appDatabaseProvider)),
+  name: 'localStore',
 );
 
 final Provider<AuthenticationRepository> authenticationRepositoryProvider =

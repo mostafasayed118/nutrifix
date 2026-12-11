@@ -40,8 +40,12 @@ dependencies:
   syncfusion_flutter_sliders: ^35.1.41
   timezone: ^0.11.0
   firebase_app_check: ^0.2.2+7
-
+  drift: ^2.19.1+1
+  sqlite3_flutter_libs: ^0.6.0+eol
 dev_dependencies:
+  build_runner: ^2.4.13
+  drift_dev: ^2.19.1
+  sqlite3: ">=2.4.5 <2.4.6"
   flutter_launcher_icons: ^0.13.1
   flutter_lints: ^4.0.0
   flutter_test:

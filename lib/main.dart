@@ -17,6 +17,7 @@ import 'package:nutrifix/core/settings/locale_controller.dart';
 import 'package:nutrifix/core/settings/theme_controller.dart';
 import 'package:nutrifix/core/settings/user_data_reset.dart';
 import 'package:nutrifix/core/storage/app_storage.dart';
+import 'package:nutrifix/core/storage/local_store.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/core/utils/app_constants.dart';
 import 'package:nutrifix/core/utils/app_logger.dart';
@@ -71,6 +72,18 @@ Future<void> main() async {
     await _safeInit(
       'Storage',
       () => container.read(storageProvider).ensureReady(),
+    );
+    // One-time copy of the migrated AppStorage user data into Drift
+    // (Phase 2). Runs once thanks to the migration flag; a failure is
+    // logged by _safeInit and retried on the next launch, and AppStorage
+    // stays readable throughout, so startup never depends on it.
+    await _safeInit(
+      'DriftLegacyMigration',
+      () => container.read(localStoreProvider).migrateLegacy(
+            AppStorageLegacySource(
+              storage: container.read(storageProvider),
+            ),
+          ),
     );
     // `get_storage` is gone, so nothing clears its file anymore. Delete it
     // before hardening and before any screen can read the new store, so an
