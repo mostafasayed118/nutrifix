@@ -1,6 +1,8 @@
 const DEFAULT_BASE_URL = 'https://api.river.ai/v1/chat/completions';
 const JWKS_URL =
   'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
+const APPCHECK_JWKS_URL = 'https://firebaseappcheck.googleapis.com/v1/jwks';
+const APPCHECK_HEADER = 'X-Firebase-AppCheck';
 const JWKS_TTL_MS = 60 * 60 * 1000;
 const CLOCK_SKEW_MS = 60 * 1000;
 const MAX_BODY_BYTES = 1_000_000;
@@ -321,6 +323,147 @@ export async function verifyFirebaseIdToken(
   return payload;
 }
 
+// App Check tokens are signed by a different Google service, so they get
+// their own JWKS endpoint and cache; the helpers above are shared.
+const appCheckJwksCache = { keys: null, fetchedAt: 0 };
+
+async function fetchAppCheckJwks({ fetchImpl, at }) {
+  const response = await fetchImpl(APPCHECK_JWKS_URL, {
+    headers: { Accept: 'application/json' },
+    signal: AbortSignal.timeout(JWKS_TIMEOUT_MS),
+  });
+  if (!response || response.ok !== true) {
+    throw new Error('App Check JWKS request failed.');
+  }
+  const body = await response.json();
+  const keys = usableKeys(body);
+  if (keys.length === 0) {
+    throw new Error('App Check JWKS response has no usable keys.');
+  }
+  appCheckJwksCache.keys = keys;
+  appCheckJwksCache.fetchedAt = at;
+  return keys;
+}
+
+async function appCheckJwksKeys({ fetchImpl, at, refresh = false }) {
+  const fresh =
+    appCheckJwksCache.keys !== null &&
+    at - appCheckJwksCache.fetchedAt < JWKS_TTL_MS;
+  if (!refresh && fresh) {
+    return appCheckJwksCache.keys;
+  }
+  return fetchAppCheckJwks({ fetchImpl, at });
+}
+
+/**
+ * Verifies a Firebase App Check token (RS256 against Google's App Check JWKS).
+ *
+ * The expected issuer and audience are the Firebase project *number* (the
+ * aud claim is not the project id used for ID tokens). Returns the token
+ * payload on success and `null` on any failure, mirroring
+ * `verifyFirebaseIdToken`, including the injected-JWKS test seam and the
+ * production fetch/cache/rotation-refetch behavior.
+ */
+export async function verifyAppCheckToken(
+  token,
+  projectNumber,
+  { jwks, now, fetchImpl = fetch } = {},
+) {
+  if (typeof token !== 'string' || token.length === 0) {
+    return null;
+  }
+  if (typeof projectNumber !== 'string' || projectNumber.length === 0) {
+    return null;
+  }
+
+  const segments = token.split('.');
+  if (segments.length !== 3) {
+    return null;
+  }
+  const [encodedHeader, encodedPayload, encodedSignature] = segments;
+
+  const header = decodeJsonSegment(encodedHeader);
+  if (!header || header.alg !== 'RS256') {
+    return null;
+  }
+  if (typeof header.kid !== 'string' || header.kid.length === 0) {
+    return null;
+  }
+
+  const payload = decodeJsonSegment(encodedPayload);
+  if (!payload) {
+    return null;
+  }
+
+  if (
+    payload.iss !==
+    `https://firebaseappcheck.googleapis.com/${projectNumber}`
+  ) {
+    return null;
+  }
+  if (payload.aud !== projectNumber) {
+    return null;
+  }
+  if (
+    typeof payload.sub !== 'string' ||
+    payload.sub.length === 0 ||
+    payload.sub.length > 256
+  ) {
+    return null;
+  }
+
+  const currentTime = nowMs(now);
+  if (typeof payload.exp !== 'number' || !Number.isFinite(payload.exp)) {
+    return null;
+  }
+  if (payload.exp * 1000 <= currentTime - CLOCK_SKEW_MS) {
+    return null;
+  }
+  if (typeof payload.iat !== 'number' || !Number.isFinite(payload.iat)) {
+    return null;
+  }
+  if (payload.iat * 1000 > currentTime + CLOCK_SKEW_MS) {
+    return null;
+  }
+
+  const signature = base64UrlToBytes(encodedSignature);
+  if (!signature || signature.length === 0) {
+    return null;
+  }
+
+  const injected = jwks === undefined || jwks === null ? null : usableKeys(jwks);
+  let key = injected ? selectKey(injected, header.kid) : null;
+
+  if (!key && !injected) {
+    let keys;
+    try {
+      keys = await appCheckJwksKeys({ fetchImpl, at: currentTime });
+      key = selectKey(keys, header.kid);
+      if (!key) {
+        keys = await fetchAppCheckJwks({ fetchImpl, at: currentTime });
+        key = selectKey(keys, header.kid);
+      }
+    } catch {
+      return null;
+    }
+  }
+
+  if (!key) {
+    return null;
+  }
+
+  const signatureValid = await verifySignature(
+    key,
+    `${encodedHeader}.${encodedPayload}`,
+    signature,
+  );
+  if (!signatureValid) {
+    return null;
+  }
+
+  return payload;
+}
+
 async function isLimited(binding, key) {
   if (!binding || typeof binding.limit !== 'function') {
     return false;
@@ -551,14 +694,14 @@ export function validateChatRequest(parsed, allowedModels) {
 
 /**
  * Request pipeline, separate from the Worker entrypoint so tests can inject
- * `{ verifyToken, fetchImpl, now }`. Production (`export default`) passes no
- * deps and therefore always uses the real verifier, the real fetch and the
- * real clock.
+ * `{ verifyToken, verifyAppCheck, appCheckJwks, fetchImpl, now }`.
+ * Production (`export default`) passes no deps and therefore always uses the
+ * real verifiers, the real fetch and the real clock.
  *
- * Ordering: method -> config -> per-IP limit -> auth -> per-UID limit ->
- * payload -> upstream. The IP limit runs before verification so junk tokens
- * cannot drive JWKS traffic for free; nothing reaches River without a verified
- * Firebase ID token.
+ * Ordering: method -> config -> per-IP limit -> auth -> App Check (only when
+ * REQUIRE_APP_CHECK=true) -> per-UID limit -> payload -> upstream. The IP
+ * limit runs before verification so junk tokens cannot drive JWKS traffic
+ * for free; nothing reaches River without a verified Firebase ID token.
  */
 export async function handleRequest(request, env, deps = {}) {
   const environment = env || {};
@@ -607,6 +750,38 @@ export async function handleRequest(request, env, deps = {}) {
     claims.sub.length === 0
   ) {
     return unauthorizedResponse();
+  }
+
+  // App Check enforcement is opt-in until the app reliably sends tokens on
+  // every request. The ID-token check above always runs first, so junk
+  // tokens still cannot drive App Check JWKS traffic for free.
+  if (String(environment.REQUIRE_APP_CHECK || '').toLowerCase() === 'true') {
+    const projectNumber = environment.FIREBASE_PROJECT_NUMBER;
+    if (typeof projectNumber !== 'string' || projectNumber.length === 0) {
+      return errorResponse(
+        'FIREBASE_PROJECT_NUMBER is not set. Add it under [vars] in tools/river-proxy/wrangler.toml.',
+        500,
+      );
+    }
+    const appCheckToken = request.headers.get(APPCHECK_HEADER) || '';
+    let appCheckClaims = null;
+    try {
+      appCheckClaims =
+        typeof deps.verifyAppCheck === 'function'
+          ? await deps.verifyAppCheck(appCheckToken, projectNumber)
+          : appCheckToken
+            ? await verifyAppCheckToken(appCheckToken, projectNumber, {
+                now: clock,
+                fetchImpl,
+                jwks: deps.appCheckJwks,
+              })
+            : null;
+    } catch {
+      appCheckClaims = null;
+    }
+    if (!appCheckClaims) {
+      return errorResponse('App Check verification failed.', 403);
+    }
   }
 
   if (await isLimited(environment.USER_RATE_LIMITER, `river:user:${claims.sub}`)) {
