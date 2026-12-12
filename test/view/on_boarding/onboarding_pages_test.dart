@@ -1,11 +1,13 @@
-import 'package:nutrifix/app/app_routes.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
-import 'package:nutrifix/l10n/app_localizations.dart';
-import 'package:nutrifix/view/on_boarding/create_acc.dart';
-import 'package:nutrifix/view/on_boarding/on_boarding_view.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:nutrifix/app/app_routes.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
+import 'package:nutrifix/l10n/app_localizations_en.dart';
+import 'package:nutrifix/view/on_boarding/create_account.dart';
+import 'package:nutrifix/view/on_boarding/on_boarding_view.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 import '../../support/pump_app.dart';
 
 void main() {
@@ -47,10 +49,10 @@ void main() {
 
   test('onboarding titles resolve to the exact English ARB strings', () {
     expect(<String>[
-      AppStrings.onboardingTitleOne,
-      AppStrings.onboardingTitleTwo,
-      AppStrings.onboardingTitleThree,
-      AppStrings.onboardingTitleFour,
+      AppLocalizationsEn().onboardingTitleOne,
+      AppLocalizationsEn().onboardingTitleTwo,
+      AppLocalizationsEn().onboardingTitleThree,
+      AppLocalizationsEn().onboardingTitleFour,
     ], expectedTitles);
   });
 
@@ -72,8 +74,8 @@ void main() {
   ) async {
     await pumpOnboarding(tester);
 
-    expect(find.text(AppStrings.skip), findsOneWidget);
-    await tester.tap(find.text(AppStrings.skip));
+    expect(find.text(AppLocalizationsEn().skip), findsOneWidget);
+    await tester.tap(find.text(AppLocalizationsEn().skip));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
 
@@ -107,14 +109,14 @@ void main() {
     await pumpOnboarding(tester);
 
     await tester.runAsync(() async {
-      await tester.tap(find.text(AppStrings.skip));
+      await tester.tap(find.text(AppLocalizationsEn().skip));
       await Future<void>.delayed(const Duration(milliseconds: 300));
     });
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
 
     final preferences = await SharedPreferences.getInstance();
-    expect(preferences.getBool(AppStrings.onBoardingkey), isTrue);
+    expect(preferences.getBool(AppConstants.onBoardingkey), isTrue);
     expect(find.byType(CreateAccount), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

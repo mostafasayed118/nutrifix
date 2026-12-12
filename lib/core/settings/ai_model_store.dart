@@ -1,9 +1,8 @@
 import 'dart:async';
 
-import 'package:nutrifix/core/utils/app_logger.dart';
+import 'package:nutrifix/core/models/river_ai_model.dart';
 import 'package:nutrifix/core/storage/app_storage.dart';
-
-import '../models/river_ai_model.dart';
+import 'package:nutrifix/core/utils/app_logger.dart';
 
 class AiModelStore {
   static const storageKey = 'river_ai_model';
@@ -28,7 +27,8 @@ class AiModelStore {
       final stored = AppStorage().read<String>(storageKey);
       _cachedId = stored;
       return RiverAiModel.fromId(stored);
-    } catch (_) {
+    } catch (error) {
+      AppLogger.error('AiModelStore.selected', error);
       return RiverAiModel.defaultModel;
     }
   }

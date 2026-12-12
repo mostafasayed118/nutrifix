@@ -1,5 +1,8 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nutrifix/app/app_routes.dart';
-import 'package:nutrifix/app/composition/app_dependencies.dart';
 import 'package:nutrifix/app/composition/service_providers.dart';
 import 'package:nutrifix/core/auth/local_auth.dart';
 import 'package:nutrifix/core/controller/bmi_controller.dart';
@@ -7,24 +10,25 @@ import 'package:nutrifix/core/controller/water_controller.dart';
 import 'package:nutrifix/core/data/repositories/authentication_repository.dart';
 import 'package:nutrifix/core/settings/ai_consent.dart';
 import 'package:nutrifix/core/settings/user_data_reset.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
+import 'package:nutrifix/core/ui/saved_requests_page.dart';
 import 'package:nutrifix/core/utils/app_assets.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/l10n/app_localizations_en.dart';
 import 'package:nutrifix/notification/local_notification_service.dart';
-import 'package:nutrifix/river_calories/new/viewmodels/nutrition_controller.dart';
-import 'package:nutrifix/river_calories/new/models/nutrition_model.dart';
-import 'package:nutrifix/river_calories/new/views/home_view.dart';
-import 'package:nutrifix/river_calories/new/views/nutrition_view.dart';
-import 'package:nutrifix/river_calories/new/views/saved_requests_view.dart';
-import 'package:nutrifix/river_meal/new/views/home_page_meal.dart';
-import 'package:nutrifix/river_meal/new/views/meal_plan_form.dart';
-import 'package:nutrifix/river_meal/new/views/meal_plan_result.dart';
-import 'package:nutrifix/river_meal/new/views/saved_requests_page_meal.dart';
-import 'package:nutrifix/river_workout/new/views/home_page_workout.dart';
-import 'package:nutrifix/river_workout/new/views/saved_requests_page_workout.dart';
-import 'package:nutrifix/river_workout/new/views/workout_plan_form.dart';
-import 'package:nutrifix/river_workout/new/views/workout_plan_result.dart';
+import 'package:nutrifix/river_calories/features/models/nutrition_model.dart';
+import 'package:nutrifix/river_calories/features/viewmodels/nutrition_controller.dart';
+import 'package:nutrifix/river_calories/features/views/home_view.dart';
+import 'package:nutrifix/river_calories/features/views/nutrition_view.dart';
+import 'package:nutrifix/river_calories/features/views/saved_requests_view.dart';
+import 'package:nutrifix/river_meal/features/models/meal_plan_model.dart';
+import 'package:nutrifix/river_meal/features/views/home_page_meal.dart';
+import 'package:nutrifix/river_meal/features/views/meal_plan_form.dart';
+import 'package:nutrifix/river_meal/features/views/meal_plan_result.dart';
+import 'package:nutrifix/river_workout/features/models/workout_plan_model.dart';
+import 'package:nutrifix/river_workout/features/views/home_page_workout.dart';
+import 'package:nutrifix/river_workout/features/views/workout_plan_form.dart';
+import 'package:nutrifix/river_workout/features/views/workout_plan_result.dart';
 import 'package:nutrifix/view/bmi/home_page_bmi.dart';
 import 'package:nutrifix/view/bmi/result_page.dart';
 import 'package:nutrifix/view/login_and_register/login_view.dart';
@@ -32,15 +36,10 @@ import 'package:nutrifix/view/main_tab/main_tab_view.dart';
 import 'package:nutrifix/view/main_tab/select_view.dart';
 import 'package:nutrifix/view/water_tracker/water_tracker_view.dart';
 import 'package:nutrifix/widget/generate_plans.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/misc.dart' show Override;
-import 'package:flutter_test/flutter_test.dart';
-import 'package:nutrifix/core/storage/app_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../support/temp_storage.dart';
 import '../../support/pump_app.dart';
+import '../../support/temp_storage.dart';
 
 class _NoopAuthRepository extends AuthenticationRepository {
   @override
@@ -67,7 +66,7 @@ void main() {
     UserDataReset.cancelNotifications = LocalNotificationService.cancelAll;
     UserDataReset.resetConsentCache = AiConsent.resetCache;
     UserDataReset.resetActiveSessionProbe();
-    MainTabViewState.onExitOverride = null;
+    MainTabView.onExitOverride = null;
   });
 
   Future<ProviderContainer> pumpApp(
@@ -78,8 +77,6 @@ void main() {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
-
-    registerAppDependencies();
 
     final container = ProviderContainer(overrides: overrides);
     addTearDown(container.dispose);
@@ -163,7 +160,7 @@ void main() {
 
   Future<void> openMealHome(WidgetTester tester) async {
     await tapTab(tester, 'Workout');
-    await tester.tap(find.text(AppStrings.mealPlanner).first);
+    await tester.tap(find.text(AppLocalizationsEn().mealPlanner).first);
     await pumpRoute(tester);
 
     final generate = find.descendant(
@@ -187,7 +184,7 @@ void main() {
 
   Future<void> openWorkoutHome(WidgetTester tester) async {
     await tapTab(tester, 'Workout');
-    await tester.tap(find.text(AppStrings.workoutTracker).first);
+    await tester.tap(find.text(AppLocalizationsEn().workoutTracker).first);
     await pumpRoute(tester);
 
     final generate = find.descendant(
@@ -211,21 +208,21 @@ void main() {
 
   Future<void> openCaloriesFlow(WidgetTester tester) async {
     await tapTab(tester, 'Calories');
-    await tester.tap(find.text(AppStrings.caloriesEstimation).first);
+    await tester.tap(find.text(AppLocalizationsEn().caloriesEstimation).first);
     await pumpRoute(tester);
 
     expectScreenInTab(tester, HomeViewNew, AppRoutes.caloriesTab);
   }
 
   Future<void> openBmiFlow(WidgetTester tester) async {
-    final viewMore = find.text(AppStrings.viewMore);
+    final viewMore = find.text(AppLocalizationsEn().viewMore);
     await tester.ensureVisible(viewMore);
     await tester.pump();
     await tester.tap(viewMore);
     await pumpRoute(tester);
 
     expectScreenInTab(tester, HomePageBmi, AppRoutes.homeTab);
-    await tester.tap(find.text(AppStrings.calculate));
+    await tester.tap(find.text(AppLocalizationsEn().calculate));
     await pumpRoute(tester);
     expectScreenInTab(tester, ResultPage, AppRoutes.homeTab);
   }
@@ -244,7 +241,8 @@ void main() {
     await tester.tap(find.text(l10n.aiSavedRequestsButton));
     await pumpRoute(tester);
 
-    expectScreenInTab(tester, SavedRequestsMealPage, AppRoutes.workoutTab);
+    expectScreenInTab(
+        tester, SavedRequestsPage<MealPlan>, AppRoutes.workoutTab);
   });
 
   testWidgets('meal form keeps its entered age across a tab round trip', (
@@ -290,8 +288,9 @@ void main() {
 
     AppRoutes.navigateOnTab(AppRoutes.workoutTab, AppRoutes.mealSavedRequests);
     await pumpRoute(tester);
-    expectScreenInTab(tester, SavedRequestsMealPage, AppRoutes.workoutTab);
-    await openSelectViewFrom(tester, SavedRequestsMealPage);
+    expectScreenInTab(
+        tester, SavedRequestsPage<MealPlan>, AppRoutes.workoutTab);
+    await openSelectViewFrom(tester, SavedRequestsPage<MealPlan>);
     expectPushedSelectViewInTab(tester, AppRoutes.workoutTab);
   });
 
@@ -314,7 +313,7 @@ void main() {
 
     expectScreenInTab(
       tester,
-      SavedRequestsWorkoutPage,
+      SavedRequestsPage<WorkoutPlan>,
       AppRoutes.workoutTab,
     );
   });
@@ -368,10 +367,10 @@ void main() {
       await pumpRoute(tester);
       expectScreenInTab(
         tester,
-        SavedRequestsWorkoutPage,
+        SavedRequestsPage<WorkoutPlan>,
         AppRoutes.workoutTab,
       );
-      await openSelectViewFrom(tester, SavedRequestsWorkoutPage);
+      await openSelectViewFrom(tester, SavedRequestsPage<WorkoutPlan>);
       expectPushedSelectViewInTab(tester, AppRoutes.workoutTab);
     },
   );
@@ -498,7 +497,7 @@ void main() {
   ) async {
     await pumpApp(tester);
 
-    final waterEntry = find.text(AppStrings.waterIntake);
+    final waterEntry = find.text(AppLocalizationsEn().waterIntake);
     await tester.ensureVisible(waterEntry);
     await tester.pump();
     await tester.tap(waterEntry);
@@ -514,7 +513,7 @@ void main() {
 
     final WaterController water = container.read(waterProvider.notifier);
     final initial = water.litersText;
-    final waterEntry = find.text(AppStrings.waterIntake);
+    final waterEntry = find.text(AppLocalizationsEn().waterIntake);
     await tester.ensureVisible(waterEntry);
     await tester.pump();
     await tester.tap(waterEntry);

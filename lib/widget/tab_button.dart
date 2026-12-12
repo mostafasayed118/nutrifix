@@ -1,7 +1,6 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/core/utils/responsive.dart';
-import 'package:flutter/material.dart';
-
-import '../core/utils/app_colors.dart';
 
 class TabButton extends StatelessWidget {
   final String icon;
@@ -52,7 +51,7 @@ class TabButton extends StatelessWidget {
                       gradient: LinearGradient(
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
-                        colors: AppColor.primaryG1,
+                        colors: context.appColors.primaryG1,
                       ),
                       borderRadius: BorderRadius.circular(2),
                     ),

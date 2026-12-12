@@ -1,8 +1,8 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nutrifix/core/controller/bmi_controller.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:syncfusion_flutter_sliders/sliders.dart';
 
 class HeightSelector extends ConsumerWidget {
@@ -18,10 +18,10 @@ class HeightSelector extends ConsumerWidget {
         padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(10),
-          color: AppColor.white,
+          color: context.appColors.white,
           boxShadow: [
             BoxShadow(
-              color: AppColor.primaryColor1,
+              color: context.appColors.primaryColor1,
               blurRadius: 2,
               offset: const Offset(0, 0.5),
               spreadRadius: 0.5,
@@ -35,7 +35,8 @@ class HeightSelector extends ConsumerWidget {
               children: [
                 Text(
                   l10n.bmiHeightCm,
-                  style: TextStyle(fontSize: 15, color: AppColor.black),
+                  style:
+                      TextStyle(fontSize: 15, color: context.appColors.black),
                 ),
               ],
             ),
@@ -47,7 +48,7 @@ class HeightSelector extends ConsumerWidget {
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
-                color: AppColor.primaryText,
+                color: context.appColors.primaryText,
               ),
             ),
             Expanded(
@@ -60,8 +61,9 @@ class HeightSelector extends ConsumerWidget {
                 showLabels: true,
                 enableTooltip: true,
                 minorTicksPerInterval: 5,
-                activeColor: AppColor.primaryColor1,
-                inactiveColor: AppColor.primaryColor1.withValues(alpha: 0.3),
+                activeColor: context.appColors.primaryColor1,
+                inactiveColor:
+                    context.appColors.primaryColor1.withValues(alpha: 0.3),
                 onChanged: (dynamic value) {
                   controller.setHeight((value as num).toDouble());
                 },

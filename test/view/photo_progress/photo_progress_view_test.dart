@@ -1,17 +1,17 @@
 import 'dart:io';
 
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/photo_progress/comparison_view.dart';
 import 'package:nutrifix/view/photo_progress/models/progress_photo.dart';
-import 'package:nutrifix/view/photo_progress/progress_photo_store.dart';
 import 'package:nutrifix/view/photo_progress/photo_progress_view.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:nutrifix/core/storage/app_storage.dart';
+import 'package:nutrifix/view/photo_progress/progress_photo_store.dart';
 
-import '../../support/temp_storage.dart';
 import '../../support/pump_app.dart';
+import '../../support/temp_storage.dart';
 
 void main() {
   setUpAll(() async {
@@ -24,7 +24,7 @@ void main() {
   });
 
   setUp(() async {
-    ProgressPhotoStore.resetForTest();
+    ProgressPhotoStore.instance.resetForTest();
     await AppStorage().erase();
   });
 
@@ -34,8 +34,8 @@ void main() {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
-    ProgressPhotoStore.resetForTest();
-    await tester.runAsync(ProgressPhotoStore.load);
+    ProgressPhotoStore.instance.resetForTest();
+    await tester.runAsync(ProgressPhotoStore.instance.load);
 
     await tester.pumpApp(
       const MaterialApp(
@@ -60,8 +60,8 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
-    await tester.runAsync(ProgressPhotoStore.load);
-    await ProgressPhotoStore.add(
+    await tester.runAsync(ProgressPhotoStore.instance.load);
+    await ProgressPhotoStore.instance.add(
       ProgressPhoto(
         id: 1,
         path: 'assets/images/logo_1.png',
@@ -100,6 +100,39 @@ void main() {
     expect(find.text('Progress Photo'), findsOneWidget);
   });
 
+  testWidgets('the gallery builds only the visible photo tiles', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    await tester.runAsync(ProgressPhotoStore.instance.load);
+    for (var id = 1; id <= 60; id++) {
+      await ProgressPhotoStore.instance.add(
+        ProgressPhoto(
+          id: id,
+          path: 'assets/images/logo_1.png',
+          date: DateTime(2026, 1, 1).add(Duration(days: id)),
+        ),
+      );
+    }
+
+    await tester.pumpApp(
+      const MaterialApp(
+        locale: Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: [Locale('en'), Locale('ar')],
+        home: PhotoProgressView(),
+      ),
+    );
+    await tester.pump();
+
+    // A shrink-wrapped grid would have built all 60 tiles up front.
+    expect(find.byType(Image), findsWidgets);
+    expect(tester.widgetList(find.byType(Image)).length, lessThan(60));
+  });
+
   testWidgets('the photo progress back control pops to the host route', (
     tester,
   ) async {
@@ -107,7 +140,7 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
-    await tester.runAsync(ProgressPhotoStore.load);
+    await tester.runAsync(ProgressPhotoStore.instance.load);
 
     final navigatorKey = GlobalKey<NavigatorState>();
     await tester.pumpApp(
@@ -148,7 +181,7 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
-    await tester.runAsync(ProgressPhotoStore.load);
+    await tester.runAsync(ProgressPhotoStore.instance.load);
 
     final navigatorKey = GlobalKey<NavigatorState>();
     await tester.pumpApp(

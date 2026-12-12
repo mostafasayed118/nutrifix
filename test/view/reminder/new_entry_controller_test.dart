@@ -1,8 +1,8 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:nutrifix/core/models/errors.dart';
 import 'package:nutrifix/core/models/medicine_type.dart';
 import 'package:nutrifix/view/reminder/new_entry/new_entry_controller.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('NewEntryController', () {

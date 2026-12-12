@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/models/errors.dart';
-import '../../../core/models/medicine.dart';
-import '../../../core/models/medicine_type.dart';
+import 'package:nutrifix/core/models/errors.dart';
+import 'package:nutrifix/core/models/medicine.dart';
+import 'package:nutrifix/core/models/medicine_type.dart';
 
 class NewEntryState {
   const NewEntryState({

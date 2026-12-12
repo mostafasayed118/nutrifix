@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
-import 'app_logger.dart';
+import 'package:nutrifix/core/utils/app_logger.dart';
 
 /// Marks user-generated files as excluded from iCloud/iTunes backup on iOS.
 ///

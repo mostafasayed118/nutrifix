@@ -1,19 +1,18 @@
-import 'package:nutrifix/app/composition/app_dependencies.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:fl_chart/fl_chart.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:nutrifix/core/settings/manual_health_store.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
+import 'package:nutrifix/l10n/app_localizations_en.dart';
 import 'package:nutrifix/view/home/activity_tracker_view.dart';
 import 'package:nutrifix/view/home/daily_target_store.dart';
 import 'package:nutrifix/view/home/workout_trend.dart';
 import 'package:nutrifix/view/workout_tracker/models/workout_schedule_entry.dart';
 import 'package:nutrifix/view/workout_tracker/workout_schedule_store.dart';
-import 'package:fl_chart/fl_chart.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:nutrifix/core/settings/manual_health_store.dart';
-import 'package:nutrifix/core/storage/app_storage.dart';
 
-import '../../support/temp_storage.dart';
 import '../../support/pump_app.dart';
+import '../../support/temp_storage.dart';
 
 Future<void> _addEntry({
   required int id,
@@ -23,7 +22,7 @@ Future<void> _addEntry({
   int? caloriesKcal,
   int? durationMinutes,
 }) async {
-  await WorkoutScheduleStore.add(
+  await WorkoutScheduleStore.instance.add(
     WorkoutScheduleEntry(
       id: id,
       date: date,
@@ -45,14 +44,13 @@ void main() {
   });
 
   setUp(() async {
-    registerAppDependencies();
-    WorkoutScheduleStore.resetForTest();
+    WorkoutScheduleStore.instance.resetForTest();
     await AppStorage().erase();
     DailyTargetStore.resetForTest();
   });
 
   tearDown(() {
-    WorkoutScheduleStore.resetForTest();
+    WorkoutScheduleStore.instance.resetForTest();
     DailyTargetStore.resetForTest();
   });
 
@@ -225,7 +223,7 @@ void main() {
       );
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
-      await tester.tap(find.text(AppStrings.monthly).last);
+      await tester.tap(find.text(AppLocalizationsEn().monthly).last);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
@@ -274,7 +272,7 @@ void main() {
       );
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
-      await tester.tap(find.text(AppStrings.monthly).last);
+      await tester.tap(find.text(AppLocalizationsEn().monthly).last);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
@@ -358,12 +356,13 @@ void main() {
       expect(find.byType(AlertDialog), findsOneWidget);
 
       await tester.enterText(find.byType(TextField), '6');
-      await tester.tap(find.text(AppStrings.ok));
+      await tester.tap(find.text(AppLocalizationsEn().ok));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
       expect(DailyTargetStore.targetFor(DateTime.now()), 6);
-      expect(find.text('${AppStrings.todayTarget}: 6'), findsOneWidget);
+      expect(
+          find.text('${AppLocalizationsEn().todayTarget}: 6'), findsOneWidget);
     });
 
     testWidgets('foot steps come from the manual health store', (
@@ -414,15 +413,15 @@ void main() {
           tester.widget<DropdownButton<String>>(
             find.byType(DropdownButton<String>),
           );
-      expect(dropdown().value, AppStrings.weekly);
+      expect(dropdown().value, AppLocalizationsEn().weekly);
 
       await tester.tap(find.byType(DropdownButton<String>));
       await tester.pumpAndSettle();
-      await tester.tap(find.text(AppStrings.monthly).last);
+      await tester.tap(find.text(AppLocalizationsEn().monthly).last);
       await tester.pumpAndSettle();
 
       expect(tester.takeException(), isNull);
-      expect(dropdown().value, AppStrings.monthly);
+      expect(dropdown().value, AppLocalizationsEn().monthly);
     });
   });
 }

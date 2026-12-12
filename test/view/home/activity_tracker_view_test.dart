@@ -1,19 +1,16 @@
-import 'package:nutrifix/app/composition/app_dependencies.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
-import 'package:nutrifix/l10n/app_localizations.dart';
-import 'package:nutrifix/view/home/activity_tracker_view.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
+import 'package:nutrifix/l10n/app_localizations_en.dart';
+import 'package:nutrifix/view/home/activity_tracker_view.dart';
 
-import '../../support/temp_storage.dart';
 import '../../support/pump_app.dart';
+import '../../support/temp_storage.dart';
 
 void main() {
   setUpAll(() async {
     await initIsolatedAppStorage('activity_tracker_view');
   });
-
-  setUp(registerAppDependencies);
 
   testWidgets('renders the activity chart and latest activity rows', (
     tester,
@@ -35,10 +32,10 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
 
     expect(tester.takeException(), isNull);
-    expect(find.text(AppStrings.activityTracker), findsOneWidget);
-    expect(find.text(AppStrings.todayTarget), findsOneWidget);
-    expect(find.text(AppStrings.activityProgress), findsOneWidget);
-    expect(find.text(AppStrings.latestWorkout), findsOneWidget);
+    expect(find.text(AppLocalizationsEn().activityTracker), findsOneWidget);
+    expect(find.text(AppLocalizationsEn().todayTarget), findsOneWidget);
+    expect(find.text(AppLocalizationsEn().activityProgress), findsOneWidget);
+    expect(find.text(AppLocalizationsEn().latestWorkout), findsOneWidget);
   });
 
   testWidgets('the activity tracker back control pops to the host route', (

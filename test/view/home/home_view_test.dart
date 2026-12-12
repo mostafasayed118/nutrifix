@@ -1,11 +1,11 @@
-﻿import 'package:nutrifix/app/composition/app_dependencies.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nutrifix/core/controller/water_controller.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/home/home_view.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 import '../../support/pump_app.dart';
 
 void main() {
@@ -17,7 +17,6 @@ void main() {
     addTearDown(tester.view.reset);
 
     SharedPreferences.setMockInitialValues({});
-    registerAppDependencies();
 
     await tester.pumpApp(
       const MaterialApp(
@@ -42,7 +41,6 @@ void main() {
     addTearDown(tester.view.reset);
 
     SharedPreferences.setMockInitialValues({});
-    registerAppDependencies();
     final container = ProviderContainer();
     addTearDown(container.dispose);
     container.read(waterProvider.notifier).setWaterIntake(3);
@@ -72,7 +70,6 @@ void main() {
     addTearDown(tester.view.reset);
 
     SharedPreferences.setMockInitialValues({});
-    registerAppDependencies();
 
     await tester.pumpApp(
       const MaterialApp(

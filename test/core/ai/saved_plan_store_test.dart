@@ -1,5 +1,5 @@
-import 'package:nutrifix/core/ai/saved_plan_store.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nutrifix/core/ai/saved_plan_store.dart';
 import 'package:nutrifix/core/storage/app_storage.dart';
 
 import '../../support/temp_storage.dart';

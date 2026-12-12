@@ -1,0 +1,58 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
+import 'package:nutrifix/river_calories/features/widgets/error_dialog.dart';
+import 'package:nutrifix/river_calories/features/widgets/loader.dart';
+import 'package:nutrifix/river_calories/features/widgets/nutrition_card.dart';
+
+import '../../support/pump_app.dart';
+
+Widget _host(Widget child) {
+  return MaterialApp(
+    locale: const Locale('en'),
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: const [Locale('en'), Locale('ar')],
+    home: Scaffold(body: child),
+  );
+}
+
+void main() {
+  testWidgets('ErrorDialogNew shows the localized title and the message',
+      (tester) async {
+    await tester.pumpApp(_host(const ErrorDialogNew(message: 'Boom')));
+    await tester.pump();
+
+    final l10n = AppLocalizations.of(
+      tester.element(find.byType(ErrorDialogNew)),
+    );
+    expect(find.text(l10n.commonError), findsOneWidget);
+    expect(find.text('Boom'), findsOneWidget);
+    expect(find.text(l10n.ok), findsOneWidget);
+  });
+
+  testWidgets('LoaderNew draws a progress indicator', (tester) async {
+    await tester.pumpApp(_host(const LoaderNew()));
+    await tester.pump();
+
+    expect(tester.takeException(), isNull);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+  });
+
+  testWidgets('NutritionCardNew renders the title and description',
+      (tester) async {
+    await tester.pumpApp(
+      _host(
+        const SingleChildScrollView(
+          child: NutritionCardNew(
+            title: 'Oatmeal',
+            description: '290 kcal',
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text('Oatmeal'), findsOneWidget);
+    expect(find.text('290 kcal'), findsOneWidget);
+  });
+}

@@ -1,11 +1,12 @@
-import 'package:nutrifix/core/utils/app_strings.dart';
-import 'package:nutrifix/l10n/app_localizations.dart';
-import 'package:nutrifix/view/home/widgets/workout_progress_card.dart';
-import 'package:nutrifix/view/home/workout_trend.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
+import 'package:nutrifix/l10n/app_localizations_en.dart';
+import 'package:nutrifix/view/home/widgets/workout_progress_card.dart';
+import 'package:nutrifix/view/home/workout_trend.dart';
+
 import '../../../support/pump_app.dart';
 
 const weeklyTrend = WorkoutTrend(
@@ -67,9 +68,9 @@ void main() {
     final received = await pumpCard(tester);
 
     expect(tester.takeException(), isNull);
-    expect(find.text(AppStrings.workoutProgress), findsOneWidget);
+    expect(find.text(AppLocalizationsEn().workoutProgress), findsOneWidget);
     expect(find.byType(LineChart), findsOneWidget);
-    expect(find.text(AppStrings.weekly), findsOneWidget);
+    expect(find.text(AppLocalizationsEn().weekly), findsOneWidget);
     expect(find.text('Monday'), findsOneWidget);
     expect(received, isEmpty);
   });
@@ -77,10 +78,10 @@ void main() {
   testWidgets('selecting Monthly reports the range change', (tester) async {
     final received = await pumpCard(tester);
 
-    await tester.tap(find.text(AppStrings.weekly));
+    await tester.tap(find.text(AppLocalizationsEn().weekly));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
-    await tester.tap(find.text(AppStrings.monthly).last);
+    await tester.tap(find.text(AppLocalizationsEn().monthly).last);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
 
@@ -88,7 +89,7 @@ void main() {
     expect(received, <bool>[true]);
     // The card shows the range it is handed; the monthly labels come from the
     // trend the parent rebuilt, not from anything the card computed itself.
-    expect(find.text(AppStrings.monthly), findsOneWidget);
+    expect(find.text(AppLocalizationsEn().monthly), findsOneWidget);
     expect(find.text('1/10'), findsOneWidget);
     expect(find.text('Monday'), findsNothing);
   });

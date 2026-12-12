@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_ar.dart';
@@ -78,8 +78,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -87,9 +86,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
     delegate,
-    GlobalMaterialLocalizations.delegate,
-    GlobalCupertinoLocalizations.delegate,
-    GlobalWidgetsLocalizations.delegate,
+    ...GlobalMaterialLocalizations.delegates,
   ];
 
   /// A list of this localizations delegate's supported locales.
@@ -212,6 +209,12 @@ abstract class AppLocalizations {
   /// **'Goal: {liters} Liters'**
   String waterGoal(String liters);
 
+  /// No description provided for @waterLiters.
+  ///
+  /// In en, this message translates to:
+  /// **'{liters} Liters'**
+  String waterLiters(String liters);
+
   /// No description provided for @reset.
   ///
   /// In en, this message translates to:
@@ -241,6 +244,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Wake up'**
   String get wakeUp;
+
+  /// No description provided for @sleepBedtimeAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Bedtime at {time}'**
+  String sleepBedtimeAt(String time);
+
+  /// No description provided for @sleepWakeUpAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Wake up at {time}'**
+  String sleepWakeUpAt(String time);
 
   /// No description provided for @repeat.
   ///
@@ -2390,6 +2405,24 @@ abstract class AppLocalizations {
   /// **'Loading'**
   String get commonLoading;
 
+  /// No description provided for @commonRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get commonRetry;
+
+  /// No description provided for @showPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get showPassword;
+
+  /// No description provided for @hidePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get hidePassword;
+
   /// No description provided for @commonGuest.
   ///
   /// In en, this message translates to:
@@ -2759,8 +2792,8 @@ abstract class AppLocalizations {
   /// No description provided for @profileAchievementHydrationProgress.
   ///
   /// In en, this message translates to:
-  /// **'{liters} of 2.0 L today'**
-  String profileAchievementHydrationProgress(String liters);
+  /// **'{liters} of {goal} L today'**
+  String profileAchievementHydrationProgress(String liters, String goal);
 
   /// No description provided for @profileAchievementFirstWorkout.
   ///
@@ -3793,6 +3826,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Dismiss'**
   String get hiberNoteDismiss;
+
+  /// No description provided for @exerciseBrowserTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Exercise Library'**
+  String get exerciseBrowserTitle;
+
+  /// No description provided for @wgerCreditsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Exercise Data Credits'**
+  String get wgerCreditsTitle;
+
+  /// No description provided for @wgerCreditsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The exercises, descriptions and images in this library come from WGER (wger.de) and are shared under the Creative Commons Attribution-ShareAlike 4.0 license (CC-BY-SA 4.0). Full license text: creativecommons.org/licenses/by-sa/4.0'**
+  String get wgerCreditsBody;
+
+  /// No description provided for @wgerCreditsContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get wgerCreditsContinue;
+
+  /// No description provided for @wgerSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search exercises'**
+  String get wgerSearchHint;
+
+  /// No description provided for @wgerNoResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No exercises found.'**
+  String get wgerNoResults;
+
+  /// No description provided for @wgerNoImage.
+  ///
+  /// In en, this message translates to:
+  /// **'No image available'**
+  String get wgerNoImage;
+
+  /// No description provided for @offCreditsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Food data in meal search comes from Open Food Facts (world.openfoodfacts.org) and is shared under the Open Data Commons Attribution License (ODbL 1.0). Full license text: opendatacommons.org/licenses/odbl'**
+  String get offCreditsBody;
+
+  /// No description provided for @foodBarcodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter or paste a barcode'**
+  String get foodBarcodeHint;
+
+  /// No description provided for @foodBarcodeSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search barcode'**
+  String get foodBarcodeSearch;
+
+  /// No description provided for @foodSearchResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Results'**
+  String get foodSearchResults;
+
+  /// No description provided for @foodBasisPer100g.
+  ///
+  /// In en, this message translates to:
+  /// **'per 100 g'**
+  String get foodBasisPer100g;
+
+  /// No description provided for @foodBasisPerServing.
+  ///
+  /// In en, this message translates to:
+  /// **'per serving'**
+  String get foodBasisPerServing;
+
+  /// No description provided for @foodMacroProtein.
+  ///
+  /// In en, this message translates to:
+  /// **'Protein'**
+  String get foodMacroProtein;
+
+  /// No description provided for @foodMacroCarbs.
+  ///
+  /// In en, this message translates to:
+  /// **'Carbohydrates'**
+  String get foodMacroCarbs;
+
+  /// No description provided for @foodMacroFat.
+  ///
+  /// In en, this message translates to:
+  /// **'Fat'**
+  String get foodMacroFat;
+
+  /// No description provided for @foodKcalLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} kcal · {basis}'**
+  String foodKcalLine(String value, String basis);
+
+  /// No description provided for @foodGramsLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{label} · {value} g · {basis}'**
+  String foodGramsLine(String label, String value, String basis);
+
+  /// No description provided for @foodServingLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Serving size: {value}'**
+  String foodServingLine(String value);
 }
 
 class _AppLocalizationsDelegate

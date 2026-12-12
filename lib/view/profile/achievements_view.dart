@@ -1,12 +1,12 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nutrifix/core/controller/water_controller.dart';
+import 'package:nutrifix/core/ui/app_bar.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
-import 'package:nutrifix/view/meal_planner/meal_schedule_store.dart';
-import 'package:nutrifix/view/sleep_tracker/sleep_alarm_store.dart';
-import 'package:nutrifix/view/workout_tracker/workout_schedule_store.dart';
-import 'package:flutter/material.dart';
-import 'package:nutrifix/core/ui/app_bar.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nutrifix/view/meal_planner/providers/meal_schedule_provider.dart';
+import 'package:nutrifix/view/sleep_tracker/providers/sleep_alarm_provider.dart';
+import 'package:nutrifix/view/workout_tracker/providers/workout_schedule_provider.dart';
 
 class AchievementsView extends ConsumerStatefulWidget {
   const AchievementsView({super.key});
@@ -16,13 +16,19 @@ class AchievementsView extends ConsumerStatefulWidget {
 }
 
 class _AchievementsViewState extends ConsumerState<AchievementsView> {
-  late final Future<void> _loading = _loadData();
+  late Future<void> _loading;
+
+  @override
+  void initState() {
+    super.initState();
+    _loading = _loadData();
+  }
 
   Future<void> _loadData() async {
     await Future.wait([
-      WorkoutScheduleStore.load(),
-      MealScheduleStore.load(),
-      SleepAlarmStore.load(),
+      ref.read(workoutScheduleProvider).load(),
+      ref.read(mealScheduleProvider).load(),
+      ref.read(sleepAlarmProvider).load(),
     ]);
   }
 
@@ -30,15 +36,15 @@ class _AchievementsViewState extends ConsumerState<AchievementsView> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      backgroundColor: AppColor.backgroundColor,
-      appBar: appBar(
+      backgroundColor: context.appColors.backgroundColor,
+      appBar: context.appBar(
         leading: appBarBackButton(
           semanticLabel: l10n.back,
           excludeSemantics: false,
           decorated: false,
           onTap: () => Navigator.pop(context),
         ),
-        title: appBarTitle(
+        title: context.appBarTitle(
           l10n.profileAchievementsTitle,
           fontFamily: null,
         ),
@@ -48,6 +54,23 @@ class _AchievementsViewState extends ConsumerState<AchievementsView> {
         builder: (context, snapshot) {
           if (snapshot.connectionState != ConnectionState.done) {
             return const Center(child: CircularProgressIndicator());
+          }
+          if (snapshot.hasError) {
+            return Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(l10n.errorMessage),
+                  const SizedBox(height: 12),
+                  TextButton(
+                    onPressed: () {
+                      setState(() => _loading = _loadData());
+                    },
+                    child: Text(l10n.commonRetry),
+                  ),
+                ],
+              ),
+            );
           }
           final achievements = _buildAchievements(l10n);
           final unlockedCount =
@@ -60,13 +83,13 @@ class _AchievementsViewState extends ConsumerState<AchievementsView> {
                   margin: const EdgeInsets.only(bottom: 16),
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: AppColor.white,
+                    color: context.appColors.white,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
                     l10n.profileAchievementsEmpty,
                     style: TextStyle(
-                      color: AppColor.gray,
+                      color: context.appColors.gray,
                       fontSize: 14,
                       fontWeight: FontWeight.w500,
                     ),
@@ -76,30 +99,31 @@ class _AchievementsViewState extends ConsumerState<AchievementsView> {
                 Container(
                   margin: const EdgeInsets.only(bottom: 10),
                   decoration: BoxDecoration(
-                    color: AppColor.white,
+                    color: context.appColors.white,
                     borderRadius: BorderRadius.circular(12),
                     boxShadow: [
-                      BoxShadow(color: AppColor.shadow, blurRadius: 2),
+                      BoxShadow(color: context.appColors.shadow, blurRadius: 2),
                     ],
                   ),
                   child: ListTile(
                     leading: Icon(
                       achievement.icon,
                       color: achievement.unlocked
-                          ? AppColor.primaryText
-                          : AppColor.gray,
+                          ? context.appColors.primaryText
+                          : context.appColors.gray,
                     ),
                     title: Text(
                       achievement.title,
                       style: TextStyle(
-                        color: AppColor.black,
+                        color: context.appColors.black,
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
                     subtitle: Text(
                       achievement.description,
-                      style: TextStyle(color: AppColor.gray, fontSize: 12),
+                      style: TextStyle(
+                          color: context.appColors.gray, fontSize: 12),
                     ),
                     trailing: Text(
                       achievement.unlocked
@@ -107,8 +131,8 @@ class _AchievementsViewState extends ConsumerState<AchievementsView> {
                           : l10n.profileAchievementLocked,
                       style: TextStyle(
                         color: achievement.unlocked
-                            ? AppColor.primaryText
-                            : AppColor.gray,
+                            ? context.appColors.primaryText
+                            : context.appColors.gray,
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
                       ),
@@ -124,8 +148,8 @@ class _AchievementsViewState extends ConsumerState<AchievementsView> {
 
   List<_Achievement> _buildAchievements(AppLocalizations l10n) {
     final today = DateTime.now();
-    final workouts = WorkoutScheduleStore.byDate(today);
-    final meals = MealScheduleStore.byDate(today);
+    final workouts = ref.read(workoutScheduleProvider).byDate(today);
+    final meals = ref.read(mealScheduleProvider).byDate(today);
     ref.watch(waterProvider);
     final WaterController water = ref.read(waterProvider.notifier);
     final waterMl = water.totalMl;
@@ -133,7 +157,10 @@ class _AchievementsViewState extends ConsumerState<AchievementsView> {
     return [
       _Achievement(
         title: l10n.profileAchievementHydration,
-        description: l10n.profileAchievementHydrationProgress(water.litersText),
+        description: l10n.profileAchievementHydrationProgress(
+          water.litersValue.toStringAsFixed(1),
+          water.goalLitersValue.toStringAsFixed(1),
+        ),
         icon: Icons.water_drop,
         unlocked: waterMl >= WaterController.dailyGoalMl,
       ),
@@ -159,7 +186,7 @@ class _AchievementsViewState extends ConsumerState<AchievementsView> {
         title: l10n.profileAchievementSleepPlanner,
         description: l10n.profileAchievementSleepPlannerDesc,
         icon: Icons.bedtime,
-        unlocked: SleepAlarmStore.alarms.isNotEmpty,
+        unlocked: ref.read(sleepAlarmProvider).alarms.isNotEmpty,
       ),
     ];
   }

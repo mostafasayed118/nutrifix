@@ -1,20 +1,19 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/app/composition/service_providers.dart';
 import 'package:nutrifix/core/auth/local_auth.dart';
 import 'package:nutrifix/core/data/repositories/authentication_repository.dart';
-import 'package:nutrifix/core/helper/show_snack_bar.dart';
+import 'package:nutrifix/core/ui/app_bar.dart';
+import 'package:nutrifix/core/ui/app_feedback.dart';
 import 'package:nutrifix/core/utils/app_assets.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 import 'package:nutrifix/core/utils/validators/validators.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/widget/normal_button.dart';
-import 'package:flutter/material.dart';
-import 'package:nutrifix/core/ui/app_bar.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import '../widget/round_textfield.dart';
+import 'package:nutrifix/widget/round_textfield.dart';
 
 class PasswordForgetEmailPage extends ConsumerStatefulWidget {
   const PasswordForgetEmailPage({super.key});
@@ -49,10 +48,9 @@ class _PasswordForgetEmailPageState
       );
     } on LocalAuthException {
       if (!mounted) return false;
-      showSnackBar(
-        context,
+      showAppMessage(
         l10n.forgotPasswordOfflineUnavailable,
-        AppColor.red,
+        success: false,
       );
       return false;
     } on FirebaseAuthException catch (error) {
@@ -60,28 +58,22 @@ class _PasswordForgetEmailPageState
       // visible or the user waits for an email that was never sent.
       if (error.code != 'user-not-found') {
         if (!mounted) return false;
-        showSnackBar(
-          context,
+        showAppMessage(
           l10n.forgotPasswordCouldNotSend,
-          AppColor.red,
+          success: false,
         );
         return false;
       }
     } catch (_) {
       if (!mounted) return false;
-      showSnackBar(
-        context,
+      showAppMessage(
         l10n.forgotPasswordCouldNotSend,
-        AppColor.red,
+        success: false,
       );
       return false;
     }
     if (!mounted) return false;
-    showSnackBar(
-      context,
-      l10n.forgotPasswordCheckEmail,
-      AppColor.primaryColor1,
-    );
+    showAppMessage(l10n.forgotPasswordCheckEmail);
     return true;
   }
 
@@ -99,8 +91,8 @@ class _PasswordForgetEmailPageState
     final l10n = AppLocalizations.of(context);
 
     return Scaffold(
-      appBar: appBar(
-        backgroundColor: AppColor.white,
+      appBar: context.appBar(
+        backgroundColor: context.appColors.white,
         leading: appBarBackButton(
           margin: const EdgeInsets.all(10),
           onTap: () {
@@ -108,7 +100,7 @@ class _PasswordForgetEmailPageState
           },
         ),
       ),
-      backgroundColor: AppColor.white,
+      backgroundColor: context.appColors.white,
       body: SingleChildScrollView(
         child: SafeArea(
           child: Padding(
@@ -131,23 +123,25 @@ class _PasswordForgetEmailPageState
                           l10n.forgotPasswordTitle,
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            color: AppColor.primaryText,
+                            color: context.appColors.primaryText,
                             fontSize: 24,
                             fontWeight: FontWeight.w700,
-                            fontFamily: AppStrings.fontFamilyKhand,
+                            fontFamily: AppConstants.fontFamilyKhand,
                           ),
                         ),
                         SizedBox(height: media.width * 0.08),
                         RoundTextfield(
                           controller: _emailController,
-                          validator: TextValidator.validateEmail,
+                          validator: (value) => TextValidator.validateEmail(
+                              value,
+                              l10n: AppLocalizations.of(context)),
                           hintText: l10n.forgotPasswordEmailHint,
                           iconPath: AppAssets.emailIcon,
                           keyboardType: TextInputType.emailAddress,
                         ),
                         SizedBox(height: media.width * 0.3),
                         NormalButton(
-                          textColor: AppColor.primaryText,
+                          textColor: context.appColors.primaryText,
                           text: _sending
                               ? l10n.commonLoading
                               : l10n.forgotPasswordSendButton,
@@ -162,27 +156,33 @@ class _PasswordForgetEmailPageState
                                 if (!context.mounted || !sent) {
                                   return;
                                 }
-                                AppRoutes.navigate(
-                                  context,
-                                  AppRoutes.login,
-                                );
+                                // Normal flow: Login is underneath, so pop
+                                // back to it. Direct entry (no Login below)
+                                // replaces with a fresh Login instead.
+                                if (Navigator.of(context).canPop()) {
+                                  Navigator.of(context).pop();
+                                } else {
+                                  AppRoutes.navigate(
+                                    context,
+                                    AppRoutes.login,
+                                  );
+                                }
                               } finally {
                                 if (mounted) {
                                   setState(() => _sending = false);
                                 }
                               }
                             } else {
-                              showSnackBar(
-                                context,
+                              showAppMessage(
                                 l10n.forgotPasswordInvalidEmail,
-                                AppColor.red,
+                                success: false,
                               );
                             }
                           },
-                          backgroundColor: AppColor.white,
+                          backgroundColor: context.appColors.white,
                           widthSize: 330,
                           heightSize: 50,
-                          borderColor: AppColor.primaryText,
+                          borderColor: context.appColors.primaryText,
                           fontSize: 32,
                         ),
                       ],

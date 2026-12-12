@@ -1,7 +1,7 @@
-import 'package:nutrifix/core/utils/sensitive_storage.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nutrifix/core/utils/sensitive_storage.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

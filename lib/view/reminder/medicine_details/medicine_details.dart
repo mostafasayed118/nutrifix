@@ -1,19 +1,17 @@
-import 'package:nutrifix/core/constants.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/core/controller/medicine_controller.dart';
-import 'package:nutrifix/core/helper/show_snack_bar.dart';
 import 'package:nutrifix/core/models/medicine.dart';
+import 'package:nutrifix/core/ui/app_bar.dart';
+import 'package:nutrifix/core/ui/app_feedback.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
+import 'package:nutrifix/core/utils/responsive.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
-import 'package:nutrifix/view/main_tab/select_view.dart';
-import 'package:nutrifix/view/reminder/home_page_reminder.dart';
-import 'package:nutrifix/view/reminder/new_entry/new_entry_page.dart';
 import 'package:nutrifix/view/reminder/medicine_details/extended_section.dart';
 import 'package:nutrifix/view/reminder/medicine_details/main_section.dart';
-import 'package:flutter/material.dart';
-import 'package:nutrifix/core/ui/app_bar.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:nutrifix/core/utils/responsive.dart';
+import 'package:nutrifix/view/reminder/new_entry/new_entry_page.dart';
 
 class MedicineDetails extends ConsumerStatefulWidget {
   const MedicineDetails(this.medicine, {super.key});
@@ -28,23 +26,24 @@ class _MedicineDetailsState extends ConsumerState<MedicineDetails> {
   Widget build(BuildContext context) {
     final MedicineController medicineController =
         ref.read(medicineProvider.notifier);
+    final double actionButtonHeight =
+        MediaQuery.of(context).size.height * 0.07 < 48
+            ? 48
+            : MediaQuery.of(context).size.height * 0.07;
     return Scaffold(
-      backgroundColor: AppColor.backgroundColor,
-      appBar: appBar(
+      backgroundColor: context.appColors.backgroundColor,
+      appBar: context.appBar(
         leading: appBarBackButton(
           onTap: () {
             Navigator.pop(context);
           },
         ),
-        title: appBarTitle(AppStrings.details,
-            fontFamily: AppStrings.fontFamilyBody),
+        title: context.appBarTitle(AppLocalizations.of(context).details,
+            fontFamily: AppConstants.fontFamilyBody),
         actions: [
           appBarMoreButton(
             onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => const SelectView()),
-              );
+              AppRoutes.navigateToSelectView(context);
             },
           ),
         ],
@@ -60,10 +59,10 @@ class _MedicineDetailsState extends ConsumerState<MedicineDetails> {
             const SizedBox(height: 24),
             SizedBox(
               width: (MediaQuery.of(context).size.width * 1.0),
-              height: (MediaQuery.of(context).size.height * 0.07),
+              height: actionButtonHeight,
               child: TextButton(
                 style: TextButton.styleFrom(
-                  backgroundColor: AppColor.white,
+                  backgroundColor: context.appColors.white,
                   shape: const StadiumBorder(),
                 ),
                 onPressed: () {
@@ -77,11 +76,11 @@ class _MedicineDetailsState extends ConsumerState<MedicineDetails> {
                 },
                 child: Text(
                   AppLocalizations.of(context).profileEditButton,
-                  style: Theme.of(context).textTheme.titleMedium!.copyWith(
-                        color: AppColor.primaryText,
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        color: context.appColors.primaryText,
                         fontSize: Responsive.of(context).resolveFontSize(15),
                         fontWeight: FontWeight.w700,
-                        fontFamily: AppStrings.fontFamilyPoppins,
+                        fontFamily: AppConstants.fontFamilyPoppins,
                       ),
                 ),
               ),
@@ -89,10 +88,10 @@ class _MedicineDetailsState extends ConsumerState<MedicineDetails> {
             const SizedBox(height: 12),
             SizedBox(
               width: (MediaQuery.of(context).size.width * 1.0),
-              height: (MediaQuery.of(context).size.height * 0.07),
+              height: actionButtonHeight,
               child: TextButton(
                 style: TextButton.styleFrom(
-                  backgroundColor: AppColor.red.withValues(alpha: 0.7),
+                  backgroundColor: context.appColors.red.withValues(alpha: 0.7),
                   shape: const StadiumBorder(),
                 ),
                 onPressed: () {
@@ -101,12 +100,12 @@ class _MedicineDetailsState extends ConsumerState<MedicineDetails> {
                   openAlertBox(context, medicineController);
                 },
                 child: Text(
-                  AppStrings.delete,
-                  style: Theme.of(context).textTheme.titleMedium!.copyWith(
-                        color: AppColor.onPrimary,
+                  AppLocalizations.of(context).delete,
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        color: context.appColors.onPrimary,
                         fontSize: Responsive.of(context).resolveFontSize(15),
                         fontWeight: FontWeight.w700,
-                        fontFamily: AppStrings.fontFamilyPoppins,
+                        fontFamily: AppConstants.fontFamilyPoppins,
                       ),
                 ),
               ),
@@ -124,7 +123,7 @@ class _MedicineDetailsState extends ConsumerState<MedicineDetails> {
       context: context,
       builder: (context) {
         return AlertDialog(
-          backgroundColor: AppColor.backgroundColor,
+          backgroundColor: context.appColors.backgroundColor,
           shape: const RoundedRectangleBorder(
             borderRadius: BorderRadius.only(
               topLeft: Radius.circular(20.0),
@@ -134,7 +133,7 @@ class _MedicineDetailsState extends ConsumerState<MedicineDetails> {
           contentPadding:
               EdgeInsets.only(top: (MediaQuery.of(context).size.height * 0.01)),
           title: Text(
-            AppStrings.deleteThisReminder,
+            AppLocalizations.of(context).deleteThisReminder,
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.titleMedium,
           ),
@@ -144,10 +143,10 @@ class _MedicineDetailsState extends ConsumerState<MedicineDetails> {
                 Navigator.of(context).pop();
               },
               child: Text(
-                AppStrings.cancel,
-                style: Theme.of(context).textTheme.bodySmall!.copyWith(
+                AppLocalizations.of(context).cancel,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       fontWeight: FontWeight.w500,
-                      fontFamily: AppStrings.fontFamilyBody,
+                      fontFamily: AppConstants.fontFamilyBody,
                       fontSize: Responsive.of(context).resolveFontSize(12),
                     ),
               ),
@@ -162,28 +161,20 @@ class _MedicineDetailsState extends ConsumerState<MedicineDetails> {
                   return;
                 }
                 if (!removed) {
-                  showSnackBar(
-                    context,
+                  showAppMessage(
                     AppLocalizations.of(context).reminderCouldNotSave,
-                    AppColor.red,
+                    success: false,
                   );
                   return;
                 }
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) {
-                      return const HomePageReminder();
-                    },
-                  ),
-                );
+                AppRoutes.navigate(context, AppRoutes.homeReminder);
               },
               child: Text(
-                AppStrings.ok,
-                style: Theme.of(context).textTheme.bodySmall!.copyWith(
-                      color: kSecondaryColor,
+                AppLocalizations.of(context).ok,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: context.appColors.accent,
                       fontWeight: FontWeight.w500,
-                      fontFamily: AppStrings.fontFamilyBody,
+                      fontFamily: AppConstants.fontFamilyBody,
                       fontSize: Responsive.of(context).resolveFontSize(12),
                     ),
               ),

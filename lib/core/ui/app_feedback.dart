@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
-import '../../app/app_routes.dart';
-import '../utils/app_colors.dart';
+import 'package:nutrifix/app/app_routes.dart';
+import 'package:nutrifix/core/utils/app_colors.dart';
 
 /// The context under the root navigator's overlay.
 ///
@@ -21,6 +21,59 @@ void showAppSnackBar(
   Duration? duration,
   double margin = 10,
 }) {
+  final colors = _rootOverlayContext()?.appColors ?? AppColorTheme.light;
+  _showAppBar(
+    success: success,
+    duration: duration,
+    margin: margin,
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: TextStyle(
+            color: colors.onPrimary,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        Text(
+          message,
+          style: TextStyle(color: colors.onPrimary),
+        ),
+      ],
+    ),
+  );
+}
+
+/// Shows a one-line confirmation/error bar on the root navigator.
+///
+/// The message-only counterpart of [showAppSnackBar] for call sites that have
+/// a single line of text. Same colors, icon and placement.
+void showAppMessage(
+  String message, {
+  bool success = true,
+  Duration? duration,
+  double margin = 10,
+}) {
+  final colors = _rootOverlayContext()?.appColors ?? AppColorTheme.light;
+  _showAppBar(
+    success: success,
+    duration: duration,
+    margin: margin,
+    child: Text(
+      message,
+      style: TextStyle(color: colors.onPrimary),
+    ),
+  );
+}
+
+void _showAppBar({
+  required Widget child,
+  required bool success,
+  Duration? duration,
+  double margin = 10,
+}) {
   final context = _rootOverlayContext();
   if (context == null) {
     return;
@@ -35,7 +88,8 @@ void showAppSnackBar(
       SnackBar(
         behavior: SnackBarBehavior.floating,
         margin: EdgeInsets.all(margin),
-        backgroundColor: success ? AppColor.primarySurface : AppColor.red,
+        backgroundColor:
+            success ? context.appColors.primarySurface : context.appColors.red,
         duration: duration ?? Duration(seconds: success ? 2 : 3),
         dismissDirection: DismissDirection.horizontal,
         shape: RoundedRectangleBorder(
@@ -45,28 +99,10 @@ void showAppSnackBar(
           children: [
             Icon(
               success ? Icons.check : Icons.error,
-              color: AppColor.onPrimary,
+              color: context.appColors.onPrimary,
             ),
             const SizedBox(width: 8),
-            Expanded(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: TextStyle(
-                      color: AppColor.onPrimary,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  Text(
-                    message,
-                    style: TextStyle(color: AppColor.onPrimary),
-                  ),
-                ],
-              ),
-            ),
+            Expanded(child: child),
           ],
         ),
       ),

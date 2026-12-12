@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
-import 'app_logger.dart';
+import 'package:nutrifix/core/utils/app_logger.dart';
 
 /// Protects locally stored health data on iOS.
 ///

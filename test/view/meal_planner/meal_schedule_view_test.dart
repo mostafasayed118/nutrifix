@@ -1,12 +1,12 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/meal_planner/meal_schedule_store.dart';
 import 'package:nutrifix/view/meal_planner/meal_schedule_view.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:nutrifix/core/storage/app_storage.dart';
 
-import '../../support/temp_storage.dart';
 import '../../support/pump_app.dart';
+import '../../support/temp_storage.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -16,17 +16,17 @@ void main() {
   });
 
   setUp(() async {
-    MealScheduleStore.resetForTest();
+    MealScheduleStore.instance.resetForTest();
     await AppStorage().erase();
   });
-  tearDown(MealScheduleStore.resetForTest);
+  tearDown(MealScheduleStore.instance.resetForTest);
 
   testWidgets('renders empty sections when the store has no entries',
       (tester) async {
     tester.view.physicalSize = const Size(800, 1200);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
-    await tester.runAsync(MealScheduleStore.load);
+    await tester.runAsync(MealScheduleStore.instance.load);
 
     await tester.pumpApp(
       const MaterialApp(

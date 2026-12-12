@@ -1,21 +1,20 @@
-import 'package:nutrifix/core/utils/app_assets.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
-import 'package:nutrifix/l10n/app_localizations.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:nutrifix/app/app_routes.dart';
+import 'package:nutrifix/common/common.dart';
 import 'package:nutrifix/core/ui/app_bar.dart';
+import 'package:nutrifix/core/ui/app_feedback.dart';
+import 'package:nutrifix/core/utils/app_assets.dart';
+import 'package:nutrifix/core/utils/app_colors.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
+import 'package:nutrifix/view/workout_tracker/models/workout_schedule_entry.dart';
+import 'package:nutrifix/view/workout_tracker/providers/workout_schedule_provider.dart';
+import 'package:nutrifix/widget/icon_title_next_row.dart';
+import 'package:nutrifix/widget/normal_button.dart';
+import 'package:nutrifix/widget/round_textfield.dart';
 
-import '../../app/app_routes.dart';
-import '../../common/common.dart';
-import '../../core/helper/show_snack_bar.dart';
-import '../../core/utils/app_colors.dart';
-import '../../widget/icon_title_next_row.dart';
-import '../../widget/normal_button.dart';
-import '../../widget/round_textfield.dart';
-import '../main_tab/select_view.dart';
-import 'models/workout_schedule_entry.dart';
-import 'workout_schedule_store.dart';
-
-class AddScheduleView extends StatefulWidget {
+class AddScheduleView extends ConsumerStatefulWidget {
   final DateTime date;
 
   /// When set, the form edits this entry instead of creating a new one:
@@ -25,10 +24,10 @@ class AddScheduleView extends StatefulWidget {
   const AddScheduleView({super.key, required this.date, this.entry});
 
   @override
-  State<AddScheduleView> createState() => _AddScheduleViewState();
+  ConsumerState<AddScheduleView> createState() => _AddScheduleViewState();
 }
 
-class _AddScheduleViewState extends State<AddScheduleView> {
+class _AddScheduleViewState extends ConsumerState<AddScheduleView> {
   late DateTime _selectedDate;
   late TimeOfDay _selectedTime;
   final TextEditingController _titleController = TextEditingController();
@@ -102,21 +101,21 @@ class _AddScheduleViewState extends State<AddScheduleView> {
     }
     final title = _titleController.text.trim();
     if (title.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(AppLocalizations.of(context).workoutTitleRequired),
-        ),
+      showAppMessage(
+        AppLocalizations.of(context).workoutTitleRequired,
+        success: false,
       );
       return;
     }
     _saving = true;
     try {
-      await WorkoutScheduleStore.load();
+      final repository = ref.read(workoutScheduleProvider);
+      await repository.load();
       final editing = widget.entry;
       if (editing != null) {
         // copyWith preserves id/done/metrics/exercises; update() rolls back
         // on a failed write, so a failed edit never corrupts the entry.
-        await WorkoutScheduleStore.update(
+        await repository.update(
           editing.copyWith(
             date: _selectedDate,
             hour: _selectedTime.hour,
@@ -125,9 +124,9 @@ class _AddScheduleViewState extends State<AddScheduleView> {
           ),
         );
       } else {
-        await WorkoutScheduleStore.add(
+        await repository.add(
           WorkoutScheduleEntry(
-            id: WorkoutScheduleStore.nextId,
+            id: repository.nextId,
             date: _selectedDate,
             hour: _selectedTime.hour,
             minute: _selectedTime.minute,
@@ -142,10 +141,9 @@ class _AddScheduleViewState extends State<AddScheduleView> {
       if (!mounted) {
         return;
       }
-      showSnackBar(
-        context,
+      showAppMessage(
         AppLocalizations.of(context).errorMessage,
-        AppColor.red,
+        success: false,
       );
     } finally {
       _saving = false;
@@ -156,7 +154,7 @@ class _AddScheduleViewState extends State<AddScheduleView> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: appBar(
+      appBar: context.appBar(
         leading: appBarBackButton(
           icon: Image.asset(
             AppAssets.closeIcon,
@@ -168,7 +166,7 @@ class _AddScheduleViewState extends State<AddScheduleView> {
             Navigator.pop(context);
           },
         ),
-        title: appBarTitle(
+        title: context.appBarTitle(
           widget.entry != null
               ? l10n.profileEditButton
               : l10n.workoutAddSchedule,
@@ -176,10 +174,7 @@ class _AddScheduleViewState extends State<AddScheduleView> {
         actions: [
           appBarMoreButton(
             onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => const SelectView()),
-              );
+              AppRoutes.navigateToSelectView(context);
             },
           ),
         ],
@@ -191,36 +186,40 @@ class _AddScheduleViewState extends State<AddScheduleView> {
           children: [
             InkWell(
               onTap: _pickDate,
-              child: Row(
-                children: [
-                  Image.asset(
-                    "assets/images/date.png",
-                    width: 20,
-                    height: 20,
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      dateToString(_selectedDate, formatStr: "E, dd MMMM yyyy"),
-                      style: TextStyle(
-                        color: AppColor.gray.withValues(alpha: 0.8),
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
-                        fontFamily: AppStrings.fontFamilyBody,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 15),
+                child: Row(
+                  children: [
+                    Image.asset(
+                      "assets/images/date.png",
+                      width: 20,
+                      height: 20,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        dateToString(_selectedDate,
+                            formatStr: "E, dd MMMM yyyy"),
+                        style: TextStyle(
+                          color: context.appColors.gray.withValues(alpha: 0.8),
+                          fontSize: 14,
+                          fontWeight: FontWeight.w500,
+                          fontFamily: AppConstants.fontFamilyBody,
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
             const SizedBox(height: 20),
             Text(
               l10n.workoutTime,
               style: TextStyle(
-                color: AppColor.black,
+                color: context.appColors.black,
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
-                fontFamily: AppStrings.fontFamilyPoppins,
+                fontFamily: AppConstants.fontFamilyPoppins,
               ),
             ),
             const SizedBox(height: 8),
@@ -228,17 +227,17 @@ class _AddScheduleViewState extends State<AddScheduleView> {
               icon: AppAssets.clockIcon,
               title: l10n.workoutStartTime,
               time: _timeLabel,
-              color: AppColor.gray.withValues(alpha: 0.3),
+              color: context.appColors.gray.withValues(alpha: 0.3),
               onPressed: _pickTime,
             ),
             const SizedBox(height: 20),
             Text(
               l10n.workoutTitleField,
               style: TextStyle(
-                color: AppColor.black,
+                color: context.appColors.black,
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
-                fontFamily: AppStrings.fontFamilyPoppins,
+                fontFamily: AppConstants.fontFamilyPoppins,
               ),
             ),
             const SizedBox(height: 8),
@@ -251,13 +250,13 @@ class _AddScheduleViewState extends State<AddScheduleView> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 65, vertical: 10),
               child: NormalButton(
-                textColor: AppColor.primaryText,
+                textColor: context.appColors.primaryText,
                 text: l10n.save,
                 onPressed: _save,
-                backgroundColor: AppColor.white,
+                backgroundColor: context.appColors.white,
                 widthSize: 200,
                 heightSize: 50,
-                borderColor: AppColor.primaryText,
+                borderColor: context.appColors.primaryText,
                 fontSize: 20,
               ),
             ),

@@ -1,5 +1,5 @@
+import 'package:material_ui/material_ui.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:flutter/material.dart';
 
 class MyReactButton extends StatelessWidget {
   final VoidCallback onPress;
@@ -17,15 +17,14 @@ class MyReactButton extends StatelessWidget {
     return InkWell(
       onTap: onPress,
       child: Container(
-        height: 56,
-        width: 320,
+        constraints: const BoxConstraints(maxWidth: 320, minHeight: 56),
         padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(14),
-          color: AppColor.white,
+          color: context.appColors.white,
           boxShadow: [
             BoxShadow(
-              color: AppColor.primaryColor1,
+              color: context.appColors.primaryColor1,
               blurRadius: 3,
               offset: const Offset(0, 0.5),
               spreadRadius: 0.5,
@@ -35,13 +34,18 @@ class MyReactButton extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const SizedBox(width: 10),
-            Text(
-              btnName,
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-                color: AppColor.primaryText,
+            Icon(icon, color: context.appColors.primaryText),
+            const SizedBox(width: 8),
+            Flexible(
+              child: Text(
+                btnName,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  color: context.appColors.primaryText,
+                ),
               ),
             ),
           ],

@@ -1,9 +1,9 @@
 import 'dart:convert';
 
-import 'package:nutrifix/core/controller/medicine_controller.dart';
-import 'package:nutrifix/core/models/medicine.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nutrifix/core/controller/medicine_controller.dart';
+import 'package:nutrifix/core/models/medicine.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
 
@@ -332,19 +332,43 @@ void main() {
     expect(controller.skippedRescheduleNames, <String>['Aspirin Forte']);
   });
 
-  test('updateMedicine returns false and keeps state when name is unknown',
+  test('updateMedicine throws not-found and keeps state when name is unknown',
       () async {
+    // P30 strict rule: updating a missing entry fails loudly instead of
+    // returning false silently. State and storage stay untouched.
     final controller = newController();
     await controller.updateMedicineList(_medicine('Aspirin'));
 
-    final saved = await controller.updateMedicine(
-      _medicine('Ghost'),
-      _medicine('Ghost Forte'),
+    await expectLater(
+      controller.updateMedicine(
+        _medicine('Ghost'),
+        _medicine('Ghost Forte'),
+      ),
+      throwsA(isA<MedicineNotFoundException>()),
     );
 
-    expect(saved, isFalse);
     expect(controller.medicines, hasLength(1));
     expect(controller.medicines.first.medicineName, 'Aspirin');
+  });
+
+  test('updateMedicineList throws on a duplicate name and keeps the list',
+      () async {
+    // P30 strict rule: adding a medicine whose name already exists is
+    // rejected loudly; the stored entry is unchanged and nothing is
+    // appended. Matching is exact, like the rest of this controller.
+    final controller = newController();
+    await controller.updateMedicineList(_medicine('Aspirin'));
+
+    await expectLater(
+      controller.updateMedicineList(_medicine('Aspirin')),
+      throwsA(isA<MedicineAlreadyExistsException>()),
+    );
+
+    expect(controller.medicines, hasLength(1));
+    final prefs = await SharedPreferences.getInstance();
+    final stored = prefs.getStringList(MedicineController.storageKey)!;
+    expect(stored, hasLength(1));
+    expect(_decoded(stored.first).medicineName, 'Aspirin');
   });
 
   test('updateMedicine leaves memory and storage untouched on write failure',
@@ -376,5 +400,34 @@ void main() {
       _decoded(savedList.single.toString()).medicineName,
       'Aspirin',
     );
+  });
+
+  // P34 unified corrupted-container policy: discard the corrupted
+  // container, log it, and start empty. The next successful write
+  // replaces it with the clean shape.
+  test('load discards a corrupt container and starts empty', () async {
+    final controller = newController();
+    await controller.updateMedicineList(_medicine('Aspirin'));
+    expect(controller.medicines, hasLength(1));
+
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(MedicineController.storageKey, 'not-a-list');
+    await controller.load();
+
+    expect(controller.medicines, isEmpty);
+  });
+
+  test('add discards a corrupt container and persists the clean list',
+      () async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(MedicineController.storageKey, 'not-a-list');
+    final controller = newController();
+
+    expect(await controller.updateMedicineList(_medicine('Aspirin')), isTrue);
+    expect(controller.medicines.single.medicineName, 'Aspirin');
+
+    final stored = prefs.getStringList(MedicineController.storageKey)!;
+    expect(stored, hasLength(1));
+    expect(_decoded(stored.first).medicineName, 'Aspirin');
   });
 }

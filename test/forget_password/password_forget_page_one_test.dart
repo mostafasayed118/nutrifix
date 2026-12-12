@@ -1,16 +1,16 @@
-﻿import 'dart:async';
+import 'dart:async';
 
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nutrifix/app/app_routes.dart';
-import 'package:nutrifix/app/composition/app_dependencies.dart';
 import 'package:nutrifix/core/auth/local_auth.dart';
 import 'package:nutrifix/core/data/repositories/authentication_repository.dart';
 import 'package:nutrifix/forget_password/password_forget_page_one.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/login_and_register/login_view.dart';
 import 'package:nutrifix/widget/normal_button.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_test/flutter_test.dart';
+
 import '../support/pump_app.dart';
 
 class _GatedAuthRepository extends AuthenticationRepository {
@@ -46,12 +46,13 @@ Future<void> _pumpPage(WidgetTester tester) async {
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.reset);
   await tester.pumpApp(
-    const MaterialApp(
-      locale: Locale('en'),
+    MaterialApp(
+      navigatorKey: AppRoutes.rootNavigatorKey,
+      locale: const Locale('en'),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: [Locale('en'), Locale('ar')],
+      supportedLocales: const [Locale('en'), Locale('ar')],
       onGenerateRoute: AppRoutes.routeFor,
-      home: PasswordForgetEmailPage(),
+      home: const PasswordForgetEmailPage(),
     ),
   );
   await tester.pump();
@@ -66,7 +67,6 @@ Future<void> _submit(WidgetTester tester) async {
 void main() {
   setUp(() {
     PasswordForgetEmailPage.repositoryFactory = null;
-    registerAppDependencies();
     LocalAuth.enabled = false;
   });
 

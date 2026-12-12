@@ -1,11 +1,10 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/core/helper/learn_more_text.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
-import 'package:nutrifix/view/sleep_tracker/sleep_tracker_view.dart';
-import 'package:flutter/material.dart';
 import 'package:nutrifix/core/ui/app_bar.dart';
-
-import '../../core/utils/app_colors.dart';
-import '../main_tab/select_view.dart';
+import 'package:nutrifix/core/utils/app_colors.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
 
 class LearnMoreSleep extends StatelessWidget {
   const LearnMoreSleep({super.key});
@@ -15,28 +14,18 @@ class LearnMoreSleep extends StatelessWidget {
     final mediaQuery = MediaQuery.of(context);
 
     return Scaffold(
-      appBar: appBar(
+      appBar: context.appBar(
         leading: appBarBackButton(
           margin: const EdgeInsets.all(10),
           onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) {
-                  return const SleepTrackerView();
-                },
-              ),
-            );
+            AppRoutes.pop(context);
           },
         ),
-        title: appBarTitle(AppStrings.idealSleep),
+        title: context.appBarTitle(AppLocalizations.of(context).idealSleep),
         actions: [
           appBarMoreButton(
             onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => const SelectView()),
-              );
+              AppRoutes.navigateToSelectView(context);
             },
           ),
         ],
@@ -51,43 +40,47 @@ class LearnMoreSleep extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.start,
             children: [
               Text(
-                AppStrings.learnMoreTitle,
+                AppLocalizations.of(context).learnMoreTitle,
                 style: TextStyle(
-                  color: AppColor.primaryText,
+                  color: context.appColors.primaryText,
                   fontSize: 20,
                   fontWeight: FontWeight.w700,
-                  fontFamily: AppStrings.fontFamilyPoppins,
+                  fontFamily: AppConstants.fontFamilyPoppins,
                 ),
               ),
               const SizedBox(height: 20),
               Text(
-                AppStrings.learnMoreSubTitle,
+                AppLocalizations.of(context).learnMoreSubTitle,
                 style: TextStyle(
-                  color: AppColor.primaryColor4,
+                  color: context.appColors.primaryColor4,
                   fontSize: 15,
                   fontWeight: FontWeight.w500,
-                  fontFamily: AppStrings.fontFamilyBody,
+                  fontFamily: AppConstants.fontFamilyBody,
                 ),
               ),
               const SizedBox(height: 20),
               buildKeyPointText(
-                AppStrings.learnMoreKeyPointsOne,
-                AppStrings.learnMoreKeyPointsOneSub,
+                context,
+                AppLocalizations.of(context).learnMoreKeyPointsOne,
+                AppLocalizations.of(context).learnMoreKeyPointsOneSub,
               ),
               const SizedBox(height: 10),
               buildKeyPointText(
-                AppStrings.learnMoreKeyPointsTwo,
-                AppStrings.learnMoreKeyPointsTwoSub,
+                context,
+                AppLocalizations.of(context).learnMoreKeyPointsTwo,
+                AppLocalizations.of(context).learnMoreKeyPointsTwoSub,
               ),
               const SizedBox(height: 10),
               buildKeyPointText(
-                AppStrings.learnMoreKeyPointsThree,
-                AppStrings.learnMoreKeyPointsThreeSub,
+                context,
+                AppLocalizations.of(context).learnMoreKeyPointsThree,
+                AppLocalizations.of(context).learnMoreKeyPointsThreeSub,
               ),
               const SizedBox(height: 10),
               buildKeyPointText(
-                AppStrings.conclusion,
-                AppStrings.learnMoreConclusion,
+                context,
+                AppLocalizations.of(context).conclusion,
+                AppLocalizations.of(context).learnMoreConclusion,
               ),
             ],
           ),

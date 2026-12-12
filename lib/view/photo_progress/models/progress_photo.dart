@@ -20,14 +20,58 @@ class ProgressPhoto {
     };
   }
 
+  /// Parses a stored photo.
+  ///
+  /// Throws a [FormatException] on a missing required field or a wrong-typed
+  /// value; the snapshot entry store catches per entry and drops it. `label` stays
+  /// optional because it was added after the first entries were persisted,
+  /// and a numeric-string `id` from older JSON is normalized to an int.
   factory ProgressPhoto.fromJson(Map<String, dynamic> json) {
+    final id = _intOrNull(json['id']);
+    if (id == null) {
+      throw FormatException(
+        'ProgressPhoto.id is required and must be an integer',
+        json,
+      );
+    }
+    final path = json['path'];
+    if (path is! String) {
+      throw FormatException(
+        'ProgressPhoto.path is required and must be a string',
+        json,
+      );
+    }
+    final rawDate = json['date'];
+    final date = rawDate is String ? DateTime.tryParse(rawDate) : null;
+    if (date == null) {
+      throw FormatException(
+        'ProgressPhoto.date is required and must be an ISO-8601 string',
+        json,
+      );
+    }
+    final rawLabel = json['label'];
+    if (rawLabel != null && rawLabel is! String) {
+      throw FormatException('ProgressPhoto.label must be a string', json);
+    }
     return ProgressPhoto(
-      id: (json['id'] as num?)?.toInt() ?? 0,
-      path: json['path'] as String? ?? '',
-      date: DateTime.tryParse(json['date'] as String? ?? '') ??
-          DateTime.fromMillisecondsSinceEpoch(0),
-      label: json['label'] as String? ?? '',
+      id: id,
+      path: path,
+      date: date,
+      label: rawLabel is String ? rawLabel : '',
     );
+  }
+
+  static int? _intOrNull(Object? value) {
+    if (value is int) {
+      return value;
+    }
+    if (value is num) {
+      return value.toInt();
+    }
+    if (value is String) {
+      return int.tryParse(value);
+    }
+    return null;
   }
 }
 

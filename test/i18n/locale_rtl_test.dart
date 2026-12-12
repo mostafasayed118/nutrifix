@@ -1,8 +1,9 @@
-﻿import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nutrifix/core/settings/locale_controller.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
-import 'package:flutter/material.dart';
+
 import '../support/pump_app.dart';
 
 void main() {
@@ -41,6 +42,6 @@ void main() {
     await container.read(localeProvider.notifier).setLocale(const Locale('ar'));
 
     expect(container.read(localeProvider), const Locale('ar'));
-    expect(LocaleController.currentLanguageCode, 'ar');
+    expect(container.read(localeProvider).languageCode, 'ar');
   });
 }

@@ -5,20 +5,14 @@ import 'dart:ui' as ui;
 import 'package:dio/dio.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 
-import '../settings/ai_model_store.dart';
+import 'package:nutrifix/core/settings/ai_model_store.dart';
+import 'package:nutrifix/core/utils/app_logger.dart';
 
 /// Returns the credential for the next River request, or `null` when the
 /// current user cannot produce one.
 typedef RiverAuthTokenProvider = Future<String?> Function();
-
-/// The service every AI feature shares; tests override it with a fake.
-final Provider<RiverAiService> riverAiServiceProvider =
-    Provider<RiverAiService>(
-  (ref) => RiverAiService(),
-);
 
 class RiverAiService {
   static const String _envBaseUrl =
@@ -64,7 +58,8 @@ class RiverAiService {
   static Future<String?> _firebaseIdToken() async {
     try {
       return await FirebaseAuth.instance.currentUser?.getIdToken();
-    } catch (_) {
+    } catch (error) {
+      AppLogger.error('RiverAiService._firebaseIdToken', error);
       return null;
     }
   }

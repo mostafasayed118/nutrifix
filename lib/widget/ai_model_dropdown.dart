@@ -1,10 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
-import '../core/models/river_ai_model.dart';
-import '../core/settings/ai_model_store.dart';
-import '../core/utils/app_colors.dart';
-import '../core/utils/app_strings.dart';
-import '../l10n/app_localizations.dart';
+import 'package:nutrifix/core/models/river_ai_model.dart';
+import 'package:nutrifix/core/settings/ai_model_store.dart';
+import 'package:nutrifix/core/utils/app_colors.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
 
 class AiModelDropdown extends StatefulWidget {
   const AiModelDropdown({super.key});
@@ -25,28 +25,29 @@ class _AiModelDropdownState extends State<AiModelDropdown> {
       decoration: InputDecoration(
         labelText: l10n.aiModelLabel,
         filled: true,
-        fillColor: AppColor.white,
+        fillColor: context.appColors.white,
         contentPadding:
             const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: AppColor.primaryBorder),
+          borderSide: BorderSide(color: context.appColors.primaryBorder),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: AppColor.primaryBorder),
+          borderSide: BorderSide(color: context.appColors.primaryBorder),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: AppColor.primaryBorder, width: 1.5),
+          borderSide:
+              BorderSide(color: context.appColors.primaryBorder, width: 1.5),
         ),
       ),
       style: TextStyle(
-        color: AppColor.black,
+        color: context.appColors.black,
         fontSize: 14,
-        fontFamily: AppStrings.fontFamilyPoppins,
+        fontFamily: AppConstants.fontFamilyPoppins,
       ),
-      icon: Icon(Icons.arrow_drop_down, color: AppColor.primaryText),
+      icon: Icon(Icons.arrow_drop_down, color: context.appColors.primaryText),
       items: RiverAiModel.available
           .map(
             (model) => DropdownMenuItem(

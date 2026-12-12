@@ -1,77 +1,89 @@
-import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/l10n/app_localizations.dart';
-import 'package:nutrifix/view/meal_planner/meal_food_details_view.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:nutrifix/widget/meal_recommend_cell.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
+import 'package:nutrifix/l10n/app_localizations_en.dart';
+import 'package:nutrifix/view/meal_planner/food_info_details_view.dart';
+import 'package:nutrifix/view/meal_planner/models/food_details.dart';
+import 'package:nutrifix/view/meal_planner/models/meal_catalog_item.dart';
+
 import '../../support/pump_app.dart';
 
-void main() {
-  setUp(() => AppColor.isDark = false);
-  tearDown(() => AppColor.isDark = false);
+// Phase 4 note: the meal search screen no longer carries a static food
+// catalog. Recipe sections therefore travel only with a details item
+// that actually carries ingredients/steps, which is what this contract
+// now pins directly on the details view.
+Future<void> _pumpFood(
+  WidgetTester tester,
+  MealCatalogItem food,
+) async {
+  tester.view.physicalSize = const Size(390, 844);
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(tester.view.reset);
 
-  testWidgets('recipe sections travel only with the two pancake food maps', (
+  await tester.pumpApp(
+    MaterialApp(
+      locale: const Locale('en'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: const [Locale('en'), Locale('ar')],
+      home: FoodInfoDetailsView(
+        mObj: const MealCatalogItem(name: 'Breakfast'),
+        dObj: food,
+      ),
+    ),
+  );
+  await tester.pump();
+}
+
+void main() {
+  final l10n = AppLocalizationsEn();
+
+  testWidgets('recipe sections show when the food carries a recipe', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(390, 844);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
-
-    final navigatorKey = GlobalKey<NavigatorState>();
-    await tester.pumpApp(
-      MaterialApp(
-        navigatorKey: navigatorKey,
-        locale: const Locale('en'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: const [Locale('en'), Locale('ar')],
-        home: const MealFoodDetailsView(eObj: {'name': 'Breakfast'}),
+    await _pumpFood(
+      tester,
+      MealCatalogItem(
+        name: l10n.mealFoodNameBlueberryPancake,
+        ingredients: [
+          FoodIngredient(
+              name: l10n.foodInfoIngredientFlour,
+              amount: l10n.foodInfoAmountGrams),
+          FoodIngredient(
+              name: l10n.foodInfoIngredientSugar,
+              amount: l10n.foodInfoAmountTablespoon),
+          FoodIngredient(
+              name: l10n.foodInfoIngredientBakingSoda,
+              amount: l10n.foodInfoAmountTeaspoon),
+          FoodIngredient(
+              name: l10n.foodInfoIngredientEggs,
+              amount: l10n.foodInfoAmountItems),
+        ],
+        steps: [
+          l10n.foodInfoStepPrepare,
+          l10n.foodInfoStepMixDry,
+          l10n.foodInfoStepMixEggsMilk,
+          l10n.foodInfoStepCombine,
+        ],
       ),
     );
-    await tester.pump();
 
-    Future<void> openFood(String name, {bool recommend = false}) async {
-      final Finder target;
-      if (recommend) {
-        final cell = find.ancestor(
-          of: find.text(name),
-          matching: find.byType(MealRecommendCell),
-        );
-        target = find.descendant(of: cell, matching: find.text('View'));
-      } else {
-        target = find.text(name).first;
-      }
-      await tester.ensureVisible(target);
-      await tester.pump();
-      await tester.tap(target);
-      await tester.pumpAndSettle();
-    }
-
-    Future<void> goBack() async {
-      navigatorKey.currentState!.pop();
-      await tester.pumpAndSettle();
-    }
-
-    await openFood('Blueberry Pancake');
     expect(tester.takeException(), isNull);
     expect(find.text('Ingredients That You\nWill Need'), findsOneWidget);
     expect(find.text('4 Items'), findsOneWidget);
     expect(find.text('Wheat Flour'), findsOneWidget);
     expect(find.text('Step by Step'), findsOneWidget);
     expect(find.text('4 Steps'), findsOneWidget);
-    await goBack();
+  });
 
-    await openFood('Salmon Nigiri');
-    expect(find.text('Ingredients That You\nWill Need'), findsNothing);
-    expect(find.text('Step by Step'), findsNothing);
-    expect(find.text('Wheat Flour'), findsNothing);
-    await goBack();
+  testWidgets('recipe sections stay absent when the food has none', (
+    tester,
+  ) async {
+    await _pumpFood(
+      tester,
+      MealCatalogItem(name: l10n.mealFoodNameSalmonNigiri),
+    );
 
-    await openFood('Honey Pancake', recommend: true);
-    expect(find.text('Ingredients That You\nWill Need'), findsOneWidget);
-    expect(find.text('Step by Step'), findsOneWidget);
-    await goBack();
-
-    await openFood('Canai Bread', recommend: true);
+    expect(tester.takeException(), isNull);
     expect(find.text('Ingredients That You\nWill Need'), findsNothing);
     expect(find.text('Step by Step'), findsNothing);
     expect(find.text('Wheat Flour'), findsNothing);

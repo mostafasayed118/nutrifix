@@ -1,12 +1,12 @@
+import 'package:nutrifix/core/auth/local_auth.dart';
+import 'package:nutrifix/core/storage/drift_storage.dart';
 import 'package:nutrifix/core/utils/app_logger.dart';
-import 'package:nutrifix/core/storage/app_storage.dart';
-
-import '../../core/auth/local_auth.dart';
-import '../../core/utils/app_strings.dart';
-import '../meal_planner/meal_schedule_store.dart';
-import '../sleep_tracker/models/sleep_alarm.dart';
-import '../sleep_tracker/sleep_alarm_store.dart';
-import '../workout_tracker/workout_schedule_store.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
+import 'package:nutrifix/l10n/app_localizations_en.dart';
+import 'package:nutrifix/view/meal_planner/meal_schedule_repository.dart';
+import 'package:nutrifix/view/sleep_tracker/models/sleep_alarm.dart';
+import 'package:nutrifix/view/sleep_tracker/sleep_alarm_repository.dart';
+import 'package:nutrifix/view/workout_tracker/workout_schedule_repository.dart';
 
 class DashboardStats {
   const DashboardStats({
@@ -29,26 +29,34 @@ class DashboardStats {
   final String nextAlarmLabel;
   final String displayName;
 
-  factory DashboardStats.load({int caloriesGoal = 2000}) {
+  factory DashboardStats.load({
+    required MealScheduleRepository meals,
+    required WorkoutScheduleRepository workouts,
+    required SleepAlarmRepository alarms,
+    int caloriesGoal = 2000,
+    AppLocalizations? l10n,
+  }) {
+    final strings = l10n ?? AppLocalizationsEn();
     var caloriesConsumed = 0;
     var workoutsToday = 0;
     var workoutsDone = 0;
-    var nextAlarmLabel = AppStrings.noAlarm;
-    var displayName = AppStrings.commonGuest;
+    var nextAlarmLabel = strings.noAlarm;
+    var displayName = strings.commonGuest;
     double? bmi;
     try {
       final now = DateTime.now();
-      for (final meal in MealScheduleStore.byDate(now)) {
+      for (final meal in meals.byDate(now)) {
         caloriesConsumed += meal.calories;
       }
-      final workouts = WorkoutScheduleStore.byDate(now);
-      workoutsToday = workouts.length;
-      workoutsDone = workouts.where((workout) => workout.done).length;
-      nextAlarmLabel = _nextAlarmLabel(SleepAlarmStore.alarms, now);
+      final todayWorkouts = workouts.byDate(now);
+      workoutsToday = todayWorkouts.length;
+      workoutsDone = todayWorkouts.where((workout) => workout.done).length;
+      nextAlarmLabel = _nextAlarmLabel(alarms.alarms, now, l10n: strings);
       final profile = _readProfile();
       displayName = displayNameFor(
         fullName: profile['fullName']?.toString(),
         email: LocalAuth.currentEmail,
+        l10n: strings,
       );
       bmi = bmiFor(_toNum(profile['height']), _toNum(profile['weight']));
     } catch (error) {
@@ -66,17 +74,29 @@ class DashboardStats {
     );
   }
 
-  static Future<DashboardStats> loadAsync({int caloriesGoal = 2000}) async {
+  static Future<DashboardStats> loadAsync({
+    required MealScheduleRepository meals,
+    required WorkoutScheduleRepository workouts,
+    required SleepAlarmRepository alarms,
+    int caloriesGoal = 2000,
+    AppLocalizations? l10n,
+  }) async {
     try {
       await Future.wait([
-        WorkoutScheduleStore.load(),
-        MealScheduleStore.load(),
-        SleepAlarmStore.load(),
+        workouts.load(),
+        meals.load(),
+        alarms.load(),
       ]);
     } catch (error) {
       AppLogger.error('DashboardStats.loadAsync', error);
     }
-    return DashboardStats.load(caloriesGoal: caloriesGoal);
+    return DashboardStats.load(
+      meals: meals,
+      workouts: workouts,
+      alarms: alarms,
+      caloriesGoal: caloriesGoal,
+      l10n: l10n,
+    );
   }
 
   static double? bmiFor(num? heightCm, num? weightKg) {
@@ -94,12 +114,19 @@ class DashboardStats {
     return double.parse(value.toStringAsFixed(1));
   }
 
+  /// The BMI the dashboard can honestly show: a value calculated in this
+  /// session if one exists, otherwise the value derived from the saved profile.
+  static double? resolvedBmi({String? sessionBmi, double? profileBmi}) {
+    return double.tryParse(sessionBmi ?? '') ?? profileBmi;
+  }
+
   static int remaining(int consumed, int goal) {
     final left = goal - consumed;
     return left < 0 ? 0 : left;
   }
 
-  static String displayNameFor({String? fullName, String? email}) {
+  static String displayNameFor(
+      {String? fullName, String? email, AppLocalizations? l10n}) {
     final name = fullName?.trim() ?? '';
     if (name.isNotEmpty) {
       return name;
@@ -111,12 +138,12 @@ class DashboardStats {
         return prefix;
       }
     }
-    return AppStrings.commonGuest;
+    return (l10n ?? AppLocalizationsEn()).commonGuest;
   }
 
   static Map<String, dynamic> _readProfile() {
     try {
-      final stored = AppStorage().read('localProfile');
+      final stored = DriftStorage.forApp().read('localProfile');
       if (stored is Map) {
         return Map<String, dynamic>.from(stored);
       }
@@ -138,7 +165,8 @@ class DashboardStats {
     return match == null ? null : num.tryParse(match.group(0)!);
   }
 
-  static String _nextAlarmLabel(Iterable<SleepAlarm> alarms, DateTime now) {
+  static String _nextAlarmLabel(Iterable<SleepAlarm> alarms, DateTime now,
+      {AppLocalizations? l10n}) {
     final today = now.weekday;
     final nowMinutes = now.hour * 60 + now.minute;
     int? nearest;
@@ -159,7 +187,7 @@ class DashboardStats {
       }
     }
     if (nearest == null) {
-      return AppStrings.noAlarm;
+      return (l10n ?? AppLocalizationsEn()).noAlarm;
     }
     return formatAlarmTime(nearest ~/ 60, nearest % 60);
   }

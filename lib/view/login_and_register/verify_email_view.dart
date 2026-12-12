@@ -1,13 +1,13 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nutrifix/app/composition/service_providers.dart';
 import 'package:nutrifix/core/data/repositories/authentication_repository.dart';
+import 'package:nutrifix/core/ui/app_bar.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 import 'package:nutrifix/core/utils/app_logger.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/widget/normal_button.dart';
-import 'package:flutter/material.dart';
-import 'package:nutrifix/core/ui/app_bar.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The N11 "Verify your email" screen.
 ///
@@ -94,13 +94,13 @@ class _VerifyEmailViewState extends ConsumerState<VerifyEmailView> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      backgroundColor: AppColor.backgroundColor,
-      appBar: appBar(
+      backgroundColor: context.appColors.backgroundColor,
+      appBar: context.appBar(
         leading: appBarBackButton(
           key: const Key('verifyEmailBack'),
           onTap: _close,
         ),
-        title: appBarTitle(l10n.verifyEmailTitle),
+        title: context.appBarTitle(l10n.verifyEmailTitle),
       ),
       body: SafeArea(
         child: Center(
@@ -115,13 +115,13 @@ class _VerifyEmailViewState extends ConsumerState<VerifyEmailView> {
                     width: 112,
                     height: 112,
                     decoration: BoxDecoration(
-                      color: AppColor.lightGray,
+                      color: context.appColors.lightGray,
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
                       Icons.mark_email_read_outlined,
                       size: 52,
-                      color: AppColor.primaryText,
+                      color: context.appColors.primaryText,
                     ),
                   ),
                   const SizedBox(height: 24),
@@ -129,10 +129,10 @@ class _VerifyEmailViewState extends ConsumerState<VerifyEmailView> {
                     l10n.verifyEmailMessage,
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      color: AppColor.gray,
+                      color: context.appColors.gray,
                       fontSize: 14,
                       height: 1.5,
-                      fontFamily: AppStrings.fontFamilyBody,
+                      fontFamily: AppConstants.fontFamilyBody,
                     ),
                   ),
                   if (_result == true) ...[
@@ -143,16 +143,16 @@ class _VerifyEmailViewState extends ConsumerState<VerifyEmailView> {
                         Icon(
                           Icons.done_all,
                           size: 18,
-                          color: AppColor.primaryText,
+                          color: context.appColors.primaryText,
                         ),
                         const SizedBox(width: 6),
                         Text(
                           l10n.verificationSent,
                           style: TextStyle(
-                            color: AppColor.primaryText,
+                            color: context.appColors.primaryText,
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
-                            fontFamily: AppStrings.fontFamilyBody,
+                            fontFamily: AppConstants.fontFamilyBody,
                           ),
                         ),
                       ],
@@ -164,22 +164,22 @@ class _VerifyEmailViewState extends ConsumerState<VerifyEmailView> {
                       l10n.verificationCouldNotSend,
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        color: AppColor.red,
+                        color: context.appColors.red,
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
-                        fontFamily: AppStrings.fontFamilyBody,
+                        fontFamily: AppConstants.fontFamilyBody,
                       ),
                     ),
                   ],
                   const SizedBox(height: 28),
                   NormalButton(
-                    textColor: AppColor.onPrimary,
+                    textColor: context.appColors.onPrimary,
                     text: l10n.ok,
                     onPressed: _close,
-                    backgroundColor: AppColor.primarySurface,
+                    backgroundColor: context.appColors.primarySurface,
                     widthSize: 300,
                     heightSize: 52,
-                    borderColor: AppColor.primarySurface,
+                    borderColor: context.appColors.primarySurface,
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
                   ),
@@ -195,10 +195,10 @@ class _VerifyEmailViewState extends ConsumerState<VerifyEmailView> {
                         : Text(
                             l10n.verifyEmailAlreadyVerified,
                             style: TextStyle(
-                              color: AppColor.primaryText,
+                              color: context.appColors.primaryText,
                               fontSize: 14,
                               fontWeight: FontWeight.w600,
-                              fontFamily: AppStrings.fontFamilyBody,
+                              fontFamily: AppConstants.fontFamilyBody,
                             ),
                           ),
                   ),
@@ -208,10 +208,10 @@ class _VerifyEmailViewState extends ConsumerState<VerifyEmailView> {
                       l10n.verificationRequired,
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        color: AppColor.red,
+                        color: context.appColors.red,
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
-                        fontFamily: AppStrings.fontFamilyBody,
+                        fontFamily: AppConstants.fontFamilyBody,
                       ),
                     ),
                   ],
@@ -226,10 +226,10 @@ class _VerifyEmailViewState extends ConsumerState<VerifyEmailView> {
                         : Text(
                             l10n.resendVerification,
                             style: TextStyle(
-                              color: AppColor.primaryText,
+                              color: context.appColors.primaryText,
                               fontSize: 14,
                               fontWeight: FontWeight.w600,
-                              fontFamily: AppStrings.fontFamilyBody,
+                              fontFamily: AppConstants.fontFamilyBody,
                             ),
                           ),
                   ),

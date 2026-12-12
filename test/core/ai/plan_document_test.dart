@@ -1,5 +1,5 @@
-import 'package:nutrifix/core/ai/plan_document.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nutrifix/core/ai/plan_document.dart';
 
 Matcher _invalid(String message) => throwsA(
       isA<InvalidPlanResponseException>()

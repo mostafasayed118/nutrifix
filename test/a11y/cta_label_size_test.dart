@@ -1,11 +1,11 @@
-﻿import 'dart:math' as math;
+import 'dart:math' as math;
 
-import 'package:nutrifix/app/composition/app_dependencies.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/water_tracker/water_tracker_view.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_test/flutter_test.dart';
+
 import '../support/pump_app.dart';
 
 /// WCAG 2.2 relative luminance of an sRGB colour.
@@ -37,9 +37,6 @@ const double largeTextBold = 18.66;
 const double largeTextFloor = 3.0;
 
 void main() {
-  setUp(registerAppDependencies);
-  tearDown(() => AppColor.isDark = false);
-
   testWidgets('the water tracker CTA label is WCAG large text', (tester) async {
     await tester.pumpApp(
       const MaterialApp(
@@ -74,15 +71,15 @@ void main() {
     final ambient = DefaultTextStyle.of(tester.element(label));
     expect(
       ambient.style.merge(style).color,
-      AppColor.onPrimary,
+      AppColorTheme.light.onPrimary,
       reason: 'the label ink comes from the button foreground',
     );
   });
 
   test('the CTA surface clears the WCAG large-text floor', () {
     for (final dark in [false, true]) {
-      AppColor.isDark = dark;
-      final ratio = contrastRatio(AppColor.onPrimary, AppColor.primarySurface);
+      final colors = dark ? AppColorTheme.dark : AppColorTheme.light;
+      final ratio = contrastRatio(colors.onPrimary, colors.primarySurface);
 
       expect(
         ratio,
@@ -96,8 +93,8 @@ void main() {
 
   test('the CTA surface clears the body-text floor in both themes', () {
     for (final dark in [false, true]) {
-      AppColor.isDark = dark;
-      final ratio = contrastRatio(AppColor.onPrimary, AppColor.primarySurface);
+      final colors = dark ? AppColorTheme.dark : AppColorTheme.light;
+      final ratio = contrastRatio(colors.onPrimary, colors.primarySurface);
 
       expect(
         ratio,

@@ -1,15 +1,18 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:nutrifix/app/app_routes.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/l10n/app_localizations_ar.dart';
 import 'package:nutrifix/l10n/app_localizations_en.dart';
 import 'package:nutrifix/view/meal_planner/food_info_details_view.dart';
 import 'package:nutrifix/view/meal_planner/meal_schedule_store.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:nutrifix/core/storage/app_storage.dart';
+import 'package:nutrifix/view/meal_planner/models/food_details.dart';
+import 'package:nutrifix/view/meal_planner/models/meal_catalog_item.dart';
 
-import '../../support/temp_storage.dart';
 import '../../support/pump_app.dart';
+import '../../support/temp_storage.dart';
 
 const _ingredientsTitle = 'Ingredients That You\nWill Need';
 const _stepsTitle = 'Step by Step';
@@ -27,44 +30,54 @@ const _steps = <String>[
   'Put the egg and milk mixture into the dry ingredients, Stir until smooth and smooth',
 ];
 
-Map<String, String> _pancakeFields(AppLocalizations l10n) => {
-      'ingredientName1': l10n.foodInfoIngredientFlour,
-      'ingredientAmount1': l10n.foodInfoAmountGrams,
-      'ingredientName2': l10n.foodInfoIngredientSugar,
-      'ingredientAmount2': l10n.foodInfoAmountTablespoon,
-      'ingredientName3': l10n.foodInfoIngredientBakingSoda,
-      'ingredientAmount3': l10n.foodInfoAmountTeaspoon,
-      'ingredientName4': l10n.foodInfoIngredientEggs,
-      'ingredientAmount4': l10n.foodInfoAmountItems,
-      'step1': l10n.foodInfoStepPrepare,
-      'step2': l10n.foodInfoStepMixDry,
-      'step3': l10n.foodInfoStepMixEggsMilk,
-      'step4': l10n.foodInfoStepCombine,
-    };
-
-Map<String, String> _pancakeFood(AppLocalizations l10n) => {
-      'name': l10n.mealFoodNameBlueberryPancake,
-      'b_image': 'assets/images/pancake_1.png',
-      'kcal': l10n.mealFoodKcal(230),
-      ..._pancakeFields(l10n),
-    };
+MealCatalogItem _pancakeFood(AppLocalizations l10n) => MealCatalogItem(
+      name: l10n.mealFoodNameBlueberryPancake,
+      bigImage: 'assets/images/pancake_1.png',
+      kcal: l10n.mealFoodKcal(230),
+      ingredients: [
+        FoodIngredient(
+            name: l10n.foodInfoIngredientFlour,
+            amount: l10n.foodInfoAmountGrams),
+        FoodIngredient(
+            name: l10n.foodInfoIngredientSugar,
+            amount: l10n.foodInfoAmountTablespoon),
+        FoodIngredient(
+            name: l10n.foodInfoIngredientBakingSoda,
+            amount: l10n.foodInfoAmountTeaspoon),
+        FoodIngredient(
+            name: l10n.foodInfoIngredientEggs,
+            amount: l10n.foodInfoAmountItems),
+      ],
+      steps: [
+        l10n.foodInfoStepPrepare,
+        l10n.foodInfoStepMixDry,
+        l10n.foodInfoStepMixEggsMilk,
+        l10n.foodInfoStepCombine,
+      ],
+    );
 
 Future<void> _pump(
   WidgetTester tester, {
-  required Map<String, String> dObj,
+  required MealCatalogItem dObj,
   Size size = const Size(390, 844),
   Locale locale = const Locale('en'),
+  bool dark = false,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.reset);
   await tester.pumpApp(
     MaterialApp(
+      theme: ThemeData(
+        brightness: dark ? Brightness.dark : Brightness.light,
+        extensions: [dark ? AppColorTheme.dark : AppColorTheme.light],
+      ),
+      navigatorKey: AppRoutes.rootNavigatorKey,
       locale: locale,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: const [Locale('en'), Locale('ar')],
       home: FoodInfoDetailsView(
-        mObj: const {'name': 'Breakfast'},
+        mObj: const MealCatalogItem(name: 'Breakfast'),
         dObj: dObj,
       ),
     ),
@@ -77,24 +90,22 @@ void main() {
 
   setUpAll(() => initIsolatedAppStorage('food_info_details'));
   setUp(() async {
-    AppColor.isDark = false;
-    MealScheduleStore.resetForTest();
+    MealScheduleStore.instance.resetForTest();
     await AppStorage().erase();
   });
   tearDown(() {
-    AppColor.isDark = false;
-    MealScheduleStore.resetForTest();
+    MealScheduleStore.instance.resetForTest();
   });
 
   testWidgets('renders the food real fields without fabricated sections', (
     tester,
   ) async {
     await _pump(tester,
-        dObj: {
-          'name': 'Pancakes',
-          'kcal': '230 kCal',
-          'b_image': 'assets/images/m_3.png',
-        },
+        dObj: const MealCatalogItem(
+          name: 'Pancakes',
+          kcal: '230 kCal',
+          bigImage: 'assets/images/m_3.png',
+        ),
         size: const Size(800, 1200));
 
     expect(tester.takeException(), isNull);
@@ -115,10 +126,10 @@ void main() {
     tester,
   ) async {
     await _pump(tester,
-        dObj: {
-          'name': 'Water',
-          'b_image': 'assets/images/m_3.png',
-        },
+        dObj: const MealCatalogItem(
+          name: 'Water',
+          bigImage: 'assets/images/m_3.png',
+        ),
         size: const Size(800, 1200));
 
     expect(tester.takeException(), isNull);
@@ -164,13 +175,14 @@ void main() {
 
   for (final food in ['Salmon Nigiri', 'Canai Bread']) {
     testWidgets('hides both sections for $food', (tester) async {
-      await _pump(tester, dObj: {
-        'name': food,
-        'image': 'assets/images/f_2.png',
-        'size': 'Medium',
-        'time': '20 mins',
-        'kcal': '120 kCal',
-      });
+      await _pump(tester,
+          dObj: MealCatalogItem(
+            name: food,
+            image: 'assets/images/f_2.png',
+            size: 'Medium',
+            time: '20 mins',
+            kcal: '120 kCal',
+          ));
 
       expect(tester.takeException(), isNull);
       expect(find.text(food), findsOneWidget);
@@ -195,9 +207,10 @@ void main() {
       testWidgets(
           'recipe sections render without overflow at ${entry.key} '
           '${dark ? 'dark' : 'light'}', (tester) async {
-        AppColor.isDark = dark;
         await _pump(tester,
-            dObj: _pancakeFood(AppLocalizationsEn()), size: entry.value);
+            dObj: _pancakeFood(AppLocalizationsEn()),
+            size: entry.value,
+            dark: dark);
 
         expect(tester.takeException(), isNull);
         expect(find.text(_ingredientsTitle), findsOneWidget);
@@ -227,7 +240,7 @@ void main() {
 
   testWidgets('Add to meal flow still works with the new sections',
       (tester) async {
-    await tester.runAsync(MealScheduleStore.load);
+    await tester.runAsync(MealScheduleStore.instance.load);
     await _pump(tester, dObj: _pancakeFood(AppLocalizationsEn()));
 
     expect(find.text(_ingredientsTitle), findsOneWidget);
@@ -241,7 +254,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Added to Lunch'), findsOneWidget);
-    expect(MealScheduleStore.entries.single.foodName,
+    expect(MealScheduleStore.instance.entries.single.foodName,
         AppLocalizationsEn().mealFoodNameBlueberryPancake);
   });
 }

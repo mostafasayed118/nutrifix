@@ -1,7 +1,6 @@
-import 'package:nutrifix/core/utils/app_strings.dart';
-import 'package:flutter/material.dart';
-
-import '../core/utils/app_colors.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:nutrifix/core/utils/app_colors.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 
 class TitleSubtitleCell extends StatelessWidget {
   final String title;
@@ -13,17 +12,19 @@ class TitleSubtitleCell extends StatelessWidget {
   });
 
   static final borderRadius = BorderRadius.circular(12);
-  static final boxShadow = [BoxShadow(color: AppColor.shadow, blurRadius: 2)];
 
   @override
   Widget build(BuildContext context) {
+    final boxShadow = [
+      BoxShadow(color: context.appColors.shadow, blurRadius: 2)
+    ];
     final mediaQuery = MediaQuery.of(context);
     final textTheme = Theme.of(context).textTheme;
 
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
       decoration: BoxDecoration(
-        color: AppColor.white,
+        color: context.appColors.white,
         borderRadius: borderRadius,
         boxShadow: boxShadow,
       ),
@@ -32,19 +33,19 @@ class TitleSubtitleCell extends StatelessWidget {
           Text(
             title,
             style: textTheme.titleLarge?.copyWith(
-              color: AppColor.primaryColor4,
+              color: context.appColors.primaryColor4,
               fontWeight: FontWeight.w600,
               fontSize: 14,
-              fontFamily: AppStrings.fontFamilyBody,
+              fontFamily: AppConstants.fontFamilyBody,
             ),
           ),
           SizedBox(height: mediaQuery.size.height * 0.01),
           Text(
             subtitle,
             style: textTheme.bodyMedium?.copyWith(
-              color: AppColor.gray,
+              color: context.appColors.gray,
               fontSize: 12,
-              fontFamily: AppStrings.fontFamilyBody,
+              fontFamily: AppConstants.fontFamilyBody,
               fontWeight: FontWeight.w500,
             ),
           ),

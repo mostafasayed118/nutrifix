@@ -26,11 +26,35 @@
       }
     }
   },
+  "waterLiters": "{liters} لتر",
+  "@waterLiters": {
+    "placeholders": {
+      "liters": {
+        "type": "String"
+      }
+    }
+  },
   "reset": "إعادة تعيين",
   "sleepAlarms": "منبهات النوم",
   "noSleepAlarms": "لا توجد منبهات نوم بعد",
   "bedtime": "وقت النوم",
   "wakeUp": "الاستيقاظ",
+  "sleepBedtimeAt": "وقت النوم {time}",
+  "@sleepBedtimeAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "sleepWakeUpAt": "الاستيقاظ {time}",
+  "@sleepWakeUpAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "repeat": "التكرار",
   "save": "حفظ",
   "delete": "حذف",
@@ -572,6 +596,9 @@
   "commonError": "خطأ",
   "commonSuccess": "نجاح",
   "commonLoading": "جارٍ التحميل",
+  "commonRetry": "إعادة المحاولة",
+  "showPassword": "إظهار كلمة المرور",
+  "hidePassword": "إخفاء كلمة المرور",
   "commonGuest": "زائر",
   "aiMealHomeTitle": "مولّد خطة الوجبات",
   "aiMealFormTitle": "نموذج خطة الوجبات",
@@ -647,10 +674,13 @@
   "profileAchievementLocked": "مقفل",
   "profileAchievementHydration": "الترطيب",
   "profileAchievementHydrationDesc": "اشرب 2.0 لتر من الماء اليوم",
-  "profileAchievementHydrationProgress": "{liters} من 2.0 لتر اليوم",
+  "profileAchievementHydrationProgress": "{liters} من {goal} لتر اليوم",
   "@profileAchievementHydrationProgress": {
     "placeholders": {
       "liters": {
+        "type": "String"
+      },
+      "goal": {
         "type": "String"
       }
     }
@@ -907,5 +937,54 @@
   "hiberNoteTitle": "التذكيرات ممكن تتأخر على هذا الهاتف",
   "hiberNoteBody": "اسمح لـNutriFix بالعمل في الخلفية من إعدادات البطارية أو Phone Master.",
   "hiberNoteOpenSettings": "افتح الإعدادات",
-  "hiberNoteDismiss": "إخفاء"
+  "hiberNoteDismiss": "إخفاء",
+  "exerciseBrowserTitle": "مكتبة التمارين",
+  "wgerCreditsTitle": "حقوق بيانات التمارين",
+  "wgerCreditsBody": "التمارين والأوصاف والصور الموجودة في هذه المكتبة مصدرها WGER ‏(wger.de) ومنشورة بموجب رخصة المشاع الإبداعي: النسب للمصدر مع المشاركة بالمثل 4.0 (CC-BY-SA 4.0). النص الكامل للرخصة: creativecommons.org/licenses/by-sa/4.0",
+  "wgerCreditsContinue": "متابعة",
+  "wgerSearchHint": "ابحث عن تمرين",
+  "wgerNoResults": "لا توجد تمارين مطابقة.",
+  "wgerNoImage": "لا توجد صورة متاحة",
+  "offCreditsBody": "بيانات الطعام في بحث الوجبات مصدرها Open Food Facts ‏(world.openfoodfacts.org) ومنشورة بموجب رخصة Open Data Commons Attribution License (ODbL 1.0). النص الكامل للرخصة: opendatacommons.org/licenses/odbl",
+  "foodBarcodeHint": "أدخل باركود أو الصقه",
+  "foodBarcodeSearch": "بحث بالباركود",
+  "foodSearchResults": "النتائج",
+  "foodBasisPer100g": "لكل 100 جرام",
+  "foodBasisPerServing": "للحصة الواحدة",
+  "foodMacroProtein": "بروتين",
+  "foodMacroCarbs": "كربوهيدرات",
+  "foodMacroFat": "دهون",
+  "foodKcalLine": "{value} سعرة حرارية · {basis}",
+  "@foodKcalLine": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "basis": {
+        "type": "String"
+      }
+    }
+  },
+  "foodGramsLine": "{label} · {value} جرام · {basis}",
+  "@foodGramsLine": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      },
+      "basis": {
+        "type": "String"
+      }
+    }
+  },
+  "foodServingLine": "حجم الحصة: {value}",
+  "@foodServingLine": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  }
 }

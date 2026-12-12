@@ -2,9 +2,10 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-/// Every colour in feature code must come from `AppColor` so the dark theme
-/// can re-tone the whole app. This test is the regression guard: it walks
-/// `lib/` and fails on any raw colour literal that sneaks back in.
+/// Every colour in feature code must come from an `AppColorTheme` token
+/// (`context.appColors`) so the dark theme can re-tone the whole app. This
+/// test is the regression guard: it walks `lib/` and fails on any raw colour
+/// literal that sneaks back in.
 final RegExp _rawColor = RegExp(r'Colors\.[a-zA-Z]+|Color\(0x[0-9a-fA-F]{8}\)');
 
 /// The one literal that is theme invariant by definition.
@@ -46,6 +47,12 @@ void main() {
         final line = lines[i];
         if (line.trimLeft().startsWith('//')) continue;
         for (final match in _rawColor.allMatches(line)) {
+          // A match glued to a preceding identifier is a token accessor
+          // (`context.appColors.primaryText`), not a raw `Colors.` literal.
+          if (match.start > 0 &&
+              RegExp(r'[A-Za-z0-9_]').hasMatch(line[match.start - 1])) {
+            continue;
+          }
           final token = match.group(0)!;
           if (token == _allowedLiteral) continue;
           violations.add('$rel:${i + 1}  $token  |  ${line.trim()}');
@@ -56,7 +63,7 @@ void main() {
     expect(
       violations,
       isEmpty,
-      reason: 'use an AppColor token instead of a raw colour literal:\n'
+      reason: 'use an AppColorTheme token instead of a raw colour literal:\n'
           '${violations.join('\n')}',
     );
   });
@@ -108,7 +115,7 @@ void main() {
 
 /// Matches a colour key that points at one of the surface-only tokens.
 final RegExp _surfaceTokenInk = RegExp(
-  r'([A-Za-z_]*[Cc]olor)\s*:\s*AppColor\.(primaryColor1|danger|dangerSoft|success|warning)(?![A-Za-z0-9_])',
+  r'([A-Za-z_]*[Cc]olor)\s*:\s*(?:AppColor|appColors)\.(primaryColor1|danger|dangerSoft|success|warning)(?![A-Za-z0-9_])',
 );
 
 /// Keys whose value is label ink by definition.

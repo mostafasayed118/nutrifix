@@ -1,6 +1,6 @@
+import 'package:material_ui/material_ui.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
-import 'package:flutter/material.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 import 'package:nutrifix/core/utils/responsive.dart';
 
 class MainInfoTab extends StatelessWidget {
@@ -22,20 +22,20 @@ class MainInfoTab extends StatelessWidget {
           children: [
             Text(
               fieldTitle,
-              style: Theme.of(context).textTheme.titleSmall!.copyWith(
-                    color: AppColor.gray,
+              style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                    color: context.appColors.gray,
                     fontWeight: FontWeight.w500,
-                    fontFamily: AppStrings.fontFamilyBody,
+                    fontFamily: AppConstants.fontFamilyBody,
                     fontSize: Responsive.of(context).resolveFontSize(12),
                   ),
             ),
             SizedBox(height: (MediaQuery.of(context).size.height * 0.003)),
             Text(
               fieldInfo,
-              style: Theme.of(context).textTheme.headlineSmall!.copyWith(
-                    color: AppColor.black,
+              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                    color: context.appColors.black,
                     fontWeight: FontWeight.w700,
-                    fontFamily: AppStrings.fontFamilyBody,
+                    fontFamily: AppConstants.fontFamilyBody,
                     fontSize: Responsive.of(context).resolveFontSize(14),
                   ),
             ),

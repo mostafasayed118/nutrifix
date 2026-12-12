@@ -1,7 +1,7 @@
-import 'package:nutrifix/core/utils/backup_exclusion.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nutrifix/core/utils/backup_exclusion.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

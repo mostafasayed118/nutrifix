@@ -1,9 +1,11 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/app/composition/account_data_registration.dart';
-import 'package:nutrifix/app/composition/app_dependencies.dart';
 import 'package:nutrifix/app/composition/service_providers.dart';
 import 'package:nutrifix/core/auth/local_auth.dart';
 import 'package:nutrifix/core/data/repositories/authentication_repository.dart';
@@ -12,6 +14,7 @@ import 'package:nutrifix/core/settings/account_data_scope.dart';
 import 'package:nutrifix/core/settings/ai_consent.dart';
 import 'package:nutrifix/core/settings/local_profile.dart';
 import 'package:nutrifix/core/settings/user_data_reset.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 import 'package:nutrifix/core/utils/app_assets.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/notification/local_notification_service.dart';
@@ -20,14 +23,10 @@ import 'package:nutrifix/view/login_and_register/login_view.dart';
 import 'package:nutrifix/view/main_tab/main_tab_view.dart';
 import 'package:nutrifix/view/profile/privacy_policy_view.dart';
 import 'package:nutrifix/view/profile/profile_view.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:nutrifix/core/storage/app_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../support/temp_storage.dart';
 import '../../support/pump_app.dart';
+import '../../support/temp_storage.dart';
 
 const MethodChannel _pathProviderChannel = MethodChannel(
   'plugins.flutter.io/path_provider',
@@ -65,7 +64,6 @@ void main() {
     await AppStorage().erase();
     LocalAuth.enabled = true;
     AccountDataRegistry.resetForTest();
-    registerAppDependencies();
     registerAccountDataScopes();
     SharedPreferences.setMockInitialValues(<String, Object>{});
     UserDataReset.cancelNotifications = () async {};

@@ -1,9 +1,8 @@
+import 'package:material_ui/material_ui.dart';
 import 'package:nutrifix/core/utils/app_assets.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/core/utils/app_colors.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 import 'package:nutrifix/core/utils/responsive.dart';
-import 'package:flutter/material.dart';
-
-import '../core/utils/app_colors.dart';
 
 class IconTitleNextRow extends StatelessWidget {
   final String icon;
@@ -27,6 +26,7 @@ class IconTitleNextRow extends StatelessWidget {
     return InkWell(
       onTap: onPressed,
       child: Container(
+        constraints: const BoxConstraints(minHeight: 48),
         padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 15),
         decoration: BoxDecoration(
           color: color.withValues(alpha: 0.2),
@@ -51,10 +51,10 @@ class IconTitleNextRow extends StatelessWidget {
               child: Text(
                 title,
                 style: TextStyle(
-                  color: AppColor.gray,
+                  color: context.appColors.gray,
                   fontSize: isSmallScreen ? 11 : 13,
                   fontWeight: FontWeight.w500,
-                  fontFamily: AppStrings.fontFamilyBody,
+                  fontFamily: AppConstants.fontFamilyBody,
                 ),
               ),
             ),
@@ -66,10 +66,10 @@ class IconTitleNextRow extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.right,
                 style: TextStyle(
-                  color: AppColor.gray,
+                  color: context.appColors.gray,
                   fontSize: isSmallScreen ? 10 : 12,
                   fontWeight: FontWeight.w500,
-                  fontFamily: AppStrings.fontFamilyBody,
+                  fontFamily: AppConstants.fontFamilyBody,
                 ),
               ),
             ),

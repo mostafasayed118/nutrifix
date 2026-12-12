@@ -1,8 +1,7 @@
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:nutrifix/core/utils/app_colors.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 import 'package:nutrifix/core/utils/responsive.dart';
-import 'package:flutter/material.dart';
-
-import '../core/utils/app_colors.dart';
 
 class TodayTargetCell extends StatelessWidget {
   final String icon;
@@ -25,7 +24,7 @@ class TodayTargetCell extends StatelessWidget {
       ),
       padding: const EdgeInsets.all(6),
       decoration: BoxDecoration(
-        color: AppColor.white,
+        color: context.appColors.white,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
@@ -45,10 +44,10 @@ class TodayTargetCell extends StatelessWidget {
                 Text(
                   value,
                   style: TextStyle(
-                    color: AppColor.primaryColor4,
+                    color: context.appColors.primaryColor4,
                     fontWeight: FontWeight.w600,
                     fontSize: isSmallScreen ? 20 : 16,
-                    fontFamily: AppStrings.fontFamilyBody,
+                    fontFamily: AppConstants.fontFamilyBody,
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -57,10 +56,10 @@ class TodayTargetCell extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    color: AppColor.black,
+                    color: context.appColors.black,
                     fontSize: isSmallScreen ? 16 : 12,
                     fontWeight: FontWeight.w500,
-                    fontFamily: AppStrings.fontFamilyBody,
+                    fontFamily: AppConstants.fontFamilyBody,
                   ),
                 ),
               ],

@@ -2,14 +2,13 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:nutrifix/core/models/medicine.dart';
+import 'package:nutrifix/core/utils/app_colors.dart';
+import 'package:nutrifix/core/utils/app_logger.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
+import 'package:nutrifix/notification/local_notification_service.dart';
+import 'package:nutrifix/view/reminder/medicine_type_labels.dart';
 import 'package:timezone/timezone.dart' as tz;
-
-import '../../core/constants.dart';
-import '../../core/models/medicine.dart';
-import '../../core/utils/app_logger.dart';
-import '../../l10n/app_localizations.dart';
-import '../../notification/local_notification_service.dart';
-import 'medicine_type_labels.dart';
 
 /// Schedules medicine reminders with exact delivery.
 ///
@@ -99,7 +98,7 @@ class MedicineReminderScheduler {
         'repeatDailyAtTime channel id',
         'repeatDailyAtTime channel name',
         importance: Importance.max,
-        ledColor: kOtherColor,
+        ledColor: AppColorTheme.light.teal, // teal is identical in both themes
         ledOffMs: 1000,
         ledOnMs: 1000,
         enableLights: true,
@@ -210,14 +209,19 @@ class MedicineReminderScheduler {
     if (!await canScheduleExact()) {
       return names;
     }
+    final skipped = <String>[];
     for (final medicine in medicines) {
       try {
         await scheduleMedicine(medicine, l10n);
       } catch (error) {
         AppLogger.error('MedicineReminderScheduler.reschedule', error);
+        final name = medicine.medicineName ?? '';
+        if (name.isNotEmpty) {
+          skipped.add(name);
+        }
       }
     }
-    return const <String>[];
+    return skipped;
   }
 
   @visibleForTesting

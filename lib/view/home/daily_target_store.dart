@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:nutrifix/core/utils/app_logger.dart';
 import 'package:flutter/foundation.dart';
-import 'package:nutrifix/core/storage/app_storage.dart';
+import 'package:nutrifix/core/storage/drift_storage.dart';
+import 'package:nutrifix/core/utils/app_logger.dart';
 
 /// Stores the "today target" the user sets from the activity tracker.
 ///
@@ -32,8 +32,17 @@ class DailyTargetStore {
       return;
     }
     try {
-      await AppStorage.init();
-      final stored = AppStorage().read(storageKey);
+      await DriftStorage.forApp().ensureReady();
+      final stored = DriftStorage.forApp().read(storageKey);
+      if (stored != null && stored is! Map) {
+        // Unified corrupted-container policy (P34): discard, log, and
+        // start empty.
+        AppLogger.error(
+          'DailyTargetStore.load container',
+          'Discarding corrupted daily target container '
+              '(${stored.runtimeType}); starting empty.',
+        );
+      }
       if (stored is Map) {
         stored.forEach((key, value) {
           if (key is String && value is int) {
@@ -60,7 +69,7 @@ class DailyTargetStore {
     // `write` reports a failed persist on its future; an unawaited call would
     // leave that error unhandled, past this scope.
     unawaited(
-      AppStorage()
+      DriftStorage.forApp()
           .write(storageKey, Map<String, int>.from(_memory))
           .catchError((Object error) {
         AppLogger.error('DailyTargetStore.setTarget', error);

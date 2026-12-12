@@ -2,25 +2,27 @@
 // (almost) untested.
 import 'dart:io';
 
-import 'package:nutrifix/app/composition/app_dependencies.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nutrifix/core/settings/local_profile.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
+import 'package:nutrifix/l10n/app_localizations_en.dart';
 import 'package:nutrifix/view/bmi/home_page_bmi.dart';
 import 'package:nutrifix/view/login_and_register/complete_profile_view.dart';
 import 'package:nutrifix/view/main_tab/select_view.dart';
 import 'package:nutrifix/view/meal_planner/meal_food_details_view.dart';
+import 'package:nutrifix/view/meal_planner/models/meal_catalog_item.dart';
 import 'package:nutrifix/view/photo_progress/comparison_view.dart';
 import 'package:nutrifix/view/photo_progress/models/progress_photo.dart';
 import 'package:nutrifix/view/workout_tracker/add_schedule_view.dart';
 import 'package:nutrifix/view/workout_tracker/exercises_step_details.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:nutrifix/core/storage/app_storage.dart';
+import 'package:nutrifix/view/workout_tracker/models/exercise_step_details_data.dart';
+import 'package:nutrifix/widget/step_detail_row.dart';
 
-import '../support/temp_storage.dart';
 import '../support/pump_app.dart';
+import '../support/temp_storage.dart';
 
 const MethodChannel _pathProviderChannel = MethodChannel(
   'plugins.flutter.io/path_provider',
@@ -48,7 +50,6 @@ void main() {
   });
 
   setUp(() async {
-    registerAppDependencies();
     await AppStorage().erase();
   });
 
@@ -96,8 +97,10 @@ void main() {
       await tester.pump();
 
       expect(tester.takeException(), isNull);
-      expect(find.text(AppStrings.completeProfileTitle), findsOneWidget);
-      expect(find.text(AppStrings.completeProfileSubTitle), findsOneWidget);
+      expect(
+          find.text(AppLocalizationsEn().completeProfileTitle), findsOneWidget);
+      expect(find.text(AppLocalizationsEn().completeProfileSubTitle),
+          findsOneWidget);
     });
 
     testWidgets('complete profile view prefills the stored profile', (
@@ -133,7 +136,7 @@ void main() {
       await tester.pumpApp(
         _app(
           const MealFoodDetailsView(
-            eObj: <String, String>{'name': 'Oatmeal'},
+            eObj: MealCatalogItem(name: 'Oatmeal'),
           ),
         ),
       );
@@ -170,15 +173,16 @@ void main() {
       await tester.pumpApp(
         _app(
           ExercisesStepDetails(
-            eObj: <String, dynamic>{
-              'title': 'Leg day',
-              'steps': [
-                {
-                  'title': l10n.workoutStepSpreadArmsTitle,
-                  'detail': l10n.workoutStepSpreadArmsDetail,
-                },
+            eObj: WorkoutStepDetailsData(
+              title: 'Leg day',
+              steps: [
+                ExerciseStep(
+                  number: '01',
+                  title: l10n.workoutStepSpreadArmsTitle,
+                  detail: l10n.workoutStepSpreadArmsDetail,
+                ),
               ],
-            },
+            ),
           ),
         ),
       );
@@ -198,9 +202,9 @@ void main() {
       await tester.pump();
 
       expect(tester.takeException(), isNull);
-      expect(find.text(AppStrings.workoutTracker), findsOneWidget);
-      expect(find.text(AppStrings.mealPlanner), findsOneWidget);
-      expect(find.text(AppStrings.sleepTracker), findsOneWidget);
+      expect(find.text(AppLocalizationsEn().workoutTracker), findsOneWidget);
+      expect(find.text(AppLocalizationsEn().mealPlanner), findsOneWidget);
+      expect(find.text(AppLocalizationsEn().sleepTracker), findsOneWidget);
     });
 
     testWidgets('bmi page renders the calculator', (tester) async {
@@ -212,8 +216,8 @@ void main() {
       await tester.pump();
 
       expect(tester.takeException(), isNull);
-      expect(find.text(AppStrings.titleBmi), findsOneWidget);
-      expect(find.text(AppStrings.calculate), findsOneWidget);
+      expect(find.text(AppLocalizationsEn().titleBmi), findsOneWidget);
+      expect(find.text(AppLocalizationsEn().calculate), findsOneWidget);
     });
   });
 }

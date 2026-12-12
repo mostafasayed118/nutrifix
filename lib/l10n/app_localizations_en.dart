@@ -68,6 +68,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String waterLiters(String liters) {
+    return '$liters Liters';
+  }
+
+  @override
   String get reset => 'Reset';
 
   @override
@@ -81,6 +86,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get wakeUp => 'Wake up';
+
+  @override
+  String sleepBedtimeAt(String time) {
+    return 'Bedtime at $time';
+  }
+
+  @override
+  String sleepWakeUpAt(String time) {
+    return 'Wake up at $time';
+  }
 
   @override
   String get repeat => 'Repeat';
@@ -1241,6 +1256,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonLoading => 'Loading';
 
   @override
+  String get commonRetry => 'Retry';
+
+  @override
+  String get showPassword => 'Show password';
+
+  @override
+  String get hidePassword => 'Hide password';
+
+  @override
   String get commonGuest => 'Guest';
 
   @override
@@ -1429,8 +1453,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileAchievementHydrationDesc => 'Drink 2.0 L of water today';
 
   @override
-  String profileAchievementHydrationProgress(String liters) {
-    return '$liters of 2.0 L today';
+  String profileAchievementHydrationProgress(String liters, String goal) {
+    return '$liters of $goal L today';
   }
 
   @override
@@ -2014,4 +2038,69 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hiberNoteDismiss => 'Dismiss';
+
+  @override
+  String get exerciseBrowserTitle => 'Exercise Library';
+
+  @override
+  String get wgerCreditsTitle => 'Exercise Data Credits';
+
+  @override
+  String get wgerCreditsBody =>
+      'The exercises, descriptions and images in this library come from WGER (wger.de) and are shared under the Creative Commons Attribution-ShareAlike 4.0 license (CC-BY-SA 4.0). Full license text: creativecommons.org/licenses/by-sa/4.0';
+
+  @override
+  String get wgerCreditsContinue => 'Continue';
+
+  @override
+  String get wgerSearchHint => 'Search exercises';
+
+  @override
+  String get wgerNoResults => 'No exercises found.';
+
+  @override
+  String get wgerNoImage => 'No image available';
+
+  @override
+  String get offCreditsBody =>
+      'Food data in meal search comes from Open Food Facts (world.openfoodfacts.org) and is shared under the Open Data Commons Attribution License (ODbL 1.0). Full license text: opendatacommons.org/licenses/odbl';
+
+  @override
+  String get foodBarcodeHint => 'Enter or paste a barcode';
+
+  @override
+  String get foodBarcodeSearch => 'Search barcode';
+
+  @override
+  String get foodSearchResults => 'Results';
+
+  @override
+  String get foodBasisPer100g => 'per 100 g';
+
+  @override
+  String get foodBasisPerServing => 'per serving';
+
+  @override
+  String get foodMacroProtein => 'Protein';
+
+  @override
+  String get foodMacroCarbs => 'Carbohydrates';
+
+  @override
+  String get foodMacroFat => 'Fat';
+
+  @override
+  String foodKcalLine(String value, String basis) {
+    return '$value kcal · $basis';
+  }
+
+  @override
+  String foodGramsLine(String label, String value, String basis) {
+    return '$label · $value g · $basis';
+  }
+
+  @override
+  String foodServingLine(String value) {
+    return 'Serving size: $value';
+  }
 }

@@ -2,11 +2,12 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:nutrifix/core/utils/app_logger.dart';
+import 'package:nutrifix/core/utils/backup_exclusion.dart';
+import 'package:nutrifix/view/photo_progress/models/progress_photo.dart';
+import 'package:nutrifix/view/photo_progress/progress_photo_repository.dart';
+import 'package:nutrifix/view/photo_progress/progress_photo_store.dart';
 import 'package:path_provider/path_provider.dart';
-
-import '../../core/utils/backup_exclusion.dart';
-import 'models/progress_photo.dart';
-import 'progress_photo_store.dart';
 
 /// Why adding a photo failed, so the UI can show a localized message
 /// instead of raw exception text.
@@ -22,16 +23,21 @@ class ProgressPhotoException implements Exception {
 }
 
 class ProgressPhotoService {
-  ProgressPhotoService({ImagePicker? picker})
-      : _picker = picker ?? ImagePicker();
+  ProgressPhotoService(
+      {ImagePicker? picker, ProgressPhotoRepository? repository})
+      : _picker = picker ?? ImagePicker(),
+        _repository = repository ?? ProgressPhotoStore.instance;
 
   final ImagePicker _picker;
+
+  /// The store shared with the widget that created this service.
+  final ProgressPhotoRepository _repository;
 
   /// Test seam for the store write, so a failing persist can be simulated
   /// without a real storage failure.
   @visibleForTesting
   static Future<void> Function(ProgressPhoto photo) persistPhoto =
-      ProgressPhotoStore.add;
+      ProgressPhotoStore.instance.add;
 
   Future<ProgressPhoto?> pickAndSave(ImageSource source) async {
     final XFile? picked;
@@ -41,7 +47,8 @@ class ProgressPhotoService {
         maxWidth: 1600,
         imageQuality: 85,
       );
-    } catch (_) {
+    } catch (error) {
+      AppLogger.error('ProgressPhotoService.pickImage', error);
       throw const ProgressPhotoException(
         ProgressPhotoFailure.pickerUnavailable,
       );
@@ -67,9 +74,9 @@ class ProgressPhotoService {
           'photo_${DateTime.now().millisecondsSinceEpoch}.jpg';
       savedPath = path;
       await picked.saveTo(path);
-      await ProgressPhotoStore.load();
+      await _repository.load();
       final photo = ProgressPhoto(
-        id: ProgressPhotoStore.nextId,
+        id: _repository.nextId,
         path: path,
         date: DateTime.now(),
       );
@@ -77,10 +84,11 @@ class ProgressPhotoService {
       return photo;
     } on ProgressPhotoException {
       rethrow;
-    } catch (_) {
+    } catch (error) {
       // The file may already be on disk while the store write failed; the
       // gallery only reads the store, so leaving it behind would leak
       // invisible files. Remove it before reporting the failure.
+      AppLogger.error('ProgressPhotoService.pickAndSave', error);
       final orphan = savedPath;
       if (orphan != null) {
         try {

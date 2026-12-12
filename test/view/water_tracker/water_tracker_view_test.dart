@@ -1,13 +1,11 @@
-﻿import 'package:nutrifix/app/composition/app_dependencies.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/water_tracker/water_tracker_view.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_test/flutter_test.dart';
+
 import '../../support/pump_app.dart';
 
 void main() {
-  setUp(registerAppDependencies);
-
   testWidgets('adds a glass and shows the new total', (tester) async {
     await tester.pumpApp(
       const MaterialApp(

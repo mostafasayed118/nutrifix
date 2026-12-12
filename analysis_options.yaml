@@ -9,5 +9,7 @@ include: package:flutter_lints/flutter.yaml
 
 linter:
   rules:
+    always_use_package_imports: true
     avoid_empty_else: true
     avoid_print: true
+    directives_ordering: true

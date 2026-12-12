@@ -1,6 +1,6 @@
-import 'package:nutrifix/widget/notification_row.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:nutrifix/widget/notification_row.dart';
 
 import '../support/pump_app.dart';
 
@@ -16,11 +16,11 @@ void main() {
       const MaterialApp(
         home: Scaffold(
           body: NotificationRow(
-            nObj: <String, String>{
-              'image': 'assets/images/Workout_1.png',
-              'title': 'Medicine reminder',
-              'time': '08:00',
-            },
+            nObj: NotificationRowData(
+              image: 'assets/images/Workout_1.png',
+              title: 'Medicine reminder',
+              time: '08:00',
+            ),
           ),
         ),
       ),

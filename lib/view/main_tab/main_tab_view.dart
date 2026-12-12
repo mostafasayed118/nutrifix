@@ -1,26 +1,25 @@
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/core/utils/app_assets.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/core/utils/responsive.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-
-import '../../widget/tab_button.dart';
+import 'package:nutrifix/widget/tab_button.dart';
 
 class MainTabView extends StatefulWidget {
   const MainTabView({super.key});
 
-  @override
-  MainTabViewState createState() => MainTabViewState();
-}
-
-class MainTabViewState extends State<MainTabView> {
-  int selectTab = 0;
-
   /// Test seam for the Home-tab-root exit path.
   @visibleForTesting
   static VoidCallback? onExitOverride;
+
+  @override
+  State<MainTabView> createState() => _MainTabViewState();
+}
+
+class _MainTabViewState extends State<MainTabView> {
+  int selectTab = 0;
 
   @override
   Widget build(BuildContext context) {
@@ -52,7 +51,7 @@ class MainTabViewState extends State<MainTabView> {
         _handleSystemBack();
       },
       child: Scaffold(
-        backgroundColor: AppColor.backgroundColor,
+        backgroundColor: context.appColors.backgroundColor,
         // Capping gives every tab page the same readable column on tablets
         // (720 medium / 960 expanded) instead of stretching the phone layout
         // across the whole panel.
@@ -68,14 +67,14 @@ class MainTabViewState extends State<MainTabView> {
         bottomNavigationBar: useRail
             ? null
             : BottomAppBar(
-                color: AppColor.white,
+                color: context.appColors.white,
                 elevation: 0,
                 child: Container(
                   decoration: BoxDecoration(
-                    color: AppColor.white,
+                    color: context.appColors.white,
                     boxShadow: [
                       BoxShadow(
-                        color: AppColor.shadow,
+                        color: context.appColors.shadow,
                         offset: const Offset(0, -2),
                         blurRadius: 2,
                       ),
@@ -132,8 +131,8 @@ class MainTabViewState extends State<MainTabView> {
       selectedIndex: selectTab,
       onDestinationSelected: _selectTab,
       labelType: NavigationRailLabelType.all,
-      backgroundColor: AppColor.white,
-      indicatorColor: AppColor.primaryColor4.withValues(alpha: 0.18),
+      backgroundColor: context.appColors.white,
+      indicatorColor: context.appColors.primaryColor4.withValues(alpha: 0.18),
       destinations: [
         _railDestination(
           AppAssets.homeTabIcon,
@@ -194,7 +193,7 @@ class MainTabViewState extends State<MainTabView> {
       _selectTab(0);
       return;
     }
-    final VoidCallback? override = onExitOverride;
+    final VoidCallback? override = MainTabView.onExitOverride;
     if (override != null) {
       override();
     } else {
