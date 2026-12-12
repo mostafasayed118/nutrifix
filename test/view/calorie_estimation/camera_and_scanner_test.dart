@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/core/models/river_ai_model.dart';
 import 'package:nutrifix/core/settings/ai_consent.dart';

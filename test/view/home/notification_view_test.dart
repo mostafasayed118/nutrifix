@@ -1,9 +1,9 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nutrifix/core/services/device_profile.dart';
 import 'package:nutrifix/core/storage/app_storage.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';

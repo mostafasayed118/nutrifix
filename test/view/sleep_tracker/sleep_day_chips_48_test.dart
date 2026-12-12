@@ -3,8 +3,8 @@
 // actual AnimatedContainer chips with tester.getSize. The order and tap
 // tests are preservation pins: they pass on the old layout too and must
 // keep passing after the redesign (same labels, same order, same toggle).
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/l10n/app_localizations_en.dart';
 import 'package:nutrifix/view/sleep_tracker/sleep_add_alarm_view.dart';

@@ -4,8 +4,8 @@
 // absent values as absent, barcode lookup works from a typed code, and
 // the credits screen carries the Open Food Facts ODbL attribution.
 import 'package:drift/native.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nutrifix/core/content/food_client.dart';
 import 'package:nutrifix/core/content/food_models.dart';
 import 'package:nutrifix/core/content/food_repository.dart';

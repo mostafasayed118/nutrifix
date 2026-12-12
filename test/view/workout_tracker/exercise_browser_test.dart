@@ -4,8 +4,8 @@
 // zone where background-isolate replies never land). The repository
 // itself is covered against real Drift in wger_repository_test.dart.
 import 'package:drift/native.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nutrifix/app/composition/service_providers.dart';
 import 'package:nutrifix/core/content/wger_models.dart';
 import 'package:nutrifix/core/content/wger_repository.dart';

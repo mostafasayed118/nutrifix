@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:simple_animation_progress_bar/simple_animation_progress_bar.dart';
 

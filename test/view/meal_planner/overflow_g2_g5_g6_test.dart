@@ -2,8 +2,8 @@
 //
 // Each test pumps the exact viewport where the overflow was measured and fails
 // on any layout exception, so a reintroduced overflow fails the build.
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nutrifix/core/storage/app_storage.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/meal_planner/food_info_details_view.dart';

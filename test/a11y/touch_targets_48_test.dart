@@ -3,9 +3,9 @@
 // smallest relevant surface. The scaled-switch case measures the rendered
 // bounds instead, because Transform.scale does not change layout size.
 import 'package:animated_toggle_switch/animated_toggle_switch.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nutrifix/app/composition/service_providers.dart';
 import 'package:nutrifix/core/models/medicine.dart';
 import 'package:nutrifix/core/storage/app_storage.dart';

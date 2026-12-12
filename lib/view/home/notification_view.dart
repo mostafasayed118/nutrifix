@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/core/services/device_profile.dart';
 import 'package:nutrifix/core/storage/app_storage.dart';

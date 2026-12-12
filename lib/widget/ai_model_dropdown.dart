@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:nutrifix/core/models/river_ai_model.dart';
 import 'package:nutrifix/core/settings/ai_model_store.dart';
