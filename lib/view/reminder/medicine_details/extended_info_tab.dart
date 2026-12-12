@@ -1,6 +1,6 @@
+import 'package:material_ui/material_ui.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
-import 'package:flutter/material.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 import 'package:nutrifix/core/utils/responsive.dart';
 
 class ExtendedInfoTab extends StatelessWidget {
@@ -25,20 +25,20 @@ class ExtendedInfoTab extends StatelessWidget {
                 bottom: (MediaQuery.of(context).size.height * 0.01)),
             child: Text(
               fieldTitle,
-              style: Theme.of(context).textTheme.titleSmall!.copyWith(
-                    color: AppColor.primaryColor4,
+              style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                    color: context.appColors.primaryColor4,
                     fontWeight: FontWeight.w500,
-                    fontFamily: AppStrings.fontFamilyBody,
+                    fontFamily: AppConstants.fontFamilyBody,
                     fontSize: Responsive.of(context).resolveFontSize(12),
                   ),
             ),
           ),
           Text(
             fieldInfo,
-            style: Theme.of(context).textTheme.bodySmall!.copyWith(
-                  color: AppColor.primaryText,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: context.appColors.primaryText,
                   fontWeight: FontWeight.w700,
-                  fontFamily: AppStrings.fontFamilyBody,
+                  fontFamily: AppConstants.fontFamilyBody,
                   fontSize: Responsive.of(context).resolveFontSize(12),
                 ),
           ),

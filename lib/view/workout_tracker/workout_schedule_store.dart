@@ -1,73 +1,12 @@
-import 'package:flutter/foundation.dart';
-import 'package:nutrifix/core/storage/snapshot_entry_store.dart';
+import 'package:nutrifix/view/workout_tracker/workout_schedule_repository.dart';
 
-import 'models/workout_schedule_entry.dart';
-
-/// Workout schedule entries persisted under one storage key.
+/// Singleton holder for the one [WorkoutScheduleRepository] instance.
 ///
-/// All load/mutation/rollback machinery lives in [SnapshotEntryStore];
-/// this class only supplies the entry conversions and the by-date query.
+/// The provider and every caller share [instance]; the class exposes no
+/// behaviour of its own.
 class WorkoutScheduleStore {
-  static const String storageKey = 'workoutSchedule';
+  const WorkoutScheduleStore._();
 
-  static final SnapshotEntryStore<WorkoutScheduleEntry> _store =
-      SnapshotEntryStore<WorkoutScheduleEntry>(
-    storageKey: storageKey,
-    storeName: 'WorkoutScheduleStore',
-    idOf: (entry) => entry.id,
-    fromJson: WorkoutScheduleEntry.fromJson,
-    toJson: (entry) => entry.toJson(),
-    trackRevision: true,
-  );
-
-  /// Test seam for simulating storage write failures.
-  @visibleForTesting
-  static Future<void> Function(String key, Object value)? get writeOverride =>
-      _store.writeOverride;
-
-  @visibleForTesting
-  static set writeOverride(
-    Future<void> Function(String key, Object value)? override,
-  ) =>
-      _store.writeOverride = override;
-
-  static List<WorkoutScheduleEntry> get entries => _store.entries;
-
-  static int get nextId => _store.nextId;
-
-  static int get revision => _store.revision;
-
-  static Future<void> load() => _store.load();
-
-  static Future<void> add(WorkoutScheduleEntry entry) => _store.add(entry);
-
-  static Future<void> update(WorkoutScheduleEntry entry) =>
-      _store.update(entry);
-
-  static Future<void> remove(int id) => _store.remove(id);
-
-  static List<WorkoutScheduleEntry> byDate(DateTime date) {
-    final matches = _store.entries.where((entry) {
-      return entry.date.year == date.year &&
-          entry.date.month == date.month &&
-          entry.date.day == date.day;
-    }).toList();
-    matches.sort((a, b) {
-      final dateCompare = a.date.compareTo(b.date);
-      if (dateCompare != 0) {
-        return dateCompare;
-      }
-      final hourCompare = a.hour.compareTo(b.hour);
-      if (hourCompare != 0) {
-        return hourCompare;
-      }
-      return a.minute.compareTo(b.minute);
-    });
-    return matches;
-  }
-
-  static void clear() => _store.clear();
-
-  @visibleForTesting
-  static void resetForTest() => _store.resetForTest();
+  /// The one repository shared by the provider and all callers.
+  static final WorkoutScheduleRepository instance = WorkoutScheduleRepository();
 }

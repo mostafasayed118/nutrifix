@@ -1,5 +1,11 @@
-import '../utils/app_logger.dart';
-import 'app_storage.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
+import 'package:nutrifix/core/utils/app_logger.dart';
+
+/// History cap for the entry stores that accumulate one row per scheduled
+/// item (meal, workout and sleep schedules). Generous on purpose: it exists
+/// to stop unbounded growth of the persisted JSON list, not as a
+/// user-facing limit.
+const int kSnapshotHistoryLimit = 1000;
 
 /// Shared engine behind the static snapshot/rollback entry stores
 /// (workout schedule, meal schedule, sleep alarms, progress photos).
@@ -24,7 +30,8 @@ class SnapshotEntryStore<T> {
     required this.fromJson,
     required this.toJson,
     this.trackRevision = false,
-  });
+    this.maxEntries,
+  }) : assert(maxEntries == null || maxEntries > 0);
 
   /// The `AppStorage` key the entries persist under.
   final String storageKey;
@@ -43,6 +50,10 @@ class SnapshotEntryStore<T> {
 
   /// Whether [revision] is bumped on load, mutation, rollback, and clear.
   final bool trackRevision;
+
+  /// Optional retention cap. When set, [add] prunes the oldest entries after
+  /// the list grows past this many; reads never prune.
+  final int? maxEntries;
 
   /// Test seam for simulating storage write failures. Unannotated here
   /// because the static façades are the public surface and carry the
@@ -80,6 +91,15 @@ class SnapshotEntryStore<T> {
         return;
       }
       final stored = AppStorage().read(storageKey);
+      if (stored != null && stored is! List) {
+        // Unified corrupted-container policy (P34): discard the corrupt
+        // container, log it, and start empty.
+        AppLogger.error(
+          '$storeName.load container',
+          'Discarding corrupted container under $storageKey '
+              '(${stored.runtimeType}); starting empty.',
+        );
+      }
       if (stored is List) {
         final parsed = <T>[];
         for (final item in stored) {
@@ -111,25 +131,56 @@ class SnapshotEntryStore<T> {
   }
 
   Future<void> add(T entry) async {
+    final generation = _generation;
     await load();
+    if (generation != _generation) {
+      return;
+    }
+    // Strict collision rule (owner decision, P30): a duplicate id is
+    // rejected loudly instead of being appended or overwriting. The
+    // check runs before any mutation, so the existing entry and the
+    // persisted list stay untouched.
+    final id = idOf(entry);
+    if (_entries.any((item) => idOf(item) == id)) {
+      throw StateError('$storeName.add: duplicate id $id already exists.');
+    }
     final snapshot = List<T>.of(_entries);
     final previousNextId = _nextId;
     _entries.add(entry);
-    final id = idOf(entry);
     if (id >= _nextId) {
       _nextId = id + 1;
     }
+    _pruneToCap();
     if (trackRevision) {
       _revision++;
     }
-    await _persistOrRollback(snapshot, previousNextId);
+    await _persistOrRollback(snapshot, previousNextId, generation);
+  }
+
+  /// Drops the oldest entries (the front of the insertion-ordered list) once
+  /// the optional [maxEntries] cap is exceeded. Only [add] calls this, and its
+  /// rollback snapshot still holds the pruned entries if the persist fails.
+  void _pruneToCap() {
+    final cap = maxEntries;
+    if (cap == null || _entries.length <= cap) {
+      return;
+    }
+    _entries.removeRange(0, _entries.length - cap);
   }
 
   Future<void> update(T entry) async {
+    final generation = _generation;
     await load();
+    if (generation != _generation) {
+      return;
+    }
     final index = _entries.indexWhere((item) => idOf(item) == idOf(entry));
     if (index == -1) {
-      return;
+      // Strict collision rule (owner decision, P30): updating a missing
+      // id fails loudly instead of silently doing nothing. No upsert.
+      throw StateError(
+        '$storeName.update: no entry with id ${idOf(entry)} exists.',
+      );
     }
     final snapshot = List<T>.of(_entries);
     final previousNextId = _nextId;
@@ -137,18 +188,22 @@ class SnapshotEntryStore<T> {
     if (trackRevision) {
       _revision++;
     }
-    await _persistOrRollback(snapshot, previousNextId);
+    await _persistOrRollback(snapshot, previousNextId, generation);
   }
 
   Future<void> remove(int id) async {
+    final generation = _generation;
     await load();
+    if (generation != _generation) {
+      return;
+    }
     final snapshot = List<T>.of(_entries);
     final previousNextId = _nextId;
     _entries.removeWhere((entry) => idOf(entry) == id);
     if (trackRevision) {
       _revision++;
     }
-    await _persistOrRollback(snapshot, previousNextId);
+    await _persistOrRollback(snapshot, previousNextId, generation);
   }
 
   void clear() {
@@ -170,22 +225,27 @@ class SnapshotEntryStore<T> {
   Future<void> _persistOrRollback(
     List<T> snapshot,
     int previousNextId,
+    int generation,
   ) async {
     try {
       await _persist();
     } catch (error) {
-      _entries
-        ..clear()
-        ..addAll(snapshot);
-      _nextId = previousNextId;
-      if (trackRevision) {
-        _revision++;
+      // A clear (logout) during the write owns the store now: restoring the
+      // pre-mutation snapshot would resurrect the previous account's rows.
+      if (generation == _generation) {
+        _entries
+          ..clear()
+          ..addAll(snapshot);
+        _nextId = previousNextId;
+        if (trackRevision) {
+          _revision++;
+        }
+        // `write` already put the failed payload in the container map.
+        AppStorage().writeInMemory(
+          storageKey,
+          snapshot.map(toJson).toList(),
+        );
       }
-      // `write` already put the failed payload in the container map.
-      AppStorage().writeInMemory(
-        storageKey,
-        snapshot.map(toJson).toList(),
-      );
       rethrow;
     }
   }

@@ -1,12 +1,37 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:nutrifix/core/models/medicine.dart';
-import 'package:nutrifix/core/utils/app_logger.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:nutrifix/core/models/medicine.dart';
+import 'package:nutrifix/core/storage/drift_storage.dart';
+import 'package:nutrifix/core/storage/storage.dart';
+import 'package:nutrifix/core/utils/app_logger.dart';
+
+/// Thrown when an update names a medicine that is not stored (P30
+/// strict collision rule: fail loudly instead of a silent no-op).
+class MedicineNotFoundException implements Exception {
+  const MedicineNotFoundException(this.medicineName);
+
+  final String? medicineName;
+
+  @override
+  String toString() =>
+      'MedicineNotFoundException: no medicine named "$medicineName" exists.';
+}
+
+/// Thrown when adding a medicine whose name is already stored (P30
+/// strict collision rule: fail loudly instead of appending a copy).
+class MedicineAlreadyExistsException implements Exception {
+  const MedicineAlreadyExistsException(this.medicineName);
+
+  final String? medicineName;
+
+  @override
+  String toString() =>
+      'MedicineAlreadyExistsException: "$medicineName" already exists.';
+}
 
 class MedicineState {
   const MedicineState({
@@ -36,6 +61,13 @@ final NotifierProvider<MedicineController, MedicineState> medicineProvider =
     NotifierProvider<MedicineController, MedicineState>(MedicineController.new);
 
 class MedicineController extends Notifier<MedicineState> {
+  MedicineController({Storage? storage})
+      : _storage = storage ?? DriftStorage.forApp();
+
+  /// Raw medicine entries live outside the namespaced store, so this seam
+  /// keeps their key and `StringList` format.
+  final Storage _storage;
+
   static const String storageKey = 'medicines';
 
   /// Test seam for notification cancellation; defaults to the plugin channel.
@@ -73,8 +105,8 @@ class MedicineController extends Notifier<MedicineState> {
     state = state.copyWith(medicines: List<Medicine>.of(medicines));
   }
 
-  /// Drops the in-memory copy when the account is wiped. Storage is removed by
-  /// [UserDataReset] because it lives in `SharedPreferences`.
+  /// Drops the in-memory copy when the account is wiped. The raw entry is
+  /// removed by [UserDataReset].
   void clearAccountState() {
     state = state.copyWith(medicines: const <Medicine>[]);
   }
@@ -84,13 +116,29 @@ class MedicineController extends Notifier<MedicineState> {
 
   Future<void> _load() async {
     try {
-      final SharedPreferences prefs = await SharedPreferences.getInstance();
-      final List<String>? jsonList = prefs.getStringList(storageKey);
-      if (jsonList == null || !ref.mounted) {
+      await _storage.ensureReady();
+      final Object? stored = _storage.getRaw(storageKey);
+      if (stored == null || !ref.mounted) {
         return;
       }
+      if (stored is! List) {
+        // Unified corrupted-container policy (P34): discard the corrupt
+        // container, log it, and start empty. The next successful write
+        // replaces it with the clean list shape.
+        AppLogger.error(
+          'MedicineController.load container',
+          'Discarding corrupted medicines container '
+              '(${stored.runtimeType}); starting empty.',
+        );
+        if (!ref.mounted) {
+          return;
+        }
+        state = state.copyWith(medicines: const <Medicine>[]);
+        return;
+      }
+      final List<String> jsonList = stored.whereType<String>().toList();
       final List<Medicine> loaded = <Medicine>[];
-      bool skippedCorruptEntry = false;
+      bool skippedCorruptEntry = jsonList.length != stored.length;
       for (final String jsonMedicine in jsonList) {
         try {
           loaded.add(
@@ -102,7 +150,7 @@ class MedicineController extends Notifier<MedicineState> {
         }
       }
       state = state.copyWith(medicines: loaded);
-      if (skippedCorruptEntry && !await _persist(prefs)) {
+      if (skippedCorruptEntry && !await _persist()) {
         AppLogger.error(
           'MedicineController.load sanitize',
           'Could not rewrite the cleaned reminder list.',
@@ -117,14 +165,34 @@ class MedicineController extends Notifier<MedicineState> {
   Future<void> makeMedicineList() => load();
 
   /// Appends [newMedicine] only after it is safely persisted.
+  ///
+  /// Strict collision rule (owner decision, P30): a name that already
+  /// exists is rejected with [MedicineAlreadyExistsException] instead
+  /// of appending a duplicate. Matching is exact, like [removeMedicine]
+  /// and [updateMedicine]; looser duplicate checks (trimmed,
+  /// case-insensitive) stay the caller's job before the save. Storage
+  /// write failures still return `false` as before.
   Future<bool> updateMedicineList(Medicine newMedicine) {
     return _serialize(() async {
       try {
-        final SharedPreferences prefs = await SharedPreferences.getInstance();
-        final List<String> jsonList =
-            prefs.getStringList(storageKey) ?? <String>[];
+        await _storage.ensureReady();
+        final List<String> jsonList = _storedList();
+        for (final json in jsonList) {
+          try {
+            final stored =
+                Medicine.fromJson(jsonDecode(json) as Map<String, dynamic>);
+            if (stored.medicineName == newMedicine.medicineName) {
+              throw MedicineAlreadyExistsException(newMedicine.medicineName);
+            }
+          } catch (error) {
+            if (error is MedicineAlreadyExistsException) {
+              rethrow;
+            }
+            // Keep corrupt entries so a separate load can report them.
+          }
+        }
         jsonList.add(jsonEncode(newMedicine.toJson()));
-        if (!await prefs.setStringList(storageKey, jsonList)) {
+        if (!await _storage.setRaw(storageKey, jsonList)) {
           AppLogger.error(
             'MedicineController.updateMedicineList',
             'Storage rejected the reminder write.',
@@ -138,6 +206,8 @@ class MedicineController extends Notifier<MedicineState> {
           medicines: <Medicine>[...state.medicines, newMedicine],
         );
         return true;
+      } on MedicineAlreadyExistsException {
+        rethrow;
       } catch (error) {
         AppLogger.error('MedicineController.updateMedicineList', error);
         return false;
@@ -149,9 +219,8 @@ class MedicineController extends Notifier<MedicineState> {
   Future<bool> removeMedicine(Medicine tobeRemoved) {
     return _serialize(() async {
       try {
-        final SharedPreferences prefs = await SharedPreferences.getInstance();
-        final List<String> stored =
-            prefs.getStringList(storageKey) ?? <String>[];
+        await _storage.ensureReady();
+        final List<String> stored = _storedList();
         final List<String> next = stored.where((json) {
           try {
             final Medicine medicine =
@@ -162,7 +231,7 @@ class MedicineController extends Notifier<MedicineState> {
             return true;
           }
         }).toList();
-        if (!await prefs.setStringList(storageKey, next)) {
+        if (!await _storage.setRaw(storageKey, next)) {
           AppLogger.error(
             'MedicineController.removeMedicine',
             'Storage rejected the reminder write.',
@@ -198,14 +267,15 @@ class MedicineController extends Notifier<MedicineState> {
   /// same match [removeMedicine] uses). Notification alarms are NOT touched
   /// here: the caller cancels the old medicine's alarms and schedules the
   /// updated one's, mirroring how creation persists before scheduling.
-  /// Returns `false` without changing memory or storage when no entry
-  /// matches or the write is rejected.
+  /// Returns `false` without changing memory or storage when the write is
+  /// rejected. Strict collision rule (owner decision, P30): when no entry
+  /// matches, throws [MedicineNotFoundException] with nothing changed,
+  /// instead of returning `false` silently.
   Future<bool> updateMedicine(Medicine original, Medicine updated) {
     return _serialize(() async {
       try {
-        final SharedPreferences prefs = await SharedPreferences.getInstance();
-        final List<String> stored =
-            prefs.getStringList(storageKey) ?? <String>[];
+        await _storage.ensureReady();
+        final List<String> stored = _storedList();
         final List<String> next = List<String>.of(stored);
         var index = -1;
         for (var i = 0; i < stored.length; i++) {
@@ -221,10 +291,10 @@ class MedicineController extends Notifier<MedicineState> {
           }
         }
         if (index == -1) {
-          return false;
+          throw MedicineNotFoundException(original.medicineName);
         }
         next[index] = jsonEncode(updated.toJson());
-        if (!await prefs.setStringList(storageKey, next)) {
+        if (!await _storage.setRaw(storageKey, next)) {
           AppLogger.error(
             'MedicineController.updateMedicine',
             'Storage rejected the reminder write.',
@@ -257,6 +327,8 @@ class MedicineController extends Notifier<MedicineState> {
               .toList(),
         );
         return true;
+      } on MedicineNotFoundException {
+        rethrow;
       } catch (error) {
         AppLogger.error('MedicineController.updateMedicine', error);
         return false;
@@ -286,9 +358,36 @@ class MedicineController extends Notifier<MedicineState> {
     }
   }
 
-  Future<bool> _persist(SharedPreferences prefs) async {
+  /// The stored medicine entries, as a mutable copy.
+  List<String> _storedList() {
+    final Object? stored = _storage.getRaw(storageKey);
+    if (stored == null) {
+      return <String>[];
+    }
+    if (stored is! List) {
+      // Unified corrupted-container policy (P34): discard, log, and
+      // treat the container as empty so the next write is clean.
+      AppLogger.error(
+        'MedicineController.storage',
+        'Discarding corrupted medicines container '
+            '(${stored.runtimeType}); treating it as empty.',
+      );
+      return <String>[];
+    }
+    final List<String> strings = stored.whereType<String>().toList();
+    if (strings.length != stored.length) {
+      AppLogger.error(
+        'MedicineController.storage',
+        'Discarding non-string entries from the corrupted medicines '
+            'container.',
+      );
+    }
+    return strings;
+  }
+
+  Future<bool> _persist() async {
     try {
-      return await prefs.setStringList(
+      return await _storage.setRaw(
         storageKey,
         state.medicines.map((Medicine m) => jsonEncode(m.toJson())).toList(),
       );

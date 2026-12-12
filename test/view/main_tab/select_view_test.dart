@@ -1,10 +1,13 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nutrifix/app/app_routes.dart';
-import 'package:nutrifix/app/composition/app_dependencies.dart';
 import 'package:nutrifix/app/composition/service_providers.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/l10n/app_localizations_en.dart';
-import 'package:nutrifix/river_calories/new/views/home_view.dart';
+import 'package:nutrifix/river_calories/features/views/home_view.dart';
 import 'package:nutrifix/view/home/home_view.dart';
 import 'package:nutrifix/view/main_tab/select_view.dart';
 import 'package:nutrifix/view/meal_planner/meal_planner_view.dart';
@@ -12,14 +15,10 @@ import 'package:nutrifix/view/photo_progress/photo_progress_view.dart';
 import 'package:nutrifix/view/reminder/home_page_reminder.dart';
 import 'package:nutrifix/view/sleep_tracker/sleep_tracker_view.dart';
 import 'package:nutrifix/view/workout_tracker/workout_tracker_view.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:nutrifix/core/storage/app_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../support/temp_storage.dart';
 import '../../support/pump_app.dart';
+import '../../support/temp_storage.dart';
 
 const _englishTitles = <String>[
   'Home',
@@ -117,18 +116,13 @@ void main() {
   setUp(() async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
     await AppStorage().erase();
-    registerAppDependencies();
-    AppColor.isDark = false;
     l10nHubWorkoutLabel = AppLocalizationsEn().mainTabWorkout;
-  });
-
-  tearDown(() {
-    AppColor.isDark = false;
   });
 
   Future<void> pumpApp(
     WidgetTester tester, {
     Locale locale = const Locale('en'),
+    bool dark = false,
   }) async {
     tester.view.physicalSize = const Size(900, 1800);
     tester.view.devicePixelRatio = 1.0;
@@ -136,10 +130,14 @@ void main() {
 
     final container = ProviderContainer();
     addTearDown(container.dispose);
-    await tester.runAsync(() => container.read(cacheHelperProvider).init());
+    await tester.runAsync(() => container.read(storageProvider).ensureReady());
 
     await tester.pumpApp(
       MaterialApp(
+        theme: ThemeData(
+          brightness: dark ? Brightness.dark : Brightness.light,
+          extensions: [dark ? AppColorTheme.dark : AppColorTheme.light],
+        ),
         navigatorKey: AppRoutes.rootNavigatorKey,
         locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -283,8 +281,7 @@ void main() {
       testWidgets(
           'renders without overflow at ${entry.key} '
           '${dark ? 'dark' : 'light'}', (tester) async {
-        AppColor.isDark = dark;
-        await pumpApp(tester);
+        await pumpApp(tester, dark: dark);
         await _openWorkoutHub(tester);
 
         expect(tester.takeException(), isNull);

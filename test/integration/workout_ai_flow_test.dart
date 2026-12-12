@@ -1,21 +1,22 @@
-import 'package:nutrifix/app/app_routes.dart';
-import 'package:nutrifix/core/services/river_ai_service.dart';
-import 'package:nutrifix/core/settings/ai_consent.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
-import 'package:nutrifix/l10n/app_localizations.dart';
-import 'package:nutrifix/l10n/app_localizations_en.dart';
-import 'package:nutrifix/river_workout/new/viewmodels/workout_plan_viewmodel.dart';
-import 'package:nutrifix/river_workout/new/views/saved_requests_page_workout.dart';
-import 'package:nutrifix/river_workout/new/views/workout_plan_form.dart';
-import 'package:nutrifix/river_workout/new/views/workout_plan_result.dart';
-import 'package:nutrifix/river_workout/new/widgets/custom_input_field_workout.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:nutrifix/app/app_routes.dart';
+import 'package:nutrifix/app/composition/service_providers.dart';
+import 'package:nutrifix/core/services/river_ai_service.dart';
+import 'package:nutrifix/core/settings/ai_consent.dart';
 import 'package:nutrifix/core/storage/app_storage.dart';
+import 'package:nutrifix/core/ui/saved_requests_page.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
+import 'package:nutrifix/l10n/app_localizations_en.dart';
+import 'package:nutrifix/river_workout/features/models/workout_plan_model.dart';
+import 'package:nutrifix/river_workout/features/viewmodels/workout_plan_viewmodel.dart';
+import 'package:nutrifix/river_workout/features/views/workout_plan_form.dart';
+import 'package:nutrifix/river_workout/features/views/workout_plan_result.dart';
+import 'package:nutrifix/widget/custom_input_field.dart';
 
-import '../support/temp_storage.dart';
 import '../support/pump_app.dart';
+import '../support/temp_storage.dart';
 
 const String _aiResponse =
     'Title: Full body starter\nDescription: 3 sets of squats.';
@@ -52,6 +53,19 @@ Widget _host(Widget home) {
   );
 }
 
+Widget _savedWorkoutPage({Key? key}) {
+  return SavedRequestsPage<WorkoutPlan>(
+    key: key,
+    controllerOf: (ref) => ref.read(workoutPlanProvider.notifier),
+    emptyMessage: (l10n) => l10n.aiNoSavedWorkoutPlans,
+    fieldsOf: (plan) => (
+      title: plan.title,
+      subtitle: plan.subtitle,
+      description: plan.description,
+    ),
+  );
+}
+
 ProviderContainer _container(RiverAiService service) {
   final container = ProviderContainer(
     overrides: [riverAiServiceProvider.overrideWithValue(service)],
@@ -74,7 +88,7 @@ const List<String> _inputValues = <String>[
 ];
 
 Future<void> _fillEveryInput(WidgetTester tester) async {
-  final fields = find.byType(CustomInputFieldWorkout);
+  final fields = find.byType(CustomInputField);
   expect(fields, findsNWidgets(_inputValues.length));
   for (var index = 0; index < _inputValues.length; index++) {
     await tester.enterText(
@@ -180,15 +194,16 @@ void main() {
     addTearDown(tester.view.reset);
 
     await tester.pumpApp(
-      _host(const SavedRequestsWorkoutPage()),
+      _host(_savedWorkoutPage()),
       container: reloadedContainer,
     );
     await tester.pump();
 
-    expect(find.byType(SavedRequestsWorkoutPage), findsOneWidget);
+    expect(find.byType(SavedRequestsPage<WorkoutPlan>), findsOneWidget);
     expect(find.byType(ListTile), findsOneWidget);
     expect(find.text(_planTitle), findsOneWidget);
-    expect(find.text(AppStrings.aiWorkoutGeneratedSubtitle), findsOneWidget);
+    expect(find.text(AppLocalizationsEn().aiWorkoutGeneratedSubtitle),
+        findsOneWidget);
   });
 
   testWidgets('saved workouts page becomes a two-pane list-detail when wide',
@@ -202,7 +217,7 @@ void main() {
 
     // The save path shows a snackbar, so the app must exist before saving.
     await tester.pumpApp(
-      _host(const SavedRequestsWorkoutPage()),
+      _host(_savedWorkoutPage()),
       container: container,
     );
     await tester.pump();
@@ -211,14 +226,14 @@ void main() {
 
     // A fresh page instance reads the freshly saved list.
     await tester.pumpApp(
-      _host(SavedRequestsWorkoutPage(key: UniqueKey())),
+      _host(_savedWorkoutPage(key: UniqueKey())),
       container: container,
     );
     await tester.pump();
 
     // The list and the detail pane render side by side: the plan text appears
     // once in the tile and once in the detail, separated by the divider.
-    expect(find.byType(SavedRequestsWorkoutPage), findsOneWidget);
+    expect(find.byType(SavedRequestsPage<WorkoutPlan>), findsOneWidget);
     expect(find.byType(VerticalDivider), findsOneWidget);
     expect(find.text(_planTitle), findsNWidgets(2));
 
@@ -238,12 +253,12 @@ void main() {
     final container = _container(_FakeRiverAiService(_aiResponse));
 
     await tester.pumpApp(
-      _host(const SavedRequestsWorkoutPage()),
+      _host(_savedWorkoutPage()),
       container: container,
     );
     await tester.pump();
 
-    expect(find.byType(SavedRequestsWorkoutPage), findsOneWidget);
+    expect(find.byType(SavedRequestsPage<WorkoutPlan>), findsOneWidget);
     expect(find.text(l10n.aiNoSavedWorkoutPlans), findsOneWidget);
     expect(find.byType(ListTile), findsNothing);
   });

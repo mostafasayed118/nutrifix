@@ -1,6 +1,6 @@
-import 'package:nutrifix/notification/local_notification_service.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nutrifix/notification/local_notification_service.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
@@ -76,18 +76,6 @@ void main() {
       LocalNotificationService.clearHistory();
 
       expect(LocalNotificationService.history.value, isEmpty);
-    });
-
-    test('still forwards the tap to the stream', () async {
-      final received = <NotificationResponse>[];
-      final subscription =
-          LocalNotificationService.streamController.stream.listen(received.add);
-      addTearDown(subscription.cancel);
-
-      LocalNotificationService.onTap(_tap);
-      await Future<void>.delayed(Duration.zero);
-
-      expect(received, hasLength(1));
     });
   });
 

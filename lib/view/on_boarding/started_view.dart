@@ -1,12 +1,12 @@
-﻿import 'package:nutrifix/app/app_routes.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/app/composition/service_providers.dart';
-
 import 'package:nutrifix/core/utils/app_assets.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/widget/normal_button.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:slide_to_act/slide_to_act.dart';
 
 class StartedView extends ConsumerWidget {
@@ -18,11 +18,11 @@ class StartedView extends ConsumerWidget {
     final isPortrait = media.height > media.width;
     final double fontSize = isPortrait ? 40 : 30;
     bool isVisted =
-        ref.read(cacheHelperProvider).getData(key: AppStrings.onBoardingkey) ??
+        ref.read(storageProvider).getRaw(AppConstants.onBoardingkey) as bool? ??
             false;
 
     return Scaffold(
-      backgroundColor: AppColor.backgroundColor,
+      backgroundColor: context.appColors.backgroundColor,
       body: SizedBox(
         width: media.width,
         child: Column(
@@ -30,21 +30,21 @@ class StartedView extends ConsumerWidget {
           children: [
             const Spacer(flex: 2),
             Text(
-              AppStrings.welcomeIn,
+              AppLocalizations.of(context).welcomeIn,
               style: TextStyle(
-                color: AppColor.primaryText,
+                color: context.appColors.primaryText,
                 fontSize: fontSize,
                 fontWeight: FontWeight.bold,
-                fontFamily: AppStrings.fontFamilyPoppins,
+                fontFamily: AppConstants.fontFamilyPoppins,
               ),
             ),
             Text(
-              AppStrings.nutrifix,
+              AppLocalizations.of(context).nutrifix,
               style: TextStyle(
-                color: AppColor.primaryText,
+                color: context.appColors.primaryText,
                 fontSize: fontSize,
                 fontWeight: FontWeight.bold,
-                fontFamily: AppStrings.fontFamilyPoppins,
+                fontFamily: AppConstants.fontFamilyPoppins,
               ),
             ),
             const SizedBox(height: 20),
@@ -72,15 +72,15 @@ class StartedView extends ConsumerWidget {
                       sliderRotate: false,
                       borderRadius: 30,
                       elevation: 0,
-                      outerColor: AppColor.primaryColor4,
-                      innerColor: AppColor.onPrimary,
+                      outerColor: context.appColors.primaryColor4,
+                      innerColor: context.appColors.onPrimary,
                       sliderButtonIcon: Image.asset(
                         AppAssets.rightArrowIcon,
                         height: 25,
                       ),
                       child: NormalButton(
-                        textColor: AppColor.onPrimary,
-                        text: AppStrings.getStarted,
+                        textColor: context.appColors.onPrimary,
+                        text: AppLocalizations.of(context).getStarted,
                         onPressed: () {
                           // Go to next screen
 
@@ -90,10 +90,10 @@ class StartedView extends ConsumerWidget {
                             isVisted ? AppRoutes.login : AppRoutes.onBoarding,
                           );
                         },
-                        backgroundColor: AppColor.primarySurface,
+                        backgroundColor: context.appColors.primarySurface,
                         widthSize: 344,
                         heightSize: 70,
-                        borderColor: AppColor.primarySurface,
+                        borderColor: context.appColors.primarySurface,
                         fontSize: 25,
                       ),
                     ),

@@ -2,9 +2,9 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 
-import '../../auth/local_auth.dart';
-import '../../settings/local_profile.dart';
-import '../../utils/app_logger.dart';
+import 'package:nutrifix/core/auth/local_auth.dart';
+import 'package:nutrifix/core/settings/local_profile.dart';
+import 'package:nutrifix/core/utils/app_logger.dart';
 
 /// A remote profile ready to be adopted locally.
 ///
@@ -100,7 +100,12 @@ class UserProfileRepository {
     }
     try {
       return _uid;
-    } catch (_) {
+    } catch (error) {
+      // Signed out is the documented normal case (the getter never throws);
+      // anything else is a real failure worth seeing in the logs.
+      if (error is! StateError) {
+        AppLogger.error('UserProfileRepository.currentUidOrNull', error);
+      }
       return null;
     }
   }

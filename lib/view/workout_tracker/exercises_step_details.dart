@@ -1,53 +1,42 @@
-import 'package:nutrifix/core/utils/app_assets.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
-import 'package:nutrifix/l10n/app_localizations.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/core/ui/app_bar.dart';
+import 'package:nutrifix/core/ui/app_feedback.dart';
+import 'package:nutrifix/core/utils/app_assets.dart';
+import 'package:nutrifix/core/utils/app_colors.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
+import 'package:nutrifix/view/home/finished_workout_view.dart';
+import 'package:nutrifix/view/workout_tracker/models/exercise_step_details_data.dart';
+import 'package:nutrifix/view/workout_tracker/models/workout_schedule_entry.dart';
+import 'package:nutrifix/view/workout_tracker/providers/workout_schedule_provider.dart';
+import 'package:nutrifix/widget/normal_button.dart';
+import 'package:nutrifix/widget/step_detail_row.dart';
 import 'package:readmore/readmore.dart';
 
-import '../../core/helper/show_snack_bar.dart';
-import '../../core/utils/app_colors.dart';
-import '../../widget/normal_button.dart';
-import '../../widget/step_detail_row.dart';
-import '../home/finished_workout_view.dart';
-import '../main_tab/select_view.dart';
-import 'models/workout_schedule_entry.dart';
-import 'workout_schedule_store.dart';
-
-class ExercisesStepDetails extends StatefulWidget {
-  final Map eObj;
+class ExercisesStepDetails extends ConsumerStatefulWidget {
+  final WorkoutStepDetailsData eObj;
   final int? entryId;
   const ExercisesStepDetails({super.key, required this.eObj, this.entryId});
 
   @override
-  State<ExercisesStepDetails> createState() => _ExercisesStepDetailsState();
+  ConsumerState<ExercisesStepDetails> createState() =>
+      _ExercisesStepDetailsState();
 }
 
-class _ExercisesStepDetailsState extends State<ExercisesStepDetails> {
+class _ExercisesStepDetailsState extends ConsumerState<ExercisesStepDetails> {
   /// Steps come from the exercise data when provided; the same generic
   /// steps must never be shown for every exercise as if they applied.
-  List _stepArr() {
-    final raw = widget.eObj["steps"];
-    if (raw is! List) {
-      return const [];
-    }
-    return <Map>[
-      for (var i = 0; i < raw.length; i++)
-        if (raw[i] is Map)
-          <String, dynamic>{
-            "no": (i + 1).toString().padLeft(2, '0'),
-            "title": (raw[i] as Map)["title"]?.toString() ?? '',
-            "detail": (raw[i] as Map)["detail"]?.toString() ?? '',
-          },
-    ];
-  }
+  List<ExerciseStep> _stepArr() => widget.eObj.steps;
 
   Future<void> _saveCompletion() async {
-    await WorkoutScheduleStore.load();
+    final repository = ref.read(workoutScheduleProvider);
+    await repository.load();
     final entryId = widget.entryId;
     WorkoutScheduleEntry? entry;
     if (entryId != null) {
-      for (final item in WorkoutScheduleStore.entries) {
+      for (final item in repository.entries) {
         if (item.id == entryId) {
           entry = item;
           break;
@@ -61,26 +50,22 @@ class _ExercisesStepDetailsState extends State<ExercisesStepDetails> {
       return;
     }
     if (entry == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            AppLocalizations.of(context).workoutOpenFromSchedule,
-          ),
-        ),
+      showAppMessage(
+        AppLocalizations.of(context).workoutOpenFromSchedule,
+        success: false,
       );
       return;
     }
     final completed = entry.copyWith(done: true);
     try {
-      await WorkoutScheduleStore.update(completed);
+      await repository.update(completed);
     } catch (_) {
       if (!mounted) {
         return;
       }
-      showSnackBar(
-        context,
+      showAppMessage(
         AppLocalizations.of(context).errorMessage,
-        AppColor.red,
+        success: false,
       );
       return;
     }
@@ -100,10 +85,10 @@ class _ExercisesStepDetailsState extends State<ExercisesStepDetails> {
     var media = MediaQuery.of(context).size;
     final l10n = AppLocalizations.of(context);
     final stepArr = _stepArr();
-    final description = widget.eObj["description"]?.toString().trim() ?? '';
-    final mediaImage = widget.eObj["image"]?.toString().trim() ?? '';
+    final description = widget.eObj.description.trim();
+    final mediaImage = widget.eObj.image.trim();
     return Scaffold(
-      appBar: appBar(
+      appBar: context.appBar(
         leading: appBarBackButton(
           icon: Image.asset(
             AppAssets.closeIcon,
@@ -118,10 +103,7 @@ class _ExercisesStepDetailsState extends State<ExercisesStepDetails> {
         actions: [
           appBarMoreButton(
             onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => const SelectView()),
-              );
+              AppRoutes.navigateToSelectView(context);
             },
           ),
         ],
@@ -141,7 +123,7 @@ class _ExercisesStepDetailsState extends State<ExercisesStepDetails> {
                       height: media.width * 0.42,
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
-                          colors: AppColor.primaryG1,
+                          colors: context.appColors.primaryG1,
                           begin: Alignment.bottomCenter,
                           end: Alignment.topCenter,
                         ),
@@ -158,7 +140,7 @@ class _ExercisesStepDetailsState extends State<ExercisesStepDetails> {
                       width: media.width,
                       height: media.width * 0.43,
                       decoration: BoxDecoration(
-                        color: AppColor.black.withValues(alpha: 0.2),
+                        color: context.appColors.black.withValues(alpha: 0.2),
                         borderRadius: BorderRadius.circular(20),
                       ),
                     ),
@@ -167,23 +149,22 @@ class _ExercisesStepDetailsState extends State<ExercisesStepDetails> {
                 const SizedBox(height: 15),
               ],
               Text(
-                widget.eObj["title"].toString(),
+                widget.eObj.title,
                 style: TextStyle(
-                  color: AppColor.black,
+                  color: context.appColors.black,
                   fontSize: 20,
                   fontWeight: FontWeight.w700,
-                  fontFamily: AppStrings.fontFamilyPoppins,
+                  fontFamily: AppConstants.fontFamilyPoppins,
                 ),
               ),
-              if (widget.eObj["value"]?.toString().trim().isNotEmpty ??
-                  false) ...[
+              if (widget.eObj.value.trim().isNotEmpty) ...[
                 const SizedBox(height: 4),
                 Text(
-                  widget.eObj["value"].toString(),
+                  widget.eObj.value,
                   style: TextStyle(
-                    color: AppColor.gray,
+                    color: context.appColors.gray,
                     fontSize: 13,
-                    fontFamily: AppStrings.fontFamilyBody,
+                    fontFamily: AppConstants.fontFamilyBody,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -193,30 +174,30 @@ class _ExercisesStepDetailsState extends State<ExercisesStepDetails> {
                 Text(
                   l10n.workoutDescriptions,
                   style: TextStyle(
-                    color: AppColor.black,
+                    color: context.appColors.black,
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
-                    fontFamily: AppStrings.fontFamilyPoppins,
+                    fontFamily: AppConstants.fontFamilyPoppins,
                   ),
                 ),
                 const SizedBox(height: 4),
                 ReadMoreText(
                   description,
                   trimLines: 4,
-                  colorClickableText: AppColor.red,
+                  colorClickableText: context.appColors.red,
                   trimMode: TrimMode.Line,
                   trimCollapsedText: l10n.workoutReadMore,
                   trimExpandedText: l10n.workoutReadLess,
                   style: TextStyle(
-                    color: AppColor.gray,
+                    color: context.appColors.gray,
                     fontSize: 13,
                     fontWeight: FontWeight.w500,
-                    fontFamily: AppStrings.fontFamilyBody,
+                    fontFamily: AppConstants.fontFamilyBody,
                   ),
                   moreStyle: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
-                    color: AppColor.primaryColor4,
+                    color: context.appColors.primaryColor4,
                   ),
                 ),
               ],
@@ -228,19 +209,19 @@ class _ExercisesStepDetailsState extends State<ExercisesStepDetails> {
                     Text(
                       l10n.workoutHowToDoIt,
                       style: TextStyle(
-                        color: AppColor.black,
+                        color: context.appColors.black,
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
-                        fontFamily: AppStrings.fontFamilyPoppins,
+                        fontFamily: AppConstants.fontFamilyPoppins,
                       ),
                     ),
                     Text(
                       l10n.workoutStepsCount(stepArr.length),
                       style: TextStyle(
-                        color: AppColor.gray,
+                        color: context.appColors.gray,
                         fontSize: 13,
                         fontWeight: FontWeight.w500,
-                        fontFamily: AppStrings.fontFamilyBody,
+                        fontFamily: AppConstants.fontFamilyBody,
                       ),
                     ),
                   ],
@@ -250,24 +231,24 @@ class _ExercisesStepDetailsState extends State<ExercisesStepDetails> {
                   shrinkWrap: true,
                   itemCount: stepArr.length,
                   itemBuilder: ((context, index) {
-                    var sObj = stepArr[index] as Map? ?? {};
+                    final step = stepArr[index];
 
                     return StepDetailRow(
-                      sObj: sObj,
-                      isLast: stepArr.last == sObj,
+                      step: step,
+                      isLast: stepArr.last == step,
                     );
                   }),
                 ),
               ],
               SizedBox(height: media.height * 0.02),
               NormalButton(
-                textColor: AppColor.primaryText,
+                textColor: context.appColors.primaryText,
                 text: l10n.save,
                 onPressed: _saveCompletion,
-                backgroundColor: AppColor.white,
+                backgroundColor: context.appColors.white,
                 widthSize: 315,
                 heightSize: 60,
-                borderColor: AppColor.primaryText,
+                borderColor: context.appColors.primaryText,
                 fontSize: 32,
               ),
               const SizedBox(height: 18),

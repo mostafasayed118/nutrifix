@@ -1,8 +1,10 @@
-import 'package:flutter/material.dart';
+import 'dart:math' as math;
 
-import '../utils/app_assets.dart';
-import '../utils/app_colors.dart';
-import '../utils/app_strings.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'package:nutrifix/core/utils/app_assets.dart';
+import 'package:nutrifix/core/utils/app_colors.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 
 /// The app's standard top bar.
 ///
@@ -11,39 +13,41 @@ import '../utils/app_strings.dart';
 /// actions). [centerTitle] defaults to true, the modal site value — the two
 /// sites that omitted it pass false. Sites with a non-modal background pass
 /// [backgroundColor] explicitly.
-PreferredSizeWidget appBar({
-  Widget? title,
-  Widget? leading,
-  List<Widget>? actions,
-  Color? backgroundColor,
-  bool centerTitle = true,
-}) {
-  return AppBar(
-    backgroundColor: backgroundColor ?? AppColor.backgroundColor,
-    elevation: 0,
-    centerTitle: centerTitle,
-    leading: leading,
-    title: title,
-    actions: actions,
-  );
-}
+extension AppBarContext on BuildContext {
+  PreferredSizeWidget appBar({
+    Widget? title,
+    Widget? leading,
+    List<Widget>? actions,
+    Color? backgroundColor,
+    bool centerTitle = true,
+  }) {
+    return AppBar(
+      backgroundColor: backgroundColor ?? appColors.backgroundColor,
+      elevation: 0,
+      centerTitle: centerTitle,
+      leading: leading,
+      title: title,
+      actions: actions,
+    );
+  }
 
-/// The modal bar title style: black, bold, [fontSize] (20 unless the screen
-/// deviates), Poppins unless the screen uses another family.
-Widget appBarTitle(
-  String text, {
-  double fontSize = 20,
-  String? fontFamily = AppStrings.fontFamilyPoppins,
-}) {
-  return Text(
-    text,
-    style: TextStyle(
-      color: AppColor.black,
-      fontSize: fontSize,
-      fontWeight: FontWeight.w700,
-      fontFamily: fontFamily,
-    ),
-  );
+  /// The modal bar title style: black, bold, [fontSize] (20 unless the screen
+  /// deviates), Poppins unless the screen uses another family.
+  Widget appBarTitle(
+    String text, {
+    double fontSize = 20,
+    String? fontFamily = AppConstants.fontFamilyPoppins,
+  }) {
+    return Text(
+      text,
+      style: TextStyle(
+        color: appColors.black,
+        fontSize: fontSize,
+        fontWeight: FontWeight.w700,
+        fontFamily: fontFamily,
+      ),
+    );
+  }
 }
 
 /// The standard back affordance: a 40x40 radius-10 box (margin 8) holding
@@ -66,7 +70,8 @@ Widget appBarBackButton({
   bool decorated = true,
   bool excludeSemantics = true,
 }) {
-  final double boxSize = screenWidth == null ? 40 : screenWidth * 0.1;
+  final double boxSize =
+      screenWidth == null ? 40 : math.max(32, screenWidth * 0.1);
   final double iconSize = screenWidth == null ? 30 : screenWidth * 0.08;
   final double radius = screenWidth == null ? 10 : screenWidth * 0.02;
   Widget child = InkWell(
@@ -110,7 +115,8 @@ Widget appBarMoreButton({
   EdgeInsetsGeometry margin = const EdgeInsets.all(8),
   double? screenWidth,
 }) {
-  final double boxSize = screenWidth == null ? 40 : screenWidth * 0.1;
+  final double boxSize =
+      screenWidth == null ? 40 : math.max(32, screenWidth * 0.1);
   final double iconSize = screenWidth == null ? 30 : screenWidth * 0.08;
   final double radius = screenWidth == null ? 10 : screenWidth * 0.02;
   Widget child = InkWell(

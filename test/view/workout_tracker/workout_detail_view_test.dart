@@ -1,11 +1,14 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/workout_tracker/exercises_step_details.dart';
+import 'package:nutrifix/view/workout_tracker/models/workout_detail_data.dart';
+import 'package:nutrifix/view/workout_tracker/models/workout_schedule_entry.dart';
 import 'package:nutrifix/view/workout_tracker/workout_detail_view.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_test/flutter_test.dart';
+
 import '../../support/pump_app.dart';
 
-Widget _app(Map<String, dynamic> dObj) {
+Widget _app(WorkoutDetailData dObj) {
   return MaterialApp(
     locale: const Locale('en'),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -21,12 +24,12 @@ void main() {
     addTearDown(tester.view.reset);
 
     await tester.pumpApp(
-      _app(const {
-        'image': 'assets/images/Workout1.png',
-        'title': 'Full body Workout',
-        'exercises': '11 Exercises',
-        'time': '32 mins',
-      }),
+      _app(const WorkoutDetailData(
+        image: 'assets/images/Workout1.png',
+        title: 'Full body Workout',
+        exercisesLabel: '11 Exercises',
+        time: '32 mins',
+      )),
     );
     await tester.pump();
 
@@ -46,7 +49,7 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
-    await tester.pumpApp(_app(const {'title': 'Evening Yoga'}));
+    await tester.pumpApp(_app(const WorkoutDetailData(title: 'Evening Yoga')));
     await tester.pump();
 
     expect(tester.takeException(), isNull);
@@ -63,13 +66,13 @@ void main() {
     addTearDown(tester.view.reset);
 
     await tester.pumpApp(
-      _app(const {
-        'title': 'Evening Yoga',
-        'exercises': '11 Exercises',
-        'time': '32 mins',
-        'calories': 210,
-        'schedule': 'Tomorrow, 9:15 PM',
-      }),
+      _app(const WorkoutDetailData(
+        title: 'Evening Yoga',
+        exercisesLabel: '11 Exercises',
+        time: '32 mins',
+        calories: 210,
+        schedule: 'Tomorrow, 9:15 PM',
+      )),
     );
     await tester.pump();
 
@@ -90,15 +93,15 @@ void main() {
     addTearDown(tester.view.reset);
 
     await tester.pumpApp(
-      _app(const {
-        'title': 'Morning Circuit',
-        'difficulty': 'Advanced',
-        'equipment': ['Kettlebell', 'Mat'],
-        'exerciseList': [
-          {'name': 'Goblet Squat', 'detail': '15x'},
-          {'name': 'Deadlift', 'detail': '10x'},
+      _app(const WorkoutDetailData(
+        title: 'Morning Circuit',
+        difficulty: 'Advanced',
+        equipment: ['Kettlebell', 'Mat'],
+        exercises: [
+          WorkoutExerciseEntry(name: 'Goblet Squat', detail: '15x'),
+          WorkoutExerciseEntry(name: 'Deadlift', detail: '10x'),
         ],
-      }),
+      )),
     );
     await tester.pump();
 
@@ -118,7 +121,7 @@ void main() {
     addTearDown(tester.view.reset);
 
     await tester.pumpApp(
-      _app(const {'title': 'Evening Yoga', 'id': 7}),
+      _app(const WorkoutDetailData(title: 'Evening Yoga', id: 7)),
     );
     await tester.pump();
 

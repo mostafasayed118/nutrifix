@@ -1,8 +1,8 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nutrifix/core/controller/bmi_controller.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/widget/sec_btn.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nutrifix/widget/secondary_button.dart';
 
 class AgeSelector extends ConsumerWidget {
   const AgeSelector({super.key});
@@ -18,10 +18,10 @@ class AgeSelector extends ConsumerWidget {
       padding: const EdgeInsets.all(15),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(12),
-        color: AppColor.white,
+        color: context.appColors.white,
         boxShadow: [
           BoxShadow(
-            color: AppColor.primaryColor1,
+            color: context.appColors.primaryColor1,
             blurRadius: 2,
             offset: const Offset(0, 0.5),
             spreadRadius: 0.5,
@@ -40,7 +40,7 @@ class AgeSelector extends ConsumerWidget {
                 style: TextStyle(
                   fontSize: 32,
                   fontWeight: FontWeight.bold,
-                  color: AppColor.black,
+                  color: context.appColors.black,
                 ),
               ),
             ],
@@ -48,8 +48,10 @@ class AgeSelector extends ConsumerWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              SecBtn(onPress: controller.incrementAge, icon: Icons.add),
-              SecBtn(onPress: controller.decrementAge, icon: Icons.minimize),
+              SecondaryButton(
+                  onPress: controller.incrementAge, icon: Icons.add),
+              SecondaryButton(
+                  onPress: controller.decrementAge, icon: Icons.minimize),
             ],
           ),
         ],

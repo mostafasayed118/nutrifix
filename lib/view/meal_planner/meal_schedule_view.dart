@@ -1,24 +1,24 @@
-import 'package:nutrifix/core/utils/app_strings.dart';
-import 'package:nutrifix/l10n/app_localizations.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/core/ui/app_bar.dart';
+import 'package:nutrifix/core/utils/app_colors.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
+import 'package:nutrifix/view/meal_planner/models/meal_schedule_entry.dart';
+import 'package:nutrifix/view/meal_planner/providers/meal_schedule_provider.dart';
+import 'package:nutrifix/widget/meal_food_schedule_row.dart';
+import 'package:nutrifix/widget/nutritions_row.dart';
+import 'package:nutrifix/widget/week_date_strip.dart';
 
-import '../../core/utils/app_colors.dart';
-import '../../widget/meal_food_schedule_row.dart';
-import '../../widget/nutritions_row.dart';
-import '../../widget/week_date_strip.dart';
-import '../main_tab/select_view.dart';
-import 'meal_schedule_store.dart';
-import 'models/meal_schedule_entry.dart';
-
-class MealScheduleView extends StatefulWidget {
+class MealScheduleView extends ConsumerStatefulWidget {
   const MealScheduleView({super.key});
 
   @override
-  State<MealScheduleView> createState() => _MealScheduleViewState();
+  ConsumerState<MealScheduleView> createState() => _MealScheduleViewState();
 }
 
-class _MealScheduleViewState extends State<MealScheduleView> {
+class _MealScheduleViewState extends ConsumerState<MealScheduleView> {
   DateTime _selectedDate = DateTime.now();
 
   List<_MealSection> get _sections {
@@ -56,12 +56,12 @@ class _MealScheduleViewState extends State<MealScheduleView> {
   }
 
   Future<void> _loadEntries() async {
-    await MealScheduleStore.load();
+    await ref.read(mealScheduleProvider).load();
     if (!mounted) {
       return;
     }
     setState(() {
-      _entries = MealScheduleStore.byDate(_selectedDate);
+      _entries = ref.read(mealScheduleProvider).byDate(_selectedDate);
     });
   }
 
@@ -74,16 +74,16 @@ class _MealScheduleViewState extends State<MealScheduleView> {
         .toList();
   }
 
-  Map<String, String> get _nutritionObj {
+  NutritionRowData get _nutritionObj {
     final l10n = AppLocalizations.of(context);
     final total = _entries.fold<int>(0, (sum, entry) => sum + entry.calories);
-    return {
-      'title': l10n.calories,
-      'image': 'assets/images/burn.png',
-      'unit_name': l10n.mealKcalUnit,
-      'value': '$total',
-      'max_value': '${total > 2000 ? total : 2000}',
-    };
+    return NutritionRowData(
+      title: l10n.calories,
+      image: 'assets/images/burn.png',
+      unitName: l10n.mealKcalUnit,
+      value: total.toDouble(),
+      maxValue: (total > 2000 ? total : 2000).toDouble(),
+    );
   }
 
   List<Widget> _buildSection(_MealSection section) {
@@ -97,19 +97,21 @@ class _MealScheduleViewState extends State<MealScheduleView> {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              section.title,
-              style: TextStyle(
-                color: AppColor.black,
-                fontSize: 18,
-                fontWeight: FontWeight.w600,
-                fontFamily: AppStrings.fontFamilyPoppins,
+            Expanded(
+              child: Text(
+                section.title,
+                style: TextStyle(
+                  color: context.appColors.black,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
+                  fontFamily: AppConstants.fontFamilyPoppins,
+                ),
               ),
             ),
             Text(
               l10n.mealScheduleItemsCalories(entries.length, calories),
               style: TextStyle(
-                color: AppColor.gray,
+                color: context.appColors.gray,
                 fontSize: 12,
                 fontWeight: FontWeight.w500,
               ),
@@ -123,7 +125,7 @@ class _MealScheduleViewState extends State<MealScheduleView> {
           child: Text(
             l10n.mealScheduleNoMeals,
             style: TextStyle(
-              color: AppColor.gray,
+              color: context.appColors.gray,
               fontSize: 13,
               fontWeight: FontWeight.w500,
             ),
@@ -138,11 +140,11 @@ class _MealScheduleViewState extends State<MealScheduleView> {
           itemBuilder: (context, index) {
             final entry = entries[index];
             return MealFoodScheduleRow(
-              mObj: {
-                'name': entry.foodName,
-                'time': l10n.mealScheduleEntryCalories(entry.calories),
-                'image': section.image,
-              },
+              meal: MealScheduleRowData(
+                foodName: entry.foodName,
+                timeLabel: l10n.mealScheduleEntryCalories(entry.calories),
+                image: section.image,
+              ),
               index: index,
             );
           },
@@ -155,21 +157,18 @@ class _MealScheduleViewState extends State<MealScheduleView> {
     var media = MediaQuery.of(context).size;
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: appBar(
+      appBar: context.appBar(
         leading: appBarBackButton(
           onTap: () {
             Navigator.pop(context);
           },
         ),
-        title: appBarTitle(l10n.mealScheduleTitle,
-            fontFamily: AppStrings.fontFamilyKhand),
+        title: context.appBarTitle(l10n.mealScheduleTitle,
+            fontFamily: AppConstants.fontFamilyKhand),
         actions: [
           appBarMoreButton(
             onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => const SelectView()),
-              );
+              AppRoutes.navigateToSelectView(context);
             },
           ),
         ],
@@ -182,7 +181,7 @@ class _MealScheduleViewState extends State<MealScheduleView> {
             selectedDate: _selectedDate,
             onDateSelected: (date) => setState(() {
               _selectedDate = date;
-              _entries = MealScheduleStore.byDate(date);
+              _entries = ref.read(mealScheduleProvider).byDate(date);
             }),
           ),
           Expanded(
@@ -197,13 +196,15 @@ class _MealScheduleViewState extends State<MealScheduleView> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
-                          l10n.mealScheduleTodayNutrition,
-                          style: TextStyle(
-                            color: AppColor.black,
-                            fontSize: 18,
-                            fontWeight: FontWeight.w600,
-                            fontFamily: AppStrings.fontFamilyPoppins,
+                        Expanded(
+                          child: Text(
+                            l10n.mealScheduleTodayNutrition,
+                            style: TextStyle(
+                              color: context.appColors.black,
+                              fontSize: 18,
+                              fontWeight: FontWeight.w600,
+                              fontFamily: AppConstants.fontFamilyPoppins,
+                            ),
                           ),
                         ),
                       ],

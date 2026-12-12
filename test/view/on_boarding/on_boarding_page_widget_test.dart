@@ -1,13 +1,14 @@
-import 'package:nutrifix/widget/on_boarding_page.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:nutrifix/widget/on_boarding_page.dart';
+
 import '../../support/pump_app.dart';
 
-const Map<String, String> _page = <String, String>{
-  'image': 'assets/images/on_1.png',
-  'title': 'Track Your Goal',
-  'subtitle': 'Track your workouts',
-};
+const OnboardingPageData _page = OnboardingPageData(
+  image: 'assets/images/on_1.png',
+  title: 'Track Your Goal',
+  subtitle: 'Track your workouts',
+);
 
 void main() {
   testWidgets('renders the onboarding title and subtitle', (tester) async {

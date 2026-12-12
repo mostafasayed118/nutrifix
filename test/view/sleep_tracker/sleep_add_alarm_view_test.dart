@@ -1,11 +1,12 @@
-﻿import 'package:nutrifix/l10n/app_localizations.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/sleep_tracker/models/sleep_alarm.dart';
 import 'package:nutrifix/view/sleep_tracker/sleep_add_alarm_view.dart';
 import 'package:nutrifix/view/sleep_tracker/sleep_alarm_scheduler.dart';
 import 'package:nutrifix/view/sleep_tracker/sleep_alarm_store.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 import '../../support/pump_app.dart';
 
 void main() {
@@ -13,15 +14,15 @@ void main() {
 
   setUp(() {
     SharedPreferences.setMockInitialValues(<String, Object>{});
-    SleepAlarmStore.resetForTest();
+    SleepAlarmStore.instance.resetForTest();
   });
-  tearDown(SleepAlarmStore.resetForTest);
+  tearDown(SleepAlarmStore.instance.resetForTest);
 
   testWidgets('renders the alarm rows and toggles a day chip', (tester) async {
     tester.view.physicalSize = const Size(800, 1600);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
-    await tester.runAsync(SleepAlarmStore.load);
+    await tester.runAsync(SleepAlarmStore.instance.load);
 
     await tester.pumpApp(
       MaterialApp(
@@ -54,7 +55,7 @@ void main() {
     tester.view.physicalSize = const Size(800, 1600);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
-    await tester.runAsync(SleepAlarmStore.load);
+    await tester.runAsync(SleepAlarmStore.instance.load);
 
     final alarm = SleepAlarm(
       id: 4,
@@ -90,7 +91,7 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
     addTearDown(SleepAlarmScheduler.resetForTest);
-    await tester.runAsync(SleepAlarmStore.load);
+    await tester.runAsync(SleepAlarmStore.instance.load);
 
     final alarm = SleepAlarm(
       id: 4,
@@ -102,7 +103,7 @@ void main() {
       enabled: false,
       vibrate: true,
     );
-    await tester.runAsync(() => SleepAlarmStore.add(alarm));
+    await tester.runAsync(() => SleepAlarmStore.instance.add(alarm));
 
     final scheduled = <SleepAlarm>[];
     final cancelled = <SleepAlarm>[];
@@ -127,7 +128,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
 
     expect(tester.takeException(), isNull);
-    final stored = SleepAlarmStore.alarms;
+    final stored = SleepAlarmStore.instance.alarms;
     expect(stored, hasLength(1));
     expect(stored.single.id, 4);
     expect(stored.single.bedHour, 22);

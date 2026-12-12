@@ -2,17 +2,15 @@ import 'dart:io';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
+import 'package:nutrifix/core/auth/local_auth.dart';
+import 'package:nutrifix/core/controller/medicine_controller.dart';
+import 'package:nutrifix/core/settings/account_data_scope.dart';
+import 'package:nutrifix/core/settings/ai_consent.dart';
 import 'package:nutrifix/core/storage/app_storage.dart';
+import 'package:nutrifix/core/storage/drift_storage.dart';
+import 'package:nutrifix/core/utils/app_logger.dart';
+import 'package:nutrifix/notification/local_notification_service.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-
-import '../utils/app_logger.dart';
-
-import '../../notification/local_notification_service.dart';
-import '../auth/local_auth.dart';
-import '../controller/medicine_controller.dart';
-import 'account_data_scope.dart';
-import 'ai_consent.dart';
 
 /// Removes the signed-in user's health data from the device.
 ///
@@ -64,7 +62,9 @@ class UserDataReset {
     }
 
     final failures = <String>[];
-    final box = AppStorage();
+    // DriftStorage: migrated keys clear Drift (and the stale legacy
+    // copy), everything else delegates to AppStorage unchanged.
+    final box = DriftStorage.forApp();
 
     // Record the intent before the first destructive step: a wipe that dies
     // half-way must be retried on the next launch. Failing to record it only
@@ -89,15 +89,14 @@ class UserDataReset {
       failures.add('ai consent');
     }
 
-    // Medicines live in SharedPreferences, not AppStorage, so their key is not
-    // part of a scope. Remove it before any scope clears memory, for the same
-    // reason the loop below removes keys before `clearMemory`.
+    // Medicines live under a raw key outside the namespaced store, so their
+    // key is not part of a scope. Remove it before any scope clears memory,
+    // for the same reason the loop below removes keys before `clearMemory`.
     try {
-      final preferences = await SharedPreferences.getInstance();
       // `remove` reports false for a missing key; only an existing key that
       // refuses to go is a real failure.
-      if (preferences.containsKey(MedicineController.storageKey) &&
-          !await preferences.remove(MedicineController.storageKey)) {
+      if (await box.containsRaw(MedicineController.storageKey) &&
+          !await box.removeRaw(MedicineController.storageKey)) {
         failures.add(MedicineController.storageKey);
       }
     } catch (error) {
@@ -169,7 +168,7 @@ class UserDataReset {
   /// it belongs to, so retrying it then would delete the new data of whoever
   /// signed in afterwards.
   static Future<void> resumePendingWipe() async {
-    final box = AppStorage();
+    final box = DriftStorage.forApp();
     final bool pending;
     try {
       pending = box.read(pendingWipeKey) == true;

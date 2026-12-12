@@ -1,7 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-
-import '../core/utils/app_colors.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:nutrifix/core/utils/app_colors.dart';
 
 /// Horizontal day strip used by the meal, sleep and workout schedule screens.
 ///
@@ -135,7 +134,8 @@ class _WeekDateStripState extends State<WeekDateStrip> {
           final date =
               DateTime(_firstDay.year, _firstDay.month, _firstDay.day + index);
           final selected = index == selectedIndex;
-          final ink = selected ? AppColor.onPrimary : AppColor.black;
+          final ink =
+              selected ? context.appColors.onPrimary : context.appColors.black;
           return Padding(
             padding: const EdgeInsets.symmetric(horizontal: 3),
             child: Semantics(
@@ -152,8 +152,9 @@ class _WeekDateStripState extends State<WeekDateStrip> {
                 child: Container(
                   width: _itemExtent - 6,
                   decoration: BoxDecoration(
-                    color:
-                        selected ? AppColor.primaryColor1 : Colors.transparent,
+                    color: selected
+                        ? context.appColors.primaryColor1
+                        : Colors.transparent,
                     borderRadius: BorderRadius.circular(14),
                   ),
                   child: Column(

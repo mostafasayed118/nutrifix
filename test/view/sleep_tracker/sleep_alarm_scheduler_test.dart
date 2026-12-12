@@ -1,9 +1,9 @@
+import 'package:flutter_test/flutter_test.dart';
 import 'package:nutrifix/core/storage/app_storage.dart';
 import 'package:nutrifix/notification/local_notification_service.dart';
 import 'package:nutrifix/view/sleep_tracker/models/sleep_alarm.dart';
 import 'package:nutrifix/view/sleep_tracker/sleep_alarm_scheduler.dart';
 import 'package:nutrifix/view/sleep_tracker/sleep_alarm_store.dart';
-import 'package:flutter_test/flutter_test.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
@@ -69,13 +69,13 @@ void main() {
   test(
       'rescheduleEnabled only schedules enabled alarms and survives '
       'per-alarm failures', () async {
-    SleepAlarmStore.resetForTest();
+    SleepAlarmStore.instance.resetForTest();
     await AppStorage().erase();
     addTearDown(() {
-      SleepAlarmStore.resetForTest();
+      SleepAlarmStore.instance.resetForTest();
     });
-    await SleepAlarmStore.load();
-    await SleepAlarmStore.add(
+    await SleepAlarmStore.instance.load();
+    await SleepAlarmStore.instance.add(
       SleepAlarm(
         id: 1,
         bedHour: 21,
@@ -84,7 +84,7 @@ void main() {
         wakeMinute: 0,
       ),
     );
-    await SleepAlarmStore.add(
+    await SleepAlarmStore.instance.add(
       SleepAlarm(
         id: 2,
         bedHour: 22,

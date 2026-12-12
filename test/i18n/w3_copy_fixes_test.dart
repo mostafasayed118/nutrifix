@@ -1,10 +1,9 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:nutrifix/l10n/app_localizations_ar.dart';
 import 'package:nutrifix/l10n/app_localizations_en.dart';
-import 'package:flutter_test/flutter_test.dart';
 
 Map<String, dynamic> _enArb() =>
     jsonDecode(File('lib/l10n/app_en.arb').readAsStringSync())
@@ -24,8 +23,9 @@ void main() {
     expect(en.aiWorkoutNoPlanGenerated, isNot(en.aiMealNoPlanGenerated));
     expect(en.aiWorkoutNoPlanGenerated, contains('workout'));
 
-    expect(AppStrings.whatYourGoalTitleThree, 'Lose Fat');
-    expect(AppStrings.whatYourGoalSubTitleTwo, contains('add lean\n muscle'));
+    expect(AppLocalizationsEn().whatYourGoalTitleThree, 'Lose Fat');
+    expect(AppLocalizationsEn().whatYourGoalSubTitleTwo,
+        contains('add lean\n muscle'));
   });
 
   test('Arabic values changed only where the same error existed', () {

@@ -68,6 +68,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String waterLiters(String liters) {
+    return '$liters لتر';
+  }
+
+  @override
   String get reset => 'إعادة تعيين';
 
   @override
@@ -81,6 +86,16 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get wakeUp => 'الاستيقاظ';
+
+  @override
+  String sleepBedtimeAt(String time) {
+    return 'وقت النوم $time';
+  }
+
+  @override
+  String sleepWakeUpAt(String time) {
+    return 'الاستيقاظ $time';
+  }
 
   @override
   String get repeat => 'التكرار';
@@ -1232,6 +1247,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get commonLoading => 'جارٍ التحميل';
 
   @override
+  String get commonRetry => 'إعادة المحاولة';
+
+  @override
+  String get showPassword => 'إظهار كلمة المرور';
+
+  @override
+  String get hidePassword => 'إخفاء كلمة المرور';
+
+  @override
   String get commonGuest => 'زائر';
 
   @override
@@ -1419,8 +1443,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profileAchievementHydrationDesc => 'اشرب 2.0 لتر من الماء اليوم';
 
   @override
-  String profileAchievementHydrationProgress(String liters) {
-    return '$liters من 2.0 لتر اليوم';
+  String profileAchievementHydrationProgress(String liters, String goal) {
+    return '$liters من $goal لتر اليوم';
   }
 
   @override
@@ -1992,4 +2016,69 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get hiberNoteDismiss => 'إخفاء';
+
+  @override
+  String get exerciseBrowserTitle => 'مكتبة التمارين';
+
+  @override
+  String get wgerCreditsTitle => 'حقوق بيانات التمارين';
+
+  @override
+  String get wgerCreditsBody =>
+      'التمارين والأوصاف والصور الموجودة في هذه المكتبة مصدرها WGER ‏(wger.de) ومنشورة بموجب رخصة المشاع الإبداعي: النسب للمصدر مع المشاركة بالمثل 4.0 (CC-BY-SA 4.0). النص الكامل للرخصة: creativecommons.org/licenses/by-sa/4.0';
+
+  @override
+  String get wgerCreditsContinue => 'متابعة';
+
+  @override
+  String get wgerSearchHint => 'ابحث عن تمرين';
+
+  @override
+  String get wgerNoResults => 'لا توجد تمارين مطابقة.';
+
+  @override
+  String get wgerNoImage => 'لا توجد صورة متاحة';
+
+  @override
+  String get offCreditsBody =>
+      'بيانات الطعام في بحث الوجبات مصدرها Open Food Facts ‏(world.openfoodfacts.org) ومنشورة بموجب رخصة Open Data Commons Attribution License (ODbL 1.0). النص الكامل للرخصة: opendatacommons.org/licenses/odbl';
+
+  @override
+  String get foodBarcodeHint => 'أدخل باركود أو الصقه';
+
+  @override
+  String get foodBarcodeSearch => 'بحث بالباركود';
+
+  @override
+  String get foodSearchResults => 'النتائج';
+
+  @override
+  String get foodBasisPer100g => 'لكل 100 جرام';
+
+  @override
+  String get foodBasisPerServing => 'للحصة الواحدة';
+
+  @override
+  String get foodMacroProtein => 'بروتين';
+
+  @override
+  String get foodMacroCarbs => 'كربوهيدرات';
+
+  @override
+  String get foodMacroFat => 'دهون';
+
+  @override
+  String foodKcalLine(String value, String basis) {
+    return '$value سعرة حرارية · $basis';
+  }
+
+  @override
+  String foodGramsLine(String label, String value, String basis) {
+    return '$label · $value جرام · $basis';
+  }
+
+  @override
+  String foodServingLine(String value) {
+    return 'حجم الحصة: $value';
+  }
 }

@@ -1,11 +1,11 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
+import 'package:nutrifix/core/utils/responsive.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/reminder/new_entry/new_entry_controller.dart';
 import 'package:nutrifix/widget/convert_time.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:nutrifix/core/utils/responsive.dart';
 
 class SelectTime extends ConsumerStatefulWidget {
   const SelectTime({super.key, this.initialTime});
@@ -56,25 +56,31 @@ class _SelectTimeState extends ConsumerState<SelectTime> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final double screenHeight = MediaQuery.of(context).size.height;
+    final double topPadding = screenHeight * 0.02;
+    // Keep at least 48dp for the button below the top padding; 49 leaves
+    // a 1dp tolerance for the padding subtraction.
+    final double boxHeight = screenHeight * 0.07 < 49 + topPadding
+        ? 49 + topPadding
+        : screenHeight * 0.07;
     return SizedBox(
-      height: (MediaQuery.of(context).size.height * 0.07),
+      height: boxHeight,
       width: (MediaQuery.of(context).size.width * 0.5),
       child: Padding(
-        padding:
-            EdgeInsets.only(top: (MediaQuery.of(context).size.height * 0.02)),
+        padding: EdgeInsets.only(top: topPadding),
         child: Container(
           width: (MediaQuery.of(context).size.width * 0.4),
           decoration: BoxDecoration(
-            color: AppColor.white,
+            color: context.appColors.white,
             boxShadow: [
-              BoxShadow(color: AppColor.primaryColor4, blurRadius: 4),
+              BoxShadow(color: context.appColors.primaryColor4, blurRadius: 4),
             ],
             borderRadius: BorderRadius.circular(12),
           ),
           child: TextButton(
             style: TextButton.styleFrom(
-              backgroundColor: AppColor.white,
-              shadowColor: AppColor.primaryColor4,
+              backgroundColor: context.appColors.white,
+              shadowColor: context.appColors.primaryColor4,
             ),
             onPressed: () {
               _selectTime();
@@ -84,9 +90,9 @@ class _SelectTimeState extends ConsumerState<SelectTime> {
                 _clicked == false
                     ? l10n.reminderSelectTime
                     : "${convertTime(_time.hour.toString())}:${convertTime(_time.minute.toString())}",
-                style: Theme.of(context).textTheme.titleSmall!.copyWith(
-                      color: AppColor.primaryColor4,
-                      fontFamily: AppStrings.fontFamilyBody,
+                style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      color: context.appColors.primaryColor4,
+                      fontFamily: AppConstants.fontFamilyBody,
                       fontWeight: FontWeight.w700,
                       fontSize: Responsive.of(context).resolveFontSize(13),
                     ),

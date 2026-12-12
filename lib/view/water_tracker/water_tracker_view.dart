@@ -1,9 +1,9 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nutrifix/core/controller/water_controller.dart';
+import 'package:nutrifix/core/ui/app_bar.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
-import 'package:flutter/material.dart';
-import 'package:nutrifix/core/ui/app_bar.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class WaterTrackerView extends ConsumerWidget {
   const WaterTrackerView({super.key});
@@ -15,15 +15,15 @@ class WaterTrackerView extends ConsumerWidget {
     final WaterController controller = ref.read(waterProvider.notifier);
 
     return Scaffold(
-      backgroundColor: AppColor.backgroundColor,
-      appBar: appBar(
+      backgroundColor: context.appColors.backgroundColor,
+      appBar: context.appBar(
         centerTitle: false,
         leading: IconButton(
           tooltip: l10n.back,
-          icon: Icon(Icons.arrow_back, color: AppColor.black),
+          icon: Icon(Icons.arrow_back, color: context.appColors.black),
           onPressed: () => Navigator.of(context).pop(),
         ),
-        title: appBarTitle(l10n.waterTracker, fontFamily: null),
+        title: context.appBarTitle(l10n.waterTracker, fontFamily: null),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
@@ -31,19 +31,21 @@ class WaterTrackerView extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              controller.litersText,
+              l10n.waterLiters(controller.litersValue.toStringAsFixed(1)),
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: AppColor.primaryText,
+                color: context.appColors.primaryText,
                 fontSize: 36,
                 fontWeight: FontWeight.w700,
               ),
             ),
             const SizedBox(height: 8),
             Text(
-              l10n.waterGoal('2.0'),
+              l10n.waterGoal(
+                controller.goalLitersValue.toStringAsFixed(1),
+              ),
               textAlign: TextAlign.center,
-              style: TextStyle(color: AppColor.gray, fontSize: 14),
+              style: TextStyle(color: context.appColors.gray, fontSize: 14),
             ),
             const SizedBox(height: 16),
             ClipRRect(
@@ -51,9 +53,9 @@ class WaterTrackerView extends ConsumerWidget {
               child: LinearProgressIndicator(
                 value: controller.progress,
                 minHeight: 12,
-                backgroundColor: AppColor.secondaryColor2,
+                backgroundColor: context.appColors.secondaryColor2,
                 valueColor: AlwaysStoppedAnimation<Color>(
-                  AppColor.primaryColor1,
+                  context.appColors.primaryColor1,
                 ),
               ),
             ),
@@ -62,8 +64,8 @@ class WaterTrackerView extends ConsumerWidget {
               onPressed: () =>
                   controller.addMilliliters(WaterController.glassMl),
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColor.primarySurface,
-                foregroundColor: AppColor.onPrimary,
+                backgroundColor: context.appColors.primarySurface,
+                foregroundColor: context.appColors.onPrimary,
                 minimumSize: const Size.fromHeight(50),
               ),
               child: Text(
@@ -78,8 +80,8 @@ class WaterTrackerView extends ConsumerWidget {
             ElevatedButton(
               onPressed: controller.decrementWaterIntake,
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColor.white,
-                foregroundColor: AppColor.primaryText,
+                backgroundColor: context.appColors.white,
+                foregroundColor: context.appColors.primaryText,
                 minimumSize: const Size.fromHeight(50),
               ),
               child: Text(l10n.waterRemoveGlass),
@@ -89,7 +91,7 @@ class WaterTrackerView extends ConsumerWidget {
               onPressed: controller.resetToday,
               child: Text(
                 l10n.reset,
-                style: TextStyle(color: AppColor.red),
+                style: TextStyle(color: context.appColors.red),
               ),
             ),
           ],

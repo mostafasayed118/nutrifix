@@ -1,12 +1,12 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:nutrifix/core/storage/app_storage.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nutrifix/app/app_routes.dart';
-import 'package:nutrifix/app/composition/app_dependencies.dart';
 import 'package:nutrifix/app/composition/service_providers.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
-import 'package:nutrifix/river_calories/new/views/home_view.dart' as river_home;
+import 'package:nutrifix/river_calories/features/views/home_view.dart'
+    as river_home;
 import 'package:nutrifix/view/home/home_view.dart';
 import 'package:nutrifix/view/meal_planner/meal_planner_view.dart';
 import 'package:nutrifix/view/photo_progress/photo_progress_view.dart';
@@ -15,8 +15,8 @@ import 'package:nutrifix/view/sleep_tracker/sleep_tracker_view.dart';
 import 'package:nutrifix/view/workout_tracker/workout_tracker_view.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../support/temp_storage.dart';
 import '../../support/pump_app.dart';
+import '../../support/temp_storage.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -35,10 +35,9 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
-    registerAppDependencies();
     final container = ProviderContainer();
     addTearDown(container.dispose);
-    await tester.runAsync(() => container.read(cacheHelperProvider).init());
+    await tester.runAsync(() => container.read(storageProvider).ensureReady());
 
     await tester.pumpApp(
       MaterialApp(

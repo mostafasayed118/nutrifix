@@ -1,18 +1,14 @@
-﻿import 'package:nutrifix/app/app_routes.dart';
-import 'package:nutrifix/app/composition/app_dependencies.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
+import 'package:nutrifix/l10n/app_localizations_en.dart';
 import 'package:nutrifix/view/login_and_register/login_view.dart';
 import 'package:nutrifix/view/login_and_register/register_view.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_test/flutter_test.dart';
+
 import '../../support/pump_app.dart';
 
 void main() {
-  setUp(() {
-    registerAppDependencies();
-  });
-
   testWidgets('renders the registration form', (tester) async {
     tester.view.physicalSize = const Size(800, 1600);
     tester.view.devicePixelRatio = 1.0;
@@ -29,10 +25,10 @@ void main() {
     await tester.pump();
 
     expect(tester.takeException(), isNull);
-    expect(find.text(AppStrings.createAnAccount), findsOneWidget);
-    expect(find.text(AppStrings.fulNameHint), findsOneWidget);
-    expect(find.text(AppStrings.emailHint), findsOneWidget);
-    expect(find.text(AppStrings.register), findsWidgets);
+    expect(find.text(AppLocalizationsEn().createAnAccount), findsOneWidget);
+    expect(find.text(AppLocalizationsEn().fulNameHint), findsOneWidget);
+    expect(find.text(AppLocalizationsEn().emailHint), findsOneWidget);
+    expect(find.text(AppLocalizationsEn().register), findsWidgets);
     expect(find.byType(Form), findsOneWidget);
     expect(find.byType(TextField), findsNWidgets(6));
   });
@@ -59,7 +55,8 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
 
-    await tester.tap(find.widgetWithText(TextButton, AppStrings.login));
+    await tester
+        .tap(find.widgetWithText(TextButton, AppLocalizationsEn().login));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
 

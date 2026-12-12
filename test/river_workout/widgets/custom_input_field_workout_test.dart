@@ -1,6 +1,7 @@
-import 'package:nutrifix/river_workout/new/widgets/custom_input_field_workout.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:nutrifix/widget/custom_input_field.dart';
+
 import '../../support/pump_app.dart';
 
 void main() {
@@ -15,10 +16,16 @@ void main() {
         home: Scaffold(
           body: Form(
             key: formKey,
-            child: CustomInputFieldWorkout(
+            child: CustomInputField(
               label: 'Sets',
               controller: controller,
-              iconPath: 'assets/icons/weight_scale_icon.png',
+              requireValidator: true,
+              prefix: Image.asset(
+                'assets/icons/weight_scale_icon.png',
+                width: 24,
+                height: 24,
+                fit: BoxFit.contain,
+              ),
               keyboardType: TextInputType.number,
               validator: (value) =>
                   (value == null || value.isEmpty) ? 'Required' : null,

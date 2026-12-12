@@ -1,12 +1,42 @@
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:nutrifix/core/utils/app_colors.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 import 'package:nutrifix/core/utils/responsive.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
-import 'package:flutter/material.dart';
 
-import '../core/utils/app_colors.dart';
+/// Typed data for one latest-activity row.
+class LatestActivityData {
+  const LatestActivityData({
+    this.image = '',
+    this.title = '',
+    this.time = '',
+    this.kcal,
+    this.duration,
+  });
+
+  final String image;
+  final String title;
+  final String time;
+
+  /// Calories as display text; null or `--` renders as `--`.
+  final String? kcal;
+
+  /// Duration minutes as display text; null renders as `--`.
+  final String? duration;
+
+  factory LatestActivityData.fromMap(Map<String, dynamic> map) {
+    return LatestActivityData(
+      image: map['image']?.toString() ?? '',
+      title: map['title']?.toString() ?? '',
+      time: map['time']?.toString() ?? '',
+      kcal: map['kcal']?.toString(),
+      duration: map['duration']?.toString(),
+    );
+  }
+}
 
 class LatestActivityRow extends StatelessWidget {
-  final Map wObj;
+  final LatestActivityData wObj;
   const LatestActivityRow({super.key, required this.wObj});
 
   @override
@@ -16,9 +46,10 @@ class LatestActivityRow extends StatelessWidget {
     final double titleFontSize = isSmallScreen ? 12 : 14;
     final double timeFontSize = isSmallScreen ? 10 : 12;
     final l10n = AppLocalizations.of(context);
-    final kcal = wObj["kcal"];
+    final kcal = wObj.kcal;
     // "kCal" is a standard symbol: identical in EN and AR, never translated.
-    final kcalText = (kcal == null || kcal == '--') ? '--' : '$kcal kCal';
+    final kcalText =
+        (kcal == null || kcal.isEmpty || kcal == '--') ? '--' : '$kcal kCal';
 
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 8),
@@ -26,12 +57,14 @@ class LatestActivityRow extends StatelessWidget {
         children: [
           ClipRRect(
             borderRadius: BorderRadius.circular(12),
-            child: Image.asset(
-              wObj["image"].toString(),
-              width: imageSize,
-              height: imageSize,
-              fit: BoxFit.cover,
-            ),
+            child: wObj.image.isEmpty
+                ? SizedBox(width: imageSize, height: imageSize)
+                : Image.asset(
+                    wObj.image,
+                    width: imageSize,
+                    height: imageSize,
+                    fit: BoxFit.cover,
+                  ),
           ),
           const SizedBox(width: 15),
           Expanded(
@@ -39,29 +72,29 @@ class LatestActivityRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  wObj["title"].toString(),
+                  wObj.title,
                   style: TextStyle(
-                    color: AppColor.black,
+                    color: context.appColors.black,
                     fontSize: titleFontSize,
                     fontWeight: FontWeight.w700,
-                    fontFamily: AppStrings.fontFamilyPoppins,
+                    fontFamily: AppConstants.fontFamilyPoppins,
                   ),
                 ),
                 Text(
-                  wObj["time"].toString(),
+                  wObj.time,
                   style: TextStyle(
-                    color: AppColor.gray,
+                    color: context.appColors.gray,
                     fontSize: timeFontSize,
-                    fontFamily: AppStrings.fontFamilyBody,
+                    fontFamily: AppConstants.fontFamilyBody,
                   ),
                 ),
                 Text(
                   '$kcalText | '
-                  '${l10n.workoutRowDurationMinutes(wObj["duration"]?.toString() ?? '--')}',
+                  '${l10n.workoutRowDurationMinutes(wObj.duration ?? '--')}',
                   style: TextStyle(
-                    color: AppColor.gray,
+                    color: context.appColors.gray,
                     fontSize: timeFontSize,
-                    fontFamily: AppStrings.fontFamilyBody,
+                    fontFamily: AppConstants.fontFamilyBody,
                   ),
                 ),
               ],

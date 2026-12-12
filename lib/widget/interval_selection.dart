@@ -1,12 +1,10 @@
-import 'package:nutrifix/core/constants.dart';
-import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
-import 'package:nutrifix/l10n/app_localizations.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:nutrifix/core/utils/app_colors.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 import 'package:nutrifix/core/utils/responsive.dart';
-
-import '../view/reminder/new_entry/new_entry_controller.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
+import 'package:nutrifix/view/reminder/new_entry/new_entry_controller.dart';
 
 class IntervalSelection extends ConsumerStatefulWidget {
   const IntervalSelection({super.key, this.initialInterval});
@@ -43,25 +41,27 @@ class _IntervalSelectionState extends ConsumerState<IntervalSelection> {
         children: [
           Text(
             l10n.reminderIntervalPrompt,
-            style: Theme.of(context).textTheme.titleSmall!.copyWith(
-                  color: kTextColor,
-                  fontFamily: AppStrings.fontFamilyBody,
+            style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                  color: context.appColors.gray,
+                  fontFamily: AppConstants.fontFamilyBody,
                   fontWeight: FontWeight.w600,
                   fontSize: Responsive.of(context).resolveFontSize(12),
                 ),
           ),
           DropdownButton(
-            iconEnabledColor: AppColor.primaryText,
-            dropdownColor: AppColor.white,
-            itemHeight: (MediaQuery.of(context).size.height * 0.08),
+            iconEnabledColor: context.appColors.primaryText,
+            dropdownColor: context.appColors.white,
+            itemHeight: MediaQuery.of(context).size.height * 0.08 < 48
+                ? 48
+                : MediaQuery.of(context).size.height * 0.08,
             hint: _selected == 0
                 ? Text(
                     l10n.reminderIntervalHint,
-                    style: Theme.of(context).textTheme.bodySmall!.copyWith(
-                          fontFamily: AppStrings.fontFamilyBody,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          fontFamily: AppConstants.fontFamilyBody,
                           fontWeight: FontWeight.w500,
                           fontSize: Responsive.of(context).resolveFontSize(11),
-                          color: AppColor.primaryColor4,
+                          color: context.appColors.primaryColor4,
                         ),
                   )
                 : null,
@@ -72,9 +72,9 @@ class _IntervalSelectionState extends ConsumerState<IntervalSelection> {
                 value: value,
                 child: Text(
                   value.toString(),
-                  style: Theme.of(context).textTheme.bodySmall!.copyWith(
-                        color: AppColor.primaryText,
-                        fontFamily: AppStrings.fontFamilyBody,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: context.appColors.primaryText,
+                        fontFamily: AppConstants.fontFamilyBody,
                         fontWeight: FontWeight.w700,
                         fontSize: Responsive.of(context).resolveFontSize(12),
                       ),
@@ -82,8 +82,11 @@ class _IntervalSelectionState extends ConsumerState<IntervalSelection> {
               );
             }).toList(),
             onChanged: (newVal) {
+              if (newVal == null) {
+                return;
+              }
               setState(() {
-                _selected = newVal!;
+                _selected = newVal;
                 ref.read(newEntryProvider.notifier).updateInterval(newVal);
               });
             },
@@ -92,9 +95,9 @@ class _IntervalSelectionState extends ConsumerState<IntervalSelection> {
             _selected == 1
                 ? l10n.reminderIntervalHour
                 : l10n.reminderIntervalHours,
-            style: Theme.of(context).textTheme.titleSmall!.copyWith(
-                  color: kTextColor,
-                  fontFamily: AppStrings.fontFamilyBody,
+            style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                  color: context.appColors.gray,
+                  fontFamily: AppConstants.fontFamilyBody,
                   fontWeight: FontWeight.w700,
                   fontSize: Responsive.of(context).resolveFontSize(12),
                 ),

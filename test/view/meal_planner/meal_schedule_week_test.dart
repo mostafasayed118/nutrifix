@@ -1,14 +1,14 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/meal_planner/meal_schedule_store.dart';
 import 'package:nutrifix/view/meal_planner/meal_schedule_view.dart';
 import 'package:nutrifix/view/meal_planner/models/meal_schedule_entry.dart';
 import 'package:nutrifix/widget/week_date_strip.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:nutrifix/core/storage/app_storage.dart';
 
-import '../../support/temp_storage.dart';
 import '../../support/pump_app.dart';
+import '../../support/temp_storage.dart';
 
 const String _cellKeyPrefix = 'week-day-';
 
@@ -59,15 +59,15 @@ void main() {
   });
 
   setUp(() async {
-    MealScheduleStore.resetForTest();
+    MealScheduleStore.instance.resetForTest();
     await AppStorage().erase();
   });
 
-  tearDown(MealScheduleStore.resetForTest);
+  tearDown(MealScheduleStore.instance.resetForTest);
 
   testWidgets('the week strip renders the Sunday-first week of today',
       (tester) async {
-    await tester.runAsync(MealScheduleStore.load);
+    await tester.runAsync(MealScheduleStore.instance.load);
 
     await _pumpMealSchedule(tester);
 
@@ -101,7 +101,7 @@ void main() {
     final yesterday = DateTime(now.year, now.month, now.day - 1);
 
     await tester.runAsync(() async {
-      await MealScheduleStore.add(
+      await MealScheduleStore.instance.add(
         MealScheduleEntry(
           id: 1,
           date: now,
@@ -110,7 +110,7 @@ void main() {
           calories: 250,
         ),
       );
-      await MealScheduleStore.add(
+      await MealScheduleStore.instance.add(
         MealScheduleEntry(
           id: 2,
           date: yesterday,
@@ -145,7 +145,7 @@ void main() {
     }
 
     await tester.runAsync(() async {
-      await MealScheduleStore.add(
+      await MealScheduleStore.instance.add(
         MealScheduleEntry(
           id: 1,
           date: now,
@@ -154,7 +154,7 @@ void main() {
           calories: 250,
         ),
       );
-      await MealScheduleStore.add(
+      await MealScheduleStore.instance.add(
         MealScheduleEntry(
           id: 2,
           date: otherDay,

@@ -1,13 +1,13 @@
 import 'dart:convert';
 
-import 'package:nutrifix/core/utils/app_logger.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:nutrifix/core/utils/app_logger.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
+import 'package:nutrifix/notification/local_notification_service.dart';
+import 'package:nutrifix/view/sleep_tracker/models/sleep_alarm.dart';
+import 'package:nutrifix/view/sleep_tracker/sleep_alarm_store.dart';
 import 'package:timezone/timezone.dart' as tz;
-
-import '../../notification/local_notification_service.dart';
-import 'models/sleep_alarm.dart';
-import 'sleep_alarm_store.dart';
 
 class SleepAlarmPermissionException implements Exception {
   const SleepAlarmPermissionException();
@@ -108,7 +108,8 @@ class SleepAlarmScheduler {
     return occurrence;
   }
 
-  static Future<void> schedule(SleepAlarm alarm) async {
+  static Future<void> schedule(SleepAlarm alarm,
+      [AppLocalizations? l10n]) async {
     final override = scheduleOverride;
     if (override != null) {
       return override(alarm);
@@ -126,8 +127,9 @@ class SleepAlarmScheduler {
         final wakeId = notificationId(alarm, dayIndex, wake: true);
         await _scheduleOne(
           bedId,
-          'Bedtime',
-          'Bedtime at ${alarm.bedTimeLabel}',
+          l10n?.bedtime ?? 'Bedtime',
+          l10n?.sleepBedtimeAt(alarm.bedTimeLabel) ??
+              'Bedtime at ${alarm.bedTimeLabel}',
           nextForDay(now, weekday, alarm.bedHour, alarm.bedMinute),
           alarm,
           kind: 'sleep_bedtime',
@@ -135,8 +137,9 @@ class SleepAlarmScheduler {
         scheduledIds.add(bedId);
         await _scheduleOne(
           wakeId,
-          'Wake up',
-          'Wake up at ${alarm.wakeTimeLabel}',
+          l10n?.wakeUp ?? 'Wake up',
+          l10n?.sleepWakeUpAt(alarm.wakeTimeLabel) ??
+              'Wake up at ${alarm.wakeTimeLabel}',
           nextForDay(now, weekday, alarm.wakeHour, alarm.wakeMinute),
           alarm,
           kind: 'sleep_wake',
@@ -162,10 +165,14 @@ class SleepAlarmScheduler {
       return override(alarm);
     }
     for (final dayIndex in _dayIndexes(alarm)) {
-      await LocalNotificationService.flutterLocalNotificationsPlugin
-          .cancel(id: notificationId(alarm, dayIndex, wake: false));
-      await LocalNotificationService.flutterLocalNotificationsPlugin
-          .cancel(id: notificationId(alarm, dayIndex, wake: true));
+      for (final wake in const <bool>[false, true]) {
+        try {
+          await LocalNotificationService.flutterLocalNotificationsPlugin
+              .cancel(id: notificationId(alarm, dayIndex, wake: wake));
+        } catch (error) {
+          AppLogger.error('SleepAlarmScheduler.cancel', error);
+        }
+      }
     }
   }
 
@@ -180,8 +187,8 @@ class SleepAlarmScheduler {
   /// Re-schedules every enabled alarm, e.g. at app start after a timezone
   /// change. A failure for one alarm is logged and does not stop the rest.
   static Future<void> rescheduleEnabled() async {
-    await SleepAlarmStore.load();
-    for (final alarm in SleepAlarmStore.alarms) {
+    await SleepAlarmStore.instance.load();
+    for (final alarm in SleepAlarmStore.instance.alarms) {
       if (!alarm.enabled) {
         continue;
       }

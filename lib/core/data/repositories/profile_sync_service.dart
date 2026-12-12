@@ -1,5 +1,6 @@
-import '../../settings/local_profile.dart';
-import 'user_profile_repository.dart';
+import 'package:nutrifix/core/data/repositories/user_profile_repository.dart';
+import 'package:nutrifix/core/settings/local_profile.dart';
+import 'package:nutrifix/core/utils/app_logger.dart';
 
 enum ProfileSyncOutcome {
   noSignedInUser,
@@ -130,7 +131,8 @@ class ProfileSyncService {
     try {
       remote =
           await _repository.fetchProfileForUid(uid).timeout(_remoteTimeout);
-    } catch (_) {
+    } catch (error) {
+      AppLogger.error('ProfileSyncService.sync fetch', error);
       return ProfileSyncResult(
         outcome: ProfileSyncOutcome.failed,
         uid: uid,

@@ -26,11 +26,35 @@
       }
     }
   },
+  "waterLiters": "{liters} Liters",
+  "@waterLiters": {
+    "placeholders": {
+      "liters": {
+        "type": "String"
+      }
+    }
+  },
   "reset": "Reset",
   "sleepAlarms": "Sleep Alarms",
   "noSleepAlarms": "No sleep alarms yet",
   "bedtime": "Bedtime",
   "wakeUp": "Wake up",
+  "sleepBedtimeAt": "Bedtime at {time}",
+  "@sleepBedtimeAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "sleepWakeUpAt": "Wake up at {time}",
+  "@sleepWakeUpAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "repeat": "Repeat",
   "save": "Save",
   "delete": "Delete",
@@ -572,6 +596,9 @@
   "commonError": "Error",
   "commonSuccess": "Success",
   "commonLoading": "Loading",
+  "commonRetry": "Retry",
+  "showPassword": "Show password",
+  "hidePassword": "Hide password",
   "commonGuest": "Guest",
   "aiMealHomeTitle": "Meal Plan Generator",
   "aiMealFormTitle": "Meal Plan Form",
@@ -647,10 +674,13 @@
   "profileAchievementLocked": "Locked",
   "profileAchievementHydration": "Hydration",
   "profileAchievementHydrationDesc": "Drink 2.0 L of water today",
-  "profileAchievementHydrationProgress": "{liters} of 2.0 L today",
+  "profileAchievementHydrationProgress": "{liters} of {goal} L today",
   "@profileAchievementHydrationProgress": {
     "placeholders": {
       "liters": {
+        "type": "String"
+      },
+      "goal": {
         "type": "String"
       }
     }
@@ -916,5 +946,54 @@
   "hiberNoteTitle": "Reminders can arrive late on this phone",
   "hiberNoteBody": "Allow NutriFix to run in the background from battery settings or Phone Master.",
   "hiberNoteOpenSettings": "Open settings",
-  "hiberNoteDismiss": "Dismiss"
+  "hiberNoteDismiss": "Dismiss",
+  "exerciseBrowserTitle": "Exercise Library",
+  "wgerCreditsTitle": "Exercise Data Credits",
+  "wgerCreditsBody": "The exercises, descriptions and images in this library come from WGER (wger.de) and are shared under the Creative Commons Attribution-ShareAlike 4.0 license (CC-BY-SA 4.0). Full license text: creativecommons.org/licenses/by-sa/4.0",
+  "wgerCreditsContinue": "Continue",
+  "wgerSearchHint": "Search exercises",
+  "wgerNoResults": "No exercises found.",
+  "wgerNoImage": "No image available",
+  "offCreditsBody": "Food data in meal search comes from Open Food Facts (world.openfoodfacts.org) and is shared under the Open Data Commons Attribution License (ODbL 1.0). Full license text: opendatacommons.org/licenses/odbl",
+  "foodBarcodeHint": "Enter or paste a barcode",
+  "foodBarcodeSearch": "Search barcode",
+  "foodSearchResults": "Results",
+  "foodBasisPer100g": "per 100 g",
+  "foodBasisPerServing": "per serving",
+  "foodMacroProtein": "Protein",
+  "foodMacroCarbs": "Carbohydrates",
+  "foodMacroFat": "Fat",
+  "foodKcalLine": "{value} kcal · {basis}",
+  "@foodKcalLine": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "basis": {
+        "type": "String"
+      }
+    }
+  },
+  "foodGramsLine": "{label} · {value} g · {basis}",
+  "@foodGramsLine": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      },
+      "basis": {
+        "type": "String"
+      }
+    }
+  },
+  "foodServingLine": "Serving size: {value}",
+  "@foodServingLine": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  }
 }

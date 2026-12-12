@@ -1,13 +1,13 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/sleep_tracker/models/sleep_alarm.dart';
 import 'package:nutrifix/view/sleep_tracker/sleep_alarm_store.dart';
 import 'package:nutrifix/view/sleep_tracker/sleep_schedule_view.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:nutrifix/core/storage/app_storage.dart';
 
-import '../../support/temp_storage.dart';
 import '../../support/pump_app.dart';
+import '../../support/temp_storage.dart';
 
 void main() {
   setUpAll(() async {
@@ -15,7 +15,7 @@ void main() {
   });
 
   setUp(() async {
-    SleepAlarmStore.resetForTest();
+    SleepAlarmStore.instance.resetForTest();
     await AppStorage().erase();
   });
 
@@ -25,7 +25,7 @@ void main() {
     tester.view.physicalSize = const Size(800, 1200);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
-    await tester.runAsync(SleepAlarmStore.load);
+    await tester.runAsync(SleepAlarmStore.instance.load);
 
     await tester.pumpApp(
       const MaterialApp(
@@ -48,8 +48,8 @@ void main() {
     tester.view.physicalSize = const Size(800, 1200);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
-    await tester.runAsync(SleepAlarmStore.load);
-    await SleepAlarmStore.add(
+    await tester.runAsync(SleepAlarmStore.instance.load);
+    await SleepAlarmStore.instance.add(
       SleepAlarm(
         id: 1,
         bedHour: 21,
@@ -82,8 +82,8 @@ void main() {
     tester.view.physicalSize = const Size(800, 1200);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
-    await tester.runAsync(SleepAlarmStore.load);
-    await SleepAlarmStore.add(
+    await tester.runAsync(SleepAlarmStore.instance.load);
+    await SleepAlarmStore.instance.add(
       SleepAlarm(
         id: 1,
         bedHour: 22,
@@ -116,8 +116,8 @@ void main() {
     tester.view.physicalSize = const Size(800, 1200);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
-    await tester.runAsync(SleepAlarmStore.load);
-    await SleepAlarmStore.add(
+    await tester.runAsync(SleepAlarmStore.instance.load);
+    await SleepAlarmStore.instance.add(
       SleepAlarm(
         id: 1,
         bedHour: 21,
@@ -152,8 +152,8 @@ void main() {
     tester.view.physicalSize = const Size(800, 1200);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
-    await tester.runAsync(SleepAlarmStore.load);
-    await SleepAlarmStore.add(
+    await tester.runAsync(SleepAlarmStore.instance.load);
+    await SleepAlarmStore.instance.add(
       SleepAlarm(
         id: 1,
         bedHour: 22,
@@ -186,8 +186,8 @@ void main() {
     addTearDown(tester.view.reset);
     final now = DateTime.now();
     final tomorrow = DateTime(now.year, now.month, now.day + 1);
-    await tester.runAsync(SleepAlarmStore.load);
-    await SleepAlarmStore.add(
+    await tester.runAsync(SleepAlarmStore.instance.load);
+    await SleepAlarmStore.instance.add(
       SleepAlarm(
         id: 1,
         bedHour: 21,
@@ -197,7 +197,7 @@ void main() {
         days: [now.weekday],
       ),
     );
-    await SleepAlarmStore.add(
+    await SleepAlarmStore.instance.add(
       SleepAlarm(
         id: 2,
         bedHour: 23,

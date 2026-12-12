@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nutrifix/core/settings/theme_controller.dart';
 import 'package:nutrifix/core/storage/app_storage.dart';
-import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -12,28 +11,23 @@ void main() {
     SharedPreferences.setMockInitialValues(<String, Object>{});
     AppStorage.resetForTests();
     ThemeController.resetForTest();
-    AppColor.isDark = false;
   });
 
   tearDown(() {
     ThemeController.resetForTest();
-    AppColor.isDark = false;
   });
 
-  test('setDark flips the palette flag and the reactive flag', () async {
+  test('setDark flips the reactive flag', () async {
     final container = ProviderContainer.test();
 
-    expect(AppColor.isDark, isFalse);
     expect(container.read(themeProvider).isDark, isFalse);
 
     await container.read(themeProvider.notifier).setDark(true);
 
-    expect(AppColor.isDark, isTrue);
     expect(container.read(themeProvider).isDark, isTrue);
 
     await container.read(themeProvider.notifier).setDark(false);
 
-    expect(AppColor.isDark, isFalse);
     expect(container.read(themeProvider).isDark, isFalse);
   });
 
@@ -47,7 +41,6 @@ void main() {
     await second.read(themeProvider.notifier).init();
 
     expect(second.read(themeProvider).isDark, isTrue);
-    expect(AppColor.isDark, isTrue);
   });
 
   test('a fresh controller starts in light mode', () async {
@@ -55,6 +48,5 @@ void main() {
     await container.read(themeProvider.notifier).init();
 
     expect(container.read(themeProvider).isDark, isFalse);
-    expect(AppColor.isDark, isFalse);
   });
 }

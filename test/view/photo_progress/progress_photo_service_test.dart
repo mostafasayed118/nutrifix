@@ -1,14 +1,14 @@
 import 'dart:io';
 
-import 'package:nutrifix/core/storage/app_storage.dart';
-import 'package:nutrifix/view/photo_progress/progress_photo_service.dart';
-import 'package:nutrifix/view/photo_progress/progress_photo_store.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 // The platform interface is what the fake below implements; it arrives
 // transitively through image_picker, which this test does not import.
 // ignore: depend_on_referenced_packages
 import 'package:image_picker_platform_interface/image_picker_platform_interface.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
+import 'package:nutrifix/view/photo_progress/progress_photo_service.dart';
+import 'package:nutrifix/view/photo_progress/progress_photo_store.dart';
 
 import '../../support/temp_storage.dart';
 
@@ -61,15 +61,15 @@ void main() {
   });
 
   setUp(() async {
-    ProgressPhotoStore.resetForTest();
+    ProgressPhotoStore.instance.resetForTest();
     await AppStorage().erase();
     platform = _FakePickerPlatform();
     ImagePickerPlatform.instance = platform;
   });
 
   tearDown(() {
-    ProgressPhotoStore.resetForTest();
-    ProgressPhotoService.persistPhoto = ProgressPhotoStore.add;
+    ProgressPhotoStore.instance.resetForTest();
+    ProgressPhotoService.persistPhoto = ProgressPhotoStore.instance.add;
   });
 
   test('a cancelled pick returns null', () async {

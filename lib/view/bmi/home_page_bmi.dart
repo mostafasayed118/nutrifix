@@ -1,18 +1,16 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/core/controller/bmi_controller.dart';
 import 'package:nutrifix/core/settings/local_profile.dart';
+import 'package:nutrifix/core/ui/app_bar.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
-import 'package:nutrifix/view/main_tab/select_view.dart';
 import 'package:nutrifix/widget/age_selector.dart';
 import 'package:nutrifix/widget/height_selector.dart';
 import 'package:nutrifix/widget/primary_button.dart';
 import 'package:nutrifix/widget/react_button.dart';
 import 'package:nutrifix/widget/weight_selector.dart';
-import 'package:flutter/material.dart';
-import 'package:nutrifix/core/ui/app_bar.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class HomePageBmi extends ConsumerWidget {
   const HomePageBmi({super.key});
@@ -27,7 +25,7 @@ class HomePageBmi extends ConsumerWidget {
         LocalProfile.read()['fullName']?.toString().trim() ?? '';
 
     return Scaffold(
-      appBar: appBar(
+      appBar: context.appBar(
         leading: appBarBackButton(
           margin: const EdgeInsets.all(10),
           screenWidth: screenWidth,
@@ -35,15 +33,13 @@ class HomePageBmi extends ConsumerWidget {
             Navigator.pop(context);
           },
         ),
-        title: appBarTitle(AppStrings.titleBmi, fontSize: screenWidth * 0.05),
+        title: context.appBarTitle(AppLocalizations.of(context).titleBmi,
+            fontSize: screenWidth * 0.05),
         actions: [
           appBarMoreButton(
             screenWidth: screenWidth,
             onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => const SelectView()),
-              );
+              AppRoutes.navigateToSelectView(context);
             },
           ),
         ],
@@ -68,7 +64,8 @@ class HomePageBmi extends ConsumerWidget {
                           Text(
                             l10n.bmiWelcome,
                             style: TextStyle(
-                                color: AppColor.gray.withValues(alpha: 0.9)),
+                                color: context.appColors.gray
+                                    .withValues(alpha: 0.9)),
                           ),
                         ],
                       ),
@@ -80,7 +77,7 @@ class HomePageBmi extends ConsumerWidget {
                               style: TextStyle(
                                 fontSize: 30,
                                 fontWeight: FontWeight.bold,
-                                color: AppColor.primaryText,
+                                color: context.appColors.primaryText,
                               ),
                             ),
                           ],
@@ -90,20 +87,24 @@ class HomePageBmi extends ConsumerWidget {
                         children: [
                           PrimaryButton(
                             onPress: () {
-                              bmiConroller.genderHandle(AppStrings.male);
+                              bmiConroller.genderHandle(
+                                  AppLocalizations.of(context).male);
                             },
                             icon: Icons.male,
-                            btnName: AppStrings.male,
-                            selected: bmi.gender == AppStrings.male,
+                            btnName: AppLocalizations.of(context).male,
+                            selected:
+                                bmi.gender == AppLocalizations.of(context).male,
                           ),
                           const SizedBox(width: 20),
                           PrimaryButton(
                             onPress: () {
-                              bmiConroller.genderHandle(AppStrings.female);
+                              bmiConroller.genderHandle(
+                                  AppLocalizations.of(context).female);
                             },
                             icon: Icons.female,
-                            btnName: AppStrings.female,
-                            selected: bmi.gender == AppStrings.female,
+                            btnName: AppLocalizations.of(context).female,
+                            selected: bmi.gender ==
+                                AppLocalizations.of(context).female,
                           ),
                         ],
                       ),
@@ -126,14 +127,14 @@ class HomePageBmi extends ConsumerWidget {
                                         '${l10n.weight} ',
                                         style: TextStyle(
                                           fontSize: 15,
-                                          color: AppColor.black,
+                                          color: context.appColors.black,
                                         ),
                                       ),
                                       Text(
                                         '(${l10n.kg})',
                                         style: TextStyle(
                                           fontSize: 15,
-                                          color: AppColor.gray,
+                                          color: context.appColors.gray,
                                         ),
                                       ),
                                     ],
@@ -146,7 +147,7 @@ class HomePageBmi extends ConsumerWidget {
                                         l10n.age,
                                         style: TextStyle(
                                           fontSize: 15,
-                                          color: AppColor.black,
+                                          color: context.appColors.black,
                                         ),
                                       ),
                                     ],
@@ -164,7 +165,7 @@ class HomePageBmi extends ConsumerWidget {
                           bmiConroller.calculatorBMI();
                           AppRoutes.navigate(context, AppRoutes.bmiResult);
                         },
-                        btnName: AppStrings.calculate,
+                        btnName: AppLocalizations.of(context).calculate,
                         icon: Icons.done_all_rounded,
                       ),
                     ],

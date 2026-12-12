@@ -1,7 +1,8 @@
-import 'package:nutrifix/view/sleep_tracker/models/sleep_alarm.dart';
-import 'package:nutrifix/view/sleep_tracker/sleep_alarm_store.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nutrifix/core/storage/app_storage.dart';
+import 'package:nutrifix/view/sleep_tracker/models/sleep_alarm.dart';
+import 'package:nutrifix/view/sleep_tracker/sleep_alarm_repository.dart';
+import 'package:nutrifix/view/sleep_tracker/sleep_alarm_store.dart';
 
 import '../../support/temp_storage.dart';
 
@@ -11,15 +12,15 @@ void main() {
   });
 
   setUp(() async {
-    SleepAlarmStore.resetForTest();
+    SleepAlarmStore.instance.resetForTest();
     await AppStorage().erase();
   });
-  tearDown(SleepAlarmStore.resetForTest);
+  tearDown(SleepAlarmStore.instance.resetForTest);
 
   group('SleepAlarmStore', () {
     test('a corrupt stored item is skipped without blocking valid entries',
         () async {
-      await AppStorage().write(SleepAlarmStore.storageKey, <Object>[
+      await AppStorage().write(SleepAlarmRepository.defaultStorageKey, <Object>[
         <String, Object>{'id': 'broken'},
         <String, Object>{
           'id': 2,
@@ -32,10 +33,11 @@ void main() {
         },
       ]);
 
-      await SleepAlarmStore.load();
+      await SleepAlarmStore.instance.load();
 
-      expect(SleepAlarmStore.alarms.map((alarm) => alarm.id), <int>[2]);
-      expect(SleepAlarmStore.nextId, 3);
+      expect(
+          SleepAlarmStore.instance.alarms.map((alarm) => alarm.id), <int>[2]);
+      expect(SleepAlarmStore.instance.nextId, 3);
     });
   });
 
@@ -107,21 +109,21 @@ void main() {
 
   group('SleepAlarmStore', () {
     test('nextId starts at 1 and advances past the highest id', () async {
-      await SleepAlarmStore.load();
-      expect(SleepAlarmStore.nextId, 1);
+      await SleepAlarmStore.instance.load();
+      expect(SleepAlarmStore.instance.nextId, 1);
 
-      await SleepAlarmStore.add(
+      await SleepAlarmStore.instance.add(
         SleepAlarm(
-          id: SleepAlarmStore.nextId,
+          id: SleepAlarmStore.instance.nextId,
           bedHour: 22,
           bedMinute: 0,
           wakeHour: 6,
           wakeMinute: 0,
         ),
       );
-      expect(SleepAlarmStore.nextId, 2);
+      expect(SleepAlarmStore.instance.nextId, 2);
 
-      await SleepAlarmStore.add(
+      await SleepAlarmStore.instance.add(
         SleepAlarm(
           id: 10,
           bedHour: 22,
@@ -130,11 +132,11 @@ void main() {
           wakeMinute: 0,
         ),
       );
-      expect(SleepAlarmStore.nextId, 11);
+      expect(SleepAlarmStore.instance.nextId, 11);
     });
 
     test('add, update and remove keep the in-memory list in sync', () async {
-      await SleepAlarmStore.load();
+      await SleepAlarmStore.instance.load();
       final alarm = SleepAlarm(
         id: 1,
         bedHour: 22,
@@ -143,19 +145,19 @@ void main() {
         wakeMinute: 0,
       );
 
-      await SleepAlarmStore.add(alarm);
-      expect(SleepAlarmStore.alarms.single.id, 1);
+      await SleepAlarmStore.instance.add(alarm);
+      expect(SleepAlarmStore.instance.alarms.single.id, 1);
 
-      await SleepAlarmStore.update(alarm.copyWith(enabled: false));
-      expect(SleepAlarmStore.alarms.single.enabled, isFalse);
+      await SleepAlarmStore.instance.update(alarm.copyWith(enabled: false));
+      expect(SleepAlarmStore.instance.alarms.single.enabled, isFalse);
 
-      await SleepAlarmStore.remove(1);
-      expect(SleepAlarmStore.alarms, isEmpty);
+      await SleepAlarmStore.instance.remove(1);
+      expect(SleepAlarmStore.instance.alarms, isEmpty);
     });
 
     test('a failed write restores the list and nextId and rethrows', () async {
-      await SleepAlarmStore.load();
-      await SleepAlarmStore.add(
+      await SleepAlarmStore.instance.load();
+      await SleepAlarmStore.instance.add(
         SleepAlarm(
           id: 1,
           bedHour: 22,
@@ -165,7 +167,7 @@ void main() {
         ),
       );
 
-      SleepAlarmStore.writeOverride = (key, value) async {
+      SleepAlarmStore.instance.writeOverride = (key, value) async {
         // Mirrors `AppStorage.write`: the container map is filled before the
         // flush can fail.
         AppStorage().writeInMemory(key, value);
@@ -173,13 +175,14 @@ void main() {
       };
 
       void expectSeededStorage() {
-        final stored = AppStorage().read<List>(SleepAlarmStore.storageKey);
+        final stored =
+            AppStorage().read<List>(SleepAlarmRepository.defaultStorageKey);
         expect(stored, hasLength(1));
         expect((stored!.single as Map)['bedHour'], 22);
       }
 
       await expectLater(
-        SleepAlarmStore.add(
+        SleepAlarmStore.instance.add(
           SleepAlarm(
             id: 2,
             bedHour: 21,
@@ -190,12 +193,13 @@ void main() {
         ),
         throwsStateError,
       );
-      expect(SleepAlarmStore.alarms.map((alarm) => alarm.id), <int>[1]);
-      expect(SleepAlarmStore.nextId, 2);
+      expect(
+          SleepAlarmStore.instance.alarms.map((alarm) => alarm.id), <int>[1]);
+      expect(SleepAlarmStore.instance.nextId, 2);
       expectSeededStorage();
 
       await expectLater(
-        SleepAlarmStore.update(
+        SleepAlarmStore.instance.update(
           SleepAlarm(
             id: 1,
             bedHour: 22,
@@ -207,16 +211,17 @@ void main() {
         ),
         throwsStateError,
       );
-      expect(SleepAlarmStore.alarms.single.enabled, isTrue);
-      expect(SleepAlarmStore.nextId, 2);
+      expect(SleepAlarmStore.instance.alarms.single.enabled, isTrue);
+      expect(SleepAlarmStore.instance.nextId, 2);
       expectSeededStorage();
 
       await expectLater(
-        SleepAlarmStore.remove(1),
+        SleepAlarmStore.instance.remove(1),
         throwsStateError,
       );
-      expect(SleepAlarmStore.alarms.map((alarm) => alarm.id), <int>[1]);
-      expect(SleepAlarmStore.nextId, 2);
+      expect(
+          SleepAlarmStore.instance.alarms.map((alarm) => alarm.id), <int>[1]);
+      expect(SleepAlarmStore.instance.nextId, 2);
       expectSeededStorage();
     });
   });

@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:nutrifix/core/utils/app_logger.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:nutrifix/core/storage/app_storage.dart';
+import 'package:nutrifix/app/composition/service_providers.dart';
+import 'package:nutrifix/core/utils/app_logger.dart';
 
 /// Supplies the local civil date used for the daily bucket. Tests override it
 /// to walk across midnight without waiting for one.
@@ -66,17 +66,23 @@ class WaterController extends Notifier<WaterState> {
 
   String get litersText => '${(totalMl / 1000).toStringAsFixed(1)} Liters';
 
+  /// The intake in liters for the localized `waterLiters` template.
+  double get litersValue => totalMl / 1000;
+
+  /// The daily goal in liters for the localized goal templates.
+  double get goalLitersValue => dailyGoalMl / 1000;
+
   int get _glassesToday => state.date == _todayKey ? state.glasses : 0;
 
   Future<void> _loadToday() async {
     try {
-      _storageReady = await AppStorage().initStorage;
+      _storageReady = await ref.read(storageProvider).ensureReady();
       if (!_storageReady || !ref.mounted) {
         return;
       }
       final String today = _todayKey;
       final int current = _glassesToday;
-      final dynamic stored = AppStorage().read(today);
+      final dynamic stored = ref.read(storageProvider).read(today);
       if (!ref.mounted) {
         return;
       }
@@ -147,7 +153,7 @@ class WaterController extends Notifier<WaterState> {
 
   Future<void> _writeToday(String key, int value) async {
     try {
-      await AppStorage().write(key, value);
+      await ref.read(storageProvider).write(key, value);
     } catch (error) {
       AppLogger.error('WaterController._saveToday', error);
     }

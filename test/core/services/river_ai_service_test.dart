@@ -3,11 +3,11 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:dio/dio.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:nutrifix/core/models/river_ai_model.dart';
 import 'package:nutrifix/core/services/river_ai_service.dart';
 import 'package:nutrifix/core/settings/ai_model_store.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:image_picker/image_picker.dart';
 
 /// A proxy endpoint that satisfies the https guard.
 const String _baseUrl = 'https://proxy.example/v1/chat/completions';

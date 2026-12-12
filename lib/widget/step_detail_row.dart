@@ -1,14 +1,26 @@
 import 'package:dotted_dashed_line/dotted_dashed_line.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:nutrifix/core/utils/app_colors.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 import 'package:nutrifix/core/utils/responsive.dart';
-import 'package:flutter/material.dart';
 
-import '../core/utils/app_colors.dart';
+/// One numbered "how to do it" step.
+class ExerciseStep {
+  const ExerciseStep({
+    required this.number,
+    required this.title,
+    required this.detail,
+  });
+
+  final String number;
+  final String title;
+  final String detail;
+}
 
 class StepDetailRow extends StatelessWidget {
-  final Map sObj;
+  final ExerciseStep step;
   final bool isLast;
-  const StepDetailRow({super.key, required this.sObj, this.isLast = false});
+  const StepDetailRow({super.key, required this.step, this.isLast = false});
 
   @override
   Widget build(BuildContext context) {
@@ -20,9 +32,9 @@ class StepDetailRow extends StatelessWidget {
         SizedBox(
           width: isSmallScreen ? 20 : 25,
           child: Text(
-            sObj["no"].toString(),
+            step.number,
             style: TextStyle(
-              color: AppColor.primaryText,
+              color: context.appColors.primaryText,
               fontSize: isSmallScreen ? 14 : 16,
             ),
           ),
@@ -35,7 +47,7 @@ class StepDetailRow extends StatelessWidget {
               width: isSmallScreen ? 16 : 20,
               height: isSmallScreen ? 16 : 20,
               decoration: BoxDecoration(
-                color: AppColor.primaryColor1,
+                color: context.appColors.primaryColor1,
                 borderRadius: BorderRadius.circular(isSmallScreen ? 8 : 10),
               ),
               alignment: Alignment.center,
@@ -43,7 +55,7 @@ class StepDetailRow extends StatelessWidget {
                 width: isSmallScreen ? 14 : 18,
                 height: isSmallScreen ? 14 : 18,
                 decoration: BoxDecoration(
-                  border: Border.all(color: AppColor.white, width: 2),
+                  border: Border.all(color: context.appColors.white, width: 2),
                   borderRadius: BorderRadius.circular(isSmallScreen ? 7 : 9),
                 ),
               ),
@@ -52,7 +64,7 @@ class StepDetailRow extends StatelessWidget {
               DottedDashedLine(
                 height: isSmallScreen ? 60 : 80,
                 width: 0,
-                dashColor: AppColor.primaryColor1,
+                dashColor: context.appColors.primaryColor1,
                 axis: Axis.vertical,
               ),
           ],
@@ -64,19 +76,19 @@ class StepDetailRow extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                sObj["title"].toString(),
+                step.title,
                 style: TextStyle(
-                  color: AppColor.black,
+                  color: context.appColors.black,
                   fontSize: isSmallScreen ? 14 : 16,
-                  fontFamily: AppStrings.fontFamilyPoppins,
+                  fontFamily: AppConstants.fontFamilyPoppins,
                   fontWeight: FontWeight.w600,
                 ),
               ),
               const SizedBox(height: 4),
               Text(
-                sObj["detail"].toString(),
+                step.detail,
                 style: TextStyle(
-                  color: AppColor.gray,
+                  color: context.appColors.gray,
                   fontSize: isSmallScreen ? 11 : 13,
                   fontWeight: FontWeight.w500,
                 ),

@@ -1,30 +1,31 @@
 import 'package:carousel_slider/carousel_slider.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/l10n/app_localizations_en.dart';
-import 'package:nutrifix/river_meal/new/views/meal_plan_result.dart';
+import 'package:nutrifix/river_meal/features/views/meal_plan_result.dart';
 import 'package:nutrifix/view/login_and_register/what_your_goal_view.dart';
 import 'package:nutrifix/view/meal_planner/meal_food_details_view.dart';
 import 'package:nutrifix/view/meal_planner/meal_schedule_store.dart';
 import 'package:nutrifix/view/meal_planner/meal_schedule_view.dart';
+import 'package:nutrifix/view/meal_planner/models/meal_catalog_item.dart';
+import 'package:nutrifix/view/workout_tracker/models/workout_detail_data.dart';
 import 'package:nutrifix/view/workout_tracker/workout_detail_view.dart';
 import 'package:nutrifix/widget/meal_category_cell.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:nutrifix/core/storage/app_storage.dart';
 
-import '../support/temp_storage.dart';
 import '../support/pump_app.dart';
+import '../support/temp_storage.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUpAll(() => initIsolatedAppStorage('w3_copy_rendering'));
   setUp(() async {
-    MealScheduleStore.resetForTest();
+    MealScheduleStore.instance.resetForTest();
     await AppStorage().erase();
   });
-  tearDown(MealScheduleStore.resetForTest);
+  tearDown(MealScheduleStore.instance.resetForTest);
 
   testWidgets('meal result empty state reads No meal plan generated',
       (tester) async {
@@ -84,14 +85,14 @@ void main() {
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: [Locale('en'), Locale('ar')],
         home: WorkoutDetailView(
-          dObj: {
-            'name': 'Full Body Workout',
-            'exercises': '3 Sets',
-            'time': '30 mins',
-            'calories': 230,
-            'schedule': 'Today, 07:00 PM',
-            'difficulty': 'Beginner',
-          },
+          dObj: WorkoutDetailData(
+            title: 'Full Body Workout',
+            exercisesLabel: '3 Sets',
+            time: '30 mins',
+            calories: 230,
+            schedule: 'Today, 07:00 PM',
+            difficulty: 'Beginner',
+          ),
         ),
       ),
     );
@@ -108,7 +109,7 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
-    await tester.runAsync(MealScheduleStore.load);
+    await tester.runAsync(MealScheduleStore.instance.load);
     await tester.pumpApp(
       const MaterialApp(
         locale: Locale('en'),
@@ -131,7 +132,7 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
-    await tester.runAsync(MealScheduleStore.load);
+    await tester.runAsync(MealScheduleStore.instance.load);
     await tester.pumpApp(
       const MaterialApp(
         locale: Locale('ar'),
@@ -162,7 +163,7 @@ void main() {
         locale: Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: [Locale('en'), Locale('ar')],
-        home: MealFoodDetailsView(eObj: {'name': 'Breakfast'}),
+        home: MealFoodDetailsView(eObj: MealCatalogItem(name: 'Breakfast')),
       ),
     );
     await tester.pump();
@@ -198,8 +199,8 @@ void main() {
     const fullSubtitle =
         "I'm Skinny fat. I look thin but have \n no shape. I want to add lean\n muscle in the right way";
     const view = WhatYourGoalView();
-    expect(AppStrings.whatYourGoalSubTitleTwo, fullSubtitle);
-    expect(AppStrings.whatYourGoalTitleThree, 'Lose Fat');
+    expect(AppLocalizationsEn().whatYourGoalSubTitleTwo, fullSubtitle);
+    expect(AppLocalizationsEn().whatYourGoalTitleThree, 'Lose Fat');
 
     await tester.pumpApp(
       const MaterialApp(
@@ -212,7 +213,8 @@ void main() {
     await tester.pump();
 
     expect(tester.takeException(), isNull);
-    expect(find.text(AppStrings.whatYourGoalTitleOne), findsOneWidget);
+    expect(
+        find.text(AppLocalizationsEn().whatYourGoalTitleOne), findsOneWidget);
 
     final carousel = find.byType(CarouselSlider);
     await tester.drag(carousel, const Offset(-500, 0));

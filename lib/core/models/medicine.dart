@@ -68,12 +68,37 @@ class Medicine {
         parsedJson,
       );
     }
+    final interval =
+        _requiredInt(parsedJson['interval'], 'interval', parsedJson);
+    if (interval < 1 || interval > 24) {
+      throw FormatException(
+        'Medicine.interval must be between 1 and 24',
+        parsedJson,
+      );
+    }
+    // Production writes HHmm; older stored JSON may use HH:mm. Accept both
+    // shapes (round-tripping either string unchanged) and validate ranges.
+    final startMatch = RegExp(r'^(\d{2}):?(\d{2})$').firstMatch(start);
+    if (startMatch == null) {
+      throw FormatException(
+        'Medicine.start must be a HHmm or HH:mm time',
+        parsedJson,
+      );
+    }
+    final startHour = int.parse(startMatch.group(1)!);
+    final startMinute = int.parse(startMatch.group(2)!);
+    if (startHour > 23 || startMinute > 59) {
+      throw FormatException(
+        'Medicine.start must be a valid time of day',
+        parsedJson,
+      );
+    }
     return Medicine(
       notificationIDs: ids == null ? null : List<dynamic>.from(ids),
       medicineName: name,
       dosage: _intOrNull(parsedJson['dosage'], 'dosage', parsedJson),
       medicineType: type,
-      interval: _requiredInt(parsedJson['interval'], 'interval', parsedJson),
+      interval: interval,
       startTime: start,
     );
   }

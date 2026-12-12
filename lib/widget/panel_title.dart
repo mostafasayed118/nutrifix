@@ -1,6 +1,6 @@
+import 'package:material_ui/material_ui.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
-import 'package:flutter/material.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 import 'package:nutrifix/core/utils/responsive.dart';
 
 class PanelTitle extends StatelessWidget {
@@ -17,18 +17,18 @@ class PanelTitle extends StatelessWidget {
           children: <TextSpan>[
             TextSpan(
               text: title,
-              style: Theme.of(context).textTheme.labelMedium!.copyWith(
-                    color: AppColor.black,
-                    fontFamily: AppStrings.fontFamilyBody,
+              style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                    color: context.appColors.black,
+                    fontFamily: AppConstants.fontFamilyBody,
                     fontWeight: FontWeight.w700,
                     fontSize: Responsive.of(context).resolveFontSize(13),
                   ),
             ),
             TextSpan(
               text: isRequired ? " *" : "",
-              style: Theme.of(context).textTheme.labelMedium!.copyWith(
-                    color: AppColor.red,
-                    fontFamily: AppStrings.fontFamilyBody,
+              style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                    color: context.appColors.red,
+                    fontFamily: AppConstants.fontFamilyBody,
                     fontWeight: FontWeight.w700,
                     fontSize: Responsive.of(context).resolveFontSize(13),
                   ),

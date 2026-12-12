@@ -1,6 +1,6 @@
 # NutriFix — Fitness & Nutrition AI App
 
-A feature-rich cross-platform fitness and wellness app: workout tracking, meal planning, sleep & water tracking, BMI, medicine reminders, and AI-powered nutrition/workout generators (River). Accounts use Firebase Authentication (email/password) with a write-only Firestore copy of the user profile; an offline fallback lives behind `LocalAuth.enabled` (see `lib/core/auth/local_auth.dart`).
+A feature-rich fitness and wellness app for Android and iOS (the only platform targets in this repo): workout tracking, meal planning, sleep & water tracking, BMI, medicine reminders, and AI-powered nutrition/workout generators (River). Accounts use Firebase Authentication (email/password) with a write-only Firestore copy of the user profile; an offline fallback lives behind `LocalAuth.enabled` (see `lib/core/auth/local_auth.dart`).
 
 ## Features
 
@@ -21,6 +21,7 @@ A feature-rich cross-platform fitness and wellness app: workout tracking, meal p
 
 ```
 lib/
+├── app/             # route table + composition roots (service providers, account scopes)
 ├── common/          # shared date/time formatting helpers
 ├── core/            # controllers, repositories, models, services, settings, helpers
 ├── forget_password/ # password recovery screens
@@ -124,7 +125,7 @@ English (`en`) and Arabic (`ar`) are wired through Flutter's `gen-l10n` pipeline
 - `LocaleController` (`lib/core/settings/locale_controller.dart`) owns the active locale, persists it under the `appLocale` storage key, and the root `MaterialApp` consumes it through a provider watch.
 - Profile → Other → Language switches between English and العربية; `GlobalMaterialLocalizations` then flips the app to RTL.
 
-Localized today: the ARB carries 614 keys in both `en` and `ar`, and the UI resolves them through `AppStrings` — a locale-aware facade over `AppLocalizations` that mirrors the English literals from `app_en.arb` as a fallback before the localizations are attached and inside unit tests. Privacy Policy section bodies remain English by design.
+Localized today: the ARB carries 641 keys in both `en` and `ar`, and the UI resolves them through the generated `AppLocalizations` (`flutter gen-l10n` from the ARB), so the ARB remains the single source of truth. Privacy Policy section bodies remain English by design.
 
 ## Android release
 
@@ -193,24 +194,24 @@ controls.
 
 `.github/workflows/ci.yml` runs on pushes to `main` and on pull requests. It installs dependencies, fails on unformatted `lib`/`test`/coverage-gate files, runs `flutter analyze --fatal-infos`, runs `flutter test --coverage`, enforces the 70% coverage floor with `tools/check_coverage.dart 70.0`, runs the River proxy Worker tests with `node --test`, verifies `flutter build apk --debug` still compiles (after freeing runner disk space), and uploads `coverage/lcov.info` as a build artifact.
 
-The repository lives at `https://github.com/mostafasayed118/nutrifix` (private) and `main` is green on every step above.
+The repository lives at `https://github.com/mostafasayed118/nutrifix` (public) and `main` is green on every step above.
 
 ## Known limitations
 
-- Tests: 737 passed, 0 skipped.
-- Coverage: 81.3% lcov of loaded lines (`flutter test --coverage`; CI enforces the 70% floor). Unimported files are absent from lcov.
+- Tests: 997 passed, 0 skipped (full suite at `90c8a44`, 2026-12-11).
+- Coverage: 80.05% lcov of loaded lines (12368/15451 at `90c8a44`; `flutter test --coverage`; CI enforces the 70% floor). Unimported files are absent from lcov.
 - Upgrading from a pre-Riverpod build: the old `get_storage` cache is not migrated. Saved workout/meal plans, water history, the cached local profile, the AI-consent flag, the theme and the locale reset once, because the legacy file is deleted on first launch; Firebase account data, medicines and progress photos are kept. The same file used to survive logout, so the wipe now deletes it too.
-- Localization: 614 ARB keys in `en` and `ar`, RTL included.
+- Localization: 641 ARB keys in `en` and `ar`, RTL included.
 - Dark mode: available — Profile → Dark Mode switch, persisted by `ThemeController`.
 - State management: Riverpod for screen state; static stores persist schedules, photos, water and medicines locally.
 - Implemented: sleep alarms, photo progress, workout/meal schedule CRUD, dashboard stats, achievements, contact address, i18n en/ar + RTL, BLoC layer removed, no BlankView/no-op handlers.
-- Accounts use Firebase Authentication (email/password) and write the `users` / `usersExtraInfo` documents scoped by `uid`. `LocalAuth.enabled` is `false`; set it to `true` only to run without a Firebase project, where registration/login instead persist a PBKDF2-HMAC-SHA256 verifier (100k rounds) in `AppStorage` and legacy single-round hashes are upgraded on the next successful sign-in.
-- The profile is written to Firestore at `users/{uid}` / `usersExtraInfo/{uid}` and, in offline mode, persisted through `LocalProfile` (`lib/core/settings/local_profile.dart`), which merges instead of overwriting so editing cannot erase earlier answers. The UI currently reads the local profile; the Firestore copy is a write-only backup until a read-back screen is added.
-- Notifications use `inexactAllowWhileIdle`; Android may delay a reminder under Doze. Exact delivery needs `SCHEDULE_EXACT_ALARM` plus a Play Store justification.
-- Static visuals: step counter and heart rate render `--` because no sensor/health source is wired up; the workout chart series are fixed sample data.
+- Accounts use Firebase Authentication (email/password) and write the `users` / `usersExtraInfo` documents scoped by `uid`. `LocalAuth.enabled` is `false`; set it to `true` only to run without a Firebase project, where registration/login instead persist a PBKDF2-HMAC-SHA256 verifier (100k rounds) in `AppStorage`. Entries without the current KDF marker or iteration count (including legacy single-round hashes) are rejected.
+- The profile is written to Firestore at `users/{uid}` / `usersExtraInfo/{uid}` and, in offline mode, persisted through `LocalProfile` (`lib/core/settings/local_profile.dart`), which merges instead of overwriting so editing cannot erase earlier answers. It is also read back: at sign-in `ProfileSyncService` fetches both documents and merges them into the local profile, with local values winning on conflict (`lib/core/data/repositories/profile_sync_service.dart:133,165-173`). There is no UI screen that displays the Firestore copy, so the local profile stays what the UI reads.
+- Notification scheduling: medicine reminders use exact alarms (`exactAllowWhileIdle`, `lib/view/reminder/medicine_reminder_scheduler.dart:18-19`), backed by `SCHEDULE_EXACT_ALARM` (`AndroidManifest.xml:5`) and the Play Store justification in `docs/play-store-exact-alarm-justification.md`; sleep alarms stay inexact (`inexactAllowWhileIdle`, `lib/view/sleep_tracker/sleep_alarm_scheduler.dart:210`), so Android may delay them under Doze.
+- Health visuals: the step counter and heart rate show the values entered manually in the app (`ManualHealthStore`), or `--` until the user enters them; no sensor or Health Connect source is wired up. The workout charts are drawn from the real workout schedule (`WorkoutTrend` over `WorkoutScheduleRepository`), not fixed sample data.
 - Remaining deployment work: iOS `DEVELOPMENT_TEAM` signing, App Check plus `email_verified` enforcement in Firebase, and edge attestation on the River proxy (Firebase ID-token verification, per-UID/per-IP limits, model allowlist, body/image caps and upstream timeout are in place).
 - Firebase project `nutrifix-8650f`: Android app `com.nutrifix.app` and iOS app `com.nutrifix.app` are registered, Email/Password is enabled, and the default Firestore database is Native/Standard in `eur3` on the free tier. `google-services.json`, `GoogleService-Info.plist`, and `lib/firebase_options.dart` all point at it. The Gradle `google-services` plugin is intentionally **not** applied: Firebase is initialised from `firebase_options.dart`, so a fresh clone (and CI) builds without the gitignored `google-services.json`. Add the plugin back — plus a CI secret holding the file — only if you introduce native modules such as Messaging or Analytics.
-- Toolchain deprecation warnings on `flutter build`: Gradle 8.14.0 (Flutter wants >= 9.1.0), AGP 8.11.1 (>= 9.0.1), Kotlin 2.2.20 (>= 2.3.20). Builds pass today; plan the upgrade before the next Flutter major.
+- Toolchain deprecation warnings on `flutter build`: Gradle 9.1.0 (wrapper, meets Flutter's >= 9.1.0), AGP 8.11.1 (>= 9.0.1), Kotlin 2.2.20 (>= 2.3.20). Builds pass today; plan the AGP/Kotlin upgrade before the next Flutter major.
 
 ## Security
 
@@ -222,7 +223,11 @@ firebase deploy --only firestore:rules
 
 `.firebaserc` pins the default project to `nutrifix-8650f`, so no `--project` flag is needed. The hardened rules key each document by UID (`users/{uid}`, `usersExtraInfo/{uid}`), require the request `uid` to match the authenticated UID on every write, keep `uid` immutable, allow-list the document fields and cap their sizes, and deny every other path.
 
-These hardened rules still need to be deployed and re-verified against the live project (owner create/read 200, foreign-`uid` create 403, unauthenticated read 403). App Check and email-verification enforcement are Firebase-console steps, not code-only changes.
+Writes additionally require `request.auth.token.email_verified == true`; reads and deletes stay owner-only. The version deployed on 2026-11-29 is the older 2,596 B rules file without that write check; the current 2,991 B version on this commit still needs to be deployed and re-verified against the live project (owner create/read 200, foreign-`uid` create 403, unauthenticated read 403). Deploying the rules and enabling App Check are owner-side Firebase-console steps, not code-only changes.
+
+### Data at rest (PII)
+
+Profile and health data (name, phone, date of birth, weight, height, gender, schedules and reminders) is stored in app-private `SharedPreferences` as plaintext JSON, alongside photo files in the app sandbox. This is accepted as-is: the mitigations are the OS sandbox, `android:allowBackup="false"` with the `data_extraction_rules.xml` cloud-backup / device-transfer exclusions, `FLAG_SECURE` on the Android window (`MainActivity.kt`), and iOS file protection (`FileProtectionType.complete` in `AppDelegate.swift`). `flutter_secure_storage` (Keystore/Keychain-backed) is the upgrade path if Play Data Safety or the threat model requires encrypting these values at rest.
 
 ## License
 

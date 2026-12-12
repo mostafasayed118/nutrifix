@@ -1,0 +1,15 @@
+name = "nutrifix-usda-proxy"
+main = "worker.js"
+compatibility_date = "2026-10-21"
+
+# The USDA API key is NOT a var. Set it once as a Worker secret:
+#   npx wrangler secret put USDA_API_KEY
+# It must never be committed to this repo or shipped inside the app.
+
+# 60 USDA requests per minute per client IP.
+[[ratelimits]]
+name = "IP_RATE_LIMITER"
+namespace_id = "1003"
+  [ratelimits.simple]
+  limit = 60
+  period = 60

@@ -1,20 +1,26 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
-import 'package:nutrifix/view/calorie_estimation/cam_nav.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_test/flutter_test.dart';
+import 'package:nutrifix/view/calorie_estimation/camera_nav.dart';
+
 import '../../support/pump_app.dart';
 
 Future<void> _pumpAt(
   WidgetTester tester, {
   required Size size,
   required Locale locale,
+  bool dark = false,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.reset);
   await tester.pumpApp(
     MaterialApp(
+      theme: ThemeData(
+        brightness: dark ? Brightness.dark : Brightness.light,
+        extensions: [dark ? AppColorTheme.dark : AppColorTheme.light],
+      ),
       locale: locale,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: const <Locale>[Locale('en'), Locale('ar')],
@@ -25,9 +31,6 @@ Future<void> _pumpAt(
 }
 
 void main() {
-  setUp(() => AppColor.isDark = false);
-  tearDown(() => AppColor.isDark = false);
-
   testWidgets('renders the Choose a Feature title and both buttons',
       (tester) async {
     await _pumpAt(
@@ -51,11 +54,11 @@ void main() {
       testWidgets(
           'renders without overflow at ${entry.key} '
           '${dark ? 'dark' : 'light'}', (tester) async {
-        AppColor.isDark = dark;
         await _pumpAt(
           tester,
           size: entry.value,
           locale: const Locale('en'),
+          dark: dark,
         );
 
         expect(tester.takeException(), isNull);

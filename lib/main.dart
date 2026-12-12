@@ -2,9 +2,13 @@ import 'dart:async';
 import 'dart:ui' show PlatformDispatcher;
 
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/services.dart';
+import 'package:flutter_native_splash/flutter_native_splash.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nutrifix/app/app_routes.dart';
 import 'package:nutrifix/app/composition/account_data_registration.dart';
-import 'package:nutrifix/app/composition/app_dependencies.dart';
 import 'package:nutrifix/app/composition/service_providers.dart';
 import 'package:nutrifix/core/controller/medicine_controller.dart';
 import 'package:nutrifix/core/services/app_check_service.dart';
@@ -13,23 +17,19 @@ import 'package:nutrifix/core/settings/locale_controller.dart';
 import 'package:nutrifix/core/settings/theme_controller.dart';
 import 'package:nutrifix/core/settings/user_data_reset.dart';
 import 'package:nutrifix/core/storage/app_storage.dart';
+import 'package:nutrifix/core/storage/local_store.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 import 'package:nutrifix/core/utils/app_logger.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/core/utils/responsive.dart';
 import 'package:nutrifix/core/utils/sensitive_storage.dart';
 import 'package:nutrifix/core/utils/system_ui_style.dart';
-import 'package:nutrifix/core/utils/responsive.dart';
 import 'package:nutrifix/firebase_options.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/notification/local_notification_service.dart';
 import 'package:nutrifix/view/on_boarding/splash_view.dart';
 import 'package:nutrifix/view/reminder/medicine_reminder_scheduler.dart';
 import 'package:nutrifix/view/sleep_tracker/sleep_alarm_scheduler.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_native_splash/flutter_native_splash.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Portrait lock is compact-only; medium/expanded and web keep landscape.
 List<DeviceOrientation> orientationsFor({
@@ -69,9 +69,26 @@ Future<void> main() async {
 
     registerAccountDataScopes(container: container);
     await _safeInit('AiModelStore', AiModelStore.init);
+    // The legacy store must be ready before the one-time migration
+    // reads it. (The Drift-backed storage seam loads its cache from
+    // Drift only after the migration below, so it is not used here.)
+    await _safeInit('Storage', () => AppStorage().ensureReady());
+    // One-time copy of the migrated AppStorage user data into Drift
+    // (Phase 2). Runs once thanks to the migration flag; a failure is
+    // logged by _safeInit and retried on the next launch, and AppStorage
+    // stays readable throughout, so startup never depends on it.
     await _safeInit(
-      'CacheHelper',
-      () => container.read(cacheHelperProvider).init(),
+      'DriftLegacyMigration',
+      () => container.read(localStoreProvider).migrateLegacy(
+            AppStorageLegacySource(storage: AppStorage()),
+          ),
+    );
+    // Part A read-switch: load the migrated containers from Drift into
+    // the storage seam's cache, so every synchronous facade read serves
+    // Drift from the first frame on.
+    await _safeInit(
+      'DriftStorage',
+      () => container.read(storageProvider).ensureReady(),
     );
     // `get_storage` is gone, so nothing clears its file anymore. Delete it
     // before hardening and before any screen can read the new store, so an
@@ -108,7 +125,6 @@ Future<void> main() async {
 
     await appCheck;
 
-    registerAppDependencies();
     await _safeInit(
       'LocaleController',
       () => container.read(localeProvider.notifier).init(),
@@ -172,7 +188,6 @@ class _MyAppState extends ConsumerState<MyApp> {
     registerAccountDataScopes(
       container: ProviderScope.containerOf(context, listen: false),
     );
-    registerAppDependencies();
   }
 
   @override
@@ -181,7 +196,6 @@ class _MyAppState extends ConsumerState<MyApp> {
     final Locale locale = ref.watch(localeProvider);
     return MaterialApp(
       navigatorKey: AppRoutes.rootNavigatorKey,
-      title: AppStrings.nutrifix,
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       debugShowCheckedModeBanner: false,
       builder: (context, child) {
@@ -219,89 +233,95 @@ class _MyAppState extends ConsumerState<MyApp> {
 }
 
 ThemeData _lightTheme() {
+  final colors = AppColorTheme.light;
   final base = ThemeData(
     // Without an explicit scheme the light theme fell back to the Material
     // indigo, which leaked into every default control (dialog actions).
     colorScheme: ColorScheme.light(
-      primary: AppColor.primaryColor1,
-      onPrimary: AppColor.onPrimary,
-      secondary: AppColor.primaryColor4,
-      onSecondary: AppColor.onSecondary,
-      surface: AppColor.white,
-      onSurface: AppColor.black,
+      primary: colors.primaryColor1,
+      onPrimary: colors.onPrimary,
+      secondary: colors.primaryColor4,
+      onSecondary: colors.onSecondary,
+      surface: colors.white,
+      onSurface: colors.black,
     ),
+    extensions: [colors],
     visualDensity: VisualDensity.adaptivePlatformDensity,
-    primaryColor: AppColor.primaryColor1,
-    fontFamily: AppStrings.fontFamilyPoppins,
-    scaffoldBackgroundColor: AppColor.backgroundColor,
-    timePickerTheme: _timePickerTheme(),
+    primaryColor: colors.primaryColor1,
+    fontFamily: AppConstants.fontFamilyPoppins,
+    scaffoldBackgroundColor: colors.backgroundColor,
+    timePickerTheme: _timePickerTheme(colors),
   );
   final textTheme = _ds00TextTheme(base.textTheme);
   return base.copyWith(
     textTheme: textTheme,
     primaryTextTheme: _ds00TextTheme(base.primaryTextTheme),
-    dialogTheme: _dialogTheme(textTheme),
+    dialogTheme: _dialogTheme(textTheme, colors),
   );
 }
 
 /// DS00 typography: Poppins for Latin, Cairo for Arabic glyphs.
 TextTheme _ds00TextTheme(TextTheme base) => base.apply(
-      fontFamily: AppStrings.fontFamilyPoppins,
-      fontFamilyFallback: const <String>[AppStrings.fontFamilyCairo],
+      fontFamily: AppConstants.fontFamilyPoppins,
+      fontFamilyFallback: const <String>[AppConstants.fontFamilyCairo],
     );
 
 ThemeData _darkTheme() {
+  final colors = AppColorTheme.dark;
   final base = ThemeData(
     brightness: Brightness.dark,
     colorScheme: ColorScheme.dark(
-      primary: AppColor.primaryColor1,
-      onPrimary: AppColor.onPrimary,
-      secondary: AppColor.primaryColor4,
-      onSecondary: AppColor.onSecondary,
-      surface: AppColor.white,
-      onSurface: AppColor.black,
+      primary: colors.primaryColor1,
+      onPrimary: colors.onPrimary,
+      secondary: colors.primaryColor4,
+      onSecondary: colors.onSecondary,
+      surface: colors.white,
+      onSurface: colors.black,
     ),
+    extensions: [colors],
     visualDensity: VisualDensity.adaptivePlatformDensity,
-    primaryColor: AppColor.primaryColor1,
-    fontFamily: AppStrings.fontFamilyPoppins,
-    scaffoldBackgroundColor: AppColor.backgroundColor,
-    timePickerTheme: _timePickerTheme(),
+    primaryColor: colors.primaryColor1,
+    fontFamily: AppConstants.fontFamilyPoppins,
+    scaffoldBackgroundColor: colors.backgroundColor,
+    timePickerTheme: _timePickerTheme(colors),
   );
   final textTheme = _ds00TextTheme(base.textTheme);
   return base.copyWith(
     textTheme: textTheme,
     primaryTextTheme: _ds00TextTheme(base.primaryTextTheme),
-    dialogTheme: _dialogTheme(textTheme),
+    dialogTheme: _dialogTheme(textTheme, colors),
   );
 }
 
-DialogThemeData _dialogTheme(TextTheme textTheme) => DialogThemeData(
-      backgroundColor: AppColor.white,
-      titleTextStyle: textTheme.titleLarge?.copyWith(color: AppColor.black),
-      contentTextStyle: textTheme.bodyMedium?.copyWith(color: AppColor.black),
+DialogThemeData _dialogTheme(TextTheme textTheme, AppColorTheme colors) =>
+    DialogThemeData(
+      backgroundColor: colors.white,
+      titleTextStyle: textTheme.titleLarge?.copyWith(color: colors.black),
+      contentTextStyle: textTheme.bodyMedium?.copyWith(color: colors.black),
     );
 
-TimePickerThemeData _timePickerTheme() => TimePickerThemeData(
+TimePickerThemeData _timePickerTheme(AppColorTheme colors) =>
+    TimePickerThemeData(
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide(
             width: 1.0,
-            color: AppColor.primaryColor1,
+            color: colors.primaryColor1,
           ),
         ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide(
             width: 1.0,
-            color: AppColor.primaryColor1,
+            color: colors.primaryColor1,
           ),
         ),
       ),
       dayPeriodShape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(10),
-        side: BorderSide(color: AppColor.red, width: 2),
+        side: BorderSide(color: colors.red, width: 2),
       ),
       hourMinuteShape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20),
@@ -310,43 +330,43 @@ TimePickerThemeData _timePickerTheme() => TimePickerThemeData(
         textStyle: WidgetStateProperty.all(
           const TextStyle(
             fontSize: 20,
-            fontFamily: AppStrings.fontFamilyPoppins,
+            fontFamily: AppConstants.fontFamilyPoppins,
             fontWeight: FontWeight.w500,
           ),
         ),
-        foregroundColor: WidgetStateProperty.all(AppColor.black),
+        foregroundColor: WidgetStateProperty.all(colors.black),
       ),
       confirmButtonStyle: ButtonStyle(
         textStyle: WidgetStateProperty.all(
           const TextStyle(
             fontSize: 20,
-            fontFamily: AppStrings.fontFamilyPoppins,
+            fontFamily: AppConstants.fontFamilyPoppins,
             fontWeight: FontWeight.w500,
           ),
         ),
-        foregroundColor: WidgetStateProperty.all(AppColor.black),
+        foregroundColor: WidgetStateProperty.all(colors.black),
       ),
-      backgroundColor: AppColor.backgroundColor,
-      dialHandColor: AppColor.primaryColor4,
-      dialBackgroundColor: AppColor.backgroundColor,
-      dayPeriodColor: AppColor.primaryColor4,
-      hourMinuteColor: AppColor.backgroundColor,
+      backgroundColor: colors.backgroundColor,
+      dialHandColor: colors.primaryColor4,
+      dialBackgroundColor: colors.backgroundColor,
+      dayPeriodColor: colors.primaryColor4,
+      hourMinuteColor: colors.backgroundColor,
       dayPeriodBorderSide: BorderSide(
-        color: AppColor.primaryColor4,
+        color: colors.primaryColor4,
         width: 2,
       ),
-      dayPeriodTextColor: AppColor.black,
-      hourMinuteTextColor: AppColor.primaryText,
+      dayPeriodTextColor: colors.black,
+      hourMinuteTextColor: colors.primaryText,
       dayPeriodTextStyle: TextStyle(
-        color: AppColor.primaryColor4,
+        color: colors.primaryColor4,
         fontSize: 20,
-        fontFamily: AppStrings.fontFamilyPoppins,
+        fontFamily: AppConstants.fontFamilyPoppins,
         fontWeight: FontWeight.w700,
       ),
       hourMinuteTextStyle: TextStyle(
-        color: AppColor.red,
+        color: colors.red,
         fontSize: 27,
-        fontFamily: AppStrings.fontFamilyPoppins,
+        fontFamily: AppConstants.fontFamilyPoppins,
         fontWeight: FontWeight.w700,
       ),
     );

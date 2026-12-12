@@ -1,12 +1,13 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nutrifix/app/app_routes.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
+import 'package:nutrifix/l10n/app_localizations_en.dart';
 import 'package:nutrifix/view/login_and_register/login_view.dart';
 import 'package:nutrifix/view/login_and_register/register_view.dart';
-import 'package:nutrifix/view/on_boarding/create_acc.dart';
+import 'package:nutrifix/view/on_boarding/create_account.dart';
 import 'package:nutrifix/widget/normal_button.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_test/flutter_test.dart';
+
 import '../../support/pump_app.dart';
 
 void main() {
@@ -38,14 +39,14 @@ void main() {
   ) async {
     await pumpCreateAccount(tester);
 
-    expect(AppStrings.createAccount, 'Create Account');
-    expect(AppStrings.login, 'Login');
+    expect(AppLocalizationsEn().createAccount, 'Create Account');
+    expect(AppLocalizationsEn().login, 'Login');
     expect(
-      find.widgetWithText(NormalButton, AppStrings.createAccount),
+      find.widgetWithText(NormalButton, AppLocalizationsEn().createAccount),
       findsOneWidget,
     );
     expect(
-      find.widgetWithText(NormalButton, AppStrings.login),
+      find.widgetWithText(NormalButton, AppLocalizationsEn().login),
       findsOneWidget,
     );
     expect(tester.takeException(), isNull);
@@ -55,7 +56,7 @@ void main() {
     await pumpCreateAccount(tester);
 
     await tester.tap(
-      find.widgetWithText(NormalButton, AppStrings.createAccount),
+      find.widgetWithText(NormalButton, AppLocalizationsEn().createAccount),
     );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
@@ -67,7 +68,8 @@ void main() {
   testWidgets('tapping Login opens LoginView', (tester) async {
     await pumpCreateAccount(tester);
 
-    await tester.tap(find.widgetWithText(NormalButton, AppStrings.login));
+    await tester
+        .tap(find.widgetWithText(NormalButton, AppLocalizationsEn().login));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
 

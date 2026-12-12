@@ -1,10 +1,9 @@
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:nutrifix/core/utils/app_colors.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 import 'package:nutrifix/core/utils/responsive.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
-import 'package:flutter/material.dart';
-
-import '../core/utils/app_colors.dart';
-import 'normal_button.dart';
+import 'package:nutrifix/widget/normal_button.dart';
 
 class PlanGeneratorWidget extends StatelessWidget {
   const PlanGeneratorWidget({
@@ -30,13 +29,13 @@ class PlanGeneratorWidget extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 2),
       decoration: BoxDecoration(
-        color: AppColor.white,
+        color: context.appColors.white,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 20),
         decoration: BoxDecoration(
-          color: AppColor.primaryColor1.withValues(alpha: 0.3),
+          color: context.appColors.primaryColor1.withValues(alpha: 0.3),
           borderRadius: BorderRadius.circular(12),
         ),
         child: Row(
@@ -48,31 +47,31 @@ class PlanGeneratorWidget extends StatelessWidget {
                   Text(
                     titleText,
                     style: TextStyle(
-                      color: AppColor.black,
+                      color: context.appColors.black,
                       fontSize: smallScreenFontSize,
                       fontWeight: FontWeight.w600,
-                      fontFamily: AppStrings.fontFamilyPoppins,
+                      fontFamily: AppConstants.fontFamilyPoppins,
                     ),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     subTitleText,
                     style: TextStyle(
-                      color: AppColor.gray.withValues(alpha: 0.8),
+                      color: context.appColors.gray.withValues(alpha: 0.8),
                       fontSize: smallScreenSecondaryFontSize,
-                      fontFamily: AppStrings.fontFamilyBody,
+                      fontFamily: AppConstants.fontFamilyBody,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
                   const SizedBox(height: 15),
                   NormalButton(
-                    textColor: AppColor.primaryText,
+                    textColor: context.appColors.primaryText,
                     text: l10n.planGenerate,
                     onPressed: onPressed,
-                    backgroundColor: AppColor.white,
+                    backgroundColor: context.appColors.white,
                     widthSize: smallScreenButtonWidth,
                     heightSize: smallScreenButtonHeight,
-                    borderColor: AppColor.primaryText,
+                    borderColor: context.appColors.primaryText,
                     fontSize: smallScreenSecondaryFontSize,
                     fontWeight: FontWeight.w700,
                   ),

@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:nutrifix/view/reminder/home_page_reminder.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nutrifix/core/utils/app_colors.dart';
+import 'package:nutrifix/view/reminder/home_page_reminder.dart';
 
 class SuccessScreen extends StatefulWidget {
   const SuccessScreen({super.key});
@@ -54,12 +54,12 @@ class _SuccessScreenState extends State<SuccessScreen>
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColor.white,
+      color: context.appColors.white,
       child: Center(
         child: ScaleTransition(
           scale: _scaleAnimation,
-          child:
-              Icon(Icons.check_circle, color: AppColor.primaryText, size: 120),
+          child: Icon(Icons.check_circle,
+              color: context.appColors.primaryText, size: 120),
         ),
       ),
     );

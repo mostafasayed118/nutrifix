@@ -1,19 +1,18 @@
+import 'package:fl_chart/fl_chart.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nutrifix/app/app_routes.dart';
-import 'package:nutrifix/app/composition/app_dependencies.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/home/finished_workout_view.dart';
 import 'package:nutrifix/view/home/home_view.dart';
 import 'package:nutrifix/view/workout_tracker/models/workout_schedule_entry.dart';
 import 'package:nutrifix/view/workout_tracker/workout_detail_view.dart';
 import 'package:nutrifix/view/workout_tracker/workout_schedule_store.dart';
-import 'package:fl_chart/fl_chart.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:nutrifix/core/storage/app_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../support/temp_storage.dart';
 import '../../support/pump_app.dart';
+import '../../support/temp_storage.dart';
 
 WorkoutScheduleEntry _entry(
   int id, {
@@ -37,9 +36,9 @@ WorkoutScheduleEntry _entry(
 
 Future<void> _seed(WidgetTester tester, List<WorkoutScheduleEntry> entries) {
   return tester.runAsync(() async {
-    await WorkoutScheduleStore.load();
+    await WorkoutScheduleStore.instance.load();
     for (final entry in entries) {
-      await WorkoutScheduleStore.add(entry);
+      await WorkoutScheduleStore.instance.add(entry);
     }
   });
 }
@@ -72,12 +71,11 @@ void main() {
 
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
-    registerAppDependencies();
-    WorkoutScheduleStore.resetForTest();
+    WorkoutScheduleStore.instance.resetForTest();
     await AppStorage().erase();
   });
 
-  tearDown(WorkoutScheduleStore.resetForTest);
+  tearDown(WorkoutScheduleStore.instance.resetForTest);
 
   testWidgets('renders honest placeholders when the entry has no metrics', (
     tester,

@@ -1,13 +1,14 @@
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:nutrifix/core/utils/app_colors.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 import 'package:nutrifix/core/utils/responsive.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
+import 'package:nutrifix/view/workout_tracker/models/workout_detail_data.dart';
 import 'package:nutrifix/view/workout_tracker/workout_detail_view.dart';
-import 'package:flutter/material.dart';
-
-import '../core/utils/app_colors.dart';
-import 'normal_button.dart';
+import 'package:nutrifix/widget/normal_button.dart';
 
 class WhatTrainRow extends StatelessWidget {
-  final Map wObj;
+  final WorkoutDetailData wObj;
   const WhatTrainRow({super.key, required this.wObj});
 
   @override
@@ -22,13 +23,13 @@ class WhatTrainRow extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 2),
       decoration: BoxDecoration(
-        color: AppColor.white,
+        color: context.appColors.white,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 20),
         decoration: BoxDecoration(
-          color: AppColor.primaryColor4.withValues(alpha: 0.3),
+          color: context.appColors.primaryColor4.withValues(alpha: 0.3),
           borderRadius: BorderRadius.circular(12),
         ),
         child: Row(
@@ -38,28 +39,28 @@ class WhatTrainRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    wObj["title"].toString(),
+                    wObj.title,
                     style: TextStyle(
-                      color: AppColor.black,
+                      color: context.appColors.black,
                       fontSize: smallScreenFontSize,
                       fontWeight: FontWeight.w600,
-                      fontFamily: AppStrings.fontFamilyPoppins,
+                      fontFamily: AppConstants.fontFamilyPoppins,
                     ),
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    "${wObj["exercises"]} | ${wObj["time"]} ",
+                    "${wObj.exercisesLabel} | ${wObj.time} ",
                     style: TextStyle(
-                      color: AppColor.gray.withValues(alpha: 0.8),
+                      color: context.appColors.gray.withValues(alpha: 0.8),
                       fontSize: smallScreenSecondaryFontSize,
-                      fontFamily: AppStrings.fontFamilyBody,
+                      fontFamily: AppConstants.fontFamilyBody,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
                   const SizedBox(height: 15),
                   NormalButton(
-                    textColor: AppColor.primaryText,
-                    text: AppStrings.viewMore,
+                    textColor: context.appColors.primaryText,
+                    text: AppLocalizations.of(context).viewMore,
                     onPressed: () {
                       Navigator.push(
                         context,
@@ -70,10 +71,10 @@ class WhatTrainRow extends StatelessWidget {
                         ),
                       );
                     },
-                    backgroundColor: AppColor.white,
+                    backgroundColor: context.appColors.white,
                     widthSize: smallScreenButtonWidth,
                     heightSize: smallScreenButtonHeight,
-                    borderColor: AppColor.primaryText,
+                    borderColor: context.appColors.primaryText,
                     fontSize: smallScreenSecondaryFontSize,
                     fontWeight: FontWeight.w500,
                   ),
@@ -83,13 +84,18 @@ class WhatTrainRow extends StatelessWidget {
             const SizedBox(width: 15),
             ClipRRect(
               borderRadius: BorderRadius.circular(40),
-              child: Image.asset(
-                wObj["image"].toString(),
-                width: smallScreenImageSize,
-                height: smallScreenImageSize,
+              child: wObj.image.isEmpty
+                  ? SizedBox(
+                      width: smallScreenImageSize,
+                      height: smallScreenImageSize,
+                    )
+                  : Image.asset(
+                      wObj.image,
+                      width: smallScreenImageSize,
+                      height: smallScreenImageSize,
 
-                // fit: BoxFit.cover,
-              ),
+                      // fit: BoxFit.cover,
+                    ),
             ),
           ],
         ),

@@ -1,17 +1,21 @@
-import 'package:nutrifix/core/utils/app_strings.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
+import 'package:nutrifix/l10n/app_localizations_en.dart';
 
 class TextValidator {
-  static String? validateEmptyText(String? value, String fieldName) {
+  static String? validateEmptyText(String? value, String fieldName,
+      {AppLocalizations? l10n}) {
+    final strings = l10n ?? AppLocalizationsEn();
     if (value == null || value.isEmpty) {
-      return AppStrings.validationFieldRequired(fieldName);
+      return strings.validationFieldRequired(fieldName);
     }
 
     return null;
   }
 
-  static String? validateEmail(String? value) {
+  static String? validateEmail(String? value, {AppLocalizations? l10n}) {
+    final strings = l10n ?? AppLocalizationsEn();
     if (value == null || value.isEmpty) {
-      return AppStrings.validationEmailRequired;
+      return strings.validationEmailRequired;
     }
 
     final emailRegExp = RegExp(
@@ -19,167 +23,178 @@ class TextValidator {
     );
 
     if (!emailRegExp.hasMatch(value)) {
-      return AppStrings.validationInvalidEmailAddress;
+      return strings.validationInvalidEmailAddress;
     }
     return null;
   }
 
-  static String? validatePassword(String? value) {
+  static String? validatePassword(String? value, {AppLocalizations? l10n}) {
+    final strings = l10n ?? AppLocalizationsEn();
     if (value == null || value.isEmpty) {
-      return AppStrings.validationPasswordRequired;
+      return strings.validationPasswordRequired;
     }
     if (value.length < 6) {
-      return AppStrings.validationPasswordMinLength;
+      return strings.validationPasswordMinLength;
     }
 
     if (!value.contains(RegExp(r'[A-Z]'))) {
-      return AppStrings.validationPasswordUppercase;
+      return strings.validationPasswordUppercase;
     }
     if (!value.contains(RegExp(r'[a-z]'))) {
-      return AppStrings.validationPasswordLowercase;
+      return strings.validationPasswordLowercase;
     }
     if (!value.contains(RegExp(r'[0-9]'))) {
-      return AppStrings.validationPasswordNumber;
+      return strings.validationPasswordNumber;
     }
     if (!value.contains(RegExp(r'[!@#$%^&*]'))) {
-      return AppStrings.validationPasswordSpecial;
+      return strings.validationPasswordSpecial;
     }
     return null;
   }
 
-  static String? validatecomfirmPassword(String? value, String password) {
+  static String? validatecomfirmPassword(String? value, String password,
+      {AppLocalizations? l10n}) {
+    final strings = l10n ?? AppLocalizationsEn();
     if (value == null || value.isEmpty) {
-      return AppStrings.validationPasswordRequired;
+      return strings.validationPasswordRequired;
     }
     if (value.length < 6) {
-      return AppStrings.validationPasswordMinLength;
+      return strings.validationPasswordMinLength;
     }
 
     if (!value.contains(RegExp(r'[A-Z]'))) {
-      return AppStrings.validationPasswordUppercase;
+      return strings.validationPasswordUppercase;
     }
     if (!value.contains(RegExp(r'[a-z]'))) {
-      return AppStrings.validationPasswordLowercase;
+      return strings.validationPasswordLowercase;
     }
     if (!value.contains(RegExp(r'[0-9]'))) {
-      return AppStrings.validationPasswordNumber;
+      return strings.validationPasswordNumber;
     }
     if (!value.contains(RegExp(r'[!@#$%^&*]'))) {
-      return AppStrings.validationPasswordSpecial;
+      return strings.validationPasswordSpecial;
     }
     if (value != password) {
-      return AppStrings.validationPasswordMismatch;
+      return strings.validationPasswordMismatch;
     }
     return null;
   }
 
-  static String? validatePhoneNumber(String? value) {
+  static String? validatePhoneNumber(String? value, {AppLocalizations? l10n}) {
+    final strings = l10n ?? AppLocalizationsEn();
     if (value == null || value.isEmpty) {
-      return AppStrings.validationPhoneRequired;
+      return strings.validationPhoneRequired;
     }
     if (!RegExp(r'^\d+$').hasMatch(value)) {
-      return AppStrings.validationPhoneMinLength;
+      return strings.validationPhoneMinLength;
     }
     if (value.length < 11) {
-      return AppStrings.validationPhoneMinLength;
+      return strings.validationPhoneMinLength;
     }
 
     if (value.length > 12) {
-      return AppStrings.validationPhoneMaxLength;
+      return strings.validationPhoneMaxLength;
     }
 
     return null;
   }
 
-  static String? validateName(String? value) {
+  static String? validateName(String? value, {AppLocalizations? l10n}) {
+    final strings = l10n ?? AppLocalizationsEn();
     if (value == null || value.isEmpty) {
-      return AppStrings.validationNameRequired;
+      return strings.validationNameRequired;
     }
     if (value.length < 3) {
-      return AppStrings.validationNameMinLength;
+      return strings.validationNameMinLength;
     }
 
     return null;
   }
 
-  static String? validateAge(String? value) {
+  static String? validateAge(String? value, {AppLocalizations? l10n}) {
+    final strings = l10n ?? AppLocalizationsEn();
     if (value == null || value.isEmpty) {
-      return AppStrings.validationAgeRequired;
+      return strings.validationAgeRequired;
     }
     if (int.tryParse(value) == null) {
-      return AppStrings.validationAgeNumber;
+      return strings.validationAgeNumber;
     }
     if (int.tryParse(value)! < 16) {
-      return AppStrings.validationAgeMin;
+      return strings.validationAgeMin;
     }
     return null;
   }
 
-  static String? validateHeight(String? value) {
+  static String? validateHeight(String? value, {AppLocalizations? l10n}) {
+    final strings = l10n ?? AppLocalizationsEn();
     if (value == null || value.isEmpty) {
-      return AppStrings.validationHeightRequired;
+      return strings.validationHeightRequired;
     }
     if (int.tryParse(value) == null) {
-      return AppStrings.validationHeightNumber;
+      return strings.validationHeightNumber;
     }
 
     if (int.tryParse(value)! < 50) {
-      return AppStrings.validationHeightMin;
+      return strings.validationHeightMin;
     }
     if (int.tryParse(value)! > 250) {
-      return AppStrings.validationHeightMax;
+      return strings.validationHeightMax;
     }
     return null;
   }
 
-  static String? validateWeight(String? value) {
+  static String? validateWeight(String? value, {AppLocalizations? l10n}) {
+    final strings = l10n ?? AppLocalizationsEn();
     if (value == null || value.isEmpty) {
-      return AppStrings.validationWeightRequired;
+      return strings.validationWeightRequired;
     }
     final int? weight = int.tryParse(value);
     if (weight == null) {
-      return AppStrings.validationWeightNumber;
+      return strings.validationWeightNumber;
     }
     if (weight <= 0) {
-      return AppStrings.validationWeightNumber;
+      return strings.validationWeightNumber;
     }
     return null;
   }
 
-  static String? validateDose(String? value) {
+  static String? validateDose(String? value, {AppLocalizations? l10n}) {
+    final strings = l10n ?? AppLocalizationsEn();
     if (value == null || value.isEmpty) {
-      return AppStrings.validationDoseRequired;
+      return strings.validationDoseRequired;
     }
     if (int.tryParse(value) == null) {
-      return AppStrings.validationDoseNumber;
+      return strings.validationDoseNumber;
     }
     if (int.tryParse(value)! < 1) {
-      return AppStrings.validationDoseMin;
+      return strings.validationDoseMin;
     }
     if (int.tryParse(value)! > 10) {
-      return AppStrings.validationDoseMax;
+      return strings.validationDoseMax;
     }
 
     return null;
   }
 
-  static String? validateDate(String? value) {
+  static String? validateDate(String? value, {AppLocalizations? l10n}) {
+    final strings = l10n ?? AppLocalizationsEn();
     if (value == null || value.isEmpty) {
-      return AppStrings.validationDateRequired;
+      return strings.validationDateRequired;
     }
     if (int.tryParse(value) == null) {
-      return AppStrings.validationDateNumber;
+      return strings.validationDateNumber;
     }
 
     return null;
   }
 
-  static String? validateCountry(String? value) {
+  static String? validateCountry(String? value, {AppLocalizations? l10n}) {
+    final strings = l10n ?? AppLocalizationsEn();
     if (value == null || value.isEmpty) {
-      return AppStrings.validationCountryRequired;
+      return strings.validationCountryRequired;
     }
     if (value.length < 3) {
-      return AppStrings.validationCountryMinLength;
+      return strings.validationCountryMinLength;
     }
 
     return null;

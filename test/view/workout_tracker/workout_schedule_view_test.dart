@@ -1,13 +1,14 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:nutrifix/core/storage/app_storage.dart';
 import 'package:nutrifix/l10n/app_localizations.dart';
 import 'package:nutrifix/view/workout_tracker/models/workout_schedule_entry.dart';
+import 'package:nutrifix/view/workout_tracker/workout_schedule_repository.dart';
 import 'package:nutrifix/view/workout_tracker/workout_schedule_store.dart';
 import 'package:nutrifix/view/workout_tracker/workout_schedule_view.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:nutrifix/core/storage/app_storage.dart';
 
-import '../../support/temp_storage.dart';
 import '../../support/pump_app.dart';
+import '../../support/temp_storage.dart';
 
 void main() {
   setUpAll(() async {
@@ -15,7 +16,7 @@ void main() {
   });
 
   setUp(() async {
-    WorkoutScheduleStore.resetForTest();
+    WorkoutScheduleStore.instance.resetForTest();
     await AppStorage().erase();
   });
 
@@ -25,7 +26,7 @@ void main() {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
-    await tester.runAsync(WorkoutScheduleStore.load);
+    await tester.runAsync(WorkoutScheduleStore.instance.load);
 
     await tester.pumpApp(
       const MaterialApp(
@@ -47,8 +48,8 @@ void main() {
     tester.view.physicalSize = const Size(800, 1200);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
-    await tester.runAsync(WorkoutScheduleStore.load);
-    await WorkoutScheduleStore.add(
+    await tester.runAsync(WorkoutScheduleStore.instance.load);
+    await WorkoutScheduleStore.instance.add(
       WorkoutScheduleEntry(
         id: 1,
         date: DateTime.now(),
@@ -80,7 +81,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
-    expect(WorkoutScheduleStore.entries.single.done, isTrue);
+    expect(WorkoutScheduleStore.instance.entries.single.done, isTrue);
     expect(find.byIcon(Icons.check_circle), findsOneWidget);
   });
 
@@ -88,8 +89,8 @@ void main() {
     tester.view.physicalSize = const Size(800, 1200);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
-    await tester.runAsync(WorkoutScheduleStore.load);
-    await WorkoutScheduleStore.add(
+    await tester.runAsync(WorkoutScheduleStore.instance.load);
+    await WorkoutScheduleStore.instance.add(
       WorkoutScheduleEntry(
         id: 1,
         date: DateTime.now(),
@@ -119,8 +120,8 @@ void main() {
     tester.view.physicalSize = const Size(800, 1200);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
-    await tester.runAsync(WorkoutScheduleStore.load);
-    await WorkoutScheduleStore.add(
+    await tester.runAsync(WorkoutScheduleStore.instance.load);
+    await WorkoutScheduleStore.instance.add(
       WorkoutScheduleEntry(
         id: 1,
         date: DateTime.now(),
@@ -149,12 +150,13 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
-    final entry = WorkoutScheduleStore.entries.single;
+    final entry = WorkoutScheduleStore.instance.entries.single;
     expect(entry.done, isTrue);
     expect(entry.caloriesKcal, 210);
     expect(entry.durationMinutes, 32);
 
-    final stored = AppStorage().read<List>(WorkoutScheduleStore.storageKey)!;
+    final stored =
+        AppStorage().read<List>(WorkoutScheduleRepository.defaultStorageKey)!;
     final row = stored.single as Map;
     expect(row['done'], isTrue);
     expect(row['caloriesKcal'], 210);

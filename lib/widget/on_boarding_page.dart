@@ -1,10 +1,22 @@
-import 'package:nutrifix/core/utils/app_strings.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:nutrifix/core/utils/app_colors.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 
-import '../core/utils/app_colors.dart';
+/// One onboarding slide: the art plus its title and subtitle.
+class OnboardingPageData {
+  const OnboardingPageData({
+    required this.title,
+    required this.subtitle,
+    required this.image,
+  });
+
+  final String title;
+  final String subtitle;
+  final String image;
+}
 
 class OnBoardingPage extends StatelessWidget {
-  final Map pageObject;
+  final OnboardingPageData pageObject;
   const OnBoardingPage({super.key, required this.pageObject});
 
   @override
@@ -12,16 +24,16 @@ class OnBoardingPage extends StatelessWidget {
     var media = MediaQuery.of(context).size;
     var imageWidth = media.width;
     var titleStyle = TextStyle(
-      color: AppColor.primaryColor4,
+      color: context.appColors.primaryColor4,
       fontSize: 30,
       fontWeight: FontWeight.w700,
-      fontFamily: AppStrings.fontFamilyPoppins,
+      fontFamily: AppConstants.fontFamilyPoppins,
     );
     var subtitleStyle = TextStyle(
-      color: AppColor.primaryText,
+      color: context.appColors.primaryText,
       fontSize: 15,
       fontWeight: FontWeight.w600,
-      fontFamily: AppStrings.fontFamilyBody,
+      fontFamily: AppConstants.fontFamilyBody,
     );
 
     return SizedBox(
@@ -37,7 +49,7 @@ class OnBoardingPage extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Image.asset(
-              pageObject['image'].toString(),
+              pageObject.image,
               width: imageWidth,
               fit: BoxFit.fitWidth,
             ),
@@ -46,7 +58,7 @@ class OnBoardingPage extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 15),
               child: Text(
                 // textAlign: TextAlign.center, // ask rahma for this feature
-                pageObject['title'].toString(),
+                pageObject.title,
                 style: titleStyle,
               ),
             ),
@@ -55,7 +67,7 @@ class OnBoardingPage extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 15),
               child: Text(
                 // textAlign: TextAlign.center, // ask rahma for this feature
-                pageObject['subtitle'].toString(),
+                pageObject.subtitle,
                 style: subtitleStyle,
               ),
             ),

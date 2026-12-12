@@ -1,9 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nutrifix/core/ui/app_bar.dart';
 
-import '../../core/utils/app_colors.dart';
-import '../../core/utils/app_strings.dart';
-import '../../l10n/app_localizations.dart';
+import 'package:nutrifix/core/utils/app_colors.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
+import 'package:nutrifix/l10n/app_localizations.dart';
 
 class PrivacyPolicyView extends StatelessWidget {
   const PrivacyPolicyView({super.key});
@@ -14,13 +14,13 @@ class PrivacyPolicyView extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
 
     return Scaffold(
-      backgroundColor: AppColor.backgroundColor,
-      appBar: appBar(
+      backgroundColor: context.appColors.backgroundColor,
+      appBar: context.appBar(
         leading: appBarBackButton(
           margin: const EdgeInsets.all(10),
           icon: Icon(
             Icons.arrow_back_ios_new,
-            color: AppColor.black,
+            color: context.appColors.black,
             size: 18,
           ),
           onTap: () => Navigator.pop(context),
@@ -28,10 +28,10 @@ class PrivacyPolicyView extends StatelessWidget {
         title: Text(
           l10n.privacyTitle,
           style: textTheme.titleLarge?.copyWith(
-            color: AppColor.black,
+            color: context.appColors.black,
             fontSize: 20,
             fontWeight: FontWeight.w700,
-            fontFamily: AppStrings.fontFamilyPoppins,
+            fontFamily: AppConstants.fontFamilyPoppins,
           ),
         ),
       ),
@@ -42,10 +42,10 @@ class PrivacyPolicyView extends StatelessWidget {
             Text(
               l10n.privacyIntro,
               style: TextStyle(
-                color: AppColor.gray,
+                color: context.appColors.gray,
                 fontSize: 14,
                 height: 1.5,
-                fontFamily: AppStrings.fontFamilyBody,
+                fontFamily: AppConstants.fontFamilyBody,
               ),
             ),
             const SizedBox(height: 20),
@@ -94,20 +94,20 @@ class PrivacyPolicyView extends StatelessWidget {
           Text(
             title,
             style: TextStyle(
-              color: AppColor.black,
+              color: context.appColors.black,
               fontSize: 16,
               fontWeight: FontWeight.w700,
-              fontFamily: AppStrings.fontFamilyBody,
+              fontFamily: AppConstants.fontFamilyBody,
             ),
           ),
           const SizedBox(height: 6),
           Text(
             body,
             style: TextStyle(
-              color: AppColor.gray,
+              color: context.appColors.gray,
               fontSize: 14,
               height: 1.5,
-              fontFamily: AppStrings.fontFamilyBody,
+              fontFamily: AppConstants.fontFamilyBody,
             ),
           ),
         ],

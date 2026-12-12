@@ -1,11 +1,11 @@
-import 'package:nutrifix/core/models/medicine_type.dart';
-import 'package:nutrifix/core/utils/app_colors.dart';
-import 'package:nutrifix/core/utils/app_strings.dart';
-import 'package:nutrifix/view/reminder/new_entry/new_entry_controller.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:nutrifix/core/models/medicine_type.dart';
+import 'package:nutrifix/core/utils/app_colors.dart';
+import 'package:nutrifix/core/utils/app_constants.dart';
 import 'package:nutrifix/core/utils/responsive.dart';
+import 'package:nutrifix/view/reminder/new_entry/new_entry_controller.dart';
 
 class MedicineTypeColumn extends ConsumerWidget {
   const MedicineTypeColumn({
@@ -37,12 +37,14 @@ class MedicineTypeColumn extends ConsumerWidget {
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(
                   (MediaQuery.of(context).size.height * 0.02)),
-              color: isSelected ? AppColor.primarySurface : AppColor.white,
+              color: isSelected
+                  ? context.appColors.primarySurface
+                  : context.appColors.white,
               boxShadow: [
                 BoxShadow(
                   color: isSelected
-                      ? AppColor.primaryColor1
-                      : AppColor.primaryColor4,
+                      ? context.appColors.primaryColor1
+                      : context.appColors.primaryColor4,
                   blurRadius: 2,
                 ),
               ],
@@ -56,7 +58,9 @@ class MedicineTypeColumn extends ConsumerWidget {
                   iconPath,
                   height: (MediaQuery.of(context).size.height * 0.07),
                   colorFilter: ColorFilter.mode(
-                    isSelected ? AppColor.onPrimary : AppColor.primaryText,
+                    isSelected
+                        ? context.appColors.onPrimary
+                        : context.appColors.primaryText,
                     BlendMode.srcIn,
                   ),
                 ),
@@ -70,18 +74,19 @@ class MedicineTypeColumn extends ConsumerWidget {
               width: (MediaQuery.of(context).size.width * 0.2),
               height: (MediaQuery.of(context).size.height * 0.04),
               decoration: BoxDecoration(
-                color:
-                    isSelected ? AppColor.primarySurface : Colors.transparent,
+                color: isSelected
+                    ? context.appColors.primarySurface
+                    : Colors.transparent,
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Center(
                 child: Text(
                   name,
-                  style: Theme.of(context).textTheme.titleSmall!.copyWith(
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
                         color: isSelected
-                            ? AppColor.onPrimary
-                            : AppColor.primaryText,
-                        fontFamily: AppStrings.fontFamilyBody,
+                            ? context.appColors.onPrimary
+                            : context.appColors.primaryText,
+                        fontFamily: AppConstants.fontFamilyBody,
                         fontWeight: FontWeight.w600,
                         fontSize: Responsive.of(context).resolveFontSize(12),
                       ),
