@@ -145,11 +145,23 @@ expired, wrong audience, wrong issuer, `alg: none`, forged signature), the JWKS
 refetch-on-rotation path, per-IP and per-UID limiter keys, the `429` shape, every
 payload rule, body rebuilt-vs-forwarded, and the upstream failure paths.
 
-## Still a deployment step: App Check
+## App Check verification (prepared, off by default)
 
 Verified Firebase ID tokens give per-user identity and per-user quotas, but a
-determined attacker can still create accounts. Before scaling spend, enforce
-**Firebase App Check** (Play Integrity / App Attest) for the app and verify App
-Check tokens in the Worker (or gate the route behind Cloudflare Access / WAF
-rules). That remains an operator step in the Firebase and Cloudflare consoles,
-not something this repository can turn on by itself.
+determined attacker can still create accounts. The Worker can also verify
+**Firebase App Check** tokens: `verifyAppCheckToken` checks the
+`X-Firebase-AppCheck` header as an RS256 JWT against Google's App Check JWKS
+(`https://firebaseappcheck.googleapis.com/v1/jwks`), with the project number
+as issuer/audience.
+
+Enforcement is gated by the `REQUIRE_APP_CHECK` Worker variable and defaults
+to off. Flip it to `"true"` in `wrangler.toml` (and redeploy) only after the
+app reliably sends App Check tokens on every request; while it is off,
+requests without the header keep working exactly as before. When it is on, a
+missing or invalid token gets a clean JSON `403`, and a missing
+`FIREBASE_PROJECT_NUMBER` fails closed with `500`.
+
+Registering the app providers in the Firebase console (Play Integrity for
+release builds, the debug provider for development) and turning on App Check
+enforcement for Firestore/Authentication remain operator steps. See
+`docs/nutrifix-firestore-rules-appcheck-runbook-2026-12-12.md`.

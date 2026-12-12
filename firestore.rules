@@ -19,7 +19,10 @@ service cloud.firestore {
 
     // The app reads its own profile back at sign-in and merges it into the
     // local copy (local values win), so reads and deletes stay owner-only.
-    // Writes additionally require a verified email address.
+    // Updates require a verified email address. Creates do not: registration
+    // saves the account (and, right after it, the extra info) before the
+    // verification email can be clicked, so gating create on email_verified
+    // would silently reject the first remote copy of every new account.
     function emailVerified() {
       return signedIn() && request.auth.token.email_verified == true;
     }
@@ -53,15 +56,32 @@ service cloud.firestore {
         && (!data.keys().hasAny(['gender']) || validString(data.gender, 20));
     }
 
+    // Plan sync keeps both plan lists in one document under the owner's
+    // profile document. The app always writes exactly these four keys with
+    // set(merge: true), so the shape check mirrors the profile documents.
+    function validPlans(data) {
+      return data.keys().hasAll(['mealPlans', 'workoutPlans', 'uid', 'updatedAt'])
+        && data.keys().hasOnly(['mealPlans', 'workoutPlans', 'uid', 'updatedAt'])
+        && data.uid == request.auth.uid
+        && data.mealPlans is list
+        && data.workoutPlans is list
+        && data.updatedAt is timestamp;
+    }
+
     match /users/{uid} {
       allow read, delete: if isOwner(uid);
-      allow create: if isOwner(uid) && emailVerified() && validAccount(request.resource.data);
+      allow create: if isOwner(uid) && validAccount(request.resource.data);
       allow update: if isOwner(uid) && emailVerified() && validAccount(request.resource.data);
+
+      match /plans/current {
+        allow read: if isOwner(uid);
+        allow create, update: if isOwner(uid) && emailVerified() && validPlans(request.resource.data);
+      }
     }
 
     match /usersExtraInfo/{uid} {
       allow read, delete: if isOwner(uid);
-      allow create: if isOwner(uid) && emailVerified() && validExtraInfo(request.resource.data);
+      allow create: if isOwner(uid) && validExtraInfo(request.resource.data);
       allow update: if isOwner(uid) && emailVerified() && validExtraInfo(request.resource.data);
     }
 

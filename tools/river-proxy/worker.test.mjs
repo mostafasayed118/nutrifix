@@ -5,6 +5,7 @@ import test from 'node:test';
 import worker, {
   handleRequest,
   validateChatRequest,
+  verifyAppCheckToken,
   verifyFirebaseIdToken,
 } from './worker.js';
 
@@ -794,6 +795,168 @@ test('rejects a JSON array body', async () => {
 
   assert.equal(response.status, 400);
   assert.match(await response.text(), /JSON object/);
+});
+
+const APPCHECK_PROJECT_NUMBER = '504512244225';
+
+function appCheckClaims(overrides = {}) {
+  return {
+    iss: `https://firebaseappcheck.googleapis.com/${APPCHECK_PROJECT_NUMBER}`,
+    aud: APPCHECK_PROJECT_NUMBER,
+    sub: '1:504512244225:android:59f1a8fdd7f1b91505ae00',
+    iat: NOW_SECONDS - 30,
+    exp: NOW_SECONDS + 3600,
+    ...overrides,
+  };
+}
+
+const VALID_APPCHECK_TOKEN = signToken(appCheckClaims());
+
+const verifyAppCheck = (token, projectNumber) =>
+  verifyAppCheckToken(token, projectNumber, { jwks: JWKS, now: NOW });
+
+const appCheckEnv = (overrides = {}) =>
+  env({
+    REQUIRE_APP_CHECK: 'true',
+    FIREBASE_PROJECT_NUMBER: APPCHECK_PROJECT_NUMBER,
+    ...overrides,
+  });
+
+const appCheckDeps = (overrides = {}) =>
+  deps({ verifyAppCheck, ...overrides });
+
+function postWithAppCheck(token) {
+  return post(chatBody(), {
+    headers: token === null ? {} : { 'X-Firebase-AppCheck': token },
+  });
+}
+
+test('the App Check verifier returns the payload of a valid token', async () => {
+  const payload = await verifyAppCheckToken(
+    VALID_APPCHECK_TOKEN,
+    APPCHECK_PROJECT_NUMBER,
+    { jwks: JWKS, now: NOW },
+  );
+
+  assert.equal(payload?.aud, APPCHECK_PROJECT_NUMBER);
+  assert.match(payload?.iss || '', /firebaseappcheck\.googleapis\.com/);
+});
+
+test('the App Check verifier rejects a missing token', async () => {
+  assert.equal(
+    await verifyAppCheckToken('', APPCHECK_PROJECT_NUMBER, {
+      jwks: JWKS,
+      now: NOW,
+    }),
+    null,
+  );
+  assert.equal(
+    await verifyAppCheckToken(undefined, APPCHECK_PROJECT_NUMBER, {
+      jwks: JWKS,
+      now: NOW,
+    }),
+    null,
+  );
+});
+
+test('the App Check verifier rejects an expired token', async () => {
+  const expired = signToken(appCheckClaims({ exp: NOW_SECONDS - 3600 }));
+
+  assert.equal(await verifyAppCheck(expired, APPCHECK_PROJECT_NUMBER), null);
+});
+
+test('the App Check verifier rejects a token for another project number', async () => {
+  const wrongAudience = signToken(appCheckClaims({ aud: '999999999999' }));
+  const wrongIssuer = signToken(
+    appCheckClaims({
+      iss: 'https://firebaseappcheck.googleapis.com/999999999999',
+    }),
+  );
+
+  assert.equal(
+    await verifyAppCheck(wrongAudience, APPCHECK_PROJECT_NUMBER),
+    null,
+  );
+  assert.equal(
+    await verifyAppCheck(wrongIssuer, APPCHECK_PROJECT_NUMBER),
+    null,
+  );
+});
+
+test('the App Check verifier rejects an unsigned (alg none) token', async () => {
+  const header = b64url(JSON.stringify({ alg: 'none', typ: 'JWT' }));
+  const payload = b64url(JSON.stringify(appCheckClaims()));
+  const unsigned = `${header}.${payload}.`;
+
+  assert.equal(
+    await verifyAppCheck(unsigned, APPCHECK_PROJECT_NUMBER),
+    null,
+  );
+});
+
+test('the App Check verifier rejects a token signed with a different key', async () => {
+  const attacker = generateKeyPairSync('rsa', { modulusLength: 2048 });
+  const forged = signToken(appCheckClaims(), { key: attacker.privateKey });
+
+  assert.equal(await verifyAppCheck(forged, APPCHECK_PROJECT_NUMBER), null);
+});
+
+test('App Check stays off by default: no header still reaches upstream', async () => {
+  const { response, calls } = await send(chatBody());
+
+  assert.equal(response.status, 200);
+  assert.equal(calls.length, 1);
+});
+
+test('enforced App Check rejects a missing token with a JSON 403', async () => {
+  const calls = [];
+  const response = await handleRequest(
+    postWithAppCheck(null),
+    appCheckEnv(),
+    appCheckDeps({ fetchImpl: okUpstream(calls) }),
+  );
+
+  assert.equal(response.status, 403);
+  assert.match(await response.text(), /App Check verification failed/);
+  assert.equal(calls.length, 0);
+});
+
+test('enforced App Check rejects an invalid token with a JSON 403', async () => {
+  const calls = [];
+  const response = await handleRequest(
+    postWithAppCheck('not-a-token'),
+    appCheckEnv(),
+    appCheckDeps({ fetchImpl: okUpstream(calls) }),
+  );
+
+  assert.equal(response.status, 403);
+  assert.match(await response.text(), /App Check verification failed/);
+  assert.equal(calls.length, 0);
+});
+
+test('enforced App Check accepts a valid token and reaches upstream', async () => {
+  const calls = [];
+  const response = await handleRequest(
+    postWithAppCheck(VALID_APPCHECK_TOKEN),
+    appCheckEnv(),
+    appCheckDeps({ fetchImpl: okUpstream(calls) }),
+  );
+
+  assert.equal(response.status, 200);
+  assert.equal(calls.length, 1);
+});
+
+test('enforced App Check fails closed without a project number', async () => {
+  const calls = [];
+  const response = await handleRequest(
+    postWithAppCheck(VALID_APPCHECK_TOKEN),
+    appCheckEnv({ FIREBASE_PROJECT_NUMBER: undefined }),
+    appCheckDeps({ fetchImpl: okUpstream(calls) }),
+  );
+
+  assert.equal(response.status, 500);
+  assert.match(await response.text(), /FIREBASE_PROJECT_NUMBER is not set/);
+  assert.equal(calls.length, 0);
 });
 
 test('puts CORS headers on JSON errors', async () => {
